@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.1, NFR1.2, NFR1.3, NFR1.4" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.1, NFR2.2, NFR2.3, NFR2.4, NFR2.5, NFR2.6, NFR2.7, NFR2.8, NFR2.9, NFR2.10, NFR2.11, NFR2.12, NFR2.13, NFR2.14, NFR2.15" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.1, NFR3.2, NFR3.3" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.1, NFR4.2 (abstention and zero automatic sends); the accuracy and precision gates are measured on the golden set in a later Unit" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.1, NFR5.2, NFR5.3, NFR5.4, NFR5.5, NFR5.6, NFR5.7" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.1, NFR6.3" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.1, NFR7.2, NFR7.3, NFR7.4" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.1, NFR8.2, NFR8.3" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.1, NFR9.2, NFR9.3, NFR9.4, NFR9.5" },
+    { "id": "NFR10", "status": "OK", "target": "NFR10.1, NFR10.2, NFR10.3, NFR10.4, NFR10.5, NFR10.6" },
+    { "id": "NFR11", "status": "OK", "target": "NFR11.1 (U1 floor: labels and keyboard operation); contrast checks are set in the frontend Units" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.1, NFR12.2, NFR12.3, NFR12.4" },
+    { "id": "NFR13", "status": "N/A", "target": "retention and deletion jobs are not part of U1; the Retention component arrives in a later Unit" }
+  ]
+}

@@ -1,0 +1,10 @@
+SYNTHETIC SAMPLE - NOT A REAL DOCUMENT
+From: accounts@buyer.example
+To: ar@supplier.example.com
+Subject: Quantity received for INV-2026-0008
+Date: 2026-04-10
+
+नमस्कार,
+हमें केवल 80 नग मिले।
+Hello, only 80 pieces arrived against invoice INV-2026-0008.
+Regards, Pinewood Retail Sample accounts

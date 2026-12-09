@@ -1,0 +1,145 @@
+// Response shapes of the C1 contract that the screens read. The request bodies come from the
+// generated `schema.ts`; FastAPI does not type these dict responses, so they are written here and
+// kept honest by the backend contract test. No business rules live in this file.
+import type { components } from './schema'
+
+export type SignupBody = components['schemas']['SignupBody']
+export type LoginBody = components['schemas']['LoginBody']
+export type ApproveBody = components['schemas']['ApproveBody']
+
+export interface Me {
+  userId: string
+  email: string
+  role: 'owner' | 'member' | string
+  workspaceId: string
+  aiProcessingEnabled: boolean
+  csrfToken?: string | null
+}
+
+export type CaseState =
+  | 'new'
+  | 'documents-ready'
+  | 'values-review'
+  | 'ready-for-checks'
+  | 'checks-complete'
+  | 'awaiting-approval'
+  | 'sent'
+  | string
+
+export interface DocumentItem {
+  documentId: string
+  name: string
+  documentType: 'po' | 'invoice' | string
+  pageCount: number
+  sizeBytes: number
+}
+
+export interface TimelineItem {
+  eventId: string
+  time: string
+  kind: string
+}
+
+export interface CaseSummary {
+  caseId: string
+  caseNumber: string
+  buyerId: string
+  poReference: string
+  invoiceNumber?: string
+  state: CaseState
+  contentVersion: number
+  allowedActions: string[]
+  documents?: DocumentItem[]
+  timeline?: TimelineItem[]
+}
+
+export interface Contact {
+  contactId: string
+  name: string
+  email: string
+}
+
+export interface Buyer {
+  buyerId: string
+  name: string
+  contacts?: Contact[]
+}
+
+export interface Source {
+  documentId: string
+  page: number
+  quotedText: string
+}
+
+export type ValueStatus = 'unconfirmed' | 'confirmed' | 'corrected' | 'entered' | 'unresolved'
+
+export interface ValueItem {
+  fieldKey: string
+  proposedValue: string | null
+  currentValue: string | null
+  status: ValueStatus | string
+  moneyAffecting: boolean
+  confidence: number | null
+  valueVersion: number
+  source?: Source
+}
+
+export interface Job {
+  jobId: string
+  status: 'queued' | 'running' | 'succeeded' | 'failed' | string
+  failureReason: string | null
+}
+
+export interface CheckResult {
+  ruleId: string
+  lineRef: string | null
+  outcome: 'pass' | 'fail' | string
+  comparedValues: Record<string, string>
+}
+
+export interface CheckRun {
+  checkRunId: string
+  stale: boolean
+  results: CheckResult[]
+}
+
+export interface Statement {
+  text: string
+  sources: Source[]
+}
+
+export interface CaseException {
+  exceptionId: string
+  statements: Statement[]
+}
+
+export interface Draft {
+  draftId: string
+  subject: string
+  body: string
+  draftVersion: number
+  status: string
+  proposedContactId?: string
+}
+
+export interface Approval {
+  approvalId: string
+  status: string
+  sendResult?: string | null
+}
+
+export interface ApprovalWarning {
+  code: string
+  effect: string
+  requiresAddressCheck?: boolean
+}
+
+export interface ApprovalPreview extends Approval {
+  subject: string
+  body: string
+  contentHash: string
+  caseContentVersion: number
+  selectedContactId: string | null
+  candidateContacts: Contact[]
+  warnings: ApprovalWarning[]
+}

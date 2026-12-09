@@ -1,0 +1,152 @@
+{
+  "stage": "nfr-design",
+  "unit": "u12-web-app-core",
+  "upstream_ids": [
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.2",
+    "NFR5.5",
+    "NFR5.6",
+    "NFR5.7",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR2.12",
+    "NFR2.13",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR3.9",
+    "NFR3.10",
+    "NFR3.11",
+    "NFR11.1",
+    "NFR11.2",
+    "NFR11.3",
+    "NFR11.4",
+    "NFR11.5",
+    "NFR2.1",
+    "NFR2.7"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "performance-design.md"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR3.9",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR11.2",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR11.3",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR11.4",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR11.5",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "security-design.md"
+    }
+  ]
+}

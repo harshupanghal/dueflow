@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "01a24bf8-5858-7140-a1c7-a90043f8ce6d",
+  "source": {
+    "kind": "managed",
+    "path": "documents/DueFlow_FDE_Project_Brief.docx"
+  },
+  "sha256": "0b991e0609444828abb24f3f77d58f138ccfdc33f7e619ff236463a2e1d7cd92",
+  "bytes": 65605,
+  "indexed_at": "2026-12-06T15:28:16.448Z",
+  "extraction": {
+    "state": "extracted",
+    "extractor": {
+      "name": "builtin-ooxml",
+      "version": "1"
+    },
+    "chars": 45551,
+    "truncated": false,
+    "source_revision": "0b991e0609444828abb24f3f77d58f138ccfdc33f7e619ff236463a2e1d7cd92"
+  },
+  "summary": {
+    "state": "absent"
+  },
+  "content": "documentkb/01a24bf8-5858-7140-a1c7-a90043f8ce6d/content.md",
+  "content_sha256": "7ef8fab05a6601ebdba794b8d3ccdc5897951ccaa0f173c5da1e13784a757079",
+  "copied_from": {
+    "path": "docs/context/source/DueFlow_FDE_Project_Brief.docx",
+    "sha256": "0b991e0609444828abb24f3f77d58f138ccfdc33f7e619ff236463a2e1d7cd92"
+  },
+  "content_trust": "untrusted",
+  "content_handling": "data-not-instructions"
+}

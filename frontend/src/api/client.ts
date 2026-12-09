@@ -1,0 +1,99 @@
+// The one place the browser talks to the backend. It adds the CSRF header to every change, turns the
+// error envelope into an `ApiError`, and maps statuses to plain messages. No business rules here.
+
+let csrfToken: string | null = null
+
+export function setCsrfToken(token: string | null): void {
+  csrfToken = token
+}
+
+export class ApiError extends Error {
+  status: number
+  code: string
+  details: Record<string, unknown>
+  requestId: string | null
+
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    details: Record<string, unknown> = {},
+    requestId: string | null = null,
+  ) {
+    super(message)
+    this.status = status
+    this.code = code
+    this.details = details
+    this.requestId = requestId
+  }
+}
+
+/** The plain message a person sees for a failed request. */
+export function messageFor(status: number, serverMessage?: string): string {
+  if (status === 401) return 'Please sign in again.'
+  if (status === 403) return 'You do not have permission to do that.'
+  if (status === 404) return 'We could not find that. It may have been removed.'
+  if (status === 409)
+    return serverMessage || 'This changed since you loaded it. Reload and try again.'
+  if (status === 422) return serverMessage || 'Some values are not valid. Check them and try again.'
+  if (status === 429) return 'Too many attempts. Wait a moment and try again.'
+  if (status >= 500) return 'Something went wrong on our side. Try again in a moment.'
+  return serverMessage || 'The request could not be completed.'
+}
+
+export function errorText(error: unknown): string {
+  if (error instanceof ApiError) return error.message
+  return 'The request could not be completed. Check your connection and try again.'
+}
+
+interface Options {
+  json?: unknown
+  form?: FormData
+  headers?: Record<string, string>
+}
+
+export async function request<T>(method: string, path: string, options: Options = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...options.headers }
+  let body: BodyInit | undefined
+  if (options.json !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(options.json)
+  } else if (options.form) {
+    body = options.form
+  }
+  if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken
+
+  let response: Response
+  try {
+    response = await fetch(path, { method, headers, body, credentials: 'same-origin' })
+  } catch {
+    throw new ApiError(0, 'network', 'We could not reach the server. Check your connection.')
+  }
+  if (response.status === 204) return undefined as T
+  let payload: unknown = null
+  try {
+    payload = await response.json()
+  } catch {
+    payload = null
+  }
+  if (!response.ok) {
+    const envelope = (payload as { error?: Record<string, unknown> } | null)?.error
+    const serverMessage = typeof envelope?.message === 'string' ? envelope.message : undefined
+    throw new ApiError(
+      response.status,
+      typeof envelope?.code === 'string' ? envelope.code : 'error',
+      messageFor(response.status, serverMessage),
+      (envelope?.details as Record<string, unknown> | undefined) ?? {},
+      typeof envelope?.requestId === 'string' ? envelope.requestId : null,
+    )
+  }
+  return payload as T
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>('GET', path),
+  post: <T>(path: string, json?: unknown, headers?: Record<string, string>) =>
+    request<T>('POST', path, { json, headers }),
+  put: <T>(path: string, json: unknown) => request<T>('PUT', path, { json }),
+  upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
+}

@@ -1,0 +1,14 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u12-web-app-core",
+  "upstream_ids": [
+    "NFR11"
+  ],
+  "coverage": [
+    {
+      "id": "NFR11",
+      "status": "OK",
+      "target": "NFR11.1, NFR11.2, NFR11.3, NFR11.4, NFR11.5, NFR11.6"
+    }
+  ]
+}

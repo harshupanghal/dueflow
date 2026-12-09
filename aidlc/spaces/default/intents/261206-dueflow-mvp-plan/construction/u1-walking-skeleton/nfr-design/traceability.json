@@ -1,0 +1,278 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "NFR5.1",
+    "NFR5.7",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.6",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR2.12",
+    "NFR2.13",
+    "NFR2.14",
+    "NFR2.6",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR2.7",
+    "NFR2.8",
+    "NFR2.15",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR3.3",
+    "NFR2.11",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR10.1",
+    "NFR10.2",
+    "NFR10.3",
+    "NFR6.1",
+    "NFR5.5",
+    "NFR1.4",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR10.4",
+    "NFR10.5",
+    "NFR10.6",
+    "NFR7.4",
+    "NFR9.5",
+    "NFR6.3",
+    "NFR12.1",
+    "NFR12.2",
+    "NFR12.3",
+    "NFR12.4"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "performance-design.md budgets table (pipeline overhead) and reliability-design.md job lease; job runs outside the request (PD-2)"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "performance-design.md case detail read: one query per table, workspace-led indexes, metadata only"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "performance-design.md upload budget; PD-2 background job"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "performance-design.md quantity check as a pure function"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "scalability-design.md seeded-data volume test and indexes"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "scalability-design.md SC-2 SKIP LOCKED claim with five slots"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "reliability-design.md job lease equal to the 5-minute limit and sweep"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "security-design.md WorkspaceScope repositories and static test"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "security-design.md route-table isolation matrix and 404 for foreign records"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "security-design.md workspace-scoped file paths, DocumentStore and job scope"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "scalability-design.md paginated workspace-filtered lists"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md Argon2id with dummy verification"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "security-design.md server-side session with idle and absolute expiry"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "security-design.md rate_counter account key, sixth failure refused"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "security-design.md rate_counter keys, source definition, shared database counters (SD-4)"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "security-design.md cookie flags and CSRF token"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "security-design.md hashed single-use verification tokens"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "security-design.md Pydantic models with extra forbid and 422 shape"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "security-design.md upload pipeline"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "security-design.md prompt-injection containment"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "security-design.md AES-256-GCM files with keyId and authenticated data; TLS database; accepted at-rest limit"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "security-design.md settings object with masked secrets, gitignored .env, detect-secrets"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "security-design.md Origin check on pre-session routes"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "security-design.md new session id at sign-in and revocation"
+    },
+    {
+      "id": "NFR2.14",
+      "status": "OK",
+      "target": "security-design.md SD-3 Vite proxy and CORS allow-list"
+    },
+    {
+      "id": "NFR2.15",
+      "status": "OK",
+      "target": "security-design.md originals stored once with hash and duplicate refusal"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "security-design.md deny-by-default logging; observability-design.md allow-listed fields"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "security-design.md AiGateProof and worker flag check"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "security-design.md synthetic-data rule and startup check"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design.md adapter policy and unresolved values"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design.md single send path, empty-mailbox test and import test"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "security-design.md audit recorder bound to the open transaction"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "reliability-design.md compare-and-set updates returning 409"
+    },
+    {
+      "id": "NFR9.5",
+      "status": "OK",
+      "target": "reliability-design.md Alembic transactional migrations run by an explicit command (RD-3)"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "security-design.md idempotency key and claim transaction; reliability-design.md T1 and T2"
+    },
+    {
+      "id": "NFR10.2",
+      "status": "OK",
+      "target": "reliability-design.md failed attempt returns to checks-complete"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "OK",
+      "target": "security-design.md content hash binding and Owner-only approve"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "OK",
+      "target": "reliability-design.md provider call outside any transaction, unknown never retried"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "reliability-design.md pending marker visible and blocks a second approval; accepted gap until U9 and U11"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "reliability-design.md mail adapter typed failure recorded as failed"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "observability-design.md audit table separate from logs, joined only by request id"
+    },
+    {
+      "id": "NFR12.1",
+      "status": "OK",
+      "target": "observability-design.md allow-listed JSON logging and the marker-string test"
+    },
+    {
+      "id": "NFR12.2",
+      "status": "OK",
+      "target": "observability-design.md AI cost stored on the extraction run and logged without content"
+    },
+    {
+      "id": "NFR12.3",
+      "status": "OK",
+      "target": "observability-design.md contract error shape with request id and generic 500 handler"
+    },
+    {
+      "id": "NFR12.4",
+      "status": "OK",
+      "target": "observability-design.md GET /health with a database check"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "stage": "functional-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "FR1.1",
+    "FR4.1",
+    "FR6.1",
+    "FR8.1",
+    "FR10.3",
+    "FR10.4"
+  ],
+  "notes": "NFR8 and NFR9 are cross-cutting rows of U1 in the story map: NFR8 is met because every rule sits in the backend and the interface only calls the API contract; NFR9 (fresh-checkout commands) is fixed at the stack decision, outside functional design.",
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "BR1.1, BR1.2, BR1.3" },
+    { "id": "FR4.1", "status": "OK", "target": "BR2.1, BR2.3, BR2.4, BR2.5" },
+    { "id": "FR6.1", "status": "OK", "target": "BR3.2, BR3.3, BR3.4, BR3.5" },
+    { "id": "FR8.1", "status": "OK", "target": "BR4.5, BR5.1, BR5.2, BR5.3, BR5.4, BR5.5, BR6.1, BR9.1, BR9.3" },
+    { "id": "FR10.3", "status": "OK", "target": "BR7.1, BR7.2, BR7.3, BR7.4, BR7.5, BR7.6, BR7.8" },
+    { "id": "FR10.4", "status": "OK", "target": "BR7.7, BR7.9, BR8.1, BR8.2, BR8.3, BR8.4, BR8.5, BR9.4, BR9.5" }
+  ],
+  "reverse": [
+    { "id": "BR1.4", "status": "N/A", "target": "serves NFR2 session security needed by sign-in (FR1.1); complete session limits in U2" },
+    { "id": "BR1.5", "status": "N/A", "target": "serves NFR2 CSRF protection of every state change; no FR of its own" },
+    { "id": "BR1.6", "status": "N/A", "target": "serves NFR1 tenant isolation; tests grow in every Unit" },
+    { "id": "BR1.7", "status": "N/A", "target": "thin version of FR2.3 Owner-only actions; complete in U2" },
+    { "id": "BR1.8", "status": "N/A", "target": "thin version of FR5.1 and FR5.3 AI setting, chosen in question Q2; complete in U2" },
+    { "id": "BR2.2", "status": "N/A", "target": "thin version of FR3.1 and FR3.3 buyers and contacts, needed to name one recipient; complete in U4" },
+    { "id": "BR2.6", "status": "N/A", "target": "serves NFR1 scoped file access and FR12.1 audit of views" },
+    { "id": "BR3.1", "status": "N/A", "target": "thin version of FR5.2 no AI call when the setting is off; complete in U5 and U6" },
+    { "id": "BR4.1", "status": "N/A", "target": "thin version of FR7.1 and FR7.2 money-affecting values; complete in U6" },
+    { "id": "BR4.2", "status": "N/A", "target": "thin version of FR7.2 and FR7.3 confirmation with history, chosen in question Q3; complete in U6" },
+    { "id": "BR4.3", "status": "N/A", "target": "thin version of the edit-conflict decision of Domain Design question Q3; complete in U6" },
+    { "id": "BR4.4", "status": "N/A", "target": "serves FR10.5 voiding approvals after a value change; complete in U10" },
+    { "id": "BR6.2", "status": "N/A", "target": "thin version of FR9.2 cited statements, chosen in question Q3; complete in U8" },
+    { "id": "BR6.3", "status": "N/A", "target": "thin version of FR9.4 receipt not verified; complete in U8" },
+    { "id": "BR9.2", "status": "N/A", "target": "serves FR11.4 refusal of unlisted or conflicting transitions; complete in U11" },
+    { "id": "BR9.6", "status": "N/A", "target": "serves FR12.1 and NFR6 audit of state changes; complete in U3" },
+    { "id": "BR10.1", "status": "N/A", "target": "serves NFR6 audit in the same transaction; complete in U3" },
+    { "id": "BR10.2", "status": "N/A", "target": "serves NFR3 privacy of audit entries; complete in U3" },
+    { "id": "BR10.3", "status": "N/A", "target": "serves FR12.2 append-only audit; complete in U3" },
+    { "id": "BR10.4", "status": "N/A", "target": "serves FR12.1 list of audited actions; complete in U3" }
+  ]
+}

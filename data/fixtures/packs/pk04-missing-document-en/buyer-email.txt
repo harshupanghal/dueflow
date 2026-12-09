@@ -1,0 +1,10 @@
+SYNTHETIC SAMPLE - NOT A REAL DOCUMENT
+From: accounts@buyer.example
+To: ar@supplier.example.com
+Subject: Proof of delivery for INV-2026-0004
+Date: 2026-04-10
+
+Hello,
+We cannot find the delivery challan for invoice INV-2026-0004.
+Please send proof of delivery before we release payment.
+Regards, Lakeview Works Sample accounts

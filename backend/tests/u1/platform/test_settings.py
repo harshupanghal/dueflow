@@ -1,0 +1,56 @@
+"""Settings: missing required values and the hosted-database refusal (NFR3.3, NFR2.11)."""
+
+from pathlib import Path
+
+import pytest
+
+from app.settings import SettingsError, load_settings
+from tests.u1.conftest import make_test_env
+
+
+def test_valid_local_settings_load(tmp_path: Path) -> None:
+    s = load_settings(make_test_env(tmp_path))
+    assert s.app_origin == "http://localhost:5173"
+    assert s.secure_cookie is False
+    assert len(s.file_key_bytes("k1")) == 32
+
+
+@pytest.mark.parametrize("missing", ["DATABASE_URL", "SESSION_SECRET", "FILE_KEY_CURRENT"])
+def test_missing_required_setting_refuses_start(tmp_path: Path, missing: str) -> None:
+    env = make_test_env(tmp_path)
+    del env[missing]
+    with pytest.raises(SettingsError, match=missing):
+        load_settings(env)
+
+
+def test_current_key_must_exist(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    env["FILE_KEY_CURRENT"] = "nope"
+    with pytest.raises(SettingsError, match="FILE_KEY_nope"):
+        load_settings(env)
+
+
+def test_hosted_database_needs_synthetic_acknowledgement(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    env["DATABASE_URL"] = "postgresql://u:p@ep-example.neon.tech/db?sslmode=require"
+    with pytest.raises(SettingsError, match="DATA_CLASS=synthetic"):
+        load_settings(env)
+    env["DATA_CLASS"] = "synthetic"
+    s = load_settings(env)
+    assert s.database_url.get_secret_value().startswith("postgresql+psycopg://")
+
+
+def test_hosted_database_needs_tls(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    env.update(DATABASE_URL="postgresql://u:p@ep-example.neon.tech/db", DATA_CLASS="synthetic")
+    with pytest.raises(SettingsError, match="sslmode"):
+        load_settings(env)
+
+
+def test_secrets_are_masked_when_settings_are_printed(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    env["AI_API_KEY"] = "sk-test-not-real"
+    text = repr(load_settings(env))
+    assert "sk-test-not-real" not in text
+    assert "test-session-secret" not in text
+    assert "dueflow-test-only" not in text

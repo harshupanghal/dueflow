@@ -1,0 +1,18 @@
+{
+  "stage": "functional-design",
+  "unit": "u14-fixtures",
+  "upstream_ids": [
+    "FR14.1",
+    "FR14.2",
+    "FR14.4"
+  ],
+  "notes": "FR14.3 (evaluation harness) belongs to U15 on the story map and is not owned here. No stories.md was produced, so FR ids on this Unit's rows are the upstream ids.",
+  "coverage": [
+    { "id": "FR14.1", "status": "OK", "target": "BR1.1, BR1.2, BR1.3, BR1.4, BR1.5, BR2.1, BR2.2, BR2.3, BR2.4, BR3.1, BR3.2, BR3.4, BR3.5" },
+    { "id": "FR14.2", "status": "OK", "target": "BR5.1, BR5.2, BR5.3, BR5.4, BR5.5, BR5.6, BR5.7, BR5.8" },
+    { "id": "FR14.4", "status": "OK", "target": "BR2.5, BR3.6, BR4.1, BR4.2, BR4.3, BR4.4" }
+  ],
+  "reverse": [
+    { "id": "BR3.3", "status": "N/A", "target": "serves NFR4: names which expected values are critical for the 95% clean-field gate; derived by the harness, nothing is entered" }
+  ]
+}

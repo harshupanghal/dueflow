@@ -1,0 +1,199 @@
+packId: pk03-price-mismatch-en
+language: english
+scenario: price-mismatch
+values:
+- fieldKey: po.supplierGstin
+  expected: 00SYNTH0301A1Z3
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.buyerGstin
+  expected: 00SYNTH0302B1Z3
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.poReference
+  expected: PO-2026-0103
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.poDate
+  expected: '2026-03-01'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.poValidTill
+  expected: '2026-06-30'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.currency
+  expected: INR
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.taxableTotal
+  expected: '10000.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.taxTotal
+  expected: '1800.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.invoiceTotal
+  expected: '11800.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.lineRef
+  expected: L1
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.description
+  expected: Pressure gauge 0-10 bar
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.unit
+  expected: pcs
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.quantity
+  expected: '40'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.unitPrice
+  expected: '250.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.lineTotal
+  expected: '10000.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.taxRate
+  expected: '18'
+  documentId: po.pdf
+  page: 1
+- fieldKey: po.line.L1.taxAmount
+  expected: '1800.00'
+  documentId: po.pdf
+  page: 1
+- fieldKey: invoice.supplierGstin
+  expected: 00SYNTH0301A1Z3
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.buyerGstin
+  expected: 00SYNTH0302B1Z3
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.invoiceNumber
+  expected: INV-2026-0003
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.invoiceDate
+  expected: '2026-04-12'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.poReference
+  expected: PO-2026-0103
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.currency
+  expected: INR
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.paymentDueDate
+  expected: '2026-05-12'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.taxableTotal
+  expected: '10500.00'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.taxTotal
+  expected: '1890.00'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.invoiceTotal
+  expected: '12390.00'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.lineRef
+  expected: L1
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.description
+  expected: Pressure gauge 0-10 bar
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.unit
+  expected: pcs
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.quantity
+  expected: '40'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.unitPrice
+  expected: '262.50'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.lineTotal
+  expected: '10500.00'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.taxRate
+  expected: '18'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: invoice.line.L1.taxAmount
+  expected: '1890.00'
+  documentId: invoice.pdf
+  page: 1
+- fieldKey: delivery.challanNumber
+  expected: DC-2026-0003
+  documentId: delivery-challan.pdf
+  page: 1
+- fieldKey: delivery.deliveryDate
+  expected: '2026-04-10'
+  documentId: delivery-challan.pdf
+  page: 1
+- fieldKey: delivery.line.L1.lineRef
+  expected: L1
+  documentId: delivery-challan.pdf
+  page: 1
+- fieldKey: delivery.line.L1.deliveredQuantity
+  expected: '40'
+  documentId: delivery-challan.pdf
+  page: 1
+- fieldKey: receipt.receiptDate
+  expected: '2026-04-11'
+  documentId: grn.png
+  page: 1
+- fieldKey: receipt.line.L1.lineRef
+  expected: L1
+  documentId: grn.png
+  page: 1
+- fieldKey: receipt.line.L1.receivedQuantity
+  expected: '40'
+  documentId: grn.png
+  page: 1
+expectedExceptions:
+- ruleId: PO_INVOICE_UNIT_PRICE
+  outcome: fail
+  lineRef: L1
+  citedSources:
+  - documentId: po.pdf
+    page: 1
+  - documentId: invoice.pdf
+    page: 1
+- ruleId: PO_INVOICE_LINE_TOTAL
+  outcome: fail
+  lineRef: L1
+  citedSources:
+  - documentId: po.pdf
+    page: 1
+  - documentId: invoice.pdf
+    page: 1
+- ruleId: PO_INVOICE_TOTAL
+  outcome: fail
+  citedSources:
+  - documentId: po.pdf
+    page: 1
+  - documentId: invoice.pdf
+    page: 1
+abstentionExpected:
+- receipt.grnNumber
+writtenBy: person

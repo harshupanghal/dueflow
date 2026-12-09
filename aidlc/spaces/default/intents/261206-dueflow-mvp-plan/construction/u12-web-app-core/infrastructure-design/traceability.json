@@ -1,0 +1,140 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u12-web-app-core",
+  "upstream_ids": [
+    "NFR5.2",
+    "NFR5.7",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.6",
+    "NFR5.5",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR2.14",
+    "NFR2.12",
+    "NFR2.13",
+    "NFR3.11",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR3.9",
+    "NFR3.10",
+    "NFR11.1",
+    "NFR11.5",
+    "NFR2.1",
+    "NFR2.7"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5.2",
+      "status": "N/A",
+      "target": "API-side page time owned by U1; no frontend infrastructure"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "Vite build manifest and size script in the frontend build stage (cicd-pipeline.md)"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "Referrer-Policy and Cache-Control headers on the preview server; header check stage 15b (infrastructure-specification.md, cicd-pipeline.md)"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "One Content-Security-Policy with Google sources when VITE_GOOGLE_CLIENT_ID is set; header check stage 15b (infrastructure-specification.md)"
+    },
+    {
+      "id": "NFR2.14",
+      "status": "OK",
+      "target": "One Content-Security-Policy with Google sources when VITE_GOOGLE_CLIENT_ID is set; header check stage 15b (infrastructure-specification.md)"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "N/A",
+      "target": "met by text rendering, lint and component tests; the policy header is a second layer for NFR2.12 only"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "N/A",
+      "target": "met by text rendering, lint and component tests; the policy header is a second layer for NFR2.12 only"
+    },
+    {
+      "id": "NFR3.11",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR3.9",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR11.5",
+      "status": "N/A",
+      "target": "no infrastructure; met by code, lint and tests in the frontend stages"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "backend-owned rule (U1, U2); the frontend needs no infrastructure for it"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "N/A",
+      "target": "backend-owned rule (U1, U2); the frontend needs no infrastructure for it"
+    }
+  ]
+}

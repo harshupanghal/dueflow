@@ -1,0 +1,16 @@
+{
+  "po": {
+    "values": [
+      {"fieldKey": "poReference", "rawValue": "PO-100", "page": 1, "quotedText": "PO number: PO-100", "confidence": 0.98},
+      {"fieldKey": "line.L1.quantity", "rawValue": "100", "page": 1, "quotedText": "Quantity: 100 units", "confidence": 0.96}
+    ],
+    "unresolved": []
+  },
+  "invoice": {
+    "values": [
+      {"fieldKey": "poReference", "rawValue": "PO-100", "page": 1, "quotedText": "PO reference: PO-100", "confidence": 0.97},
+      {"fieldKey": "line.L1.quantity", "rawValue": "120", "page": 1, "quotedText": "Quantity: 120 units", "confidence": 0.95}
+    ],
+    "unresolved": []
+  }
+}

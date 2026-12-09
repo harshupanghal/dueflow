@@ -1,0 +1,745 @@
+# DueFlow MVP: Contract Summary
+
+Ten contracts. The only public boundary is the web API (C1); the others are module interfaces inside the single backend application (Q2 deployment answer in Units Generation) and adapters to two outside providers. Formats are stack-neutral: OpenAPI for C1 and typed shared schemas for the rest. Answers: REST JSON with OpenAPI and `/v1` [Q1 A], job id with polling [Q2 A], secure session cookie plus CSRF token [Q3 A].
+
+## Contracts table
+
+| # | Provider Unit | Consumer | Mechanism | Owner |
+|---|---|---|---|---|
+| C1 | U1-U11 (backend) | U12, U13 (web app); External: the browser | synchronous REST JSON, OpenAPI `/v1` | central controller |
+| C2 | U1 (Case operations); U4 (contacts) | U6, U7, U8, U9, U10, U11 | in-process typed interface (shared schema) | central controller |
+| C3 | U2 (workspace context, permissions) | all backend Units | in-process typed interface | central controller |
+| C4 | U1 (audit interface), U3 (implementation) | all backend Units | in-process typed interface, same transaction | central controller |
+| C5 | U4, U5, U6, U7, U8, U9, U10 (purge) | U11 | in-process typed interface, idempotent | central controller |
+| C6 | U9 (send) | U10 | in-process typed interface (message snapshot) | central controller |
+| C7 | U5, U8, U10 (callers); External: AI provider | AI provider adapter | typed adapter over the provider's API | central controller |
+| C8 | U9, U2 (callers); External: mail provider | mail provider adapter | typed adapter over the provider's API | central controller |
+| C9 | U5 (extraction schema) | U6, U8, U13, U15 | versioned shared schema | U5, approved by central controller |
+| C10 | U14 (pack and ground-truth format) | U15 | shared schema (files) | U14 |
+
+## Conventions for every contract
+
+- Money is a decimal string (for example `"480.00"`) with a currency code, never a floating-point number. Quantities are decimal strings. Dates are ISO 8601 (`2026-12-06`) and date-times are UTC.
+- Every state-changing request is checked against the caller's workspace and role; a resource of another workspace is answered as not found, so its existence is never revealed (NFR1).
+- Unknown fields in a response are ignored by consumers; new optional fields are additive.
+- No response, log or error carries document contents beyond the field values the user already sees (NFR3).
+- Money-affecting amounts are shown with a currency: `Value.currency`, `CheckRun.currency`, and `Money` on exception differences.
+- Every authenticated route can also answer 401 (not signed in), 403 (role not allowed, logged), 404 (not found or another workspace) and 429; these are not repeated per path.
+
+### Who may call what
+
+| Operation | Accounts executive | Owner |
+|---|---|---|
+| Sign in, read cases, documents, values, checks, exceptions, drafts, timeline | yes | yes |
+| Create case, upload, extract, confirm or correct values, line matches, run checks, create or edit draft, request approval, add reply, classify reply | yes | yes |
+| Add or change buyers and contacts | yes (audited) | yes (audited) |
+| Request acceptance | yes | yes |
+| Approve or reject a send, accept, close, reopen, delete a case, resolve an unknown send | no | yes |
+| Users, invites, roles, AI processing setting, audit log | no | yes |
+
+### System transitions and what triggers them
+
+The single source for every transition, its guard and its refusals is the "Case states" table in `components.md`; this contract does not restate it. It only names the API event that causes each automatic move, and the backend applies the table:
+
+| Automatic move (as in components.md) | API event that triggers it |
+|---|---|
+| New to Documents ready | first accepted upload (`POST /cases/{id}/documents`) |
+| Documents ready to Values review | extraction job succeeded, or the first manual value entered (`PUT /values/{fieldKey}`) |
+| Values review to Ready for checks | last money-affecting value confirmed and every PO line matched, as a result of `PUT /values/{fieldKey}`, `bulk-confirm` or `PUT /line-matches` |
+| Ready for checks, Checks complete, Awaiting approval or Sent back to Ready for checks (refused while a send is pending or unknown) | a value changed or a line match changed |
+| Ready for checks, Checks complete or Sent back to Ready for checks | a document added; in Awaiting approval, Accepted and Closed an upload is refused (409 transition_refused) |
+| Ready for checks to Checks complete | `POST /cases/{id}/checks` |
+| Checks complete to Awaiting approval | `POST /drafts/{id}/approval-requests` |
+| Awaiting approval to Checks complete | `POST /approvals/{id}/reject`, a draft edit (`PUT /drafts/{id}`) that voids the approval, or a failed send |
+| Awaiting approval to Sent, or marker pending then unknown | `POST /approvals/{id}/approve` outcome, or the sweeper |
+| Sent to Accepted or Closed, Closed to Ready for checks, unknown send resolved | `POST /cases/{id}/actions/{action}` |
+
+## C1. Web API (OpenAPI)
+
+```yaml
+openapi: 3.0.3
+info:
+  title: DueFlow API
+  version: 1.0.0
+  description: >
+    Versioned in the path (/v1). Authentication is a session cookie set by the backend, not readable by page scripts;
+    every POST, PUT, PATCH and DELETE also needs the X-CSRF-Token header, except the unauthenticated routes (signup, login, google, verify-email, password-reset), which instead require an Origin header equal to the app's own origin. The cookie is HttpOnly, Secure and SameSite=Lax, and a new session id is issued at every sign-in. The CSRF token is returned by every sign-in response and by GET /me, and changes with the session. A missing or wrong token gives 403 forbidden with details.reason csrf_invalid. Every authenticated route may also return 401, 403, 404 and 429 as described under Conventions. The backend decides every state change and every
+    permission; the interface only shows results.
+servers:
+  - url: /v1
+security:
+  - sessionCookie: []
+    csrfToken: []
+paths:
+  /auth/signup:
+    post:
+      summary: Create an account and a new workspace (first user becomes Owner); sends a verification email
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/Signup' }
+      responses: { '202': { description: Verification email sent }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /auth/verify-email:
+    post:
+      summary: Confirm an email address from the emailed token
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+      responses: { '204': { description: Verified }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /auth/login:
+    post:
+      summary: Sign in with email and password; refused for an unverified address
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } } } } }
+      responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' }, '403': { description: Email not verified }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /auth/google:
+    post:
+      summary: Sign in or sign up with a Google identity token; links to an existing user with the same verified address
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [idToken], properties: { idToken: { type: string } } } } } }
+      responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } }
+  /auth/logout:
+    post: { summary: End the session, responses: { '204': { description: Signed out } } }
+  /auth/password-reset:
+    post:
+      summary: Request a reset link (always 202, never reveals whether the address exists)
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses: { '202': { description: Accepted }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /auth/password-reset/confirm:
+    post:
+      summary: Set a new password from the emailed token
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [token, newPassword], properties: { token: { type: string }, newPassword: { type: string } } } } } }
+      responses: { '204': { description: Password changed }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /me:
+    get: { summary: The signed-in user, role and workspace, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } } }
+  /workspace/ai-processing:
+    get: { summary: Current AI processing setting and consent record, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AiProcessingSetting' } } } } } }
+    put:
+      summary: Owner turns AI processing on or off; turning on needs the consent notice version
+      requestBody: { content: { application/json: { schema: { type: object, required: [enabled], properties: { enabled: { type: boolean }, consentNoticeVersion: { type: string } } } } } }
+      responses: { '200': { description: Setting saved, content: { application/json: { schema: { $ref: '#/components/schemas/AiProcessingSetting' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /users:
+    get: { summary: Owner lists users and pending invites, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UserList' } } } }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /invites:
+    post:
+      summary: Owner invites a user by email with a role
+      requestBody: { content: { application/json: { schema: { type: object, required: [email, role], properties: { email: { type: string, format: email }, role: { $ref: '#/components/schemas/Role' } } } } } }
+      responses: { '201': { description: Invite created, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /invites/{inviteId}/resend:
+    post: { summary: Owner resends a pending or expired invite, parameters: [{ $ref: '#/components/parameters/InviteId' }], responses: { '204': { description: Resent }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /invites/accept:
+    post:
+      summary: Accept an invite from the emailed token (after signing in or signing up)
+      requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+      responses: { '200': { description: Joined the workspace }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /users/{userId}:
+    patch:
+      summary: Owner changes a role; refused when it would leave no Owner
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [role], properties: { role: { $ref: '#/components/schemas/Role' } } } } } }
+      responses: { '200': { description: Updated }, '409': { $ref: '#/components/responses/Conflict' }, '403': { $ref: '#/components/responses/Forbidden' } }
+    delete: { summary: Owner removes a user; refused for the last Owner, parameters: [{ $ref: '#/components/parameters/UserId' }], responses: { '204': { description: Removed }, '409': { $ref: '#/components/responses/Conflict' }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /buyers:
+    get: { summary: List buyers with their contacts, responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Buyer' } } } } } } } } }
+    post:
+      summary: Create a buyer
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Buyer' } } } } }
+  /buyers/{buyerId}/contacts:
+    post:
+      summary: Add a saved contact (executive or Owner); audited
+      parameters: [{ $ref: '#/components/parameters/BuyerId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [name, email], properties: { name: { type: string }, email: { type: string, format: email } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Contact' } } } } }
+  /contacts/{contactId}:
+    patch:
+      summary: Change a contact; audited; voids approvals that named it
+      parameters: [{ $ref: '#/components/parameters/ContactId' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, email: { type: string, format: email } } } } } }
+      responses: { '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Contact' } } } } }
+  /cases:
+    get:
+      summary: List cases with filters
+      parameters:
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/CaseState' } }
+        - { name: buyerId, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CaseList' } } } } }
+    post:
+      summary: Create a case
+      requestBody: { content: { application/json: { schema: { type: object, required: [buyerId, poReference], properties: { buyerId: { type: string }, poReference: { type: string }, invoiceNumber: { type: string } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /cases/{caseId}:
+    get: { summary: One case with state, markers and contentVersion, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
+    delete:
+      summary: Owner deletes the case and all its data; refused while a send is pending or unknown; typed case number required
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [confirmCaseNumber], properties: { confirmCaseNumber: { type: string }, reason: { type: string } } } } } }
+      responses: { '202': { description: Deletion started; the case reads deletionStatus deleting until finished and then answers 404, content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /cases/{caseId}/actions/{action}:
+    post:
+      summary: Case lifecycle action; the backend applies the transition table and refuses anything else
+      parameters:
+        - { $ref: '#/components/parameters/CaseId' }
+        - { name: action, in: path, required: true, schema: { type: string, enum: [request-acceptance, accept, close, reopen, resolve-send-delivered, resolve-send-not-sent] } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [caseVersion], properties: { caseVersion: { type: integer }, reason: { type: string } } } } } }
+      responses: { '200': { description: New case, content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/TransitionRefused' } }
+  /cases/{caseId}/documents:
+    get: { summary: List documents, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Document' } } } } } } } } }
+    post:
+      summary: Upload one or more files (multipart); each file is checked by content; accepted files are kept when others are refused
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { files: { type: array, items: { type: string, format: binary } }, documentType: { $ref: '#/components/schemas/DocumentType' } } } } } }
+      responses: { '207': { description: Per-file result, content: { application/json: { schema: { $ref: '#/components/schemas/UploadResult' } } } }, '409': { $ref: '#/components/responses/TransitionRefused' }, '413': { $ref: '#/components/responses/ValidationFailed' } }
+  /documents/{documentId}:
+    get: { summary: Download the original (same workspace only; audited), parameters: [{ $ref: '#/components/parameters/DocumentId' }], responses: { '200': { description: File }, '404': { $ref: '#/components/responses/NotFound' } } }
+    patch:
+      summary: Correct the document type
+      parameters: [{ $ref: '#/components/parameters/DocumentId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [documentType], properties: { documentType: { $ref: '#/components/schemas/DocumentType' } } } } } }
+      responses: { '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Document' } } } } }
+  /cases/{caseId}/buyer-email:
+    post:
+      summary: Add pasted buyer email text as a document of type buyer-email
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string } } } } } }
+      responses: { '201': { description: Added } }
+  /cases/{caseId}/extractions:
+    post:
+      summary: Start extraction for the case's documents; refused when AI processing is off
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      responses: { '202': { description: Job started, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }, '409': { description: AI processing is off } }
+  /jobs/{jobId}:
+    get: { summary: Poll a job, parameters: [{ $ref: '#/components/parameters/JobId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } } } }
+  /cases/{caseId}/values:
+    get: { summary: Values with confirmation status, source and confidence, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ValueList' } } } } } }
+  /cases/{caseId}/values/{fieldKey}:
+    put:
+      summary: Confirm, correct or enter a value by hand; refused with the newer value if valueVersion is old
+      parameters: [{ $ref: '#/components/parameters/CaseId' }, { $ref: '#/components/parameters/FieldKey' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ConfirmValueRequest' } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Value' } } } }, '409': { $ref: '#/components/responses/VersionConflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /cases/{caseId}/values/bulk-confirm:
+    post:
+      summary: Confirm several values at once; only Unconfirmed values with confidence at or above the threshold (0.90); others are returned as skipped
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { type: object, required: [fieldKey, valueVersion], properties: { fieldKey: { type: string }, valueVersion: { type: integer } } } } } } } } }
+      responses: { '200': { description: Result with confirmed and skipped lists, content: { application/json: { schema: { $ref: '#/components/schemas/BulkConfirmResult' } } } } }
+  /cases/{caseId}/line-matches:
+    get: { summary: PO, invoice and delivery line matches (suggested or manual), parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LineMatchList' } } } } } }
+    put:
+      summary: Confirm, change or mark no match for one PO line
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [poLineRef, status, matchVersion], properties: { poLineRef: { type: string }, invoiceLineRef: { type: string }, deliveryLineRef: { type: string }, status: { type: string, enum: [confirmed, no-match] }, matchVersion: { type: integer } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/LineMatch' } } } }, '409': { $ref: '#/components/responses/VersionConflict' } }
+  /cases/{caseId}/checks:
+    post:
+      summary: Run the deterministic checks; refused with the list of unconfirmed fields or unmatched lines
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      responses: { '200': { description: Check run, content: { application/json: { schema: { $ref: '#/components/schemas/CheckRun' } } } }, '409': { $ref: '#/components/responses/ChecksBlocked' } }
+    get: { summary: Latest check run with stale flag, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CheckRun' } } } } } }
+  /cases/{caseId}/exceptions:
+    get: { summary: Exceptions with cited statements and stale flag, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/CaseException' } } } } } } } } }
+  /cases/{caseId}/drafts:
+    get: { summary: List drafts, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Draft' } } } } } } } } }
+    post:
+      summary: Create a draft from confirmed exceptions; refused while checks are stale
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [exceptionIds], properties: { exceptionIds: { type: array, items: { type: string } }, proposedContactId: { type: string } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }, '409': { $ref: '#/components/responses/Conflict' } }
+  /drafts/{draftId}:
+    put:
+      summary: Edit a draft; refused with the newer draft if draftVersion is old; voids any open approval request
+      parameters: [{ $ref: '#/components/parameters/DraftId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [subject, body, draftVersion], properties: { subject: { type: string }, body: { type: string }, proposedContactId: { type: string }, draftVersion: { type: integer } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }, '409': { $ref: '#/components/responses/VersionConflict' } }
+  /drafts/{draftId}/approval-requests:
+    post:
+      summary: Request Owner approval; moves the case to Awaiting approval
+      parameters: [{ $ref: '#/components/parameters/DraftId' }]
+      responses: { '201': { description: Requested, content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }, '409': { $ref: '#/components/responses/Conflict' } }
+  /approvals:
+    get: { summary: Owner lists open approval requests, responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Approval' } } } } } } }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /approvals/{approvalId}:
+    get:
+      summary: >
+        Exact message preview. The contentHash covers subject, body, attachment hashes, citations and the recipient (ADR-009), so it is computed for one recipient:
+        the optional contactId query chooses it (default is the draft's proposed contact; if there is none, the buyer's only saved contact, otherwise selectedContactId is null and approve is blocked until one is chosen). A contactId that is not a saved contact of the case's buyer is answered 409 approval_blocked with reason contact_not_saved. Warnings in the preview, including contact_new_or_changed, are computed for the selected recipient. When the Owner changes the recipient in the dropdown, the interface asks again with the new contactId and
+        receives the preview and hash for that recipient; approve must send that same contactId and hash.
+      parameters:
+        - { $ref: '#/components/parameters/ApprovalId' }
+        - { name: contactId, in: query, schema: { type: string } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalPreview' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+  /approvals/{approvalId}/approve:
+    post:
+      summary: >
+        Owner approves and sends. Idempotency-Key required. The server recomputes the hash for selectedContactId and compares it with contentHash, and compares caseContentVersion with the current value.
+        At most one send per approval. Same key and same body again: the original result is returned, no second send. A different key (or different body) on an approval already approved:
+        409 approval_blocked with reason approval_already_used. No answer from the mail provider: sendResult unknown, never retried.
+      parameters:
+        - { $ref: '#/components/parameters/ApprovalId' }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ApproveRequest' } } } }
+      responses: { '202': { description: Send started; poll the case for Sent, Failed or Unknown, content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/ApprovalBlocked' } }
+  /approvals/{approvalId}/reject:
+    post:
+      summary: Owner rejects with a reason; the case returns to Checks complete
+      parameters: [{ $ref: '#/components/parameters/ApprovalId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses: { '200': { description: Rejected }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /cases/{caseId}/timeline:
+    get: { summary: Timeline events, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/TimelineEvent' } } } } } } } } }
+  /cases/{caseId}/replies:
+    post:
+      summary: >
+        Add a buyer reply as pasted text (the MVP accepts pasted text only; an uploaded reply file is out of scope here and is added as a buyer-email document instead). The reply is saved first. With AI processing on, the API layer (not Case) then calls Extraction's proposeReplyClassification and the response carries a job to poll;
+        with AI off, job is null and the person classifies it by hand.
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/ReplyCreated' } } } } }
+  /cases/{caseId}/replies/{replyId}:
+    get: { summary: Read one reply with its classification status; the interface polls it while the job from POST /replies runs, parameters: [{ $ref: '#/components/parameters/CaseId' }, { $ref: '#/components/parameters/ReplyId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
+  /replies/{replyId}/classification:
+    put:
+      summary: Confirm or change the proposed classification
+      parameters: [{ $ref: '#/components/parameters/ReplyId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [classification], properties: { classification: { type: string, enum: [correction-request, partial-acceptance, objection, acceptance, other] } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } } }
+  /audit-log:
+    get:
+      summary: Owner reads the workspace audit log (no document contents)
+      parameters:
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: caseId, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } } }, '403': { $ref: '#/components/responses/Forbidden' } }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: dueflow_session }
+    csrfToken: { type: apiKey, in: header, name: X-CSRF-Token, description: required on POST, PUT, PATCH and DELETE except the unauthenticated routes }
+  parameters:
+    CaseId: { name: caseId, in: path, required: true, schema: { type: string } }
+    DocumentId: { name: documentId, in: path, required: true, schema: { type: string } }
+    DraftId: { name: draftId, in: path, required: true, schema: { type: string } }
+    ApprovalId: { name: approvalId, in: path, required: true, schema: { type: string } }
+    JobId: { name: jobId, in: path, required: true, schema: { type: string } }
+    FieldKey: { name: fieldKey, in: path, required: true, schema: { type: string } }
+    BuyerId: { name: buyerId, in: path, required: true, schema: { type: string } }
+    ContactId: { name: contactId, in: path, required: true, schema: { type: string } }
+    UserId: { name: userId, in: path, required: true, schema: { type: string } }
+    InviteId: { name: inviteId, in: path, required: true, schema: { type: string } }
+    ReplyId: { name: replyId, in: path, required: true, schema: { type: string } }
+  requestBodies:
+    Signup: { content: { application/json: { schema: { type: object, required: [email, password, workspaceName], properties: { email: { type: string, format: email }, password: { type: string }, workspaceName: { type: string } } } } } }
+  responses:
+    ValidationFailed: { description: Input failed validation, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthenticated: { description: Not signed in or session expired, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Role not allowed; the attempt is logged, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Not found or in another workspace, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Request conflicts with current state, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    VersionConflict: { description: A newer version exists; details carry the current value, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    TransitionRefused: { description: Transition or change not allowed in this state, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ChecksBlocked: { description: Unconfirmed money-affecting values or unmatched lines; details list each field or line, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ApprovalBlocked: { description: Stale checks, unconfirmed cited value, changed content or contentVersion, or an unchecked new contact; details name the reason, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    RateLimited: { description: Too many requests; Retry-After header says when, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [validation_failed, unauthenticated, forbidden, not_found, conflict, version_conflict, transition_refused, checks_blocked, approval_blocked, rate_limited, payload_too_large, unsupported_type, server_error] }
+            message: { type: string }
+            details: { type: object, additionalProperties: true, description: 'checks_blocked carries ChecksBlockedDetails, approval_blocked carries ApprovalBlockedDetails, version_conflict carries VersionConflictDetails; forbidden may carry reason csrf_invalid' }
+            requestId: { type: string }
+    Role: { type: string, enum: [accounts-executive, owner] }
+    Me:
+      type: object
+      required: [userId, email, role, workspaceId, aiProcessingEnabled]
+      properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string } }
+    CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }
+    DocumentType: { type: string, enum: [po, invoice, delivery-evidence, buyer-receipt, buyer-email, other] }
+    Money: { type: object, required: [amount, currency], properties: { amount: { type: string, pattern: '^-?[0-9]+(\.[0-9]+)?$' }, currency: { type: string, example: INR } } }
+    Buyer: { type: object, required: [buyerId, name], properties: { buyerId: { type: string }, name: { type: string }, contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } } } }
+    Contact: { type: object, required: [contactId, name, email], properties: { contactId: { type: string }, name: { type: string }, email: { type: string }, addedAt: { type: string, format: date-time }, changedAt: { type: string, format: date-time } } }
+    Case:
+      type: object
+      required: [caseId, caseNumber, updatedAt, state, version, contentVersion, sendMarker, deletionStatus]
+      properties:
+        caseId: { type: string }
+        buyerId: { type: string }
+        poReference: { type: string }
+        invoiceNumber: { type: string }
+        state: { $ref: '#/components/schemas/CaseState' }
+        version: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        contentVersion: { type: integer }
+        sendMarker: { type: string, enum: [none, pending, unknown] }
+        acceptanceRequested: { type: boolean }
+        closedAt: { type: string, format: date-time, nullable: true }
+        deleteOn: { type: string, format: date, nullable: true, description: 90 days after closedAt }
+        caseNumber: { type: string, description: Readable number shown in lists and typed to confirm deletion }
+        deletionStatus: { type: string, enum: [none, deleting], description: deleting while purge runs; then the case answers 404 }
+        allowedActions: { type: array, items: { type: string }, description: Actions the backend allows this user now }
+    CaseList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Case' } }, nextCursor: { type: string, nullable: true } } }
+    UploadResult:
+      type: object
+      properties:
+        accepted: { type: array, items: { type: object, properties: { documentId: { type: string }, name: { type: string } } } }
+        refused: { type: array, items: { type: object, properties: { name: { type: string }, reason: { type: string, enum: [too_large, too_many_files, unsupported, empty, corrupted, password_protected, duplicate] } } } }
+    Job: { type: object, required: [jobId, status], properties: { jobId: { type: string }, status: { type: string, enum: [queued, running, succeeded, failed, cancelled] }, progress: { type: object, additionalProperties: { type: string } }, failureReason: { type: string, nullable: true } } }
+    Source: { type: object, required: [documentId, page, quotedText], properties: { documentId: { type: string }, page: { type: integer }, location: { type: string }, quotedText: { type: string } } }
+    Value:
+      type: object
+      required: [fieldKey, status, valueVersion, moneyAffecting]
+      properties:
+        fieldKey: { type: string }
+        proposedValue: { type: string, nullable: true }
+        currentValue: { type: string, nullable: true }
+        originalValue: { type: string, nullable: true }
+        status: { type: string, enum: [unconfirmed, confirmed, corrected, unresolved] }
+        moneyAffecting: { type: boolean }
+        currency: { type: string, nullable: true, description: Set on money-affecting amounts; amounts are decimal strings with this currency }
+        confidence: { type: number, minimum: 0, maximum: 1, nullable: true }
+        source: { $ref: '#/components/schemas/Source' }
+        valueVersion: { type: integer }
+    ValueList: { type: object, properties: { schemaVersion: { type: string }, items: { type: array, items: { $ref: '#/components/schemas/Value' } } } }
+    ConfirmValueRequest: { type: object, required: [action, valueVersion], properties: { action: { type: string, enum: [confirm, correct, enter] }, value: { type: string }, valueVersion: { type: integer } } }
+    CheckRun:
+      type: object
+      properties:
+        checkRunId: { type: string }
+        ruleSetVersion: { type: string }
+        caseContentVersion: { type: integer }
+        stale: { type: boolean }
+        currency: { type: string, description: Currency of the amounts in comparedValues }
+        results: { type: array, items: { type: object, required: [ruleId, outcome], properties: { ruleId: { type: string }, outcome: { type: string, enum: [pass, fail, review, cannot-determine] }, comparedValues: { type: object, additionalProperties: { type: string } }, missingItems: { type: array, items: { type: string } } } } }
+    Draft: { type: object, properties: { draftId: { type: string }, subject: { type: string }, body: { type: string }, citations: { type: array, items: { $ref: '#/components/schemas/Source' } }, proposedContactId: { type: string }, attachmentDocumentIds: { type: array, items: { type: string } }, draftVersion: { type: integer }, status: { type: string, enum: [draft, approval-requested, approved, rejected, voided] } } }
+    ApprovalWarning: { type: object, required: [code, effect], properties: { code: { type: string, enum: [checks_stale, cited_value_unconfirmed, contact_new_or_changed, content_changed] }, effect: { type: string, enum: [blocks, informs, withdraws] }, requiresAddressCheck: { type: boolean, description: true only for contact_new_or_changed; the Owner must tick addressChecked } } }
+    Approval:
+      type: object
+      required: [approvalId, caseId, status]
+      properties:
+        approvalId: { type: string }
+        caseId: { type: string }
+        caseNumber: { type: string }
+        buyerName: { type: string }
+        requestedBy: { type: string }
+        requestedAt: { type: string, format: date-time }
+        status: { type: string, enum: [requested, approved, rejected, voided] }
+        warnings: { type: array, items: { $ref: '#/components/schemas/ApprovalWarning' } }
+        sendResult: { type: string, enum: [none, pending, sent, failed, unknown] }
+        failureReason: { type: string, nullable: true }
+    ApprovalPreview:
+      description: Everything the Owner needs to review the exact message, for one chosen recipient
+      allOf:
+        - { $ref: '#/components/schemas/Approval' }
+        - type: object
+          required: [subject, body, contentHash, caseContentVersion, selectedContactId, candidateContacts]
+          properties:
+            subject: { type: string }
+            body: { type: string }
+            attachments: { type: array, items: { type: object, required: [documentId, name, contentHash], properties: { documentId: { type: string }, name: { type: string }, contentHash: { type: string } } } }
+            citations: { type: array, items: { $ref: '#/components/schemas/Source' } }
+            contentHash: { type: string, description: Hash for the selected recipient }
+            caseContentVersion: { type: integer }
+            selectedContactId: { type: string }
+            candidateContacts: { type: array, items: { type: object, required: [contactId, name, email, isNewOrChanged], properties: { contactId: { type: string }, name: { type: string }, email: { type: string }, addedAt: { type: string, format: date-time }, changedAt: { type: string, format: date-time }, isNewOrChanged: { type: boolean } } } }
+    ApprovalBlockedDetails: { type: object, required: [reasons], properties: { reasons: { type: array, items: { type: string, enum: [checks_stale, cited_value_unconfirmed, content_changed, content_version_changed, contact_new_or_changed_unchecked, contact_not_saved, approval_already_used, approval_voided] } } } }
+    ChecksBlockedDetails: { type: object, required: [unconfirmedFields, unmatchedLines], properties: { unconfirmedFields: { type: array, items: { type: string } }, unmatchedLines: { type: array, items: { type: string } } } }
+    VersionConflictDetails: { type: object, required: [currentVersion], properties: { currentVersion: { type: integer }, currentValue: { type: object, additionalProperties: true, description: The newer record as the caller may read it } } }
+    ApproveRequest: { type: object, required: [selectedContactId, contentHash, caseContentVersion], properties: { selectedContactId: { type: string }, contentHash: { type: string }, caseContentVersion: { type: integer }, addressChecked: { type: boolean } } }
+    AiProcessingSetting: { type: object, required: [enabled], properties: { enabled: { type: boolean }, consentNoticeVersion: { type: string, nullable: true }, consentedBy: { type: string, nullable: true }, consentedAt: { type: string, format: date-time, nullable: true } } }
+    User: { type: object, required: [userId, email, role], properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, lastSignInAt: { type: string, format: date-time, nullable: true } } }
+    Invite: { type: object, required: [inviteId, email, role, status], properties: { inviteId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, status: { type: string, enum: [pending, expired, accepted] }, expiresAt: { type: string, format: date-time } } }
+    UserList: { type: object, properties: { users: { type: array, items: { $ref: '#/components/schemas/User' } }, invites: { type: array, items: { $ref: '#/components/schemas/Invite' } } } }
+    Document: { type: object, required: [documentId, name, documentType, contentHash], properties: { documentId: { type: string }, name: { type: string }, documentType: { $ref: '#/components/schemas/DocumentType' }, pageCount: { type: integer }, sizeBytes: { type: integer }, contentHash: { type: string }, uploadedAt: { type: string, format: date-time }, uploadedBy: { type: string } } }
+    BulkConfirmResult: { type: object, required: [confirmed, skipped], properties: { confirmed: { type: array, items: { $ref: '#/components/schemas/Value' } }, skipped: { type: array, items: { type: object, required: [fieldKey, reason], properties: { fieldKey: { type: string }, reason: { type: string, enum: [below_threshold, unresolved, not_unconfirmed, version_conflict] } } } } } }
+    LineMatch: { type: object, required: [poLineRef, status, matchVersion], properties: { poLineRef: { type: string }, invoiceLineRef: { type: string, nullable: true }, deliveryLineRef: { type: string, nullable: true }, status: { type: string, enum: [suggested, confirmed, no-match] }, origin: { type: string, enum: [ai, manual] }, matchVersion: { type: integer } } }
+    LineMatchList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/LineMatch' } }, poLines: { type: array, items: { type: object, properties: { lineRef: { type: string }, description: { type: string } } } }, invoiceLines: { type: array, items: { type: object, properties: { lineRef: { type: string }, description: { type: string } } } }, deliveryLines: { type: array, items: { type: object, properties: { lineRef: { type: string }, description: { type: string } } } } } }
+    CaseException:
+      type: object
+      required: [exceptionId, ruleId, outcome, stale]
+      properties:
+        exceptionId: { type: string }
+        ruleId: { type: string }
+        outcome: { type: string, enum: [fail, review, cannot-determine] }
+        difference: { $ref: '#/components/schemas/Money' }
+        statements: { type: array, items: { type: object, required: [text, sources], properties: { text: { type: string }, sources: { type: array, items: { $ref: '#/components/schemas/Source' } } } } }
+        notVerified: { type: array, items: { type: string }, description: Items that could not be verified }
+        stale: { type: boolean }
+    TimelineEvent: { type: object, required: [eventId, time, kind], properties: { eventId: { type: string }, time: { type: string, format: date-time }, kind: { type: string, enum: [case-created, document-added, extraction, value-confirmed, checks-run, draft, approval-requested, approved, rejected, sent, send-failed, send-unknown, reply, classification, state-change, acceptance, closed, reopened] }, actorId: { type: string }, summary: { type: string } } }
+    Reply: { type: object, required: [replyId, text, classificationStatus], properties: { replyId: { type: string }, text: { type: string }, classification: { type: string, nullable: true, enum: [correction-request, partial-acceptance, objection, acceptance, other] }, classificationStatus: { type: string, enum: [none, proposed, confirmed, unavailable] }, receivedAt: { type: string, format: date-time } } }
+    ReplyCreated: { type: object, required: [reply], properties: { reply: { $ref: '#/components/schemas/Reply' }, job: { allOf: [{ $ref: '#/components/schemas/Job' }], nullable: true } } }
+    AuditPage: { type: object, properties: { items: { type: array, items: { type: object, properties: { time: { type: string, format: date-time }, actorId: { type: string }, action: { type: string }, caseId: { type: string }, outcome: { type: string } } } }, nextCursor: { type: string, nullable: true } } }
+```
+
+## C2. Case operations (shared schema)
+
+Created in U1 with simple versions and test doubles; U11 completes the remaining transitions behind the same signatures. BuyerContact lookup is provided by U4.
+
+```yaml shared-schema
+module: Case
+context: WorkspaceContext   # see C3; every call carries it
+operations:
+  requestTransition:
+    input: { caseId: id, transition: string, expectedCaseVersion: integer, reason: string (optional) }
+    output: { case: Case }
+    errors: [transition_refused, version_conflict, forbidden, not_found]
+  registerDocumentChange:    # called by the API layer before DocumentStore stores a file
+    input: { caseId: id }
+    output: { case: Case }   # contentVersion raised; state may move; refused in awaiting-approval, accepted, closed
+    errors: [transition_refused, not_found]
+  bumpContentVersion:        # called by ValueReview on any confirmed value or line-match change
+    input: { caseId: id }
+    output: { contentVersion: integer }
+  setSendMarker:
+    input: { caseId: id, marker: pending, approvalContentVersion: integer }
+    output: { case: Case }
+    errors: [content_version_mismatch, transition_refused]
+  recordSendOutcome:         # one caller per path: DraftApproval records sent, failed, or unknown when EmailDelivery.send returns that status; the EmailDelivery sweeper records unknown only for an attempt that never returned
+    input: { caseId: id, approvalId: id, outcome: [sent, failed, unknown] }
+    output: { case: Case }   # sent -> state sent; failed -> checks-complete; unknown -> marker unknown
+    errors: [outcome_already_recorded, approval_mismatch]   # a stale or duplicate outcome for an approval that is not the case's pending one is refused
+  listStaleMarkers:          # used by the EmailDelivery sweeper; returns cases whose marker is pending, older than the limit (an already unknown marker needs the Owner and is not touched again)
+    input: { olderThanMinutes: integer }
+    output: { cases: [ { caseId: id, workspaceId: id, approvalId: id } ] }
+  saveReply:                 # U4; called by POST /replies
+    input: { caseId: id, text: string }
+    output: { reply: Reply }   # classificationStatus none
+  setReplyClassification:    # called by the API layer with the result of Extraction.proposeReplyClassification, or by a user's confirmation
+    input: { replyId: id, classification: string (optional), status: [proposed, confirmed, unavailable] }
+    output: { reply: Reply }
+    behaviour: unavailable is set when the classification job fails or the provider errors; AI processing off leaves status none; a confirmation by a user sets confirmed and writes a timeline event with the chosen classification
+  getContact:                # U4
+    input: { contactId: id }
+    output: { contact: Contact, buyerId: id }
+  beginDeletion:             # Retention only
+    input: { caseId: id }
+    output: { deletionStatus: deleting }
+    errors: [send_pending_or_unknown, not_found]
+  finishDeletion:            # Retention only, after the DeletionRecord is written
+    input: { caseId: id }
+    output: { removed: true }
+  listClosedDue:             # Retention only
+    input: { asOf: date-time }
+    output: { caseIds: [id] }
+transition_table: see components.md "Case states"
+```
+
+## C3. Workspace context and permissions (shared schema)
+
+```yaml shared-schema
+module: IdentityWorkspace
+types:
+  WorkspaceContext: { workspaceId: id, userId: id, role: [accounts-executive, owner], requestId: string }
+operations:
+  authorize:
+    input: { ctx: WorkspaceContext, action: string, caseId: id (optional) }
+    output: { allowed: boolean }
+    behaviour: a refusal is written to the audit log (C4); Owner-only actions are approve-send, reject-send, accept, close, reopen, delete, resolve-send, manage-users, set-ai-processing, read-audit-log
+  aiProcessingEnabled:
+    input: { workspaceId: id }
+    output: { enabled: boolean }
+  isOwner:
+    input: { workspaceId: id, userId: id }
+    output: { owner: boolean }
+rules:
+  - every component method takes a WorkspaceContext and filters by workspaceId; a record of another workspace is "not found"
+  - background jobs (retention, sweeper, extraction) create a context per workspace and never run across workspaces
+```
+
+## C4. Audit write (shared schema)
+
+```yaml shared-schema
+module: AuditRetention
+operations:
+  record:
+    input: { ctx: WorkspaceContext, action: string, caseId: "id, optional", outcome: [success, refused, failed], refs: "entityType and entityId, optional" }
+    output: { auditEntryId: id }
+    behaviour: >
+      written in the same transaction as the action; if the write fails, the action fails (NFR6).
+      No document contents, GSTIN or bank details in any field.
+  read:
+    input: { authorizedContext: WorkspaceContext (owner), filters: { actorId, caseId, action }, cursor }
+    output: { items: [AuditEntry], nextCursor }
+  writeDeletionRecord:
+    input: { workspaceId: id, caseId: id, deletedBy: string, reason: [manual, automatic] }
+    output: { deletionRecordId: id }
+    idempotency: one record per caseId
+```
+
+## C5. Purge case (shared schema)
+
+```yaml shared-schema
+operation: purgeCase
+implemented_by: [DocumentStore, Extraction, ValueReview, ValidationRules, ExceptionDiagnosis, DraftApproval, EmailDelivery]
+called_by: Retention
+input: { ctx: WorkspaceContext, caseId: id }
+output: { removedCounts: { <entityName>: integer } }
+rules:
+  - idempotent: running it twice leaves the same result and no error
+  - removes every record and file carrying the caseId in that workspace; Retention order is DocumentStore, Extraction, ValueReview, ValidationRules, ExceptionDiagnosis, DraftApproval, EmailDelivery
+  - a test per component proves nothing for the caseId remains and nothing for other cases is touched
+```
+
+## C6. Message snapshot for sending (shared schema)
+
+```yaml shared-schema
+operation: send
+provider: EmailDelivery
+called_by: DraftApproval
+input:
+  ctx: WorkspaceContext
+  approvalId: id
+  approver: { userId: id }
+  contentHash: string         # hash of subject, body, attachment hashes, citations, recipient
+  snapshot:
+    subject: string
+    body: string
+    attachments: [ { documentId: id, contentHash: string } ]
+    citations: [ Source ]
+    recipientContactId: id
+output: { sendAttemptId: id, status: [pending, sent, failed, unknown], failureReason: string (optional) }
+rules:
+  - recomputes the hash from the snapshot and refuses on a mismatch
+  - refuses unless the approver is an Owner and the recipient is a saved contact of the case's buyer
+  - one SendAttempt per approvalId, written as pending (with its audit entry) before the provider call
+  - never retries; failed or unknown needs a new approval
+  - sweeper: a pending attempt older than 10 minutes becomes unknown
+```
+
+## C7. AI provider adapter (shared schema)
+
+```yaml shared-schema
+adapter: AiProvider
+called_by: [Extraction, ExceptionDiagnosis, DraftApproval]   # classifyReply is reached only through Extraction.proposeReplyClassification (U5), which the API layer calls after Case has saved the reply; Case never calls Extraction, so the U4 to U5 edge is not reversed
+precondition: caller has checked aiProcessingEnabled for the workspace; the adapter refuses calls without that assertion
+operations:
+  extractFields:
+    input: { documentRef: id, pages: [integer], schemaVersion: string }
+    output: { values: [ { fieldKey: string, rawValue: string, page: integer, quotedText: string, confidence: number } ], unresolved: [string], usage: { calls: integer, tokens: integer, estimatedCost: Money } }
+  classifyReply:
+    input: { text: string }
+    output: { classification: string, confidence: number }
+  explainException:
+    input: { exceptionFacts: object, evidenceRefs: [Source] }
+    output: { statements: [ { text: string, sourceRefs: [Source] } ] }   # a statement without sourceRefs is dropped by the caller
+  draftMessage:
+    input: { exceptions: [object], evidenceRefs: [Source] }
+    output: { subject: string, body: string, citations: [Source] }
+behaviour:
+  timeout: 60 seconds per call (working value)
+  retries: up to 2 with backoff for read-only calls; none for a call that already returned an error of kind refused
+  failure: "a typed error with kind timeout, refused, unavailable or invalid_output; invalid_output is never stored as fact"
+  privacy: the provider's terms must exclude training on the data (NFR3); no document text in logs
+```
+
+## C8. Mail provider adapter (shared schema)
+
+```yaml shared-schema
+adapter: MailProvider
+operations:
+  sendApprovedMessage:      # EmailDelivery only
+    input: { to: email (exactly one), subject: string, body: string, attachments: [ { name, bytes, mime } ], idempotencyKey: approvalId }
+    output: { providerMessageId: string }
+    errors: [ { kind: rejected }, { kind: unknown } ]   # unknown = no answer; never retried
+  sendSystemMail:           # verification, invite and reset emails
+    input: { to: email, template: [verify, invite, reset], variables: object }
+    output: { providerMessageId: string }
+    retries: up to 3 with backoff
+default_implementation: local test mailbox for development, tests and the walking skeleton
+rules:
+  - exactly one recipient; no CC or BCC; no list addresses
+  - message bodies are never logged
+```
+
+## C9. Extraction schema (shared schema)
+
+```yaml shared-schema
+schema: ExtractionResult
+version: "1"                 # a new version for any change; ExtractedValue stores the version
+fields:
+  header: [invoiceNumber, invoiceDate, poReference, poDate, poValidTill, supplierGstin, buyerGstin, currency, paymentDueDate]
+  lines: [ { lineRef, description, unit, quantity, unitPrice, lineTotal, taxRate, taxAmount } ]
+  totals: [taxableTotal, taxTotal, invoiceTotal]
+  delivery: [ { lineRef, deliveredQuantity, deliveryDate, challanNumber } ]
+  receipt: [ { lineRef, receivedQuantity, grnNumber, receiptDate } ]
+operations:
+  proposeReplyClassification:   # owned by U5, which also registers the wiring step that runs after U4's POST /replies has saved the reply (see unit-of-work-dependency.md); never called by Case
+    input: { ctx: WorkspaceContext, replyId: id, text: string }
+    output: { replyId: id, classification: [correction-request, partial-acceptance, objection, acceptance, other], confidence: number }
+    behaviour: runs as the job returned by POST /replies; the API layer then stores the proposal on the reply through Case (classificationStatus proposed); when AI processing is off it is not called and classificationStatus stays none
+    errors: [ai_processing_off, provider_error]
+value_shape: { fieldKey: string, rawValue: string, source: { documentId, page, location, quotedText }, confidence: number, status: [proposed, unresolved] }
+rules:
+  - amounts and quantities are decimal strings; dates ISO 8601; Hindi and English text allowed in descriptions
+  - a field that cannot be read is unresolved, never guessed
+  - money-affecting fields: quantity, unitPrice, lineTotal, taxRate, taxAmount, totals, currency, paymentDueDate
+```
+
+## C10. Fixture pack format (shared schema)
+
+```yaml shared-schema
+pack:
+  folder: fixtures/<pack-id>/
+  files: [ documents (3 to 5 synthetic files), ground-truth.yaml ]
+ground_truth:
+  packId: string
+  language: [english, hindi, mixed]
+  scenario: [clean-match, quantity-mismatch, price-mismatch, missing-document, po-reference-or-expiry, partial-delivery-split-or-partial-payment, differing-descriptions-or-units, conflicting-email]
+  values: [ { fieldKey, expected, documentId, page } ]
+  expectedExceptions: [ { ruleId, outcome, citedSources: [ { documentId, page } ] } ]
+  abstentionExpected: [fieldKey]
+  writtenBy: person       # never the model under test
+```
+
+## Contract ownership rules
+
+- The central controller owns every contract. Workers change a contract only through a request to the controller; the controller approves the change, updates this file and the generated types, and tells the affected Units. Nobody edits a contract inside a Unit's branch.
+- Within `/v1`, only additive changes are allowed: new optional fields, new endpoints, new enum values documented as "consumers ignore unknown values". Removing or renaming a field, changing a type, or changing the meaning of a status code is a breaking change: it needs a new version path and your approval.
+- Consumers (U12, U13) ignore unknown response fields and unknown enum values and build against a mock server generated from the OpenAPI file.
+- Each backend Unit has contract tests: requests and responses are checked against the OpenAPI file and the shared schemas in CI.
+- Error codes and the 409 detail shapes (`checks_blocked`, `approval_blocked`, `version_conflict`) are part of the contract; the interface must handle each.
+
+## Error, timeout and retry behaviour
+
+| Boundary | Timeout | Retry | On failure |
+|---|---|---|---|
+| Web API reads | 30 seconds | the interface may retry reads | plain message and retry button, no stack traces |
+| Web API state changes | 30 seconds | never automatic; `approve` needs an Idempotency-Key | the user sees the result and decides |
+| Extraction job | 2 minutes target, 5 minutes limit | no automatic retry of a failed job | per-file reason; manual entry remains possible |
+| AI provider call | 60 seconds | up to 2 for read-only calls | typed error; the case continues without AI output |
+| Mail provider, approved message | 30 seconds | none | failed or unknown; new Owner approval needed |
+| Mail provider, system mail | 30 seconds | up to 3 with backoff | user can resend |
+| Purge and retention | per component, resumable | next run resumes | case stays in deleting status until complete |
+
+## Open questions
+
+| Contract | Question | Blocks |
+|---|---|---|
+| C1 | Exact password rules, rate-limit numbers and session lifetimes are working values from NFR2 | U2 |
+| C1 | Maximum page size and cursor format for lists | U4, U12 |
+| C2 | Final list of transition names is fixed in Functional Design from the state table | U1, U11 |
+| C7 | AI provider, its model and its price per case, and data residency | U5 (NFR Requirements and ADR) |
+| C8 | Mail provider and sender domain setup | U9 (Infrastructure Design) |
+| C9 | Whether additional fields (for example freight or discounts) are needed | U5, U7 |
+| all | Where the approved contract files live in the repository (docs/contracts) | U1 |
+
+## Sources
+
+- `requirements.md` FR1-FR15, NFR1-NFR13; `components.md` and `decisions.md` (ADR-002, ADR-006, ADR-007, ADR-009, ADR-011); `unit-of-work.md` and `unit-of-work-dependency.md`; `mockups.md` and `interaction-spec.md` (screens and error states); [Q1]-[Q3] in `contract-design-questions.md`.
+
+## Assumptions & Open Questions
+
+- [assumption] `X-CSRF-Token` and the cookie name `dueflow_session` are working names. Origin: [Q3].
+- [assumption] The confidence threshold for bulk confirm is 0.90, set in Domain Design [Q6 there].
+- [assumption] The AI call timeout (60 seconds), the two retries for read-only calls and the 5-minute extraction limit are working values; confirm in NFR Requirements.
+- [assumption] Case actions use one endpoint with an action name to keep the transition table in one place.
+- [assumption] Reply classification is called from the API layer, not from Case. This changes one line of the approved Domain Design (`components.md`: the Case to Extraction dependency and its graph edge were removed) so that Unit U4 stays before U5; it follows the same pattern as the document-change order in ADR-002. Origin: review finding R-04; needs your confirmation at the gate.
+- [assumption] Replies are pasted text only in the MVP (FR4 and S9 in the requirements say text); an uploaded reply file is added as a buyer-email document.
+- Open: see the table above; none blocks approval of the contract shape.

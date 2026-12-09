@@ -1,0 +1,43 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-08
+**Iteration:** 2
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/infrastructure-specification.md > Headers the pages must carry > Content-Security-Policy | The per-page Google policy cannot be built as written. The app is a single-page app with one `index.html`, so a header is chosen once at the first page load. A person who lands on `/cases` and then moves to `/login` in the app keeps the strict policy, and the Google script is blocked. The reverse case leaves Google's sources on every later screen. The row also says "additionally `script-src ...`", but a second `script-src` directive in one policy is ignored, and the Google value replaces `'self'` unless `'self'` is repeated. The sources are marked "from memory" in Known limits. | Choose one workable design and write the exact header strings. Either send one policy for all routes that includes Google's sources when `VITE_GOOGLE_CLIENT_ID` is set, and say so in the NFR2.11 trade-off, or force a full page load on the two sign-in routes and have the server pick the policy by path. Write each directive once, with `'self'` kept. State what the header check asserts for the build with a client ID and the build without one. | Resolved (reviewer) |
+| R-02 | Major | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/infrastructure-specification.md > Deployment > Security headers (local) | The spec says the Vite dev and preview servers both send the same headers. The dev server cannot work under `script-src 'self'`. `@vitejs/plugin-react` (in `frontend/package.json`) injects an inline React-refresh preamble script, and dev HMR uses a websocket. `frontend/vite.config.ts` has only `server.proxy`, and nothing is designed for dev. Developers would hit a blank page or would loosen the policy ad hoc. | Say which header set applies to `server` (dev) and which to `preview`. Either give dev its own relaxed policy and name the extra sources, or limit the strict policy to `preview` and the header test. Record the dev policy as a known difference. | Resolved (reviewer) |
+| R-03 | Major | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/cicd-pipeline.md > Changes to the frontend stages, stage 15a and the note below the table | The header check cannot run where the table puts it. `scripts/verify.sh` stage 14 runs `vitest` before stage 15 `vite build`, and the preview server serves only `dist/`. A test at stage 14 has no build to serve unless it builds itself. "Part of stage 14 if possible, otherwise separate" leaves a gate undefined. `15a` is a new numbering style. The audit stage already appears in `verify.sh` as `10b`, while the doc calls it "10 (frontend half)". The header says "15 stages". The Cache-Control rule needs a different value for HTML and for hashed assets, but `preview.headers` is one static object for every response, so a small middleware plugin is needed, and that is not designed. | Fix the header check as its own step after stage 15 with a number that matches `verify.sh`, and name the audit stage `10b` as the script does. Say it reads `dist/` and starts `vite preview` on a fixed port, stops it on exit, and fails the run on a missing header. Name how Cache-Control is differentiated (a plugin or middleware). Say the stage count in the `verify.sh` header comment is updated. | Resolved (reviewer) |
+| R-04 | Major | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/traceability.json > coverage, NFR2.13 | NFR2.13 is marked OK with the header table as its target. The requirement (`nfr-requirements/security-requirements.md`) is about truncating and showing file names and text, and about not following links in server text. It is met by a component and test, and no header or infrastructure item covers it. NFR2.12 is mixed in the same way: `react/no-danger` lint is the main control and the header only covers `eval`. | Change NFR2.13 to N/A with the honest reason: no infrastructure, met by code and tests. Re-target NFR2.12 to lint and tests, with CSP no-`eval` as a secondary control. Keep OK only for NFR2.10, NFR2.11, NFR2.14 and NFR5.3. | Resolved (reviewer) |
+| R-05 | Minor | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/cicd-pipeline.md > Dependency audit row | The gate says "without a reviewed allowance", but U1 has no allowance file for npm. `scripts/audit-allowlist.txt` covers `pip-audit` only, and `verify.sh` runs plain `npm audit` with no allowance. | Either drop the allowance wording, or name the file and who owns it and say `verify.sh` change is requested. | Resolved (reviewer) |
+| R-06 | Minor | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/infrastructure-specification.md > Headers the pages must carry > Cache-Control | `no-store` on HTML and immutable on assets must not be applied to the dev server, where immutable would stale-cache modules. Production hosting is honestly left open and `style-src 'unsafe-inline'` is flagged, so those parts are fine. | Say that Cache-Control is a `preview` and production rule only. | New |
+| R-07 | Minor | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/monitoring-design.md > Metrics table (npm audit row) and infrastructure-specification.md > Design decision to infrastructure (Dependencies row) | Both say the npm audit runs at "stage 10". In verify.sh the frontend audit is stage 10b, after the frontend install at stage 11. Stage 10 is the backend pip-audit. | Change both mentions to stage 10b. | New |
+| R-08 | Minor | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/traceability.json > NFR2.10 target | The target text says "Referrer-Policy and Cache-Control headers". NFR2.10 requires only the referrer policy. Cache-Control is not part of that requirement. | Reword the target to the referrer policy only. | New |
+| R-09 | Minor | aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/infrastructure-design/monitoring-design.md > Metrics and Alerts | The new stage 15b header check is not listed as a metric or a merge-blocking alert, although it is a new gate. | Add a row for the header check (stage 15b, any mismatch blocks merge). | New |
+
+> R-01 Reviewer note: One app-wide CSP is specified, with Google sources added only when VITE_GOOGLE_CLIENT_ID is set at build. The exact Google sources are still deferred to Code Generation, with an owner (Developer) and controller approval, and the limit is recorded. That is acceptable.
+
+> R-02 Reviewer note: The spec now says the dev server sends only Referrer-Policy and X-Content-Type-Options, and the full header set (including CSP) is served and tested on the preview server over dist/. The reasons are stated: the React preamble and the HMR websocket.
+
+> R-03 Reviewer note: The header check is now a separate stage 15b after the build, not part of stage 14. The preview middleware chooses between the two Cache-Control values. Stage 10b matches verify.sh line 151, which runs after stage 11. Two stale "stage 10" mentions remain; see the new Minor finding.
+
+> R-04 Reviewer note: traceability.json marks NFR2.12 and NFR2.13 as N/A, with the reason that code, lint and tests meet them. NFR2.10, NFR2.11 and NFR2.14 point to the header table and stage 15b.
+
+> R-05 Reviewer note: The cicd table states that U1's allowlist covers pip-audit only and that U12 adds no frontend allowlist. Cache-Control is explicitly not set on the dev server.
+
+> R-06 Not re-checked this round
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| Manual cross-check of scripts/verify.sh and frontend/vite.config.ts | Stage 10b exists; there is no 15b yet and no preview headers yet | The 15b stage and the vite.config.ts headers are planned for Code Generation, which is consistent with a design-stage artifact. |
+
+### Summary
+
+All five prior findings are resolved: the CSP is a single buildable policy, the dev and preview headers are separated, the header check has its own stage 15b, and the traceability is corrected. Only Minor numbering and wording leftovers remain, so a developer can build this without further architectural guidance.

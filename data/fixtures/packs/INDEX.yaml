@@ -1,0 +1,363 @@
+indexVersion: 1
+packs:
+- packId: pk01-clean-match-en
+  scenario: clean-match
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 060d3793ad79b1980496e18c29721fad2a3d80b6dc4608164a0a9d1ba176f695
+    sizeBytes: 6170
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 8367f80205a70d7391353a32472b13a5c0e24ff83f6f0ead0699f81aa708f38c
+    sizeBytes: 6190
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 71b438d9c18a85e1cee064857bd6d8f5e4ac95d7ec0d668cc546526331583ff9
+    sizeBytes: 5925
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: bfcba7a70d9d3488f666afb26ba99e6dcc9f4e303518abd31e672e1297782db3
+    sizeBytes: 5923
+  groundTruthHash: 2c8c9a7ca66ebb85948d255e0eafc2152bc373eff3fa7ecbfae945e94f6442bc
+- packId: pk02-quantity-mismatch-en
+  scenario: quantity-mismatch
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: e63487b9f39687a199ad72f93f6bed3ebef2da9bd4fb58c56beb49f355bb9827
+    sizeBytes: 6122
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 89971e88a9143acbeaba922802773cf8aea501a4983cb71b5c52d2a5131ecc02
+    sizeBytes: 6142
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 5f9ee31809f0f9620dfc8aa66607df27696500911494876afdb420b8c6885dd7
+    sizeBytes: 5909
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: c89fc77624f84f027be5cd9ac397001bb8aff8edee6b96af0d67767ce8237799
+    sizeBytes: 5907
+  groundTruthHash: b8a3958205eadeaa20acf5713f3e3c680dd76c00fb1cbbebac3d6c6e3b67cd1d
+- packId: pk03-price-mismatch-en
+  scenario: price-mismatch
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: a8b001e310afacf94c7b02000de7eb4054df5e5a22a0367fac652046476b12b5
+    sizeBytes: 6079
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 042f46b510da25794706a38e06e3ad6f66d4b497f31dc210348842cb14186260
+    sizeBytes: 6099
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 1c7ea8f7fd822204b92e2898ed19f0ad3be8e65e05bdcdb1b93541dec664b7b3
+    sizeBytes: 5901
+  - documentId: grn.png
+    documentType: buyer-receipt
+    format: image-png
+    pages: 1
+    language: english
+    contentHash: b95b289bc968525841dda058b0f3a68c88d6c8434395911c705ba90f9376ddb0
+    sizeBytes: 125624
+  groundTruthHash: afcc3dff2b5fde87fe1a95de36b0f1a012ec4ff0aa37e337d82c5906e3f3976b
+- packId: pk04-missing-document-en
+  scenario: missing-document
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 201cc7713557e47e957e75dbd7a4372a83d99fa22988a985c6d842bbb420526a
+    sizeBytes: 6111
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: ca1009af7efdfab11f2e0d44e98bdb08fb651e8c10e150eed4427c4f1dd98113
+    sizeBytes: 6128
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: b2ad6ff2e2dd7f167b816fbccbd104c98cd7983ef85ab3693be03db281a3927d
+    sizeBytes: 5912
+  - documentId: buyer-email.txt
+    documentType: buyer-email
+    format: text
+    pages: 1
+    language: english
+    contentHash: c73572f4cea8baeb0be39b363d712d91b47726760453f19243de2b6d6bc80924
+    sizeBytes: 326
+  groundTruthHash: 77350c429ef4a9731a222d99fc900dfb0d1d9ae04f4a23785b4848a53674cc9b
+- packId: pk05-po-reference-or-expiry-en
+  scenario: po-reference-or-expiry
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: d85efcef41ad2552c3a51f9f39aca3280b1c398ad8cc4ffd0a7b6761f689419d
+    sizeBytes: 6128
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: dc7ac66b27b333b367f547530c4e51ade70fd2d5bc7f9670029656b28eb6f817
+    sizeBytes: 6146
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 5b0ef02aa46047cb501abaea78406f4df2c38082880497b245df3b7c98199f35
+    sizeBytes: 5915
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: b8471bd288a75c1cd222ae816d43429ad21e320406885aa17d507271f0929b1f
+    sizeBytes: 5913
+  groundTruthHash: d211a7d6dadbb9ee180402164c438bfc2478878dd62454949d678170f2c6d641
+- packId: pk06-partial-delivery-en
+  scenario: partial-delivery-split-or-partial-payment
+  language: english
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 7a802f278d8862ff60dff8f8c1c5eb7663b43d2f9743fc62867a009d9571a88b
+    sizeBytes: 6074
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 61933593e90e73d2ba39eb2abda5d2d0ee3eb277f1868fa366e6a5f3c2a960d8
+    sizeBytes: 6093
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 9e52dc8f7fc2644ac20f097b951ea0ce8a1a240ab99f95ee70dfe1b5c19d828c
+    sizeBytes: 5927
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 1f7e2a85e9ad6efc7d752d2a2fda051a5ade322743818f7a4c9b855fce2d2795
+    sizeBytes: 5923
+  - documentId: buyer-email.txt
+    documentType: buyer-email
+    format: text
+    pages: 1
+    language: english
+    contentHash: f5e0c87cb011c5b25cc7fff491bd24c86d2458692e54a70e074fa81d1f0ad455
+    sizeBytes: 297
+  groundTruthHash: a0969cb6642d35054585971c9bbf01d4ac3de36c97acf87827f7f9f7ef715022
+- packId: pk07-differing-descriptions-mixed
+  scenario: differing-descriptions-or-units
+  language: mixed
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 2d30b19cde5081c43452a5d31eb62aa95e192f96ea6ae0545675c36db0263031
+    sizeBytes: 6110
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: scanned-pdf
+    pages: 1
+    language: mixed
+    contentHash: 510226565a94040e89a69c832b53754ab3a740ce31d0502108508f0da888bd9d
+    sizeBytes: 163223
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: a15eef48c245bc2421ac5ddb99de15425295854325c12408ef0da9b78c4ee954
+    sizeBytes: 5911
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 8200793275b35e9d829cfebfe93d2f04c6a9c4c4617cb1f1ded204d7a91f3764
+    sizeBytes: 5909
+  groundTruthHash: d5e701f991d5bb3058042933378b99b95af434f6bc04e3337288a0d67b214f40
+- packId: pk08-conflicting-email-mixed
+  scenario: conflicting-email
+  language: mixed
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 6a9010986041430182308065021544e2107853e931985b0b83d66092e5c08eea
+    sizeBytes: 6077
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: b6b89da24f81d368810b09f4ed2aa31b09e4d9660b479f527cbf50a3d6daaa87
+    sizeBytes: 6096
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: d7991e1b6a33e3b25bbac895ddf5e0c56af758b932e6ab7dababd09cbacd7a61
+    sizeBytes: 5904
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: a09da01b1b635b6419894a7481b3f898f914432ddbe3b9f10ec4b31a74cdcac0
+    sizeBytes: 5900
+  - documentId: buyer-email.txt
+    documentType: buyer-email
+    format: text
+    pages: 1
+    language: mixed
+    contentHash: 6b55564098579eae6d1a8200abb4e3a9388da37d105e5fdda54acd76fa97db2e
+    sizeBytes: 336
+  groundTruthHash: 442e42a2045f331aa15c43358a2ef1c2044f57a5865fd99a1042163720c20b8a
+- packId: pk09-clean-match-hi
+  scenario: clean-match
+  language: hindi
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: hindi
+    contentHash: f7fa56fb4d661ba5773958bb84f4c5f6a18b43b7b30509e03516ac085b142ef4
+    sizeBytes: 10798
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: hindi
+    contentHash: 07c089c34e8aadf014aef9e45bf72992278d452986e835fbe1f936208a14e146
+    sizeBytes: 10819
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: hindi
+    contentHash: b4fa9cf732a896751ace23127d61344933c32300d22069a18f1a7975c9dcf2bd
+    sizeBytes: 8880
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: hindi
+    contentHash: 292e34568c5d702b9dd9e88d2edd25fd0b9a1091805ee63e3bb844bd86015a8b
+    sizeBytes: 8875
+  groundTruthHash: 7634ea0ecd007cccbfc27ee46774db9766cf0e143f990b547ab83762055e2ab4
+- packId: pk10-quantity-mismatch-mixed
+  scenario: quantity-mismatch
+  language: mixed
+  reviewState: review-pending
+  documents:
+  - documentId: po.pdf
+    documentType: po
+    format: text-pdf
+    pages: 1
+    language: mixed
+    contentHash: ce26f5d8ec8999b1cdd5b6818e79c67da23c03b919d98b822d8e465eb7725b0a
+    sizeBytes: 9127
+  - documentId: invoice.pdf
+    documentType: invoice
+    format: text-pdf
+    pages: 1
+    language: mixed
+    contentHash: 69fbe4d0f3db97a30124d0de8a274551039276d28397e715316d2477cb70c5dd
+    sizeBytes: 9152
+  - documentId: delivery-challan.pdf
+    documentType: delivery-evidence
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 245bb56bfa6fbff908e26102148ddd0643f67892058d9445964bcc857992c587
+    sizeBytes: 5924
+  - documentId: grn.pdf
+    documentType: buyer-receipt
+    format: text-pdf
+    pages: 1
+    language: english
+    contentHash: 14e194d2fa084228dc2577f2026d0d956f8523b19e47c0c2cc0c23f80559b0b7
+    sizeBytes: 5923
+  - documentId: po-lines.csv
+    documentType: lines-csv
+    format: csv
+    pages: 1
+    language: mixed
+    contentHash: 8f333c8110b6be1ea6eb5228cf1f9a21b4f914ef856a6380c5e8575f9baa8689
+    sizeBytes: 299
+  groundTruthHash: 7b3de01f9588d38e449687f56caa4d8e0aa3ac2243b41183d7d7a44e87a83616

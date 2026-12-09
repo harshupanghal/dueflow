@@ -1,0 +1,2 @@
+# Reviewed allow-list for scripts/pip_audit_gate.py. Owned by the central controller.
+# One advisory id (or alias) per line, then a reason after '#'. Empty means no exceptions.

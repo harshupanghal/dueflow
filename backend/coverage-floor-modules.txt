@@ -1,0 +1,20 @@
+# Modules that must have 100% line and branch coverage (money, date and approval rules, NFR7.3).
+# Owned by the central controller: changing this list needs an explicit decision.
+app/rules/quantity.py
+app/rules/po_invoice_quantity.py
+app/approval/binding.py
+app/approval/approve.py
+app/delivery/send_once.py
+app/case/transitions.py
+# U14 golden-set checks (the pure modules of backend/fixture_checks/)
+fixture_checks/money.py
+fixture_checks/dates.py
+fixture_checks/groundtruth.py
+fixture_checks/packset.py
+fixture_checks/review.py
+fixture_checks/identifiers.py
+fixture_checks/pdfpolicy.py
+fixture_checks/imagepolicy.py
+fixture_checks/uploads.py
+fixture_checks/register.py
+fixture_checks/repoguard.py

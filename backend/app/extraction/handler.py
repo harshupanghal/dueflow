@@ -1,0 +1,25 @@
+"""Builds the worker's handler table from settings (used by ``python -m app.worker``)."""
+
+from __future__ import annotations
+
+from app.documents.store import LocalEncryptedStore
+from app.extraction.provider import AiExtractor, AnthropicExtractor
+from app.extraction.service import make_handler
+from app.platform.db import Database
+from app.settings import Settings
+from app.worker import Handler
+
+
+def build_extractor(settings: Settings) -> AiExtractor | None:
+    if settings.ai_api_key is None:
+        return None
+    return AnthropicExtractor(settings.ai_api_key.get_secret_value(), settings.ai_model)
+
+
+def build_handlers(
+    settings: Settings, db: Database, extractor: AiExtractor | None = None
+) -> dict[str, Handler]:
+    store = LocalEncryptedStore(
+        settings.document_root, settings.file_key_current, settings.file_key_bytes
+    )
+    return {"extraction": make_handler(db, store, extractor or build_extractor(settings))}

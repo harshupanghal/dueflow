@@ -1,0 +1,38 @@
+{
+  "stage": "functional-design",
+  "unit": "u12-web-app-core",
+  "upstream_ids": [
+    "FR2.2",
+    "FR3.1",
+    "FR5.1",
+    "FR12.3",
+    "FR15.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR2.2",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "FR12.3",
+      "status": "OK",
+      "target": "functional-spec.md"
+    },
+    {
+      "id": "FR15.1",
+      "status": "OK",
+      "target": "functional-spec.md"
+    }
+  ]
+}

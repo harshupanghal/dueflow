@@ -1,0 +1,290 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "NFR5.1",
+    "NFR5.4",
+    "NFR5.3",
+    "NFR5.2",
+    "NFR2.4",
+    "NFR2.1",
+    "NFR2.6",
+    "NFR2.12",
+    "NFR2.14",
+    "NFR2.2",
+    "NFR2.13",
+    "NFR2.5",
+    "NFR2.3",
+    "NFR1.1",
+    "NFR1.3",
+    "NFR1.2",
+    "NFR2.7",
+    "NFR2.9",
+    "NFR2.15",
+    "NFR2.8",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR3.1",
+    "NFR3.3",
+    "NFR3.2",
+    "NFR10.1",
+    "NFR10.3",
+    "NFR6.1",
+    "NFR10.2",
+    "NFR5.5",
+    "NFR5.6",
+    "NFR1.4",
+    "NFR10.4",
+    "NFR10.6",
+    "NFR10.5",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR5.7",
+    "NFR7.4",
+    "NFR9.5",
+    "NFR8.3",
+    "NFR8.2",
+    "NFR6.3",
+    "NFR12.1",
+    "NFR12.2",
+    "NFR12.3",
+    "NFR12.4"
+  ],
+  "coverage": [
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md worker process and Neon retry; monitoring-design.md extraction duration metric"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "N/A",
+      "target": "pure in-memory function; no infrastructure resource"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md local file store behind DocumentStore"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "monitoring-design.md case-detail duration metric; infrastructure-specification.md sizing and pools"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "N/A",
+      "target": "rate_counter table in PostgreSQL; covered by the database service row"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "Argon2id in application code; no infrastructure resource"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "N/A",
+      "target": "token table in PostgreSQL; covered by the database service row"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "infrastructure-specification.md Vite proxy and same-origin networking row"
+    },
+    {
+      "id": "NFR2.14",
+      "status": "OK",
+      "target": "infrastructure-specification.md Vite proxy and same-origin networking row"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "N/A",
+      "target": "session table in PostgreSQL; covered by the database service row"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "N/A",
+      "target": "session handling in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "N/A",
+      "target": "cookie and CSRF handled in application code; edge headers belong to the production sketch"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "N/A",
+      "target": "rate_counter table in PostgreSQL; covered by the database service row"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "enforced in application repositories; no infrastructure resource"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md file folder layout per workspace and case"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 8 isolation matrix test"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "N/A",
+      "target": "Pydantic schemas in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "N/A",
+      "target": "adapter design in code; Anthropic API row notes document text is data only"
+    },
+    {
+      "id": "NFR2.15",
+      "status": "OK",
+      "target": "infrastructure-specification.md local file store, written once under a unique document id"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "infrastructure-specification.md file store folder and size limits enforced in code; cicd-pipeline.md stage 8 upload tests"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "infrastructure-specification.md Neon sslmode=require, FILE_KEY settings and keyId; encryption at rest limit recorded in Notes and the production sketch; accepted limit recorded in infrastructure-specification.md Accepted limits (owner: central controller)"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md secrets table and stage 3 detect-secrets; infrastructure-specification.md .env and .env.example"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "monitoring-design.md logs and tracing table and SLO for zero contents in logs"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md DATA_CLASS=synthetic acknowledgement and Neon row; cicd-pipeline.md CI holds no Neon or AI key; cicd-pipeline.md stage 8 startup refusal test"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md Anthropic API row: used only when the workspace setting is on, never in CI"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 8 concurrency test on Docker PostgreSQL; infrastructure-specification.md local test mailbox"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "N/A",
+      "target": "hash binding in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "audit entry written in the same PostgreSQL transaction; covered by the database service row"
+    },
+    {
+      "id": "NFR10.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md local test mailbox row; failure tests in cicd-pipeline.md stage 8"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 8 reduced volume test; full volume run recorded at the skeleton checkpoint"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "infrastructure-specification.md worker process and PostgreSQL job table; no queue service"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "N/A",
+      "target": "paginated queries in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "N/A",
+      "target": "provider call placement in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "infrastructure-specification.md local test mailbox folder and its failure handling"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "monitoring-design.md production sketch alert for stale send markers (U9 and U11)"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "adapter failure handling in code; no infrastructure resource"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 8 empty-mailbox test; monitoring-design.md zero-sends SLO"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "monitoring-design.md jobs failed by lease and worker heartbeat metrics; PostgreSQL job table"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "N/A",
+      "target": "compare-and-set in code on PostgreSQL; no extra resource"
+    },
+    {
+      "id": "NFR9.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 7 migrations and downgrade check on the Docker test database"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "N/A",
+      "target": "a code-structure rule; no infrastructure resource"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md stage 11 OpenAPI and type regeneration check"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "monitoring-design.md Logs and tracing table: logs and audit are separate; request id is the only link"
+    },
+    {
+      "id": "NFR12.1",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics (request error rate) and Logs and tracing (JSON lines, no contents SLO)"
+    },
+    {
+      "id": "NFR12.2",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics (AI cost per extraction)"
+    },
+    {
+      "id": "NFR12.3",
+      "status": "OK",
+      "target": "monitoring-design.md Logs and tracing (correlation, request id in response header and error body)"
+    },
+    {
+      "id": "NFR12.4",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics (worker heartbeat) and production sketch alerts on GET /health"
+    }
+  ]
+}

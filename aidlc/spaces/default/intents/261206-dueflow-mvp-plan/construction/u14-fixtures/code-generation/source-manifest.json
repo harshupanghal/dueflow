@@ -1,0 +1,325 @@
+{
+  "stage": "code-generation",
+  "unit": "u14-fixtures",
+  "version": 1,
+  "writes": [
+    {
+      "path": "backend/coverage-floor-modules.txt"
+    },
+    {
+      "path": "backend/fixture_checks/__init__.py"
+    },
+    {
+      "path": "backend/fixture_checks/dates.py"
+    },
+    {
+      "path": "backend/fixture_checks/groundtruth.py"
+    },
+    {
+      "path": "backend/fixture_checks/identifiers.py"
+    },
+    {
+      "path": "backend/fixture_checks/imagepolicy.py"
+    },
+    {
+      "path": "backend/fixture_checks/money.py"
+    },
+    {
+      "path": "backend/fixture_checks/packset.py"
+    },
+    {
+      "path": "backend/fixture_checks/pdfpolicy.py"
+    },
+    {
+      "path": "backend/fixture_checks/pdfreader.py"
+    },
+    {
+      "path": "backend/fixture_checks/readers.py"
+    },
+    {
+      "path": "backend/fixture_checks/register.py"
+    },
+    {
+      "path": "backend/fixture_checks/repoguard.py"
+    },
+    {
+      "path": "backend/fixture_checks/review.py"
+    },
+    {
+      "path": "backend/fixture_checks/uploads.py"
+    },
+    {
+      "path": "backend/pyproject.toml"
+    },
+    {
+      "path": "backend/requirements.lock"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/__init__.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/packchecks.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/pdfbuild.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_boundaries.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_dates.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_groundtruth.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_identifiers.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_imagepolicy.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_money.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_packset.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_pdfpolicy.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_pdfreader.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_readers.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_register.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_repoguard.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_review.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_uploads.py"
+    },
+    {
+      "path": "backend/tests/fixtures_packs/test_whole_packs.py"
+    },
+    {
+      "path": "backend/tests/u1/scripts/test_coverage_floor.py"
+    },
+    {
+      "path": "data/fixtures/fonts/NotoSansDevanagari-Regular.ttf"
+    },
+    {
+      "path": "data/fixtures/fonts/NotoSansDevanagari-Regular.ttf.sha256"
+    },
+    {
+      "path": "data/fixtures/fonts/OFL.txt"
+    },
+    {
+      "path": "data/fixtures/fonts/README.md"
+    },
+    {
+      "path": "data/fixtures/packs/INDEX.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/README.md"
+    },
+    {
+      "path": "data/fixtures/packs/pk01-clean-match-en/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk01-clean-match-en/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk01-clean-match-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk01-clean-match-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk01-clean-match-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk02-quantity-mismatch-en/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk02-quantity-mismatch-en/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk02-quantity-mismatch-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk02-quantity-mismatch-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk02-quantity-mismatch-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk03-price-mismatch-en/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk03-price-mismatch-en/grn.png"
+    },
+    {
+      "path": "data/fixtures/packs/pk03-price-mismatch-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk03-price-mismatch-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk03-price-mismatch-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk04-missing-document-en/buyer-email.txt"
+    },
+    {
+      "path": "data/fixtures/packs/pk04-missing-document-en/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk04-missing-document-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk04-missing-document-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk04-missing-document-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk05-po-reference-or-expiry-en/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk05-po-reference-or-expiry-en/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk05-po-reference-or-expiry-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk05-po-reference-or-expiry-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk05-po-reference-or-expiry-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/buyer-email.txt"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk06-partial-delivery-en/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk07-differing-descriptions-mixed/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk07-differing-descriptions-mixed/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk07-differing-descriptions-mixed/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk07-differing-descriptions-mixed/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk07-differing-descriptions-mixed/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/buyer-email.txt"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk08-conflicting-email-mixed/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk09-clean-match-hi/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk09-clean-match-hi/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk09-clean-match-hi/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk09-clean-match-hi/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk09-clean-match-hi/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/delivery-challan.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/grn.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/ground-truth.yaml"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/invoice.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/po-lines.csv"
+    },
+    {
+      "path": "data/fixtures/packs/pk10-quantity-mismatch-mixed/po.pdf"
+    },
+    {
+      "path": "data/fixtures/packs/tools/emit.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/generate.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/layout.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/money.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/packdefs.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/render_image.py"
+    },
+    {
+      "path": "data/fixtures/packs/tools/render_pdf.py"
+    },
+    {
+      "path": "data/fixtures/permissions.md"
+    },
+    {
+      "path": "docs/quality/real-documents-procedure.md"
+    },
+    {
+      "path": "scripts/secret-baseline.json"
+    },
+    {
+      "path": "scripts/verify.sh"
+    }
+  ]
+}

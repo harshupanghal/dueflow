@@ -1,0 +1,38 @@
+"""Add-only registration point for API routers (shared file; later Units append a line).
+
+Each component exposes ``router``; ``all_routers()`` returns them in a fixed order.
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+
+def all_routers() -> list[APIRouter]:
+    from app.identity.router import router as identity_router
+
+    routers: list[APIRouter] = []
+    # REGISTER-ROUTERS-BELOW (add-only)
+    routers.append(identity_router)
+    from app.case.router import router as case_router
+
+    routers.append(case_router)
+    from app.documents.router import router as documents_router
+
+    routers.append(documents_router)
+    from app.platform.jobs_router import router as jobs_router
+
+    routers.append(jobs_router)
+    from app.extraction.router import router as extraction_router
+
+    routers.append(extraction_router)
+    from app.values.router import router as values_router
+
+    routers.append(values_router)
+    from app.rules.router import router as rules_router
+
+    routers.append(rules_router)
+    from app.approval.router import router as approval_router
+
+    routers.append(approval_router)
+    return routers

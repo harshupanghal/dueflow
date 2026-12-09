@@ -1,0 +1,10 @@
+SYNTHETIC SAMPLE - NOT A REAL DOCUMENT
+From: accounts@buyer.example
+To: ar@supplier.example.com
+Subject: Part payment for INV-2026-0006
+Date: 2026-04-10
+
+Hello,
+We have paid half of invoice INV-2026-0006.
+The rest follows once the full delivery has arrived.
+Regards, Orchard Foods Sample accounts
