@@ -23,7 +23,7 @@ checkout; your one file goes there.
 1. `AGENTS.md` (or `CLAUDE.md`), plus any doc it says to read for the area the
    branch touches.
 2. `<job folder>/spec.md` and `<job folder>/build.md`.
-3. The change: `git log --oneline main..<branch>` and `git diff main...<branch>`.
+3. The change: `git log --oneline <target>..<branch>` and `git diff <target>...<branch>` (`<target>` is the `Target:` branch in your prompt, an `aidlc/<unit>` branch; never compare against `main`).
 4. The styling the change should match: the theme or design-token config, the
    global stylesheets, and the neighbouring components.
 5. From round 2 on, your own `round-<N-1>/review-ui.md`. Check whether each
@@ -44,6 +44,7 @@ Don't sign in or submit forms. When you're done, run
 
 - It looks like it belongs in the app: the same colours, type scale, spacing,
   radii and backgrounds as the components around it.
+- It uses the theme and shared components from `theme/` and `components/`. A new inline `style={{}}` block, or a page over 120 lines or component over 200, is `CHANGES` (`AGENTS.md`, "Structure rules").
 - It uses the existing styling system and classes. Flag new one-off CSS or
   hard-coded colours where a theme value exists.
 - Alignment, spacing rhythm and hierarchy hold up, and nothing overflows at

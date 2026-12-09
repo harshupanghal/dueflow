@@ -141,12 +141,16 @@ Commit the `aidlc/` workspace tree — the record (state, the per-clone audit sh
 # DueFlow — project instructions
 
 ## Source of truth
-- Business/product context: `docs/context/PROJECT_BRIEF.md` and the onboarded source document.
-- Approved product requirements: `docs/product/PRD.md` (once created).
-- Approved architecture and decisions: `docs/architecture/`.
-- API contracts: `docs/contracts/`.
+`<record>` below is `aidlc/spaces/default/intents/261206-dueflow-mvp-plan/`, the AI-DLC record of this piece of work. The approved documents live there; they are not copied into `docs/`. `README.md` has the map.
+- Business/product context: `docs/context/PROJECT_BRIEF.md` (the original `.docx` is intentionally not in Git; see `docs/context/source/README.md`).
+- Approved product requirements: `<record>/inception/requirements-analysis/requirements.md`. There is no separate PRD.
+- Approved architecture and decisions: `<record>/inception/domain-design/components.md` and `decisions.md`; per-unit technology choices in `<record>/construction/<unit>/nfr-requirements/tech-stack-decisions.md`.
+- API contracts: `<record>/inception/contract-design/contract-summary.md`, and the generated `docs/contracts/openapi.json`.
+- Units and their order: `<record>/inception/units-generation/unit-of-work.md`.
+- UI design: `<record>/inception/refined-mockups/` (mockups, interaction spec, design-system mapping).
 - AI-DLC lifecycle state and audit records: `aidlc/spaces/default/intents/`.
 - Project-specific AI-DLC guardrails: `aidlc/spaces/default/memory/project.md`.
+- Commands, layout and structure rules: `AGENTS.md`.
 
 ## Before making changes
 - Read the relevant project brief, approved requirements, architecture decisions, contracts and task specification.
@@ -165,6 +169,7 @@ Commit the `aidlc/` workspace tree — the record (state, the per-clone audit sh
 - Add or update tests with every behavior change. Never weaken tests just to make a build pass.
 - Do not add dependencies, services, MCP servers or agents without explaining the need and trade-off.
 - Never commit secrets, `.env` files, real customer documents or unredacted personal/bank information.
+- Follow the structure rules in `AGENTS.md` (layer boundaries, one owner per shared behaviour, file-size limits, file ownership). `python3 scripts/structure_check.py` must report no new violation. Only a person approves an exception (`scripts/structure-exceptions.json`), and the baseline is never edited to make a check pass.
 
 ## Collaboration rules
 - One central controller owns product scope, architecture decisions and shared contracts.
@@ -176,13 +181,26 @@ Commit the `aidlc/` workspace tree — the record (state, the per-clone audit sh
 
 ## Fresh checkout and validation commands
 
-> Fill this section after the stack and package managers are approved. The Software Factory must not run until these commands are real and tested.
+Stack: Python 3.12 backend (FastAPI, SQLAlchemy, Alembic, PostgreSQL), React 18 and TypeScript frontend (Vite, Vitest). Package managers: `uv` with `backend/requirements.lock`, and `npm` with `frontend/package-lock.json`.
 
-- Install dependencies: TODO
-- Start frontend: TODO (fixed port)
-- Start backend: TODO (fixed port)
-- Lint: TODO
-- Type-check: TODO
-- Unit tests: TODO
-- Integration tests: TODO
-- Build: TODO
+The full, verified command set, the project layout and the Software Factory rules are in the root `AGENTS.md`. It is the canonical source for commands; this file stays canonical for scope, approvals and governance. All commands below were run on 2026-12-09, and `bash scripts/verify.sh` passed (exit 0).
+
+- Install dependencies: `uv venv --python 3.12 backend/.venv && uv pip sync --python backend/.venv/bin/python backend/requirements.lock && uv pip install --python backend/.venv/bin/python --no-deps -e backend`, then `cd frontend && npm ci --no-audit --no-fund`
+- Test database (needed by backend tests): `docker compose -f infra/docker-compose.test.yml up -d --wait` (port 5433); stop with `... down`
+- Start frontend: `cd frontend && npm run dev` (port 5173, fixed). In a Factory worktree use `npx vite --port <job port> --strictPort`.
+- Start backend: `cd backend && .venv/bin/python -m uvicorn app.main:app_factory --factory --port 8000` (port 8000, fixed). It needs the settings listed in `AGENTS.md`; the worker is `.venv/bin/python -m app.worker`.
+- Lint: `cd backend && .venv/bin/python -m ruff check --config pyproject.toml .`, and `cd frontend && npm run lint`
+- Type-check: `cd backend && .venv/bin/python -m mypy .`, and `cd frontend && npm run typecheck`
+- Unit tests: `cd frontend && npm run test` (frontend); `cd backend && .venv/bin/python -m pytest tests/fixtures_packs -q --no-cov -m "not volume"` (fixture checks, no database needed)
+- Integration tests: with the test database up, `cd backend && .venv/bin/python -m pytest tests/u1 tests/fixtures_packs -q --cov=app --cov=fixture_checks --cov-branch --cov-report= --cov-fail-under=80 -m "not volume"`
+- Build: `cd frontend && npm run build`
+- Everything, as CI runs it: `bash scripts/verify.sh`
+- API contract and generated types: `bash scripts/gen_api_types.sh --check` (never hand-edit `docs/contracts/openapi.json` or `frontend/src/api/schema.ts`)
+
+Not verified here and environment-specific: running against a hosted database, the live AI provider, the `agent-browser` CLI, the full-volume run (`--volume`), and true parallel database runs (they share test database port 5433 and are serialised with `db-lock`; a database per job is not built).
+
+### Software Factory and AI-DLC
+
+- Factory agents must never modify `aidlc/` or `.claude/`. AI-DLC keeps requirements, architecture, contracts, plan approval, the unit review and gate, and the merge to `main`.
+- The Factory builds approved task cards only. Each job targets one unit branch `aidlc/<unit>` and integrates into it only through `factory/tools/factory_guard.py` (squash commit, never `main`). AI-DLC verifies the unit branch, approves the unit and merges to `main`.
+- Commands that start the test database run under `factory_guard.py db-lock`. See `AGENTS.md` and `.claude/skills/factory/SKILL.md`.

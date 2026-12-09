@@ -1,0 +1,272 @@
+{
+  "counts": {
+    "ui-inline-style": {
+      "frontend/src/App.tsx": {
+        "count": 4,
+        "sha256": "2fb75dff27281fe7130457e699bc5dd2645fa66de0c65e02693905b2cd7d084c"
+      },
+      "frontend/src/components/Field.tsx": {
+        "count": 3,
+        "sha256": "5792f09c3eb14f62e31fbf13f71fc707688ae0c14d92ee572095ceff9c2c4bed"
+      },
+      "frontend/src/panels/ApprovalPanel.tsx": {
+        "count": 6,
+        "sha256": "17582213ae8971e7b92602036b8c2b5257fa4fa42644f2512997464933e67024"
+      },
+      "frontend/src/panels/ChecksPanel.tsx": {
+        "count": 1,
+        "sha256": "828e628847f08b83f31b26899bc983bb09c7d7e0300b01759a3fd97457f709c3"
+      },
+      "frontend/src/panels/DocumentsPanel.tsx": {
+        "count": 1,
+        "sha256": "884fab5e1dead3c06b6a2b8bc3c91c3693d17866387bf68022a17ec7ca5dce45"
+      },
+      "frontend/src/panels/ValuesPanel.tsx": {
+        "count": 4,
+        "sha256": "8cf7920b9a31a21840b123f3d53584054ddfa74aeb1427aa2d33cceeed023aa8"
+      }
+    },
+    "ui-role-check": {
+      "frontend/src/pages/CasePage.tsx": {
+        "count": 2,
+        "sha256": "f49ed13c25eeb78bd9c0da21813c9c97953303382f49f8cf5afa32182a8b330e"
+      },
+      "frontend/src/panels/ApprovalPanel.tsx": {
+        "count": 5,
+        "sha256": "17582213ae8971e7b92602036b8c2b5257fa4fa42644f2512997464933e67024"
+      }
+    }
+  },
+  "cycleEdges": [
+    [
+      "approval",
+      "audit"
+    ],
+    [
+      "approval",
+      "case"
+    ],
+    [
+      "approval",
+      "delivery"
+    ],
+    [
+      "approval",
+      "exceptions"
+    ],
+    [
+      "approval",
+      "identity"
+    ],
+    [
+      "approval",
+      "platform"
+    ],
+    [
+      "approval",
+      "rules"
+    ],
+    [
+      "approval",
+      "values"
+    ],
+    [
+      "audit",
+      "platform"
+    ],
+    [
+      "case",
+      "audit"
+    ],
+    [
+      "case",
+      "identity"
+    ],
+    [
+      "case",
+      "platform"
+    ],
+    [
+      "delivery",
+      "approval"
+    ],
+    [
+      "delivery",
+      "audit"
+    ],
+    [
+      "delivery",
+      "case"
+    ],
+    [
+      "delivery",
+      "platform"
+    ],
+    [
+      "exceptions",
+      "audit"
+    ],
+    [
+      "exceptions",
+      "platform"
+    ],
+    [
+      "extraction",
+      "worker"
+    ],
+    [
+      "identity",
+      "audit"
+    ],
+    [
+      "identity",
+      "delivery"
+    ],
+    [
+      "identity",
+      "platform"
+    ],
+    [
+      "platform",
+      "audit"
+    ],
+    [
+      "platform",
+      "delivery"
+    ],
+    [
+      "platform",
+      "identity"
+    ],
+    [
+      "rules",
+      "audit"
+    ],
+    [
+      "rules",
+      "case"
+    ],
+    [
+      "rules",
+      "exceptions"
+    ],
+    [
+      "rules",
+      "identity"
+    ],
+    [
+      "rules",
+      "platform"
+    ],
+    [
+      "rules",
+      "values"
+    ],
+    [
+      "values",
+      "audit"
+    ],
+    [
+      "values",
+      "case"
+    ],
+    [
+      "values",
+      "identity"
+    ],
+    [
+      "values",
+      "platform"
+    ],
+    [
+      "values",
+      "rules"
+    ],
+    [
+      "worker",
+      "extraction"
+    ]
+  ],
+  "size": {
+    "backend/app/approval/drafts.py": {
+      "limit": 300,
+      "lines": 462,
+      "sha256": "4fa34bd71ee215edd0a09a13a5df5fc7eb6a95bc95f757b31bf8fd17432d4567"
+    },
+    "backend/app/case/directory.py": {
+      "limit": 300,
+      "lines": 317,
+      "sha256": "2dfde83ce43a2349e8ee233a830a42cd6167f6bd66fb5e531fb884a6544e5aa1"
+    },
+    "backend/app/extraction/service.py": {
+      "limit": 300,
+      "lines": 358,
+      "sha256": "07b857bef84d8866d950c9c908a03cf75e1b2de179565e9b708d3bb51e5b6357"
+    },
+    "backend/app/identity/service.py": {
+      "limit": 300,
+      "lines": 338,
+      "sha256": "dc2234119e286875aa95821a22ea8c40c88269706d107e3e3ccb571ac5ee0948"
+    },
+    "backend/app/platform/models.py": {
+      "limit": 300,
+      "lines": 593,
+      "sha256": "adad6463b06f3399deab6d0dbba23d91956b80e1dfee70164a289b097b9ca1a6"
+    },
+    "frontend/src/pages/CasesPage.tsx": {
+      "limit": 120,
+      "lines": 203,
+      "sha256": "2deab896d8bc22a41975d2e430a310255a06c30348eadaac6b0c6caebe51c6c6"
+    },
+    "frontend/src/panels/ApprovalPanel.tsx": {
+      "limit": 200,
+      "lines": 357,
+      "sha256": "17582213ae8971e7b92602036b8c2b5257fa4fa42644f2512997464933e67024"
+    }
+  },
+  "version": 1,
+  "violations": [
+    [
+      "platform-imports-domain",
+      "backend/app/platform/authz.py",
+      "imports app.audit.recorder",
+      "500ce01c79ecbe7cf3401cd9e3639c878610ee6880a21f258d1de5980f5f4207"
+    ],
+    [
+      "platform-imports-domain",
+      "backend/app/platform/deps.py",
+      "imports app.delivery.mail",
+      "e79c2323f9855fa8dc114e3dc969df1962efca3467fb6430aa85e04c24f95918"
+    ],
+    [
+      "platform-imports-domain",
+      "backend/app/platform/jobs_router.py",
+      "imports app.identity.deps",
+      "fac15b2bcfa1e15a4c55c8d6771fe5db025a7e9b67de8a206516075e02e4f813"
+    ],
+    [
+      "router-persistence",
+      "backend/app/documents/router.py",
+      "imports app.platform.models",
+      "bc710a7141b686515a73950106b66c1eea9cab8cd23e2a5eed3de54fbb374b1d"
+    ],
+    [
+      "router-persistence",
+      "backend/app/documents/router.py",
+      "imports sqlalchemy",
+      "bc710a7141b686515a73950106b66c1eea9cab8cd23e2a5eed3de54fbb374b1d"
+    ],
+    [
+      "router-persistence",
+      "backend/app/rules/router.py",
+      "imports app.platform.models",
+      "7d64d98e91f521297212117907f9e0d030f60122c90468605245f4cd914f7fd0"
+    ],
+    [
+      "router-persistence",
+      "backend/app/rules/router.py",
+      "imports sqlalchemy",
+      "7d64d98e91f521297212117907f9e0d030f60122c90468605245f4cd914f7fd0"
+    ]
+  ]
+}

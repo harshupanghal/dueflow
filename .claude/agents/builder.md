@@ -19,6 +19,22 @@ folder is in the main checkout; `build.md` is the only file you write there.
 Never edit anything else in the main checkout: it belongs to the user and to
 other jobs.
 
+## Hard limits
+
+- Follow the "Structure rules" in `AGENTS.md`: put code in its layer, extend the owner of a shared
+  behaviour instead of copying it, stay inside the task's owned files, and keep pages to 120 lines,
+  components to 200 and other files to 300. Run `python3 scripts/structure_check.py` before you finish;
+  it must report 0 new violations. If a limit cannot be met, say so in `build.md` and propose an
+  exception; never edit `scripts/structure-baseline.json` or `scripts/structure-exceptions.json`.
+
+- Never change anything under `aidlc/`, `.claude/` or `factory/` (the integration guard rejects the
+  whole job if you do). If one of them needs a change, say so under `## Blocked` or in your summary.
+- Never run `git merge`, `git rebase`, `git checkout`, `git reset`, `git push` or `git worktree`
+  commands, and never touch another branch. You commit only on your job branch. Your target branch
+  (`Target:` in your prompt) is read-only to you.
+- Backend database tests start the shared test database. Run them only through
+  `python3 factory/tools/factory_guard.py --repo <main checkout> db-lock --holder <job-id> -- <command>`.
+
 ## Read first
 
 1. `AGENTS.md` (or `CLAUDE.md`): the canonical repo instructions. Follow them.

@@ -22,7 +22,7 @@ checkout; your one file goes there.
 1. `AGENTS.md` (or `CLAUDE.md`), plus any doc it says to read for the area the
    branch touches.
 2. `<job folder>/spec.md` and `<job folder>/build.md`.
-3. The change: `git log --oneline main..<branch>` and `git diff main...<branch>`.
+3. The change: `git log --oneline <target>..<branch>` and `git diff <target>...<branch>` (`<target>` is the `Target:` branch in your prompt, an `aidlc/<unit>` branch; never compare against `main`).
 4. From round 2 on, your own `round-<N-1>/review-ux.md`. Check whether each
    finding was fixed.
 
@@ -40,7 +40,7 @@ server may talk to real services. When you're done, run
 ## What to look for
 
 - The flow does what the spec promises, with no dead ends.
-- Loading, empty and error states exist and say something useful.
+- Loading, empty and error states exist and say something useful, and they come from the shared `DataRegion` / `ErrorMessage` / `useResource`, not a new local copy.
 - Each kind of user the change affects (signed out, signed in, different roles)
   gets a sensible path, following the patterns the app already uses.
 - The copy is short, plain and consistent with the rest of the app.

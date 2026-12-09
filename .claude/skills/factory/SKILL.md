@@ -17,7 +17,7 @@ feature → spec-writer → builder → [security, ux, ui, code] → WAIT FOR AL
                            ▲                                      │
                            └──── any CHANGES: resume builder ◄────┤
                                                                   ▼ all PASS
-                                     merge to main ◄─ APPROVE ─ approver ─ ESCALATE → needs-human
+                                     squash into unit branch ◄─ APPROVE ─ approver ─ ESCALATE → needs-human
 ```
 
 | Step         | Agent (`subagent_type`) | Writes                                      |
@@ -37,6 +37,29 @@ agent files in `.claude/agents/`.
 Every agent reads `AGENTS.md` (or `CLAUDE.md`) for the repo's setup, dev server,
 validation commands and conventions. Nothing repo-specific lives in these files.
 
+## Branch protection and the guard script
+
+Jobs never touch `main`. Every job is created for one AI-DLC unit branch
+(`aidlc/<unit>`, made from `main` by AI-DLC before the first job) and can only be
+integrated into that branch. The Git steps that must be exact are done by one
+tested script, `factory/tools/factory_guard.py`; run it with
+`python3 factory/tools/factory_guard.py --repo . <command>` (any Python 3.12).
+
+| Command | What it enforces |
+| --- | --- |
+| `job-init` | Needs `--target aidlc/<unit>`, `--unit`, `--task` and at least one `--req`. Refuses `main`, `master`, a missing branch, or a unit/target mismatch. Creates `factory/<job-id>` and its worktree **from the target**, and `job.json`. |
+| `check-round --job <id> --round <N>` | Prints the four verdicts. Exit 0 only when code, security, ux and ui all say `VERDICT: PASS`; 1 if any says CHANGES; 2 if a file is missing or malformed. |
+| `integrate --job <id> [--human-approval '<text>']` | Squash-merges into the target after every gate (see **Integrate**). Never touches the main checkout. |
+| `cleanup --job <id>` | Removes the worktree and branch of an integrated job. |
+| `db-lock -- <command>` | Runs a command while holding the one lock for the shared test database. |
+
+You, the orchestrator, **never run `git merge`, `git checkout`, `git reset`,
+`git update-ref` or `git push`** and never integrate by hand. If the guard refuses,
+tell the user the refusal text and stop; do not look for another way in.
+
+Agents in a job never change `aidlc/`, `.claude/` or `factory/`. The guard refuses to
+integrate a job whose diff touches them.
+
 ## Parallel jobs
 
 Every job runs in its own git worktree on its own branch, so several jobs can run
@@ -46,7 +69,7 @@ started or was handed.
 
 - Your session stays in the main checkout. Agents work in the job's worktree.
   The main checkout is the user's, and it may be dirty or on another branch.
-  Only **Merge** touches it.
+  Nothing in a job touches it: **Integrate** moves only the unit branch.
 - Job state lives in `factory/jobs/<job-id>/` in the main checkout, never in a
   worktree. Each job has its own `job.json`, so sessions never write the same
   file.
@@ -74,6 +97,8 @@ state that never lands in a commit.
 
 ```json
 { "id": "003-rate-limiting", "feature": "Rate limit the signup form",
+  "target": "aidlc/u12-web-app-core", "targetBase": "<sha>", "unit": "u12-web-app-core",
+  "task": "T1", "requirements": ["FR1.1", "NFR2.8"],
   "branch": "factory/003-rate-limiting",
   "worktree": "/Users/you/code/my-app-factory/003-rate-limiting",
   "stage": "review", "round": 2,
@@ -91,32 +116,49 @@ state that never lands in a commit.
 ### Prompts
 
 Every agent prompt starts with the job's absolute paths:
-`Job folder: <repo>/factory/jobs/<job-id>/. Worktree: <worktree>. Branch: factory/<job-id>.`
+`Job folder: <repo>/factory/jobs/<job-id>/. Worktree: <worktree>. Branch: factory/<job-id>. Target: <target>.`
 Below, `<paths>` stands for that sentence.
 
 Agents that open pages also get a port. With `n` the job number (`003` → 3),
 the builder gets `5100 + 10n`, `reviewer-ux` gets `5101 + 10n` and `reviewer-ui`
 gets `5102 + 10n`, appended as ` Port: <port>.`
 
-## /factory <feature>
+## The shared test database
 
-1. **Create the job.** `mkdir -p factory/jobs`, then pick the next 3-digit number
-   after the highest numbered folder in `factory/jobs/` (`001` if there are
-   none) and a 2–4 word kebab-case slug of the feature: `004-blog-reading-time`.
-   Claim it with `mkdir factory/jobs/<job-id>` (no `-p`). If that fails because
-   another session took the number, pick the next number and try again.
-   The worktree path is `$(cd .. && pwd)/$(basename "$PWD")-factory/<job-id>`,
-   run from `<repo>`. Write `job.json` with that `worktree`, `stage: "spec"`,
-   `round: 0` and all reviews `pending`.
-2. **Worktree.** Create the branch and its worktree from `main`:
+`infra/docker-compose.test.yml` uses a fixed host port (5433) and compose names its
+project after the folder (`infra`) in every worktree, so two jobs running the backend
+tests or `scripts/verify.sh` at once would share one container and one of them could
+stop it under the other. Until each job gets its own database, **any command that
+starts the test database must run under the lock**:
+
+```bash
+python3 factory/tools/factory_guard.py --repo . db-lock --holder <job-id> -- bash scripts/verify.sh
+```
+
+A second holder waits (30 minutes by default) and then fails with the holder named.
+Frontend-only commands (lint, type-check, Vitest, build) do not need the database or
+the lock. Parallel database jobs are serialised, not parallel.
+
+## /factory <feature> --target aidlc/<unit> --unit <unit> --task <task-id> --req <ids>
+
+The target, unit, task id and requirement ids come from the approved AI-DLC task
+card, never from you. If any is missing, ask the user for it and stop; never default
+the target.
+
+1. **Create the job and its worktree.**
    ```bash
-   git worktree add -b factory/<job-id> <worktree> main
+   python3 factory/tools/factory_guard.py --repo . job-init --feature '<feature, verbatim>' \
+     --target aidlc/<unit> --unit <unit> --task <task-id> --req <id,id,...>
    ```
-   Then, in the worktree, run the setup AGENTS.md gives for a fresh checkout
-   (installing dependencies, for example). If any of it fails, stop and tell
-   the user.
+   It claims the next job number, refuses `main` or a missing unit branch, creates the
+   branch and worktree from the target and writes `job.json` (`stage: "spec"`,
+   `round: 0`, all reviews `pending`). Read the JSON it prints. If it refuses, tell
+   the user why and stop. The worktree sits outside the main checkout, so the user's
+   branch and uncommitted changes are never touched.
+2. **Setup.** In the worktree, run the setup AGENTS.md gives for a fresh checkout
+   (installing dependencies, for example). If any of it fails, stop and tell the user.
 3. **Spec.** Spawn `spec-writer` with the prompt
-   `<paths> Feature: <feature, verbatim>`.
+   `<paths> Feature: <feature, verbatim>. Task: <task-id>. Requirements: <ids>.`
    Wait for it to finish, then check that `spec.md` exists.
 4. **Build.** Set `stage: "build"`. Spawn `builder` **with the name
    `builder-<job-id>`** and the prompt `<paths> Build round 1. Port: <port>.`
@@ -140,6 +182,9 @@ Read the first line of `build.md`.
    file (`VERDICT: PASS` or `VERDICT: CHANGES`) and write that verdict to
    `job.json` straight away, so the dashboard chips fill in as they land. The
    round is done only when all four `review-*.md` files exist in `round-<N>/`.
+   All four reviewers always run: a reviewer with nothing to review writes PASS
+   and says so. Then run `check-round --job <id> --round N`; its exit code, not
+   your reading, decides the next step.
    Never resume the builder mid-round. If a reviewer finishes without writing
    its file, or writes a first line that isn't a verdict, stop and tell the user.
 4. Decide:
@@ -158,29 +203,42 @@ Read the first line of `build.md`.
 Set `stage: "approve"`. Spawn `approver` with the prompt `<paths> Final round: N.`
 When it finishes, read the first line of `decision.md`:
 
-- `APPROVE`: go to **Merge**.
+- `APPROVE`: go to **Integrate**.
 - `ESCALATE`: go to **Needs human**.
 
-### Merge
+### Integrate
 
-The merge happens in the main checkout, so it must be clean and on `main`:
-`git status --porcelain -- . ':!factory/backlog.md'` prints nothing and
-`git branch --show-current` prints `main`. `factory/backlog.md` is exempt: every
-`/factory next` edits it, and job branches never touch it, so a dirty backlog
-cannot conflict with the merge. If not, set `stage: "needs-human"` and tell the
-user the job is approved but the main checkout is busy; they run
-`/factory approve <job-id>` once it is clean. Otherwise:
+Integration squash-merges the job into its unit branch with one command:
 
 ```bash
-git merge --no-ff factory/<job-id> -m "Merge factory/<job-id>"
-git worktree remove <worktree>
-git branch -d factory/<job-id>
+python3 factory/tools/factory_guard.py --repo . integrate --job <job-id>
 ```
 
-Set `stage: "merged"`. If the merge fails, run `git merge --abort` (when a merge
-is in progress), set `stage: "needs-human"` and tell the user why. If removing the
-worktree fails, the job is still merged: tell the user what `git worktree remove`
-printed. Never push.
+The guard refuses unless all of these hold, and it changes nothing when it refuses:
+the target is `aidlc/<unit>` and exists (never `main`); `build.md` starts with
+`STATUS: READY`; the job's final round has four `VERDICT: PASS` files; `decision.md`
+starts with `APPROVE`; the job worktree is clean and on its branch; the diff touches
+nothing under `aidlc/`, `.claude/` or `factory/`; the diff is not empty; the target is
+not checked out in any worktree; and `git merge-tree` finds no conflict with the
+target's current tip.
+
+It then writes one single-parent commit onto the target branch with `commit-tree` and
+moves the branch with a compare-and-swap `update-ref`, so the main checkout, its
+branch and its uncommitted files are never touched. It verifies the new commit (parent
+is the old tip, one parent, non-empty, tree equals the job's tree when the target has
+not moved), and rolls the branch back if any check fails. The commit message names the
+unit, task, requirements, job and job head, and carries the SHA-256 of the evidence
+manifest. The result is saved in `integration.json` (commit SHA, parent, job head,
+decision) and `evidence-manifest.json` (a hash of the spec, build report, every review,
+the decision and `job.json`) in the job folder.
+
+On success set `stage: "merged"` (the guard already does) and report the commit SHA.
+After AI-DLC has copied the evidence, `cleanup --job <job-id>` removes the worktree and
+branch. Never push. If the guard refuses, set `stage: "needs-human"` and give the user
+its message.
+
+AI-DLC, not the factory, verifies the integration branch, accepts the unit and merges it
+into `main`.
 
 ### Needs human
 
@@ -195,12 +253,20 @@ Edit that replaces its exact line with `- [x] <item> → claimed`. If the Edit
 fails because the line changed, another session claimed it: re-read the backlog
 and try the next `- [ ]` item. If none is left, say so and stop.
 
-Run `/factory <item>`, and once step 1 has given it a job id, replace `claimed`
-on its backlog line with the job id.
+A backlog line has the form
+`- [ ] <feature> | target=aidlc/<unit> | unit=<unit> | task=<task-id> | req=<id,id>`.
+A line missing any field is not run: tell the user and stop.
+
+Run `/factory <feature> --target ... --unit ... --task ... --req ...` with those
+fields, and once step 1 has given it a job id, replace `claimed` on its backlog line
+with the job id.
 
 ## /factory approve <job-id>
 
-The job must be in `needs-human`. Run **Merge** with that job id.
+The job must be in `needs-human`, and the user must have typed this command. Run
+**Integrate** with `--human-approval '<the user's words>'` (single quotes). This
+overrides an `ESCALATE` decision only. A job with unresolved `CHANGES`, a missing
+review or a conflict is never integrated: use `/factory rework` instead.
 
 ## /factory rework <job-id> <note>
 
@@ -218,4 +284,4 @@ The job must be in `needs-human`.
 
 Keep the user posted with one short line per transition, for example
 `003-rate-limiting: round 2, security CHANGES, ux/ui/code PASS → resuming builder`.
-When the job ends, say whether it merged or needs a human, and why.
+When the job ends, say whether it was integrated into its unit branch (with the commit SHA) or needs a human, and why.

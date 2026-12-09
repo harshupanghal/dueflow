@@ -23,13 +23,16 @@ checkout; your one file goes there.
 1. `AGENTS.md` (or `CLAUDE.md`), plus any doc it says to read for the area the
    branch touches.
 2. `<job folder>/spec.md` and `<job folder>/build.md`.
-3. The change: `git log --oneline main..<branch>` and `git diff main...<branch>`.
+3. The change: `git log --oneline <target>..<branch>` and `git diff <target>...<branch>` (`<target>` is the `Target:` branch in your prompt, an `aidlc/<unit>` branch; never compare against `main`).
    Read the changed files in full where the diff isn't enough.
 4. From round 2 on, your own `round-<N-1>/review-security.md`. Check whether
    each finding was fixed.
 
 ## What to look for
 
+- **One authorisation path**: permissions come from `authorize()` on the server and `allowedActions` /
+  `useCan` in the UI. A role or `isOwner` check written in a component, or a second list of owner-only
+  actions, is `CHANGES`.
 - **Access control**: every new or changed endpoint, handler or query checks who
   the caller is and that they own what they touch. Database or storage rules
   that open data to the wrong readers.

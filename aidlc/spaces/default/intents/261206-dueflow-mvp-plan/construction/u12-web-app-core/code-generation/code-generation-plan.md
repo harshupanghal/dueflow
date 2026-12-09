@@ -3,7 +3,7 @@
 ## Summary
 
 - Builds: the web app's core screens S1–S4a and S9–S11 on MUI, built as 10 factory tasks (T1–T10) that run in isolated Git worktrees, each with four parallel reviews and an approver, under AI-DLC governance.
-- Touches: `frontend/src/` (api, theme, components, routes, pages, panels, settings), `frontend/vite.config.ts`, `frontend/package.json` and lock file, `frontend/eslint.config.js`, `frontend/.env.example`, `frontend/scripts/`, `scripts/verify.sh`, `docs/quality/web-app-core-checklist.md`, plus six prerequisite integration items (I1–I6) that fix the Factory's missing pieces first.
+- Touches: `frontend/src/` (api, theme, components, layouts, features/{auth,cases,case,timeline,settings,audit}, routes, thin pages; U1 panels stay in `panels/`), `frontend/vite.config.ts`, `frontend/package.json` and lock file, `frontend/eslint.config.js`, `frontend/.env.example`, `frontend/scripts/`, `scripts/verify.sh`, `docs/quality/web-app-core-checklist.md`, plus six prerequisite integration items (I1–I6) that fix the Factory's missing pieces first.
 - Tests: about 110 Vitest tests in `*.u12.test.ts(x)` files, split across the tasks, plus the existing suite and the build gates on every task.
 - Adds: 4 new packages (3 runtime, 1 dev-only) and no data-model element; see Assumptions.
 
@@ -89,12 +89,15 @@ Methodology custom: tests are written first for the deterministic rules of this 
 | `frontend/package.json`, `frontend/package-lock.json` | T1 | No other task changes them. A needed new package becomes a rework note to you, never a silent change. |
 | `frontend/eslint.config.js` | T1 | Read-only for the rest. |
 | `frontend/src/api/client.ts`, `api/session.tsx`, `api/useResource.ts`, `api/usePolling.ts`, `api/useCan.ts` | T1 | Read-only; a needed change is a rework note to T1's owner (you). |
-| `frontend/src/theme/**`, `frontend/src/components/**` (shared set) | T1 | Page-specific components go in each task's own folder. |
+| `frontend/src/theme/**`, `frontend/src/components/**` (shared set) | T1 | Feature-specific components go in the task's own `features/<feature>/` folder. |
+| `frontend/src/layouts/**`, `frontend/src/app/**` | T2 | Read-only for the rest. |
 | `frontend/src/App.tsx`, `routes/registry.ts`, `routes/pages.ts` | T2 | T2 registers every U12 route with one placeholder page per route; each page task replaces only its own page file, never the route file. |
 | `frontend/vite.config.ts`, `frontend/.env.example`, `frontend/scripts/**` | T9 | Read-only for the rest. |
 | `scripts/verify.sh` | T9 | Rebases onto the branch that contains U14's change to the same file; touches only the frontend stages and adds `15b`. |
 | `frontend/src/pages/CasePage.tsx` and the tab registry | T5 | T6 adds its tab through the registry entry T5 defines. |
 | U1 panels `ValuesPanel`, `ChecksPanel`, `ApprovalPanel` | none (U13) | Not edited; moved behind the tab registry by T5 with no code change inside them. |
+
+**Structure rules (added after the architecture audit; no requirement, contract or decision changes).** Every task follows the "Structure rules" in `AGENTS.md`: pages stay thin (120 lines) and compose a feature; features hold their components and hooks (200 lines per component, 300 per other file); a feature never imports another feature, and shared UI moves to `components/` or `api/`; only `api/client.ts` calls `fetch`; no new inline `style={{}}` (use the theme); permission comes from `allowedActions` and `useCan`, never a role check in a component; loading, error and empty states use the shared components and hooks. `python3 scripts/structure_check.py` must report 0 new violations on every task. The placement above replaces the earlier flat folders (`src/auth`, `src/cases`, `src/case`, `src/timeline`, `src/settings`, `src/audit`); the tasks' scope, acceptance criteria, traces and the Testing Contract are unchanged.
 
 Existing units' files are preserved: backend files are not touched; U1's frontend files are edited only where a card names them.
 
@@ -122,44 +125,44 @@ Requirement mapping for all tasks: FR1.1–FR1.3, FR1.5, FR2.2, FR2.3, FR3.1, FR
 
 - [ ] **T2: App shell and routes** (Step 6). Wave 2. Depends on: T1 merged.
   - Scope: MUI shell (top bar on phone, side navigation on desktop), role-filtered navigation, `OwnerOnlyPage`, `NotFoundPage`, route guard for Owner pages with no API call for an executive, lazy route entries for every U12 route each pointing at one placeholder page file.
-  - Owned files: `src/App.tsx`, `src/routes/**`, placeholder page files, `*.u12.test.*` for these.
+  - Owned files: `src/App.tsx`, `src/app/**`, `src/layouts/**`, `src/routes/**`, placeholder page files, `*.u12.test.*` for these.
   - Acceptance: an Accounts executive sees no Owner entries and gets the "Owner only" page at an Owner address with zero API calls; an Owner sees them; unknown addresses go to Cases; existing registry tests pass unchanged.
   - Traces: FR15.1, NFR1.1, NFR5.3, NFR11.4.
 
 - [ ] **T3: Account pages** (Step 7). Wave 3. Depends on: T2.
   - Scope: sign-in and sign-up extended; reset request and confirm pages; invite accept; `GoogleButton`; token clean-up from the address and no-referrer; form validation messages.
-  - Owned files: `src/pages/{Login,Signup,Verify,ResetRequest,ResetConfirm,InviteAccept}Page.tsx`, `src/auth/**`, their tests.
+  - Owned files: `src/pages/{Login,Signup,Verify,ResetRequest,ResetConfirm,InviteAccept}Page.tsx` (thin, at most 120 lines), `src/features/auth/**`, their tests.
   - Acceptance: wrong credentials and unknown email show the same message; unverified shows the verify prompt; a token in the address is gone after load and held in memory only; no Google script is added when the client ID setting is empty or on other pages; the identity token is sent once and not stored; form validation messages match `frontend-components.md`; existing `pages/auth.test.tsx` passes unchanged in meaning.
   - Traces: FR1.1–FR1.3, NFR2.10, NFR2.11, NFR2.14, W1–W4.
   - Approver: will ESCALATE (auth and identity); you decide.
 
 - [ ] **T4: Cases list and new case** (Step 8). Wave 3. Depends on: T2.
   - Scope: `CasesPage` (filters, search, cursor paging, table and cards), `NewCasePage` with buyer picker and inline buyer creation.
-  - Owned files: `src/pages/{CasesPage,NewCasePage}.tsx`, `src/cases/**`, their tests.
+  - Owned files: `src/pages/{CasesPage,NewCasePage}.tsx` (thin, at most 120 lines), `src/features/cases/**`, their tests.
   - Acceptance: filter and search reload from page one and an older slow response never replaces a newer list; Load more appends; empty and no-match states; layout switches at 600 px; a missing buyer shows the field message; existing U1 cases tests pass.
   - Traces: FR4.1, FR11.1, FR2.2, W6, W7, NFR5.6.
 
 - [ ] **T5: Case page frame, actions and Documents tab** (Step 9). Wave 3. Depends on: T2.
   - Scope: `CasePage` header plus tab registry (U1 panels moved behind it unchanged); `CaseActionsMenu` driven by `allowedActions`; confirm dialogs for accept, close and reopen; `DeleteCaseDialog` (typed case number); `ResolveSendDialog`; closed banner; `DocumentsTab` with drop zone, rows, paste email, Extract button and `ExtractionStatus` (2 s polling, status mapping).
-  - Owned files: `src/pages/CasePage.tsx`, `src/case/**`, `src/panels/DocumentsPanel.tsx` (replaced), their tests. Not owned: the other U1 panels.
+  - Owned files: `src/pages/CasePage.tsx` (thin, at most 120 lines), `src/features/case/**`, `src/panels/DocumentsPanel.tsx` (replaced), their tests. Not owned: the other U1 panels.
   - Acceptance: an entry is enabled only when named in `allowedActions`; Owner-only entries show disabled "Owner only" for an executive; Delete stays disabled until the typed number matches; Close states the 90-day rule in words; Resolve-send shows both choices only when `sendMarker` is `unknown`; a partial upload keeps accepted files and lists refusals with reasons; extraction polls every 2 s and stops at a final status; the U1 panels still render and their tests pass.
   - Traces: FR2.3, FR4.2–FR4.6, FR11.2, FR13, FR15.1, NFR5.5, NFR5.7, W8, W9.
 
 - [ ] **T6: Timeline tab** (Step 10). Wave 4. Depends on: T5.
   - Scope: timeline list, add buyer reply, classification Accept or Change, unavailable state; registered through T5's tab registry.
-  - Owned files: `src/timeline/**` and one registry entry file named by T5, their tests.
+  - Owned files: `src/features/timeline/**` and one registry entry file named by T5, their tests.
   - Acceptance: events in time order with actor; reply classification polls until proposed, shows Accept or Change, and records nothing until the person confirms; unavailable shows "Classification unavailable. Choose it yourself."; paste-only reply.
   - Traces: FR10.7, FR11.1, FR12.3, W10.
 
 - [ ] **T7: Settings** (Step 11). Wave 3. Depends on: T2.
   - Scope: users tab (invite, resend, role, remove with last-Owner message), buyers and contacts tab (edit warning), AI processing tab with consent dialog.
-  - Owned files: `src/settings/**`, `src/pages/SettingsPage.tsx`, their tests.
+  - Owned files: `src/features/settings/**`, `src/pages/SettingsPage.tsx` (thin, at most 120 lines), their tests.
   - Acceptance: consent confirm disabled until ticked and the request carries `consentNoticeVersion`; turning off needs no notice and says running extractions stop; a 409 last-Owner message; contact edit warns approvals will be withdrawn.
   - Traces: FR1.5, FR3.1, FR5.1, NFR3.10, W11–W13.
 
 - [ ] **T8: Audit log** (Step 12). Wave 3. Depends on: T2.
   - Scope: filters, table (desktop) and cards (phone), cursor paging.
-  - Owned files: `src/audit/**`, `src/pages/AuditLogPage.tsx`, their tests.
+  - Owned files: `src/features/audit/**`, `src/pages/AuditLogPage.tsx` (thin, at most 120 lines), their tests.
   - Acceptance: columns time, actor, action, case, outcome; filters reload; no document content is rendered; empty state.
   - Traces: FR12.3, W14.
 

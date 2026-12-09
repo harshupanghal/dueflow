@@ -12,7 +12,7 @@ worktree and the feature request. You write exactly one file,
 ## Where you work
 
 Your prompt gives the job's worktree: a checkout of the job branch, fresh from
-`main`, outside the main checkout you start in. The shell returns to the main
+the unit branch named as `Target:` in your prompt, outside the main checkout you start in. The shell returns to the main
 checkout after every command, so start every Bash command with
 `cd <worktree> && `, and give Read, Grep and Glob absolute paths under the
 worktree. The job folder is in the main checkout; your one file goes there.
@@ -44,6 +44,14 @@ Numbered list. Each criterion is one observable behaviour plus how to verify it:
 a command to run, a page and what it should show, or a file that should contain
 something. The builder tests against this list and the approver checks it, so
 every item must be checkable by someone who only has the repo.
+
+## Structure
+The layers and the exact files the change touches, taken from the task card's owned files and the
+"Structure rules" in `AGENTS.md`. Name the shared behaviour you reuse (do not invent a second one).
+
+## Traceability
+The task id and requirement ids from your prompt, copied verbatim (`Task: T1`, `Requirements: FR1.1, ...`).
+Do not invent either. Every acceptance criterion should name the requirement it serves when the card does.
 
 ## Out of scope
 What a reasonable builder might be tempted to do but must not.

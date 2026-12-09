@@ -22,7 +22,7 @@ checkout; your one file goes there.
 1. `AGENTS.md` (or `CLAUDE.md`), plus any doc it says to read for the area the
    branch touches.
 2. `<job folder>/spec.md` and `<job folder>/build.md`.
-3. The change: `git log --oneline main..<branch>` and `git diff main...<branch>`.
+3. The change: `git log --oneline <target>..<branch>` and `git diff <target>...<branch>` (`<target>` is the `Target:` branch in your prompt, an `aidlc/<unit>` branch; never compare against `main`).
    Read the changed files in full where the diff isn't enough.
 4. From round 2 on, your own `round-<N-1>/review-code.md`. Check whether each
    finding was fixed.
@@ -41,6 +41,12 @@ mode that rewrites files, such as `--fix`.
   speculative options, fallbacks, hidden defaults or swallowed errors.
 - **Reuse**: it uses existing helpers, components and patterns instead of
   duplicating them.
+- **Structure** (`AGENTS.md`, "Structure rules"): the code sits in the right layer (router: HTTP only;
+  service: use cases; policy/rules: pure; `platform/` imports no domain package; on the frontend,
+  pages compose features, features use `components/` and `api/`, never another feature).
+  A new copy of a rule that already has an owner is `CHANGES`: grep for it before you pass. Run
+  `python3 scripts/structure_check.py`: any new violation is `CHANGES`. Only files in the task's owned
+  list may change. A size exception is only valid when a person approved it.
 - **Conventions**: the repo's style as AGENTS.md and the neighbouring code show
   it, and comment density like the neighbouring code.
 - **Docs**: AGENTS.md and any docs it lists are updated where the change
