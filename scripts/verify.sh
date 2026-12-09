@@ -121,6 +121,11 @@ fi
 stage 4 "Secret scan"
 "$py" "$here/secret_scan.py" || fail "a secret-like string was found (or the baseline is out of date)"
 
+stage "4b" "Structure check and its tests"
+# new and modified files must follow the structure rules; existing debt is baselined in scripts/structure-baseline.json
+(cd "$root" && "$py" scripts/structure_check.py) || fail "a new structure-rule violation was found (see scripts/structure_check.py output)"
+(cd "$root" && "$py" -m pytest -q --no-cov -p no:cacheprovider scripts/tests factory/tests) || fail "the structure-check or factory-guard tests failed"
+
 stage 5 "Backend lint and format"
 # the golden-set generator (U14) lives outside backend/ and is checked with the same settings
 (cd "$backend" && "$py" -m ruff check --config pyproject.toml . "$generator" && "$py" -m ruff format --config pyproject.toml --check . "$generator") || fail "ruff reported findings"

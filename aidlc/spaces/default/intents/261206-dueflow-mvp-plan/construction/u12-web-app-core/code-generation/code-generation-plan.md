@@ -101,6 +101,8 @@ Methodology custom: tests are written first for the deterministic rules of this 
 
 Existing units' files are preserved: backend files are not touched; U1's frontend files are edited only where a card names them.
 
+**Visual direction (approved by the user).** Ledger: cool slate, teal accent `#0B6E69`, IBM Plex Sans, status shown by text plus colour. Dark mode is out of scope for U12. T1's `theme/` implements it; no requirement, contract or decision changes.
+
 ## Verification gates (preserved on every task)
 
 Every builder runs, inside its worktree, and every integration repeats on the integration branch:
