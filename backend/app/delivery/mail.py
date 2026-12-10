@@ -42,6 +42,10 @@ SYSTEM_TEMPLATES = {
         "Verify your DueFlow email address",
         "Open this link to verify your address: {link}",
     ),
+    "reset": (
+        "Reset your DueFlow password",
+        "Open this link within an hour to choose a new password: {link}",
+    ),
     "invite": (
         "You are invited to DueFlow",
         "Open this link to join the workspace: {link}",

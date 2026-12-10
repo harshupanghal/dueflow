@@ -24,7 +24,15 @@ def world(migrated_db: Database):
 
 
 def test_action_list_is_br10_4_plus_member_events() -> None:
-    members = {"line-matched", "user-invited", "invite-accepted", "role-changed", "user-removed"}
+    members = {
+        "reset-requested",
+        "reset-completed",
+        "line-matched",
+        "user-invited",
+        "invite-accepted",
+        "role-changed",
+        "user-removed",
+    }
     assert members <= AUDIT_ACTIONS
     assert len(AUDIT_ACTIONS - members) == 27
     assert {"sign-up", "send-result", "state-changed", "approval-approved"} <= AUDIT_ACTIONS

@@ -21,6 +21,8 @@ AUDIT_ACTIONS = frozenset(
         "sign-up",
         "user-invited",
         "line-matched",
+        "reset-requested",
+        "reset-completed",
         "invite-accepted",
         "role-changed",
         "user-removed",

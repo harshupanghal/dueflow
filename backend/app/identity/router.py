@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.identity import ai_setting as ai
+from app.identity import password_reset
 from app.identity import security as sec
 from app.identity import service as identity
 from app.identity.deps import Authed, ClockDep, DbDep, OriginChecked, SettingsDep, source_of
@@ -74,6 +75,51 @@ def signup(
         now=clock,
     )
     return Response(status_code=202)
+
+
+class ResetRequestBody(StrictModel):
+    email: str = Field(max_length=254)
+
+
+class ResetConfirmBody(StrictModel):
+    token: str = Field(min_length=1, max_length=200)
+    newPassword: str = Field(max_length=sec.PASSWORD_MAX)  # noqa: N815 - contract field name
+
+
+@router.post(
+    "/auth/password-reset",
+    status_code=202,
+    dependencies=[OriginChecked],
+    name="request_password_reset",
+)
+def request_password_reset(
+    body: ResetRequestBody, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> Response:
+    password_reset.request_reset(
+        db,
+        get_mail(request),
+        app_origin=settings.app_origin,
+        email=body.email,
+        source=source_of(request),
+        request_id=request_id_of(request),
+        now=clock,
+    )
+    return Response(status_code=202)
+
+
+@router.post(
+    "/auth/password-reset/confirm",
+    status_code=204,
+    dependencies=[OriginChecked],
+    name="confirm_password_reset",
+)
+def confirm_password_reset(
+    body: ResetConfirmBody, request: Request, db: DbDep, clock: ClockDep
+) -> Response:
+    password_reset.confirm_reset(
+        db, body.token, body.newPassword, request_id=request_id_of(request), now=clock
+    )
+    return Response(status_code=204)
 
 
 @router.post(
