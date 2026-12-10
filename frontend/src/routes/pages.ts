@@ -1,4 +1,5 @@
 // Registers every page once. Later Units append their own entries here (add-only).
+import ApprovalsPage from '../pages/ApprovalsPage'
 import AuditPage from '../pages/AuditPage'
 import CasePage from '../pages/CasePage'
 import CasesPage from '../pages/CasesPage'
@@ -23,6 +24,13 @@ if (routeRegistry.length === 0) {
     label: 'Case',
     protected: true,
     component: CasePage,
+  })
+  registerRoute({
+    path: '/approvals',
+    label: 'Approvals',
+    nav: true,
+    protected: true,
+    component: ApprovalsPage,
   })
   registerRoute({
     path: '/audit-log',

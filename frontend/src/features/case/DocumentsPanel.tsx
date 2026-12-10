@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { CaseSummary, Job } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { DocumentLink } from '../../components/DocumentLink'
 import { ErrorLine } from '../../components/Field'
 import { BuyerEmailForm } from './BuyerEmailForm'
 import { UploadRow } from './UploadRow'
@@ -64,7 +65,13 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
       </Typography>
       <List dense>
         {(caseData.documents ?? []).map((d) => (
-          <ListItem key={d.documentId} data-testid={`document-${d.documentType}`}>
+          <ListItem
+            key={d.documentId}
+            data-testid={`document-${d.documentType}`}
+            secondaryAction={
+              <DocumentLink documentId={d.documentId} label={`Download ${d.name}`} />
+            }
+          >
             <ListItemText
               primary={names[d.documentType] ?? d.documentType}
               secondary={`${d.name} (${d.pageCount} ${d.pageCount === 1 ? 'page' : 'pages'})`}
