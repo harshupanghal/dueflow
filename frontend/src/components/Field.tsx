@@ -1,28 +1,34 @@
-import type { InputHTMLAttributes } from 'react'
+import Alert from '@mui/material/Alert'
+import TextField from '@mui/material/TextField'
+import type { TextFieldProps } from '@mui/material/TextField'
 
-interface Props extends InputHTMLAttributes<HTMLInputElement> {
-  label: string
-  testId: string
-}
+type Props = TextFieldProps & { label: string; testId: string }
 
-/** A labelled input; the label is tied to the control for screen readers. */
-export function Field({ label, testId, id, ...rest }: Props) {
-  const inputId = id ?? testId
+/** A labelled input; `testId` lands on the control itself. */
+export function Field({ testId, id, children, ...rest }: Props) {
   return (
-    <div style={{ marginBottom: 8 }}>
-      <label htmlFor={inputId} style={{ display: 'block' }}>
-        {label}
-      </label>
-      <input id={inputId} data-testid={testId} {...rest} />
-    </div>
+    <TextField
+      id={id ?? testId}
+      size="small"
+      fullWidth
+      margin="dense"
+      slotProps={{
+        htmlInput: { 'data-testid': testId },
+        ...(rest.select ? { select: { native: true }, inputLabel: { shrink: true } } : {}),
+        ...(rest.type === 'file' ? { inputLabel: { shrink: true } } : {}),
+      }}
+      {...rest}
+    >
+      {children}
+    </TextField>
   )
 }
 
 export function ErrorLine({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" data-testid="error-message" style={{ color: '#b00020' }}>
+    <Alert severity="error" role="alert" data-testid="error-message">
       {message}
-    </p>
+    </Alert>
   )
 }

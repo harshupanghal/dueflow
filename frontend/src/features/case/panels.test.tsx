@@ -5,8 +5,8 @@ import { ApprovalPanel } from './ApprovalPanel'
 import { ChecksPanel } from './ChecksPanel'
 import { DocumentsPanel } from './DocumentsPanel'
 import { ValuesPanel } from './ValuesPanel'
-import { errorResponse, jsonResponse, mockApi } from '../test/mockApi'
-import type { ApprovalPreview, CaseSummary, ValueItem } from '../api/types'
+import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
+import type { ApprovalPreview, CaseSummary, ValueItem } from '../../api/types'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -243,7 +243,6 @@ describe('approval panel', () => {
     render(
       <ApprovalPanel
         caseData={makeCase({ state: 'awaiting-approval', allowedActions: ['view-approval'] })}
-        isOwner={false}
         onChanged={() => undefined}
       />,
     )
@@ -258,7 +257,7 @@ describe('approval panel', () => {
       'POST /v1/approvals/a1/approve': () => jsonResponse({ status: 'approved' }, 202),
     })
     const onChanged = vi.fn()
-    render(<ApprovalPanel caseData={awaiting} isOwner onChanged={onChanged} />)
+    render(<ApprovalPanel caseData={awaiting} onChanged={onChanged} />)
     const user = userEvent.setup()
     await user.click(await screen.findByTestId('open-approval-button'))
     expect(await screen.findByTestId('preview-body')).toHaveTextContent('20 above the PO')
@@ -287,7 +286,7 @@ describe('approval panel', () => {
         warnings: [{ code: 'checks_stale', effect: 'blocks' }],
       }),
     )
-    render(<ApprovalPanel caseData={awaiting} isOwner onChanged={() => undefined} />)
+    render(<ApprovalPanel caseData={awaiting} onChanged={() => undefined} />)
     await userEvent.click(await screen.findByTestId('open-approval-button'))
     expect(await screen.findByTestId('approve-block-checks_stale')).toBeInTheDocument()
     expect(screen.getByTestId('approve-button')).toBeDisabled()
@@ -298,7 +297,7 @@ describe('approval panel', () => {
       ...routes(),
       'POST /v1/approvals/a1/reject': () => jsonResponse({ status: 'rejected' }),
     })
-    render(<ApprovalPanel caseData={awaiting} isOwner onChanged={() => undefined} />)
+    render(<ApprovalPanel caseData={awaiting} onChanged={() => undefined} />)
     const user = userEvent.setup()
     await user.click(await screen.findByTestId('open-approval-button'))
     await screen.findByTestId('approve-dialog')
@@ -334,7 +333,7 @@ describe('approval panel', () => {
       state: 'checks-complete',
       allowedActions: ['create-draft', 'request-approval'],
     })
-    render(<ApprovalPanel caseData={checksDone} isOwner={false} onChanged={() => undefined} />)
+    render(<ApprovalPanel caseData={checksDone} onChanged={() => undefined} />)
     const user = userEvent.setup()
     await user.click(await screen.findByTestId('create-draft-button'))
     expect(await screen.findByTestId('draft-subject')).toHaveValue(DRAFT.subject)

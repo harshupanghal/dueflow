@@ -136,5 +136,9 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     Worker(db, build_handlers(settings, db), f"worker-{uuid.uuid4().hex[:8]}").run_forever(stop)
 
 
-if __name__ == "__main__":  # pragma: no cover
-    main()
+if __name__ == "__main__":
+    # Run the imported module's ``main``: handlers raise ``app.worker.JobFailure``, which this
+    # ``__main__`` copy of the module would not recognise (every failure became internal_error).
+    from app.worker import main as run
+
+    run()

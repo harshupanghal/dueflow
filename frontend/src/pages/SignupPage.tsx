@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -55,9 +56,9 @@ export default function SignupPage() {
         onChange={(e) => setPassword(e.target.value)}
       />
       <ErrorLine message={error} />
-      <button type="submit" data-testid="signup-submit" disabled={busy}>
+      <Button type="submit" variant="contained" data-testid="signup-submit" disabled={busy}>
         {busy ? 'Creating…' : 'Create workspace'}
-      </button>
+      </Button>
       <p>
         Already have an account? <Link to="/login">Sign in</Link>
       </p>

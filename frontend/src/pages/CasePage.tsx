@@ -1,16 +1,13 @@
+import Alert from '@mui/material/Alert'
+import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
-import { useSession } from '../api/session'
-import { ApprovalPanel } from '../panels/ApprovalPanel'
-import { ChecksPanel } from '../panels/ChecksPanel'
-import { DocumentsPanel } from '../panels/DocumentsPanel'
-import { ValuesPanel } from '../panels/ValuesPanel'
 import type { CaseSummary } from '../api/types'
+import { CaseTabs } from '../features/case/CaseTabs'
 
 export default function CasePage() {
   const { caseId = '' } = useParams()
-  const { me } = useSession()
   const [caseData, setCaseData] = useState<CaseSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -30,27 +27,26 @@ export default function CasePage() {
 
   if (error) {
     return (
-      <p role="alert" data-testid="case-error">
+      <Alert severity="error" role="alert" data-testid="case-error">
         {error}
-      </p>
+      </Alert>
     )
   }
   if (!caseData) return <p role="status">Loading the case…</p>
 
   return (
-    <div>
-      <h1>
+    <>
+      <Typography variant="h5" component="h1">
         Case {caseData.caseNumber}{' '}
-        <small data-testid="case-state">{caseData.state.replace(/-/g, ' ')}</small>
-      </h1>
-      <p>
+        <Typography component="small" color="text.secondary" data-testid="case-state">
+          {caseData.state.replace(/-/g, ' ')}
+        </Typography>
+      </Typography>
+      <Typography>
         PO {caseData.poReference}
         {caseData.invoiceNumber ? `, invoice ${caseData.invoiceNumber}` : ''}
-      </p>
-      <DocumentsPanel caseData={caseData} onChanged={reload} />
-      <ValuesPanel caseData={caseData} onChanged={reload} />
-      <ChecksPanel caseData={caseData} onChanged={reload} />
-      <ApprovalPanel caseData={caseData} isOwner={me?.role === 'owner'} onChanged={reload} />
-    </div>
+      </Typography>
+      <CaseTabs caseData={caseData} onChanged={reload} />
+    </>
   )
 }

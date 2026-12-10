@@ -1,0 +1,77 @@
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import type { CaseException, CheckResult } from '../../api/types'
+import { StatusChip } from '../../components/StatusChip'
+import type { ChipKind } from '../../theme/tokens'
+import { labelFor, ruleLabel } from './labels'
+
+const OUTCOMES: Record<string, [ChipKind, string]> = {
+  pass: ['success', 'Pass'],
+  fail: ['danger', 'Fail'],
+  'cannot-determine': ['warning', 'Cannot determine'],
+  review: ['warning', 'Needs review'],
+}
+
+export function ResultList({ results }: { results: CheckResult[] }) {
+  return (
+    <Stack component="ul" spacing={0.5} sx={{ listStyle: 'none', p: 0 }}>
+      {results.map((r) => {
+        const [kind, label] = OUTCOMES[r.outcome] ?? ['neutral', r.outcome]
+        return (
+          <Stack
+            component="li"
+            direction="row"
+            spacing={1}
+            key={`${r.ruleId}-${r.lineRef}`}
+            data-testid={`check-row-${r.lineRef ?? 'case'}`}
+            sx={{ alignItems: 'center' }}
+          >
+            <span data-testid="check-outcome">
+              <StatusChip kind={kind} label={label} />
+            </span>
+            <Typography variant="body2">
+              {ruleLabel(r.ruleId)}
+              {r.lineRef ? `, line ${r.lineRef}` : ''}
+              {r.outcome !== 'pass' && r.comparedValues.difference !== undefined
+                ? ` (difference ${r.comparedValues.difference})`
+                : ''}
+            </Typography>
+          </Stack>
+        )
+      })}
+    </Stack>
+  )
+}
+
+export function ExceptionList({ items }: { items: CaseException[] }) {
+  return (
+    <Stack spacing={1}>
+      {items.map((ex) => (
+        <Paper key={ex.exceptionId} variant="outlined" data-testid="exception" sx={{ p: 1.5 }}>
+          {ex.issue && <Typography variant="subtitle2">{ex.issue}</Typography>}
+          {ex.statements.map((s) => (
+            <div key={s.text}>
+              <Typography>{s.text}</Typography>
+              <ul>
+                {s.sources.map((src) => (
+                  <li key={`${src.documentId}-${src.page}-${src.quotedText}`}>
+                    “{src.quotedText}” <small>page {src.page}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {ex.unknowns && ex.unknowns.length > 0 && (
+            <Typography variant="body2">Missing: {ex.unknowns.map(labelFor).join(', ')}</Typography>
+          )}
+          {ex.nextStep && (
+            <Typography variant="body2" color="text.secondary">
+              Next step: {ex.nextStep}
+            </Typography>
+          )}
+        </Paper>
+      ))}
+    </Stack>
+  )
+}

@@ -1,0 +1,93 @@
+import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+import { useState } from 'react'
+import type { ValueItem } from '../../api/types'
+import { StatusChip } from '../../components/StatusChip'
+import { labelFor } from './labels'
+
+export type SaveAction = 'confirm' | 'correct' | 'enter'
+
+interface Props {
+  item: ValueItem
+  canEdit: boolean
+  busy: boolean
+  onSave: (item: ValueItem, action: SaveAction, value?: string) => void
+}
+
+export const CONFIRMED = new Set(['confirmed', 'corrected', 'entered'])
+
+export function ValueRow({ item, canEdit, busy, onSave }: Props) {
+  const [text, setText] = useState('')
+  const confirmed = CONFIRMED.has(item.status)
+  const unresolved = item.status === 'unresolved' || item.proposedValue === null
+  const key = item.fieldKey
+  const status = item.status[0].toUpperCase() + item.status.slice(1)
+  return (
+    <Paper component="li" variant="outlined" data-testid={`value-row-${key}`} sx={{ p: 1.5 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Typography variant="subtitle2">{labelFor(key)}</Typography>
+        <span data-testid="value-status">
+          <StatusChip
+            kind={confirmed ? 'success' : unresolved ? 'danger' : 'warning'}
+            label={status}
+          />
+        </span>
+      </Stack>
+      {confirmed ? (
+        <Typography data-testid={`value-current-${key}`}>Value: {item.currentValue}</Typography>
+      ) : unresolved ? (
+        <Typography data-testid={`value-unresolved-${key}`}>
+          Unresolved: we could not read this reliably. Enter it from the document.
+        </Typography>
+      ) : (
+        <Typography data-testid={`value-proposed-${key}`}>
+          Proposed, not confirmed: {item.proposedValue}
+          {item.confidence !== null && ` (confidence ${Math.round(item.confidence * 100)}%)`}
+        </Typography>
+      )}
+      {item.source && (
+        <Typography variant="body2" color="text.secondary" data-testid={`value-source-${key}`}>
+          “{item.source.quotedText}” <small>page {item.source.page}</small>
+        </Typography>
+      )}
+      {canEdit && (
+        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+          {!confirmed && !unresolved && (
+            <Button
+              variant="contained"
+              size="small"
+              data-testid={`value-confirm-${key}`}
+              disabled={busy}
+              onClick={() => onSave(item, 'confirm')}
+            >
+              Confirm
+            </Button>
+          )}
+          <TextField
+            size="small"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            slotProps={{
+              htmlInput: {
+                'data-testid': `value-input-${key}`,
+                'aria-label': `${unresolved ? 'Enter' : 'Correct'} ${labelFor(key)}`,
+              },
+            }}
+          />
+          <Button
+            variant="outlined"
+            size="small"
+            data-testid={`value-save-${key}`}
+            disabled={busy || text.trim() === ''}
+            onClick={() => onSave(item, unresolved ? 'enter' : 'correct', text.trim())}
+          >
+            {unresolved ? 'Enter' : 'Correct'}
+          </Button>
+        </Stack>
+      )}
+    </Paper>
+  )
+}

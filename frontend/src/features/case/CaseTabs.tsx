@@ -1,0 +1,48 @@
+import Box from '@mui/material/Box'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
+import { useState } from 'react'
+import type { CaseSummary } from '../../api/types'
+import { ApprovalPanel } from './ApprovalPanel'
+import { ChecksPanel } from './ChecksPanel'
+import { DocumentsPanel } from './DocumentsPanel'
+import { ValuesPanel } from './ValuesPanel'
+
+const LABELS = ['Documents', 'Values', 'Checks', 'Message']
+const TAB_FOR_STATE: Record<string, number> = {
+  'values-review': 1,
+  'ready-for-checks': 2,
+  'checks-complete': 2,
+  'awaiting-approval': 3,
+  sent: 3,
+}
+
+interface Props {
+  caseData: CaseSummary
+  onChanged: () => void
+}
+
+/** Panels stay mounted while hidden, so a running extraction keeps being followed. */
+export function CaseTabs({ caseData, onChanged }: Props) {
+  const [tab, setTab] = useState(() => TAB_FOR_STATE[caseData.state] ?? 0)
+  const panels = [
+    <DocumentsPanel key="documents" caseData={caseData} onChanged={onChanged} />,
+    <ValuesPanel key="values" caseData={caseData} onChanged={onChanged} />,
+    <ChecksPanel key="checks" caseData={caseData} onChanged={onChanged} />,
+    <ApprovalPanel key="message" caseData={caseData} onChanged={onChanged} />,
+  ]
+  return (
+    <>
+      <Tabs value={tab} onChange={(_, value: number) => setTab(value)} variant="scrollable">
+        {LABELS.map((label) => (
+          <Tab key={label} label={label} data-testid={`tab-${label.toLowerCase()}`} />
+        ))}
+      </Tabs>
+      {panels.map((panel, index) => (
+        <Box key={LABELS[index]} hidden={tab !== index} sx={{ pt: 2 }}>
+          {panel}
+        </Box>
+      ))}
+    </>
+  )
+}

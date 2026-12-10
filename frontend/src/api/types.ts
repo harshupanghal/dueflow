@@ -110,6 +110,9 @@ export interface Statement {
 
 export interface CaseException {
   exceptionId: string
+  issue?: string
+  nextStep?: string
+  unknowns?: string[]
   statements: Statement[]
 }
 
