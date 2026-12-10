@@ -368,5 +368,8 @@ def test_migration_up_down_up(engine: Engine) -> None:
     command.upgrade(cfg, "head")
     with engine.connect() as conn:
         assert "audit_entry" in inspect(conn).get_table_names()
-        assert conn.execute(select(RuleSet.rule_set_version)).scalar_one() == "skeleton-1"
+        assert set(conn.execute(select(RuleSet.rule_set_version)).scalars()) == {
+            "skeleton-1",
+            "full-1",
+        }
     assert Case.__tablename__ == "case"

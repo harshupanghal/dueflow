@@ -71,7 +71,7 @@ def test_quantity_mismatch_gives_one_fail_with_difference_20_and_one_cited_excep
     r = client.post(f"/v1/cases/{cid}/checks")
     assert r.status_code == 200
     run = r.json()
-    (result,) = run["results"]
+    (result,) = [r for r in run["results"] if r["ruleId"] == "PO_INVOICE_QUANTITY"]
     assert (
         result["ruleId"] == "PO_INVOICE_QUANTITY"
         and result["outcome"] == "fail"
@@ -110,7 +110,7 @@ def test_matching_quantities_pass_and_make_no_exception(env) -> None:
     response = client.post(f"/v1/cases/{cid}/checks")
     assert response.status_code == 200, response.text
     run = response.json()
-    assert run["results"][0]["outcome"] == "pass"
+    assert {r["outcome"] for r in run["results"]} == {"pass"}
     assert client.get(f"/v1/cases/{cid}/exceptions").json()["items"] == []
 
 

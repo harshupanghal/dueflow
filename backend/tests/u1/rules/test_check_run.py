@@ -39,7 +39,7 @@ def test_failing_quantity_stores_run_result_exception_statement_and_moves_state(
         out = run_checks(s, ctx, cid)
         case = cs.get_case(s, ctx, cid)
         assert case.state == "checks-complete"
-        assert out.run.rule_set_version == "skeleton-1" and out.run.case_content_version == 2
+        assert out.run.rule_set_version == "full-1" and out.run.case_content_version == 2
         (result,) = out.results
         assert (result.outcome, result.line_ref) == ("fail", "L1")
         assert result.compared_values == {

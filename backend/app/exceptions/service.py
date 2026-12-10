@@ -7,12 +7,14 @@ statement is dropped and the field is listed under ``unknowns`` instead.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
+from app.exceptions.wording import explain
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.models import (
@@ -25,12 +27,6 @@ from app.platform.models import (
     ExtractedValue,
 )
 
-ISSUE_TEMPLATE = "Invoice quantity differs from PO quantity for line {line_ref}"
-NEXT_STEP_TEMPLATE = "Ask the buyer to confirm the correct quantity for line {line_ref}"
-STATEMENT_TEMPLATE = (
-    "Invoice line {line_ref} states quantity {invoice_quantity}; "
-    "PO line {line_ref} states quantity {po_quantity}."
-)
 NOT_VERIFIED = ["buyer-receipt-status"]  # BR6.3: no receipt document type is accepted in U1
 
 
@@ -64,6 +60,7 @@ def create_for_run(
     ctx: WorkspaceContext,
     case: Case,
     results: list[CheckResult],
+    input_keys: Callable[[str, str | None], list[str]],
     *,
     now: Clock = utc_now,
 ) -> list[CaseException]:
@@ -76,40 +73,34 @@ def create_for_run(
         unknowns = list(result.missing_items)
         statement_sources: list[dict[str, Any]] = []
         if result.outcome == "fail":
-            po_key, inv_key = f"po.line.{line_ref}.quantity", f"invoice.line.{line_ref}.quantity"
-            sources = {
-                key: _source_of(session, ctx, case.case_id, key) for key in (inv_key, po_key)
-            }
+            keys = input_keys(result.rule_id, result.line_ref)
+            sources = {key: _source_of(session, ctx, case.case_id, key) for key in keys}
             unknowns += [key for key, src in sources.items() if src is None]
             statement_sources = [src for src in sources.values() if src is not None]
-            if len(statement_sources) < 2:
-                statement_sources = []  # a statement needs both sources, or it is not stored (BR6.2)
+            if len(statement_sources) < len(keys):
+                statement_sources = []  # every compared value needs its source (BR6.2)
+        wording = explain(result.rule_id, line_ref, result.compared_values)
         exc = CaseException(
             exception_id=new_id(),
             workspace_id=ctx.workspace_id,
             case_id=case.case_id,
             check_result_id=result.check_result_id,
-            issue=ISSUE_TEMPLATE.format(line_ref=line_ref)[:200],
+            issue=wording.issue[:200],
             compared_values=dict(result.compared_values),
             unknowns=unknowns,
             not_verified=list(NOT_VERIFIED),
             likely_owner="to be determined",
-            next_step=NEXT_STEP_TEMPLATE.format(line_ref=line_ref)[:200],
+            next_step=wording.next_step[:200],
             created_at=now(),
         )
         session.add(exc)
         session.flush()
         if statement_sources:
-            text = STATEMENT_TEMPLATE.format(
-                line_ref=line_ref,
-                invoice_quantity=result.compared_values["invoiceQuantity"],
-                po_quantity=result.compared_values["poQuantity"],
-            )
             session.add(
                 ExplanationStatement(
                     statement_id=new_id(),
                     exception_id=exc.exception_id,
-                    text=text[:400],
+                    text=wording.statement[:400],
                     source_refs=statement_sources,
                 )
             )
@@ -159,7 +150,7 @@ def exceptions_view(session: Session, ctx: WorkspaceContext, case: Case) -> list
                 "exceptionId": exc.exception_id,
                 "ruleId": result.rule_id,
                 "outcome": result.outcome,
-                "lineRef": result.line_ref,
+                **({"lineRef": result.line_ref} if result.line_ref else {}),
                 "issue": exc.issue,
                 "comparedValues": exc.compared_values,
                 "unknowns": exc.unknowns,

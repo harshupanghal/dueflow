@@ -19,10 +19,10 @@ from app.exceptions.service import create_for_run
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.errors import checks_blocked
 from app.platform.models import Case, CaseException, CheckResult, CheckRun, ConfirmedValue
-from app.rules.po_invoice_quantity import LineInput, evaluate
-from app.values.readiness import ValueState, assess, line_ref_of
+from app.rules.full_checks import evaluate_all, input_keys
+from app.values.readiness import ValueState, assess
 
-RULE_SET_VERSION = "skeleton-1"
+RULE_SET_VERSION = "full-1"
 
 
 @dataclass(frozen=True)
@@ -43,17 +43,6 @@ def is_stale(run: CheckRun, case: Case) -> bool:
     return run.case_content_version < case.content_version
 
 
-def _line_inputs(values: list[ConfirmedValue]) -> list[LineInput]:
-    by_key = {v.field_key: v.current_value for v in values}
-    refs = sorted({parsed[1] for v in values if (parsed := line_ref_of(v.field_key)) is not None})
-    return [
-        LineInput(
-            ref, by_key.get(f"po.line.{ref}.quantity"), by_key.get(f"invoice.line.{ref}.quantity")
-        )
-        for ref in refs
-    ]
-
-
 def run_checks(
     session: Session,
     ctx: WorkspaceContext,
@@ -62,7 +51,7 @@ def run_checks(
     expected_case_version: int | None = None,
     now: Clock = utc_now,
 ) -> CheckOutput:
-    """Run PO_INVOICE_QUANTITY on the case's confirmed values (W8). All or nothing."""
+    """Run the rule set on the case's confirmed values (W8). All or nothing."""
     case = case_service.get_case(session, ctx, case_id, for_update=True)
     try:
         target_state("complete-checks", case.state, case.send_marker)
@@ -92,12 +81,12 @@ def run_checks(
     session.add(run)
     session.flush()
     results: list[CheckResult] = []
-    for item in evaluate(_line_inputs(values)):
+    for item in evaluate_all({v.field_key: v.current_value for v in values}):
         result = CheckResult(
             check_result_id=new_id(),
             check_run_id=run.check_run_id,
             rule_id=item.rule_id,
-            line_ref=item.line_ref,
+            line_ref=item.line_ref or None,
             outcome=item.outcome,
             compared_values=item.compared_values,
             missing_items=item.missing_items,
@@ -105,7 +94,7 @@ def run_checks(
         session.add(result)
         results.append(result)
     session.flush()
-    exceptions = create_for_run(session, ctx, case, results, now=now)
+    exceptions = create_for_run(session, ctx, case, results, input_keys, now=now)
     version = case.version if expected_case_version is None else expected_case_version
     case_service.request_transition(session, ctx, case_id, "complete-checks", version, now=now)
     case_service.add_timeline(
@@ -125,11 +114,11 @@ def run_view(run: CheckRun, results: list[CheckResult], case: Case) -> dict[str,
         "results": [
             {
                 "ruleId": r.rule_id,
-                "lineRef": r.line_ref,
+                **({"lineRef": r.line_ref} if r.line_ref else {}),
                 "outcome": r.outcome,
                 "comparedValues": r.compared_values,
                 "missingItems": r.missing_items,
             }
-            for r in sorted(results, key=lambda x: x.line_ref or "")
+            for r in sorted(results, key=lambda x: (x.rule_id, x.line_ref or ""))
         ],
     }

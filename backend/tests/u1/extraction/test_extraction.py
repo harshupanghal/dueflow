@@ -572,9 +572,9 @@ def _output(key: str, raw: str, quote: str):
 
 
 def _validated(role: str, key: str, raw: str, quote: str) -> dict[str, Any]:
-    from app.extraction import service
+    from app.extraction import validate
 
-    out = service._validate(role, _output(key, raw, quote), [quote], 1)
+    out = validate.validate(role, _output(key, raw, quote), [quote], 1)
     return {k: v for k, v in out}
 
 
@@ -688,7 +688,11 @@ def test_r03_unreadable_line_placeholders_get_no_invented_counterpart() -> None:
         (po, out, [("po.poReference", None), ("po.line.unreadable-1.quantity", None)]),
         (inv, out, [("invoice.poReference", None)]),
     ]
-    service._add_omitted_required(batches)
+    from app.extraction import validate
+
+    validate.add_omitted_required(
+        [(src.document_type, vals) for src, _, vals in batches]  # type: ignore[misc]
+    )
     assert [k for k, _ in batches[1][2]] == ["invoice.poReference"]
     assert [k for k, _ in batches[0][2]] == ["po.poReference", "po.line.unreadable-1.quantity"]
 

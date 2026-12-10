@@ -128,10 +128,15 @@ SYSTEM_PROMPT = (
     "Reply with one JSON object and nothing else: "
     '{"values":[{"fieldKey":string,"rawValue":string,"page":integer,"quotedText":string,'
     '"confidence":number}],"unresolved":[string]}. '
-    'Use fieldKey "poReference" for the purchase order number and "line.<lineRef>.quantity" for each '
-    'line quantity (for example "line.L1.quantity"). quotedText must be copied exactly from the page. '
-    "rawValue is a plain decimal number for quantities. If you cannot read a field, list its fieldKey "
-    "under unresolved; never guess."
+    "Allowed fieldKey values by document type. po: poReference, poDate, poValidTill, currency, "
+    "taxableTotal, taxTotal, invoiceTotal (the grand total). invoice: poReference, invoiceNumber, "
+    "invoiceDate, paymentDueDate, currency, taxableTotal, taxTotal, invoiceTotal. po and invoice "
+    "lines: line.<lineRef>.quantity, .unitPrice, .lineTotal, .taxRate, .taxAmount. "
+    "delivery-evidence: challanNumber, deliveryDate, line.<lineRef>.deliveredQuantity. "
+    "buyer-receipt: grnNumber, receiptDate, line.<lineRef>.receivedQuantity. "
+    "quotedText must be copied exactly from the page and must contain the value. Numbers are plain "
+    "decimals without commas or currency signs; dates are YYYY-MM-DD. If you cannot read a field, "
+    "list its fieldKey under unresolved; never guess and never report a field that is not there."
 )
 
 
@@ -175,7 +180,7 @@ class AnthropicExtractor:
         text = "\n\n".join(f"[page {i}]\n{page}" for i, page in enumerate(pages, start=1))
         response = self.client.messages.create(
             model=self.model,
-            max_tokens=2000,
+            max_tokens=4000,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": f"Document type: {document_type}\n\n{text}"}],
             timeout=TIMEOUT_SECONDS,

@@ -425,6 +425,20 @@ class CheckRun(Base):
     )
 
 
+RULE_IDS = (
+    "PO_INVOICE_REFERENCE",
+    "DATE_PO_VALIDITY",
+    "PO_INVOICE_QUANTITY",
+    "PO_INVOICE_UNIT_PRICE",
+    "PO_INVOICE_LINE_TOTAL",
+    "PO_INVOICE_TOTAL",
+    "INVOICE_LINE_ARITHMETIC",
+    "INVOICE_TOTAL_ARITHMETIC",
+    "INVOICE_DELIVERY_QUANTITY",
+    "INVOICE_RECEIPT_QUANTITY",
+)
+
+
 class CheckResult(Base):
     __tablename__ = "check_result"
     check_result_id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -435,7 +449,7 @@ class CheckResult(Base):
     compared_values: Mapped[dict[str, str]] = mapped_column(JsonType)
     missing_items: Mapped[list[str]] = mapped_column(JsonType)
     __table_args__ = (
-        CheckConstraint("rule_id = 'PO_INVOICE_QUANTITY'", name="ck_result_rule"),
+        CheckConstraint(_in("rule_id", RULE_IDS), name="ck_result_rule"),
         CheckConstraint(
             _in("outcome", ("pass", "fail", "review", "cannot-determine")), name="ck_result_outcome"
         ),

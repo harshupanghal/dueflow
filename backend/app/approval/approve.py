@@ -35,6 +35,8 @@ from app.platform.models import (
     SendAttempt,
 )
 from app.rules.check_run import is_stale
+from app.rules.fields import is_money_affecting
+from app.rules.full_checks import input_keys
 from app.values.readiness import CONFIRMED_STATUSES
 
 
@@ -111,17 +113,20 @@ def _saved_contact(
 def _cited_values_confirmed(
     session: Session, ctx: WorkspaceContext, draft: Draft, case: Case
 ) -> bool:
-    line_refs = set(
-        session.execute(
-            select(CheckResult.line_ref)
-            .join(CaseException, CaseException.check_result_id == CheckResult.check_result_id)
-            .where(
-                CaseException.workspace_id == ctx.workspace_id,
-                CaseException.exception_id.in_(draft.exception_ids),
-            )
-        ).scalars()
-    )
-    keys = {f"{role}.line.{ref}.quantity" for ref in line_refs for role in ("po", "invoice")}
+    results = session.execute(
+        select(CheckResult.rule_id, CheckResult.line_ref)
+        .join(CaseException, CaseException.check_result_id == CheckResult.check_result_id)
+        .where(
+            CaseException.workspace_id == ctx.workspace_id,
+            CaseException.exception_id.in_(draft.exception_ids),
+        )
+    ).all()
+    keys = {
+        key
+        for rule_id, line_ref in results
+        for key in input_keys(rule_id, line_ref)
+        if is_money_affecting(key)
+    }
     statuses = {
         v.field_key: v.status
         for v in session.execute(

@@ -395,7 +395,7 @@ def test_provider_without_an_answer_leaves_the_marker_unknown(env: Env) -> None:
 
 
 def test_failed_outcome_write_leaves_the_marker_pending(env: Env, monkeypatch) -> None:
-    from app.approval import drafts
+    from app.approval import send_flow
     from app.platform.errors import AppError
 
     contact = env.add_contact()
@@ -404,7 +404,7 @@ def test_failed_outcome_write_leaves_the_marker_pending(env: Env, monkeypatch) -
     def broken(*_a, **_k):
         raise AppError("conflict", "x")
 
-    monkeypatch.setattr(drafts.case_service, "record_send_outcome", broken)
+    monkeypatch.setattr(send_flow.case_service, "record_send_outcome", broken)
     r = env.owner.post(
         f"/v1/approvals/{aid}/approve",
         json=env.approve_body(aid, contact),
@@ -416,7 +416,7 @@ def test_failed_outcome_write_leaves_the_marker_pending(env: Env, monkeypatch) -
 
 
 def test_send_refused_after_the_claim_is_reported(env: Env, monkeypatch) -> None:
-    from app.approval import drafts
+    from app.approval import send_flow
     from app.delivery.send_once import SendRefused
 
     contact = env.add_contact()
@@ -425,7 +425,7 @@ def test_send_refused_after_the_claim_is_reported(env: Env, monkeypatch) -> None
     def refuse(*_a, **_k):
         raise SendRefused("hash_mismatch")
 
-    monkeypatch.setattr(drafts, "send", refuse)
+    monkeypatch.setattr(send_flow, "send", refuse)
     r = env.owner.post(
         f"/v1/approvals/{aid}/approve",
         json=env.approve_body(aid, contact),
@@ -433,7 +433,7 @@ def test_send_refused_after_the_claim_is_reported(env: Env, monkeypatch) -> None
     )
     assert r.status_code == 409 and r.json()["error"]["details"]["reasons"] == ["content_changed"]
     monkeypatch.setattr(
-        drafts, "send", lambda *_a, **_k: (_ for _ in ()).throw(SendRefused("attempt_exists"))
+        send_flow, "send", lambda *_a, **_k: (_ for _ in ()).throw(SendRefused("attempt_exists"))
     )
     r2 = env.owner.post(
         f"/v1/approvals/{aid}/approve",

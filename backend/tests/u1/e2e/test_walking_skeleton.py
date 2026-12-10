@@ -157,7 +157,7 @@ def test_walking_skeleton(settings: Settings, migrated_db: Database, tmp_path: P
     run = client.post(f"/v1/cases/{cid}/checks")
     assert run.status_code == 200
     assert_shape(run.json(), "CheckRun")
-    (result,) = run.json()["results"]
+    (result,) = [r for r in run.json()["results"] if r["ruleId"] == "PO_INVOICE_QUANTITY"]
     assert (result["outcome"], result["comparedValues"]["difference"]) == ("fail", "20")
     (exception,) = client.get(f"/v1/cases/{cid}/exceptions").json()["items"]
     assert_shape(exception, "CaseException")

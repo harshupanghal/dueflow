@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Header, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.approval import drafts
+from app.approval import drafts, review, send_flow
 from app.approval.approve import ApproveInput
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.authz import authorize
@@ -86,7 +86,7 @@ def request_approval(draft_id: str, auth: Authed, db: DbDep, clock: ClockDep) ->
 def list_approvals(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
     authorize(db, auth.ctx, "approve-send", now=clock)
     with db.begin() as s:
-        return {"items": drafts.list_open_approvals(s, auth.ctx)}
+        return {"items": review.list_open_approvals(s, auth.ctx)}
 
 
 @router.get("/approvals/{approval_id}", name="get_approval")
@@ -99,7 +99,7 @@ def get_approval(
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "approve-send", now=clock)
     with db.begin() as s:
-        return drafts.preview(s, auth.ctx, approval_id, contactId)
+        return review.preview(s, auth.ctx, approval_id, contactId)
 
 
 @router.post("/approvals/{approval_id}/approve", status_code=202, name="approve")
@@ -120,7 +120,7 @@ def approve(
         case_content_version=body.caseContentVersion,
         address_checked=body.addressChecked,
     )
-    return drafts.approve_and_send(db, get_mail(request), auth.ctx, inp, now=clock)
+    return send_flow.approve_and_send(db, get_mail(request), auth.ctx, inp, now=clock)
 
 
 @router.post("/approvals/{approval_id}/reject", name="reject")
@@ -129,4 +129,4 @@ def reject(
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "reject-send", now=clock)
     with db.begin() as s:
-        return drafts.reject(s, auth.ctx, approval_id, body.reason, now=clock)
+        return review.reject(s, auth.ctx, approval_id, body.reason, now=clock)
