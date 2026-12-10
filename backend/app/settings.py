@@ -41,6 +41,7 @@ class Settings(BaseModel):
     db_pool_size: int
     db_max_overflow: int
     ai_model: str
+    ai_provider: str = "anthropic"
 
     @property
     def secure_cookie(self) -> bool:
@@ -96,6 +97,11 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             f"FILE_KEY_CURRENT names {file_key_current} but FILE_KEY_{file_key_current} is not set"
         )
     ai_key = source.get("AI_API_KEY", "").strip()
+    ai_provider = source.get("AI_PROVIDER", "").strip().lower() or "anthropic"
+    if ai_provider not in ("anthropic", "gemini"):
+        raise SettingsError("AI_PROVIDER must be anthropic or gemini")
+    if ai_provider == "gemini" and not source.get("AI_MODEL", "").strip():
+        raise SettingsError("AI_PROVIDER=gemini needs AI_MODEL")
     cors = tuple(o.strip() for o in source.get("CORS_ORIGINS", "").split(",") if o.strip())
     return Settings(
         database_url=SecretStr(database_url),
@@ -105,6 +111,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         file_key_current=file_key_current,
         file_keys=file_keys,
         ai_api_key=SecretStr(ai_key) if ai_key else None,
+        ai_provider=ai_provider,
         document_root=Path(source.get("DOCUMENT_ROOT") or BACKEND_ROOT / ".data" / "documents"),
         mailbox_root=Path(source.get("MAILBOX_ROOT") or BACKEND_ROOT / ".mailbox"),
         app_origin=source.get("APP_ORIGIN", "http://localhost:5173").strip(),

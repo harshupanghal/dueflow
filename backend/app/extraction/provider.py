@@ -140,7 +140,57 @@ SYSTEM_PROMPT = (
 )
 
 
-class AnthropicExtractor:
+class HostedExtractor:
+    """One call per document to a hosted model: the gate, retries and output check are shared.
+
+    A subclass supplies ``_call_once`` (JSON text and usage back) and ``_classify`` (error kind).
+    """
+
+    retry_waits: tuple[float, ...] = RETRY_WAITS
+    sleep: Callable[[float], None]
+    jitter: Callable[[], float]
+    now: Clock
+
+    def _classify(self, exc: Exception) -> str:
+        raise NotImplementedError  # pragma: no cover
+
+    def _call_once(self, document_type: str, pages: Sequence[str]) -> tuple[str, Usage]:
+        raise NotImplementedError  # pragma: no cover
+
+    def extract_fields(
+        self, proof: AiGateProof, document_type: str, pages: Sequence[str]
+    ) -> ExtractionOutput:
+        proof.consume(self.now)
+        attempts = len(self.retry_waits) + 1
+        total = Usage(0, 0, Decimal("0"))
+        for attempt in range(attempts):
+            try:
+                body, usage = self._call_once(document_type, pages)
+            except Exception as exc:  # noqa: BLE001 - classified below; the message may hold text
+                kind = self._classify(exc)
+                if kind == "refused" or attempt == attempts - 1:
+                    raise AiError(kind) from None
+                self.sleep(self.retry_waits[attempt] + self.jitter() * 0.25)
+                continue
+            total = Usage(
+                total.calls + usage.calls,
+                total.tokens + usage.tokens,
+                total.estimated_cost + usage.estimated_cost,
+            )
+            try:
+                payload = json.loads(body)
+            except ValueError:
+                raise AiError("invalid_output") from None
+            return parse_output(payload, total)
+        raise AiError("unavailable")  # pragma: no cover - the loop returns or raises
+
+
+def user_message(document_type: str, pages: Sequence[str]) -> str:
+    text = "\n\n".join(f"[page {i}]\n{page}" for i, page in enumerate(pages, start=1))
+    return f"Document type: {document_type}\n\n{text}"
+
+
+class AnthropicExtractor(HostedExtractor):
     """One Messages API call per document: no tools, no streaming, JSON text back."""
 
     def __init__(
@@ -160,8 +210,7 @@ class AnthropicExtractor:
         self.client: Any = client
         self.model, self.sleep, self.jitter, self.now = model, sleep, jitter, now
 
-    @staticmethod
-    def _classify(exc: Exception) -> str:
+    def _classify(self, exc: Exception) -> str:
         import anthropic
 
         if isinstance(exc, anthropic.APITimeoutError):
@@ -177,12 +226,11 @@ class AnthropicExtractor:
         return "unavailable"
 
     def _call_once(self, document_type: str, pages: Sequence[str]) -> tuple[str, Usage]:
-        text = "\n\n".join(f"[page {i}]\n{page}" for i, page in enumerate(pages, start=1))
         response = self.client.messages.create(
             model=self.model,
             max_tokens=4000,
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": f"Document type: {document_type}\n\n{text}"}],
+            messages=[{"role": "user", "content": user_message(document_type, pages)}],
             timeout=TIMEOUT_SECONDS,
         )
         body = "".join(
@@ -195,30 +243,3 @@ class AnthropicExtractor:
         return body, Usage(
             calls=1, tokens=tokens_in + tokens_out, estimated_cost=cost.quantize(Decimal("0.0001"))
         )
-
-    def extract_fields(
-        self, proof: AiGateProof, document_type: str, pages: Sequence[str]
-    ) -> ExtractionOutput:
-        proof.consume(self.now)
-        attempts = len(RETRY_WAITS) + 1
-        total = Usage(0, 0, Decimal("0"))
-        for attempt in range(attempts):
-            try:
-                body, usage = self._call_once(document_type, pages)
-            except Exception as exc:  # noqa: BLE001 - classified below; the message may hold text
-                kind = self._classify(exc)
-                if kind == "refused" or attempt == attempts - 1:
-                    raise AiError(kind) from None
-                self.sleep(RETRY_WAITS[attempt] + self.jitter() * 0.25)
-                continue
-            total = Usage(
-                total.calls + usage.calls,
-                total.tokens + usage.tokens,
-                total.estimated_cost + usage.estimated_cost,
-            )
-            try:
-                payload = json.loads(body)
-            except ValueError:
-                raise AiError("invalid_output") from None
-            return parse_output(payload, total)
-        raise AiError("unavailable")  # pragma: no cover - the loop returns or raises

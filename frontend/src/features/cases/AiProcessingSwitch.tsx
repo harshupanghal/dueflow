@@ -7,7 +7,7 @@ import { useAction } from '../../api/useAction'
 import { ErrorLine } from '../../components/Field'
 
 /** The version of the notice shown below; change it whenever the wording changes. */
-const NOTICE_VERSION = 'v1'
+const NOTICE_VERSION = 'v2'
 
 /** The backend lets only the Owner change this and answers anyone else with a refusal. Turning AI processing on records the consent (FR5.1). */
 export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
@@ -38,8 +38,8 @@ export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
         }
       />
       <div>
-        When this is on, the text of uploaded documents is sent to a hosted AI provider (Anthropic)
-        to read values from them.
+        When this is on, the text of uploaded documents is sent to a hosted AI provider (Google
+        Gemini or Anthropic, as this installation is set up) to read values from them.
       </div>
       <ErrorLine message={error} />
     </Alert>

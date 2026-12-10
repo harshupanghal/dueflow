@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs DueFlow locally for a demo: database on 5433, API on 8000, worker, web app on 5173.
-# Uses the throwaway test database and keys; only AI_API_KEY and AI_MODEL are read from backend/.env.
+# Uses the throwaway test database and keys; only the AI settings are read from backend/.env (never its database URL).
 # Data lasts until the database is stopped or the test suite runs. Ctrl-C stops everything.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,11 +17,15 @@ export DATABASE_URL="postgresql+psycopg://dueflow:${password}@127.0.0.1:5433/due
 export ENVIRONMENT=local FILE_KEY_CURRENT=k1 APP_ORIGIN=http://localhost:5173
 export DOCUMENT_ROOT="$PWD/backend/.data/documents" MAILBOX_ROOT="$PWD/backend/.mailbox"
 AI_API_KEY="${AI_API_KEY:-$(env_value AI_API_KEY)}"; export AI_API_KEY
-model="${AI_MODEL:-$(env_value AI_MODEL)}"; [ -z "$model" ] || export AI_MODEL="$model"
-case "$AI_API_KEY" in
-  sk-ant-*) ;;
-  *) echo "WARNING: AI_API_KEY is not an Anthropic key, so reading documents will fail." ; unset AI_API_KEY ;;
-esac
+provider="${AI_PROVIDER:-$(env_value AI_PROVIDER)}"
+model="${AI_MODEL:-$(env_value AI_MODEL)}"
+if [ -z "$provider" ] && [ "${AI_API_KEY#sk-ant-}" = "$AI_API_KEY" ] && [ "$AI_API_KEY" = "$(env_value GEMINI_API_KEY)" ]; then
+  provider=gemini
+fi
+[ "$provider" != gemini ] || model="${model:-$(env_value GEMINI_MODEL)}"
+[ -z "$provider" ] || export AI_PROVIDER="$provider"
+[ -z "$model" ] || export AI_MODEL="$model"
+echo "Reading documents with: ${AI_PROVIDER:-anthropic} ${AI_MODEL:-(default model)}"
 
 trap 'kill 0' EXIT
 (cd backend && .venv/bin/python -m alembic upgrade head)

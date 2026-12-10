@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.documents.store import LocalEncryptedStore
+from app.extraction.gemini import GeminiExtractor
 from app.extraction.provider import AiExtractor, AnthropicExtractor
 from app.extraction.service import make_handler
 from app.platform.db import Database
@@ -13,7 +14,10 @@ from app.worker import Handler
 def build_extractor(settings: Settings) -> AiExtractor | None:
     if settings.ai_api_key is None:
         return None
-    return AnthropicExtractor(settings.ai_api_key.get_secret_value(), settings.ai_model)
+    key = settings.ai_api_key.get_secret_value()
+    if settings.ai_provider == "gemini":
+        return GeminiExtractor(key, settings.ai_model)
+    return AnthropicExtractor(key, settings.ai_model)
 
 
 def build_handlers(

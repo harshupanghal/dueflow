@@ -17,7 +17,7 @@ describe('AI processing switch', () => {
     await waitFor(() => expect(screen.getByTestId('ai-processing-switch')).toBeChecked())
     expect(JSON.parse(calls[0].init.body as string)).toEqual({
       enabled: true,
-      consentNoticeVersion: 'v1',
+      consentNoticeVersion: 'v2',
     })
   })
 })
