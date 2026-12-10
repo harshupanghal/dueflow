@@ -42,7 +42,15 @@ _INPUTS: dict[str, tuple[str, ...]] = {
         "delivery.line.{r}.deliveredQuantity",
     ),
     "INVOICE_RECEIPT_QUANTITY": ("invoice.line.{r}.quantity", "receipt.line.{r}.receivedQuantity"),
+    # The delivery figure alone is cited: a receipt may be absent.
+    "REVIEW_PARTIAL_DELIVERY": (
+        "invoice.line.{r}.quantity",
+        "delivery.line.{r}.deliveredQuantity",
+    ),
 }
+
+
+DELIVERY_DOCUMENT = "delivery-challan"
 
 
 def input_keys(rule_id: str, line_ref: str | None) -> list[str]:
@@ -116,6 +124,34 @@ def _line_refs(values: Values) -> list[str]:
     return sorted({p[1] for p in parsed if p and p[1] is not None and p[0] in ("po", "invoice")})
 
 
+def _is_partial(values: Values, ref: str, supplied: LineResult) -> bool:
+    """FR8.6: the invoice agrees with the PO but less was supplied. A person decides, not a rule."""
+    invoiced = values.get(f"invoice.line.{ref}.quantity")
+    ordered = values.get(f"po.line.{ref}.quantity")
+    difference = supplied.compared_values.get("difference")
+    if invoiced is None or ordered is None or difference is None:
+        return False
+    return Decimal(invoiced) == Decimal(ordered) and Decimal(difference) > 0
+
+
+def _supply_results(values: Values, ref: str) -> list[LineResult]:
+    """Delivery and receipt checks of one line; a short supply is flagged once for review."""
+    results: list[LineResult] = []
+    partial: list[LineResult] = []
+    for rule, key, label in (
+        ("INVOICE_DELIVERY_QUANTITY", "delivery.line.{r}.deliveredQuantity", "deliveredQuantity"),
+        ("INVOICE_RECEIPT_QUANTITY", "receipt.line.{r}.receivedQuantity", "receivedQuantity"),
+    ):
+        if key.format(r=ref) not in values:
+            continue
+        result = _run(values, rule, ref, _same_number("invoiceQuantity", label))
+        (partial if _is_partial(values, ref, result) else results).append(result)
+    if partial:
+        shown = {name: v for r in partial for name, v in r.compared_values.items()}
+        results.append(LineResult("REVIEW_PARTIAL_DELIVERY", ref, "review", shown, []))
+    return results
+
+
 def evaluate_all(values: Values) -> list[LineResult]:
     """Every applicable result, in a fixed order. ``line_ref`` is "" for a document-level rule."""
     refs = _line_refs(values)
@@ -167,10 +203,10 @@ def evaluate_all(values: Values) -> list[LineResult]:
             )
         if f"invoice.line.{ref}.lineTotal" in values:
             results.append(_run(values, "INVOICE_LINE_ARITHMETIC", ref, _line_arithmetic))
-        if full_read or f"delivery.line.{ref}.deliveredQuantity" in values:
-            compare = _same_number("invoiceQuantity", "deliveredQuantity")
-            results.append(_run(values, "INVOICE_DELIVERY_QUANTITY", ref, compare))
-        if f"receipt.line.{ref}.receivedQuantity" in values:
-            compare = _same_number("invoiceQuantity", "receivedQuantity")
-            results.append(_run(values, "INVOICE_RECEIPT_QUANTITY", ref, compare))
+        results += _supply_results(values, ref)
+    has_delivery = any(key.startswith("delivery.") for key in values)
+    if full_read and not has_delivery:  # one result for the case: the document itself is missing
+        results.append(
+            LineResult("INVOICE_DELIVERY_QUANTITY", "", "cannot-determine", {}, [DELIVERY_DOCUMENT])
+        )
     return results

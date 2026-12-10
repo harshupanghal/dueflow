@@ -69,8 +69,8 @@ def test_clean_case_passes_every_rule() -> None:
         ("invoice.line.L1.taxAmount", "2259.01", "INVOICE_LINE_ARITHMETIC"),
         ("invoice.invoiceTotal", "14810.00", "INVOICE_TOTAL_ARITHMETIC"),
         ("invoice.invoiceTotal", "14810.00", "PO_INVOICE_TOTAL"),
-        ("delivery.line.L1.deliveredQuantity", "90", "INVOICE_DELIVERY_QUANTITY"),
-        ("receipt.line.L1.receivedQuantity", "90", "INVOICE_RECEIPT_QUANTITY"),
+        ("delivery.line.L1.deliveredQuantity", "110", "INVOICE_DELIVERY_QUANTITY"),
+        ("receipt.line.L1.receivedQuantity", "110", "INVOICE_RECEIPT_QUANTITY"),
     ],
 )
 def test_one_wrong_value_fails_its_rule(key: str, value: str, rule: str) -> None:
@@ -177,3 +177,20 @@ def test_a_missing_line_amount_makes_the_total_check_cannot_determine() -> None:
     total = results["INVOICE_TOTAL_ARITHMETIC"]
     assert total.outcome == "cannot-determine"
     assert total.missing_items == ["invoice.line.L1.taxAmount"]
+
+
+def test_short_supply_against_a_matching_invoice_is_flagged_for_review_once() -> None:
+    short = {
+        "delivery.line.L1.deliveredQuantity": "60",
+        "receipt.line.L1.receivedQuantity": "60",
+    }
+    result = outcomes({**clean(), **short})
+    assert result["REVIEW_PARTIAL_DELIVERY"] == "review"
+    assert "INVOICE_DELIVERY_QUANTITY" not in result and "INVOICE_RECEIPT_QUANTITY" not in result
+
+
+def test_short_supply_stays_a_failure_when_the_invoice_also_differs_from_the_po() -> None:
+    values = {**clean(), "invoice.line.L1.quantity": "120"}
+    result = outcomes(values)
+    assert result["INVOICE_DELIVERY_QUANTITY"] == "fail"
+    assert "REVIEW_PARTIAL_DELIVERY" not in result

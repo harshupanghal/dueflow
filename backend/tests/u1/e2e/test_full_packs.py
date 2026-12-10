@@ -67,6 +67,9 @@ def _responses(pack: Path) -> dict[str, Any]:
     [
         "pk01-clean-match-en",
         "pk02-quantity-mismatch-en",
+        "pk03-price-mismatch-en",
+        "pk04-missing-document-en",
+        "pk09-clean-match-hi",
         "pk05-po-reference-or-expiry-en",
         "pk10-quantity-mismatch-mixed",
     ],
@@ -109,5 +112,8 @@ def test_pack_exceptions_match_ground_truth(name, settings, migrated_db, tmp_pat
     if found:
         ids = [e["exceptionId"] for e in found]
         draft = client.post(f"/v1/cases/{cid}/drafts", json={"exceptionIds": ids})
-        assert draft.status_code == 201, draft.text
-        assert draft.json()["citations"]
+        if any(e["statements"] for e in found):
+            assert draft.status_code == 201, draft.text
+            assert draft.json()["citations"]
+        else:  # nothing citable: no message can be drafted
+            assert draft.json()["error"]["details"]["reason"] == "no_cited_statement"

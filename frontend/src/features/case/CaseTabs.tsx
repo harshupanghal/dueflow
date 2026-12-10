@@ -6,9 +6,10 @@ import type { CaseSummary } from '../../api/types'
 import { ApprovalPanel } from './ApprovalPanel'
 import { ChecksPanel } from './ChecksPanel'
 import { DocumentsPanel } from './DocumentsPanel'
+import { HistoryPanel } from './HistoryPanel'
 import { ValuesPanel } from './ValuesPanel'
 
-const LABELS = ['Documents', 'Values', 'Checks', 'Message']
+const LABELS = ['Documents', 'Values', 'Checks', 'Message', 'History']
 const TAB_FOR_STATE: Record<string, number> = {
   'values-review': 1,
   'ready-for-checks': 2,
@@ -30,6 +31,7 @@ export function CaseTabs({ caseData, onChanged }: Props) {
     <ValuesPanel key="values" caseData={caseData} onChanged={onChanged} />,
     <ChecksPanel key="checks" caseData={caseData} onChanged={onChanged} />,
     <ApprovalPanel key="message" caseData={caseData} onChanged={onChanged} />,
+    <HistoryPanel key="history" events={caseData.timeline ?? []} />,
   ]
   return (
     <>

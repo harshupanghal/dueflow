@@ -38,6 +38,7 @@ export interface TimelineItem {
   eventId: string
   time: string
   kind: string
+  summary?: string
 }
 
 export interface CaseSummary {

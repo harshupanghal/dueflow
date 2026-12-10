@@ -7,6 +7,7 @@ const DOCUMENTS: Record<string, string> = {
 }
 
 const FIELDS: Record<string, string> = {
+  'delivery-challan': 'delivery challan',
   poReference: 'PO reference',
   invoiceNumber: 'invoice number',
   invoiceDate: 'invoice date',
@@ -48,6 +49,7 @@ const RULES: Record<string, string> = {
   INVOICE_TOTAL_ARITHMETIC: 'Invoice totals add up',
   INVOICE_DELIVERY_QUANTITY: 'Quantity matches delivery',
   INVOICE_RECEIPT_QUANTITY: 'Quantity matches goods receipt',
+  REVIEW_PARTIAL_DELIVERY: 'Partial delivery',
 }
 
 export function ruleLabel(ruleId: string): string {

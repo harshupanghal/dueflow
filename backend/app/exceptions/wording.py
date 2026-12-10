@@ -73,6 +73,11 @@ _TEXT: dict[str, tuple[str, str, str]] = {
         "Invoice line {line} states quantity {invoiceQuantity}; "
         "the goods receipt states {receivedQuantity}.",
     ),
+    "REVIEW_PARTIAL_DELIVERY": (
+        "Partial delivery on line {line}: needs your review",
+        "Confirm what was delivered before asking for payment of line {line}",
+        "Invoice line {line} states quantity {invoiceQuantity}; less has been delivered so far.",
+    ),
 }
 
 
