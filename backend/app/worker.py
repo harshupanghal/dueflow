@@ -15,29 +15,11 @@ from datetime import datetime
 from app.platform import jobs
 from app.platform.context import Clock, utc_now
 from app.platform.db import Database
+from app.platform.job_types import Handler, JobContext, JobFailure
 from app.platform.logging import configure_logging, log_error, log_event
 
 HEARTBEAT_SECONDS = 30.0
-
-
-class JobFailure(Exception):
-    """An expected failure; ``reason`` is a short code shown to the user."""
-
-    def __init__(self, reason: str) -> None:
-        super().__init__(reason)
-        self.reason = reason
-
-
-class JobContext:
-    def __init__(self, claimed: jobs.Claimed, now: Clock) -> None:
-        self.claimed = claimed
-        self._now = now
-
-    def expired(self) -> bool:
-        return self._now() >= self.claimed.abandon_at()
-
-
-Handler = Callable[[JobContext], None]
+MAINTENANCE_SECONDS = 60.0
 
 
 def run_claimed(
@@ -70,7 +52,10 @@ class Worker:
         *,
         slots: int = jobs.SLOTS,
         now: Clock = utc_now,
+        maintenance: Callable[[], None] | None = None,
     ) -> None:
+        self.maintenance = maintenance
+        self._last_maintenance: datetime | None = None
         self.db, self.handlers, self.worker_id, self.slots, self.now = (
             db,
             handlers,
@@ -95,6 +80,15 @@ class Worker:
         ):
             log_event("worker_heartbeat", worker_id=self.worker_id, running_jobs=len(self._futures))
             self._last_beat = moment
+        if self.maintenance and (
+            self._last_maintenance is None
+            or (moment - self._last_maintenance).total_seconds() >= MAINTENANCE_SECONDS
+        ):
+            self._last_maintenance = moment
+            try:
+                self.maintenance()
+            except Exception:  # noqa: BLE001 - retried on the next run; jobs keep being served
+                log_error("maintenance_failed", error_kind="internal_error")
         claimed_count = 0
         while len(self._futures) < self.slots:
             claimed = jobs.claim_next(self.db, self.worker_id, now=self.now)
@@ -123,7 +117,9 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     import signal
     import uuid
 
+    from app.documents.store import LocalEncryptedStore
     from app.extraction.handler import build_handlers
+    from app.lifecycle.maintenance import run_maintenance
     from app.platform.db import create_database
     from app.settings import load_settings
 
@@ -133,7 +129,15 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    Worker(db, build_handlers(settings, db), f"worker-{uuid.uuid4().hex[:8]}").run_forever(stop)
+    store = LocalEncryptedStore(
+        settings.document_root, settings.file_key_current, settings.file_key_bytes
+    )
+    Worker(
+        db,
+        build_handlers(settings, db),
+        f"worker-{uuid.uuid4().hex[:8]}",
+        maintenance=lambda: run_maintenance(db, store),
+    ).run_forever(stop)
 
 
 if __name__ == "__main__":

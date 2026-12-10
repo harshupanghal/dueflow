@@ -83,7 +83,7 @@ def test_refused_transition_is_a_409_with_reason_and_changes_nothing(
     )
     with pytest.raises(AppError) as err, migrated_db.begin() as s:
         cs.request_transition(s, ctx, cid, "accept", 1)
-    assert err.value.details["reason"] == "lifecycle_not_available"
+    assert err.value.details["reason"] == "not_allowed_from_state"
     with migrated_db.begin() as s:
         assert cs.get_case(s, ctx, cid).version == 1
 

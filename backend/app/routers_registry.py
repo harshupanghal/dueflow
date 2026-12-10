@@ -41,4 +41,7 @@ def all_routers() -> list[APIRouter]:
     from app.identity.audit_router import router as audit_router
 
     routers.append(audit_router)
+    from app.lifecycle.router import router as lifecycle_router
+
+    routers.append(lifecycle_router)
     return routers

@@ -65,3 +65,10 @@ def approval_view(
         "sendResult": result,
         "failureReason": reason,
     }
+
+
+def release_draft(session: Session, ctx: WorkspaceContext, approval_id: str) -> None:
+    """A message that was not sent goes back to an editable draft; the approval stays spent."""
+    approval = scoped(session, ctx, ApprovalRequest, "approval_id").require(approval_id)
+    draft = scoped(session, ctx, Draft, "draft_id").require(approval.draft_id)
+    draft.status = "draft"

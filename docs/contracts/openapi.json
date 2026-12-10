@@ -1,6 +1,34 @@
 {
   "components": {
     "schemas": {
+      "ActionBody": {
+        "additionalProperties": false,
+        "properties": {
+          "caseVersion": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Caseversion",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "caseVersion"
+        ],
+        "title": "ActionBody",
+        "type": "object"
+      },
       "AiProcessingBody": {
         "additionalProperties": false,
         "properties": {
@@ -275,6 +303,33 @@
           "exceptionIds"
         ],
         "title": "CreateDraftBody",
+        "type": "object"
+      },
+      "DeleteBody": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmCaseNumber": {
+            "maxLength": 20,
+            "title": "Confirmcasenumber",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "confirmCaseNumber"
+        ],
+        "title": "DeleteBody",
         "type": "object"
       },
       "EditDraftBody": {
@@ -1177,6 +1232,55 @@
       }
     },
     "/v1/cases/{case_id}": {
+      "delete": {
+        "operationId": "delete_case_v1_cases__case_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Case V1 Cases  Case Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Case"
+      },
       "get": {
         "operationId": "get_case_v1_cases__case_id__get",
         "parameters": [
@@ -1215,6 +1319,74 @@
           }
         },
         "summary": "Get Case"
+      }
+    },
+    "/v1/cases/{case_id}/actions/{action}": {
+      "post": {
+        "operationId": "case_action_v1_cases__case_id__actions__action__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "request-acceptance",
+                "accept",
+                "close",
+                "reopen",
+                "resolve-send-delivered",
+                "resolve-send-not-sent"
+              ],
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Case Action V1 Cases  Case Id  Actions  Action  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Case Action"
       }
     },
     "/v1/cases/{case_id}/checks": {

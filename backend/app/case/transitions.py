@@ -6,6 +6,8 @@ The database operations live in ``service.py`` and call these functions for ever
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 ALL_STATES = (
     "new",
     "documents-ready",
@@ -26,19 +28,14 @@ REQUESTABLE: dict[str, tuple[frozenset[str], str]] = {
     "request-approval": (frozenset({"checks-complete"}), "awaiting-approval"),
     "reject-approval": (frozenset({"awaiting-approval"}), "checks-complete"),
     "void-approval": (frozenset({"awaiting-approval"}), "checks-complete"),
+    "request-acceptance": (frozenset({"sent"}), "sent"),
+    "accept": (frozenset({"sent"}), "accepted"),
+    "close": (frozenset({"checks-complete", "sent", "accepted"}), "closed"),
+    "reopen": (frozenset({"closed"}), "ready-for-checks"),
 }
 
-# Lifecycle actions whose behaviour arrives in U11; refused in U1.
-REFUSED_LIFECYCLE = frozenset(
-    {
-        "request-acceptance",
-        "accept",
-        "close",
-        "reopen",
-        "resolve-send-delivered",
-        "resolve-send-not-sent",
-    }
-)
+# A closed case is deleted this long after closing, and can be reopened only before that (FR13).
+RETENTION = timedelta(days=90)
 
 _DOCUMENT_CHANGE_TARGET = {
     "new": "documents-ready",
@@ -76,8 +73,6 @@ def _require_no_marker(marker: str) -> None:
 
 def target_state(name: str, state: str, marker: str) -> str:
     """The state a requested transition leads to, or ``TransitionRefused``."""
-    if name in REFUSED_LIFECYCLE:
-        raise TransitionRefused("lifecycle_not_available")
     if name not in REQUESTABLE:
         raise TransitionRefused("unknown_transition")
     _require_no_marker(marker)
@@ -85,6 +80,16 @@ def target_state(name: str, state: str, marker: str) -> str:
     if state not in allowed_from:
         raise TransitionRefused("not_allowed_from_state")
     return target
+
+
+def deletion_due(closed_at: datetime | None, now: datetime) -> bool:
+    return closed_at is not None and now >= closed_at + RETENTION
+
+
+def check_deletion_allowed(marker: str) -> None:
+    """Deletion is refused while a send is pending or its outcome unknown."""
+    if marker != "none":
+        raise TransitionRefused("send_pending_or_unknown")
 
 
 def document_change_target(state: str, marker: str) -> str:

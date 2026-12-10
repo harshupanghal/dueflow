@@ -220,14 +220,15 @@ def test_list_never_shows_another_workspace(api, settings, migrated_db, tmp_path
         ("awaiting-approval", "none", "accounts-executive", ["view-approval"], ["approve"]),
         ("awaiting-approval", "pending", "owner", ["view-approval"], ["approve"]),
         ("checks-complete", "none", "owner", ["create-draft", "request-approval"], ["approve"]),
-        ("closed", "none", "owner", [], ["upload-documents"]),
+        ("closed", "none", "owner", ["reopen", "delete"], ["upload-documents"]),
+        ("closed", "none", "accounts-executive", [], ["reopen", "delete"]),
     ],
 )
 def test_allowed_actions(state, marker, role, expected, absent) -> None:
-    case = Case(state=state, send_marker=marker)
+    case = Case(state=state, send_marker=marker, deletion_status="none")
     actions = directory.allowed_actions(case, role)
     assert all(a in actions for a in expected) and not any(a in actions for a in absent)
-    if state == "closed":
+    if state == "closed" and role != "owner":
         assert actions == []
 
 

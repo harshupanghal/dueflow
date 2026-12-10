@@ -31,7 +31,6 @@ DEFERRED = {
     ("post", "/auth/google"), ("post", "/auth/password-reset"), ("post", "/auth/password-reset/confirm"),
     ("get", "/users"), ("post", "/invites"), ("post", "/invites/{inviteId}/resend"), ("post", "/invites/accept"),
     ("patch", "/users/{userId}"), ("delete", "/users/{userId}"), ("patch", "/contacts/{contactId}"),
-    ("delete", "/cases/{caseId}"), ("post", "/cases/{caseId}/actions/{action}"),
     ("patch", "/documents/{documentId}"), ("post", "/cases/{caseId}/buyer-email"),
     ("post", "/cases/{caseId}/values/bulk-confirm"), ("get", "/cases/{caseId}/line-matches"),
     ("put", "/cases/{caseId}/line-matches"),

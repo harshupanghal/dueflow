@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
 from app.case import service as case_service
+from app.case.allowed import allowed_actions
+from app.case.transitions import RETENTION
 from app.identity.security import is_valid_email, normalise_email
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
@@ -18,29 +20,6 @@ from app.platform.models import Buyer, BuyerContact, Case, Document, TimelineEve
 
 PAGE_SIZE = 25
 _SEARCH_ESCAPE = "\\"
-
-# What each state allows; the owner-only rows are filtered by role in ``allowed_actions``.
-_BY_STATE: dict[str, tuple[str, ...]] = {
-    "new": ("upload-documents", "add-buyer-email"),
-    "documents-ready": ("upload-documents", "add-buyer-email", "run-extraction", "start-values-review"),
-    "values-review": ("upload-documents", "add-buyer-email", "run-extraction", "edit-values", "mark-ready-for-checks"),
-    "ready-for-checks": ("upload-documents", "add-buyer-email", "edit-values", "run-checks"),
-    "checks-complete": (
-        "upload-documents", "add-buyer-email", "edit-values", "run-checks", "create-draft", "request-approval",
-    ),
-    "awaiting-approval": ("view-approval",),
-    "sent": ("edit-values", "upload-documents"),
-    "accepted": (),
-    "closed": (),
-}  # fmt: skip
-OWNER_ONLY = frozenset({"approve", "reject-approval"})
-
-
-def allowed_actions(case: Case, role: str) -> list[str]:
-    actions = list(_BY_STATE.get(case.state, ()))
-    if case.state == "awaiting-approval" and case.send_marker == "none":
-        actions += ["approve", "reject-approval"]
-    return [a for a in actions if role == "owner" or a not in OWNER_ONLY]
 
 
 def _iso(value: Any) -> str | None:
@@ -204,7 +183,7 @@ def case_view(case: Case, role: str) -> dict[str, Any]:
         "sendMarker": case.send_marker,
         "acceptanceRequested": case.acceptance_requested,
         "closedAt": _iso(case.closed_at),
-        "deleteOn": None,
+        "deleteOn": (case.closed_at + RETENTION).date().isoformat() if case.closed_at else None,
         "caseNumber": case.case_number,
         "deletionStatus": case.deletion_status,
         "allowedActions": allowed_actions(case, role),

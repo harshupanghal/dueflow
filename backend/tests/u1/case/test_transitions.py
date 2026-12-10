@@ -6,7 +6,6 @@ import pytest
 
 from app.case.transitions import (
     ALL_STATES,
-    REFUSED_LIFECYCLE,
     REQUESTABLE,
     TransitionRefused,
     check_marker_can_be_set,
@@ -42,7 +41,9 @@ def test_every_allowed_transition(name: str, state: str, expected: str) -> None:
 
 
 def test_allowed_table_is_exactly_the_documented_six() -> None:
-    assert {(n, next(iter(frm)), to) for n, (frm, to) in REQUESTABLE.items()} == set(ALLOWED)
+    lifecycle = {"request-acceptance", "accept", "close", "reopen"}  # covered below
+    rows = {(n, next(iter(f)), to) for n, (f, to) in REQUESTABLE.items() if n not in lifecycle}
+    assert rows == set(ALLOWED)
 
 
 @pytest.mark.parametrize(
@@ -55,15 +56,25 @@ def test_every_refused_transition_from_a_wrong_state(name: str, state: str) -> N
     assert err.value.reason == "not_allowed_from_state"
 
 
-@pytest.mark.parametrize("name", sorted(REFUSED_LIFECYCLE))
-def test_lifecycle_actions_are_refused_in_u1(name: str) -> None:
-    assert REFUSED_LIFECYCLE == {
-        "request-acceptance", "accept", "close", "reopen", "resolve-send-delivered", "resolve-send-not-sent",
-    }  # fmt: skip
+@pytest.mark.parametrize(
+    ("name", "allowed", "target"),
+    [
+        ("request-acceptance", {"sent"}, "sent"),
+        ("accept", {"sent"}, "accepted"),
+        ("close", {"checks-complete", "sent", "accepted"}, "closed"),
+        ("reopen", {"closed"}, "ready-for-checks"),
+    ],
+)
+def test_lifecycle_actions_follow_the_state_table(
+    name: str, allowed: set[str], target: str
+) -> None:
     for state in STATES:
-        with pytest.raises(TransitionRefused) as err:
-            target_state(name, state, "none")
-        assert err.value.reason == "lifecycle_not_available"
+        if state in allowed:
+            assert target_state(name, state, "none") == target
+        else:
+            with pytest.raises(TransitionRefused) as err:
+                target_state(name, state, "none")
+            assert err.value.reason == "not_allowed_from_state"
 
 
 def test_unknown_transition_name_is_refused() -> None:

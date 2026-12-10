@@ -14,8 +14,8 @@ from app.extraction.provider import AiError, AiExtractor, AiGateProof
 from app.platform import jobs
 from app.platform.context import Clock, WorkspaceContext, system_context, utc_now
 from app.platform.db import Database
+from app.platform.job_types import JobContext, JobFailure
 from app.platform.models import Workspace
-from app.worker import JobContext, JobFailure
 
 KIND = "reply-classification"
 

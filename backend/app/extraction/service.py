@@ -27,6 +27,7 @@ from app.platform import jobs
 from app.platform.context import Clock, WorkspaceContext, new_id, system_context, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, conflict, transition_refused
+from app.platform.job_types import JobContext, JobFailure
 from app.platform.logging import log_event
 from app.platform.models import (
     ConfirmedValue,
@@ -37,7 +38,6 @@ from app.platform.models import (
     Workspace,
 )
 from app.values import readiness
-from app.worker import JobContext, JobFailure
 
 REQUIRED_ROLES = ("po", "invoice")
 FAILURE_REASONS = {

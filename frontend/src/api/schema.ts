@@ -221,6 +221,24 @@ export interface paths {
         get: operations["get_case_v1_cases__case_id__get"];
         put?: never;
         post?: never;
+        /** Delete Case */
+        delete: operations["delete_case_v1_cases__case_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/actions/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Case Action */
+        post: operations["case_action_v1_cases__case_id__actions__action__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -525,6 +543,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionBody */
+        ActionBody: {
+            /** Caseversion */
+            caseVersion: number;
+            /** Reason */
+            reason?: string | null;
+        };
         /** AiProcessingBody */
         AiProcessingBody: {
             /** Consentnoticeversion */
@@ -608,6 +633,13 @@ export interface components {
             exceptionIds: string[];
             /** Proposedcontactid */
             proposedContactId?: string | null;
+        };
+        /** DeleteBody */
+        DeleteBody: {
+            /** Confirmcasenumber */
+            confirmCaseNumber: string;
+            /** Reason */
+            reason?: string | null;
         };
         /** EditDraftBody */
         EditDraftBody: {
@@ -1152,6 +1184,81 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_case_v1_cases__case_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    case_action_v1_cases__case_id__actions__action__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                action: "request-acceptance" | "accept" | "close" | "reopen" | "resolve-send-delivered" | "resolve-send-not-sent";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -589,7 +589,7 @@ class AuditEntry(Base):
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
     actor_id: Mapped[str | None] = mapped_column(ForeignKey("app_user.user_id"), nullable=True)
     action: Mapped[str] = mapped_column(String(40))
-    case_id: Mapped[str | None] = mapped_column(ForeignKey("case.case_id"), nullable=True)
+    case_id: Mapped[str | None] = mapped_column(String(36), nullable=True)  # outlives the case
     outcome: Mapped[str] = mapped_column(String(10))
     ref_entity_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
     ref_entity_id: Mapped[str | None] = mapped_column(String(64), nullable=True)

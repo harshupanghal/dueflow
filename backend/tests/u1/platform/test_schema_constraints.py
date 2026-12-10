@@ -73,7 +73,7 @@ def test_every_entity_table_exists_after_migration(migrated_db: Database) -> Non
         "timeline_event", "reply", "document", "job", "extraction_run", "extracted_value", "confirmed_value",
         "value_change", "rule_set", "check_run", "check_result", "case_exception",
         "explanation_statement", "draft", "approval_request", "send_attempt", "audit_entry",
-        "rate_counter",
+        "rate_counter", "deletion_record",
     }  # fmt: skip
     assert expected <= tables
     assert {t.name for t in Base.metadata.sorted_tables} == expected

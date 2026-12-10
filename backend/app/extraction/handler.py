@@ -8,8 +8,8 @@ from app.extraction.gemini import GeminiExtractor
 from app.extraction.provider import AiExtractor, AnthropicExtractor
 from app.extraction.service import make_handler
 from app.platform.db import Database
+from app.platform.job_types import Handler
 from app.settings import Settings
-from app.worker import Handler
 
 
 def build_extractor(settings: Settings) -> AiExtractor | None:
