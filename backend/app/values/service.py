@@ -17,6 +17,7 @@ from app.case import service as case_service
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.errors import AppError, not_found, validation_failed, version_conflict
 from app.platform.models import ConfirmedValue, ExtractedValue, ValueChange
+from app.rules import matching
 from app.values import line_matches, readiness
 
 ACTIONS = ("confirm", "correct", "enter")
@@ -75,9 +76,15 @@ def _rows(
 
 def list_values(session: Session, ctx: WorkspaceContext, case_id: str) -> dict[str, Any]:
     case_service.get_case(session, ctx, case_id)
+    rows = _rows(session, ctx, case_id)
+    # Blanks that a line match made meaningless are kept in storage but not asked for.
+    retired = matching.apply(
+        {r.field_key: r.current_value for r in rows},
+        line_matches.matches_for(session, ctx, case_id),
+    ).dropped
     return {
         "schemaVersion": "1",
-        "items": [value_view(session, r) for r in _rows(session, ctx, case_id)],
+        "items": [value_view(session, r) for r in rows if r.field_key not in retired],
     }
 
 

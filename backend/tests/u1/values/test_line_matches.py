@@ -39,6 +39,15 @@ def test_readiness_follows_the_decisions() -> None:
     assert assess(states, [Match("1", None, None, "no-match")]).ready
 
 
+def test_blank_placeholder_lines_are_retired_only_by_a_decision() -> None:
+    states = _states("po.line.1.quantity", "invoice.line.A.quantity") + [
+        ValueState("invoice.line.1.quantity", money_affecting=True, status="unresolved"),
+        ValueState("po.line.A.quantity", money_affecting=True, status="unresolved"),
+    ]
+    assert assess(states).unconfirmed == ["invoice.line.1.quantity", "po.line.A.quantity"]
+    assert assess(states, [Match("1", "A", None, "confirmed")]).ready
+
+
 @pytest.mark.db
 def test_match_through_the_api(settings, migrated_db, tmp_path) -> None:
     with migrated_db.begin() as s:
@@ -89,3 +98,6 @@ def test_match_through_the_api(settings, migrated_db, tmp_path) -> None:
     assert results["INVOICE_DELIVERY_QUANTITY"]["outcome"] == "fail"
     unknowns = [u for e in client.get(f"{base}/exceptions").json()["items"] for u in e["unknowns"]]
     assert "invoice.line.A.quantity" in unknowns  # the printed line, not the renamed one
+    # a blank on a retired line number is not listed back to the person
+    keys = {v["fieldKey"] for v in client.get(f"{base}/values").json()["items"]}
+    assert "invoice.line.A.quantity" in keys

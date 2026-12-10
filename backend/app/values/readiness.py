@@ -65,12 +65,19 @@ def assess(values: list[ValueState], matches: Sequence[matching.Match] = ()) -> 
     A PO line may be marked as having no match. Once a person has decided about every PO line that
     needed it, invoice lines left over no longer block: their checks say they cannot be determined.
     """
+    mapped = matching.apply(
+        {v.field_key: None if v.status == "unresolved" else "" for v in values}, matches
+    )
     unconfirmed = sorted(
-        v.field_key for v in values if v.money_affecting and v.status not in CONFIRMED_STATUSES
+        v.field_key
+        for v in values
+        if v.money_affecting
+        and v.status not in CONFIRMED_STATUSES
+        and v.field_key not in mapped.dropped
     )
     po_lines: set[str] = set()
     invoice_lines: set[str] = set()
-    for key in matching.apply({v.field_key: None for v in values}, matches).values:
+    for key in mapped.values:
         parsed = line_ref_of(key)
         if parsed is not None:
             (po_lines if parsed[0] == "po" else invoice_lines).add(parsed[1])

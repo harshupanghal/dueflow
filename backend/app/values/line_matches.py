@@ -55,8 +55,10 @@ def _lines(session: Session, ctx: WorkspaceContext, case_id: str) -> dict[str, d
     for key, value in rows:
         parsed = parse_key(key)
         if parsed and parsed[1] is not None and parsed[0] in found:
+            if value is None:
+                continue  # a blank left for a number only the other document uses is not a line
             parts = found[parsed[0]].setdefault(parsed[1], [])
-            if value is not None and parsed[2] in _SHOWN:
+            if parsed[2] in _SHOWN:
                 parts.append(f"{_SHOWN[parsed[2]]} {value}")
     return {
         role: {ref: ", ".join(parts) for ref, parts in refs.items()} for role, refs in found.items()

@@ -24,6 +24,7 @@ class Match:
 class Mapped:
     values: dict[str, str | None]
     back: dict[str, str]  # renamed key -> key as stored
+    dropped: frozenset[str] = frozenset()  # blanks a decision made meaningless
 
     def original(self, key: str) -> str:
         return self.back.get(key, key)
@@ -39,11 +40,30 @@ def apply(values: Mapping[str, str | None], matches: Sequence[Match]) -> Mapped:
         "delivery": (supply, resupplied),
         "receipt": (supply, resupplied),
     }
+    paired = set(invoice) | set(supply)
+    filled = set()
+    for key, value in values.items():
+        parsed = parse_key(key)
+        if parsed and value is not None:
+            filled.add((parsed[0], parsed[1]))
+    dropped: set[str] = set()
     out: dict[str, str | None] = {}
     back: dict[str, str] = {}
     for key, value in values.items():
         parsed = parse_key(key)
         new_key = key
+        if parsed and parsed[1] is not None and (parsed[0], parsed[1]) not in filled:
+            # Extraction leaves a blank line under each number the other document used.
+            role, ref = parsed[0], parsed[1]
+            targets, taken = renames.get(role, ({}, set()))
+            stray = (
+                ref in paired and ref not in decided
+                if role == "po"
+                else (ref in taken and ref not in targets)
+            )
+            if stray:
+                dropped.add(key)
+                continue
         if parsed and parsed[1] is not None and parsed[0] in renames:
             role, ref, name = parsed[0], str(parsed[1]), parsed[2]
             targets, taken = renames[role]
@@ -53,4 +73,4 @@ def apply(values: Mapping[str, str | None], matches: Sequence[Match]) -> Mapped:
         out[new_key] = value
         if new_key != key:
             back[new_key] = key
-    return Mapped(out, back)
+    return Mapped(out, back, frozenset(dropped))
