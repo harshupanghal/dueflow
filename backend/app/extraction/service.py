@@ -18,7 +18,9 @@ from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
 from app.case import service as case_service
+from app.documents import csv_lines
 from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.extraction import csv_extract
 from app.extraction.page_text import page_texts
 from app.extraction.provider import AiError, AiExtractor, AiGateProof, ExtractionOutput, RawValue
 from app.extraction.validate import ROLE_OF, add_omitted_required, validate
@@ -60,17 +62,20 @@ def start_extraction(
         case = case_service.get_case(session, ctx, case_id, for_update=True)
         workspace = session.get(Workspace, ctx.workspace_id)
         assert workspace is not None
-        if not workspace.ai_processing_enabled:
-            raise conflict("ai_processing_off", "AI processing is turned off for this workspace.")
-        present = set(
+        readable = list(
             session.execute(
-                select(Document.document_type).where(
+                select(Document.document_type, Document.mime_type).where(
                     Document.workspace_id == ctx.workspace_id,
                     Document.case_id == case_id,
-                    Document.document_type.in_(REQUIRED_ROLES),
+                    Document.document_type.in_(tuple(ROLE_OF)),
                 )
-            ).scalars()
+            )
         )
+        # CSV files are read by this application, so they need no AI.
+        has_csv = any(mime == csv_lines.MIME_TYPE for _, mime in readable)
+        if not workspace.ai_processing_enabled and not has_csv:
+            raise conflict("ai_processing_off", "AI processing is turned off for this workspace.")
+        present = {role for role, _ in readable}
         missing = [role for role in REQUIRED_ROLES if role not in present]
         if missing:
             raise AppError(
@@ -187,9 +192,9 @@ def run_extraction(
     """The job handler. Raises ``JobFailure`` with a short reason; stores nothing on any failure."""
     job = context.claimed
     ctx = system_context(job.workspace_id)
-    if extractor is None:
-        raise JobFailure("provider_unavailable")
     with db.begin() as session:
+        workspace = session.get(Workspace, ctx.workspace_id)
+        ai_on = workspace is not None and workspace.ai_processing_enabled
         docs = [
             _Source(
                 d.document_id,
@@ -211,11 +216,20 @@ def run_extraction(
     if not docs:
         raise JobFailure("no_documents")
     batches: list[tuple[_Source, ExtractionOutput, list[tuple[str, RawValue | None]]]] = []
+    only_csv = not ai_on and any(d.mime_type == csv_lines.MIME_TYPE for d in docs)
+    if only_csv:  # AI is off: the other documents are left for a person to type from
+        docs = [d for d in docs if d.mime_type == csv_lines.MIME_TYPE]
     for source in docs:
         try:
             data = store.get(ctx.workspace_id, source.document_id, source.stored)
         except StoreError:
             raise JobFailure("document_unreadable") from None
+        if source.mime_type == csv_lines.MIME_TYPE:
+            output, values = csv_extract.extract(ROLE_OF[source.document_type], data)
+            batches.append((source, output, values))
+            continue
+        if extractor is None:
+            raise JobFailure("provider_unavailable")
         pages = page_texts(data, source.mime_type)
         with db.begin() as session:  # the gate: checked again immediately before each provider call
             workspace = session.get(Workspace, ctx.workspace_id)

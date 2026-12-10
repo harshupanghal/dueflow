@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from app.audit.recorder import record
 from app.case import directory
 from app.case import service as case_service
-from app.documents import pdf_check
+from app.documents import csv_lines, pdf_check
 from app.documents.store import DocumentStore, StoredFile, StoreError
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
@@ -67,7 +67,17 @@ def upload(
     for raw_name, data in files:
         name = clean_name(raw_name)
         checked = check(data)
-        if checked.ok:
+        if (
+            checked.ok
+            and checked.mime_type == csv_lines.MIME_TYPE
+            and document_type
+            not in (
+                "po",
+                "invoice",
+            )
+        ):
+            refused.append({"name": name, "reason": "unsupported"})
+        elif checked.ok:
             candidates.append((name, data, checked))
         else:
             refused.append({"name": name, "reason": checked.reason or "corrupted"})

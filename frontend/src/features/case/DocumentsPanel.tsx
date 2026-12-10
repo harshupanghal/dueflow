@@ -87,7 +87,7 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
           key={type}
           caseId={caseData.caseId}
           type={type}
-          label={`${label} (PDF or image)`}
+          label={`${label} (PDF or image${type === 'po' || type === 'invoice' ? ', or CSV of lines' : ''})`}
           disabled={!canUpload}
           onDone={onChanged}
         />

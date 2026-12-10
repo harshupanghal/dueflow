@@ -1,4 +1,4 @@
-"""Line matches (FR8.5)."""
+"""Line matches (FR8.5) and CSV documents (FR4.2)."""
 
 import sqlalchemy as sa
 from alembic import op
@@ -9,7 +9,17 @@ branch_labels = None
 depends_on = None
 
 
+_BEFORE = "mime_type in ('application/pdf', 'image/png', 'image/jpeg', 'text/plain')"
+_AFTER = "mime_type in ('application/pdf', 'image/png', 'image/jpeg', 'text/plain', 'text/csv')"
+
+
+def _file_types(rule: str) -> None:
+    op.drop_constraint("ck_document_mime", "document", type_="check")
+    op.create_check_constraint("ck_document_mime", "document", rule)
+
+
 def upgrade() -> None:
+    _file_types(_AFTER)
     op.create_table(
         "line_match",
         sa.Column("match_id", sa.String(length=36), primary_key=True),
@@ -32,3 +42,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_table("line_match")
+    _file_types(_BEFORE)

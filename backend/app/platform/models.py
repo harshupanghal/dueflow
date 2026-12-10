@@ -266,7 +266,7 @@ class Document(Base):
             name="ck_document_type",
         ),
         CheckConstraint(
-            "mime_type in ('application/pdf', 'image/png', 'image/jpeg', 'text/plain')",
+            "mime_type in ('application/pdf', 'image/png', 'image/jpeg', 'text/plain', 'text/csv')",
             name="ck_document_mime",
         ),
         CheckConstraint("size_bytes between 1 and 10485760", name="ck_document_size"),

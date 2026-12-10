@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from app.documents import csv_lines
+
 MAX_BYTES = 10 * 1024 * 1024
 MAX_FILES_PER_CASE = 10
 MAGIC = b"%PDF-"
@@ -63,7 +65,10 @@ def _accepted(data: bytes, mime_type: str) -> Checked:
 
 
 def check_file(data: bytes) -> Checked:
-    """A PDF, or a PNG or JPEG image read as one page."""
+    """A PDF, a PNG or JPEG image, or a CSV file of lines."""
+    if 0 < len(data) <= MAX_BYTES and not data.startswith((MAGIC, PNG_MAGIC, JPEG_MAGIC)):
+        if csv_lines.read(data) is not None:
+            return _accepted(data, csv_lines.MIME_TYPE)
     if len(data) > MAX_BYTES or not data.startswith((PNG_MAGIC, JPEG_MAGIC)):
         return check_pdf(data)
     if data.startswith(JPEG_MAGIC):
