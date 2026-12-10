@@ -75,7 +75,7 @@ export function LifecyclePanel({ caseData, onChanged, onDeleted }: Props) {
       {caseData.deleteOn && (
         <Typography>This case will be deleted on {caseData.deleteOn}.</Typography>
       )}
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
         {offered.map((entry) => (
           <Button
             key={entry[0]}

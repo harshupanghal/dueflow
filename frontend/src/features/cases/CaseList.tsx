@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
@@ -8,6 +9,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Buyer } from '../../api/types'
 import { ErrorLine, Field } from '../../components/Field'
+import { Icon } from '../../components/Icon'
+import { StateChip } from '../../components/StateChip'
 import { useCaseList } from './useCaseList'
 
 const STATES = [
@@ -37,7 +40,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
           label="Search case, PO or invoice number"
           testId="case-search"
           value={q}
-          sx={{ width: 320 }}
+          sx={{ flex: '2 1 240px' }}
           slotProps={{ htmlInput: { maxLength: 100, 'data-testid': 'case-search' } }}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -46,7 +49,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
           label="State"
           testId="case-filter-state"
           value={state}
-          sx={{ width: 200 }}
+          sx={{ flex: '1 1 150px' }}
           onChange={(e) => setState(e.target.value)}
         >
           <option value="">Any state</option>
@@ -61,7 +64,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
           label="Filter by buyer"
           testId="case-filter-buyer"
           value={buyerId}
-          sx={{ width: 220 }}
+          sx={{ flex: '1 1 150px' }}
           onChange={(e) => setBuyerId(e.target.value)}
         >
           <option value="">Any buyer</option>
@@ -74,22 +77,37 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
       </Stack>
       <ErrorLine message={error} />
       {cases?.length === 0 && (
-        <Typography data-testid="cases-empty">
-          {filtered ? 'No cases match.' : 'No cases yet. Add a buyer, then create your first case.'}
-        </Typography>
+        <Box sx={{ textAlign: 'center', py: 12, px: 4 }}>
+          <Icon name="cases" sx={{ fontSize: 40, color: 'text.secondary', mb: 2 }} />
+          <Typography data-testid="cases-empty" color="text.secondary">
+            {filtered
+              ? 'No cases match.'
+              : 'No cases yet. Add a buyer, then create your first case.'}
+          </Typography>
+        </Box>
       )}
-      <List>
+      <List disablePadding sx={{ mt: 3 }}>
         {(cases ?? []).map((c) => (
           <ListItemButton
             key={c.caseId}
             component={Link}
             to={`/cases/${c.caseId}`}
             data-testid={`case-item-${c.caseNumber}`}
+            divider
+            sx={{ gap: 3, py: 3, px: 2, flexWrap: 'wrap' }}
           >
             <ListItemText
               primary={`${c.caseNumber} · PO ${c.poReference}`}
-              secondary={c.state.replace(/-/g, ' ')}
+              secondary={[
+                buyers.find((b) => b.buyerId === c.buyerId)?.name,
+                c.invoiceNumber && `Invoice ${c.invoiceNumber}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              slotProps={{ primary: { sx: { fontWeight: 600 } } }}
             />
+            <StateChip state={c.state} />
+            <Icon name="next" fontSize="small" sx={{ color: 'text.secondary' }} />
           </ListItemButton>
         ))}
       </List>

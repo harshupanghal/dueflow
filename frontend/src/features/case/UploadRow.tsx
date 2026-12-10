@@ -39,7 +39,7 @@ export function UploadRow({ caseId, type, label, disabled, onDone }: Props) {
 
   return (
     <div>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 1 }}>
+      <Stack direction="row" spacing={3} sx={{ alignItems: 'center', mt: 3 }}>
         <Field
           label={label}
           testId={`upload-input-${type}`}
@@ -49,6 +49,7 @@ export function UploadRow({ caseId, type, label, disabled, onDone }: Props) {
         />
         <Button
           variant="outlined"
+          sx={{ flexShrink: 0, minWidth: 112 }}
           data-testid={`upload-button-${type}`}
           disabled={disabled || busy}
           onClick={() => void upload()}

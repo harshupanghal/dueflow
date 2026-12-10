@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import { useState } from 'react'
 import { api } from '../../api/client'
@@ -23,7 +24,7 @@ export function BuyerEmailForm({ caseId, onDone }: Props) {
   }
 
   return (
-    <div>
+    <Box sx={{ mt: 6 }}>
       <Field
         label="Buyer's email about this invoice (optional)"
         testId="buyer-email-text"
@@ -43,6 +44,6 @@ export function BuyerEmailForm({ caseId, onDone }: Props) {
         Add email
       </Button>
       <ErrorLine message={error} />
-    </div>
+    </Box>
   )
 }

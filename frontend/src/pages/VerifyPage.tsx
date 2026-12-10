@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
+import { AuthLayout } from '../components/AuthLayout'
 
 // The token works once, and StrictMode runs effects twice: both runs share one request.
 const requests = new Map<string, Promise<void>>()
@@ -15,6 +16,14 @@ function verifyOnce(token: string) {
 }
 
 export default function VerifyPage() {
+  return (
+    <AuthLayout>
+      <Verification />
+    </AuthLayout>
+  )
+}
+
+function Verification() {
   const [params] = useSearchParams()
   const token = params.get('token')
   const [state, setState] = useState<'working' | 'done' | 'failed'>(token ? 'working' : 'failed')

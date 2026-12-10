@@ -1,5 +1,5 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
@@ -26,40 +26,59 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
   const key = item.fieldKey
   const status = item.status[0].toUpperCase() + item.status.slice(1)
   return (
-    <Paper component="li" variant="outlined" data-testid={`value-row-${key}`} sx={{ p: 1.5 }}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-        <Typography variant="subtitle2">{labelFor(key)}</Typography>
-        <span data-testid="value-status">
-          <StatusChip
-            kind={confirmed ? 'success' : unresolved ? 'danger' : 'warning'}
-            label={status}
-          />
-        </span>
-      </Stack>
-      {confirmed ? (
-        <Typography data-testid={`value-current-${key}`}>Value: {item.currentValue}</Typography>
-      ) : unresolved ? (
-        <Typography data-testid={`value-unresolved-${key}`}>
-          Unresolved: we could not read this reliably. Enter it from the document.
-        </Typography>
-      ) : (
-        <Typography data-testid={`value-proposed-${key}`}>
-          Proposed, not confirmed: {item.proposedValue}
-          {item.confidence !== null && ` (confidence ${Math.round(item.confidence * 100)}%)`}
-        </Typography>
-      )}
-      {item.source && (
-        <Typography variant="body2" color="text.secondary" data-testid={`value-source-${key}`}>
-          “{item.source.quotedText}” <small>page {item.source.page}</small>
-        </Typography>
-      )}
-      {key.startsWith('email.') && !confirmed && canEdit && (
-        <Typography variant="body2">
-          The buyer’s claim. To dismiss it, type “none” in the box.
-        </Typography>
-      )}
+    <Box
+      component="li"
+      data-testid={`value-row-${key}`}
+      sx={{
+        py: 4,
+        borderBottom: 1,
+        borderColor: 'divider',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 3,
+      }}
+    >
+      <Box sx={{ flex: '1 1 280px', minWidth: 0 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
+          <Typography variant="subtitle2">{labelFor(key)}</Typography>
+          <span data-testid="value-status">
+            <StatusChip
+              kind={confirmed ? 'success' : unresolved ? 'danger' : 'warning'}
+              label={status}
+            />
+          </span>
+        </Stack>
+        {confirmed ? (
+          <Typography data-testid={`value-current-${key}`}>Value: {item.currentValue}</Typography>
+        ) : unresolved ? (
+          <Typography data-testid={`value-unresolved-${key}`}>
+            Unresolved: we could not read this reliably. Enter it from the document.
+          </Typography>
+        ) : (
+          <Typography data-testid={`value-proposed-${key}`}>
+            Proposed, not confirmed: {item.proposedValue}
+            {item.confidence !== null && ` (confidence ${Math.round(item.confidence * 100)}%)`}
+          </Typography>
+        )}
+        {item.source && (
+          <Typography variant="body2" color="text.secondary" data-testid={`value-source-${key}`}>
+            “{item.source.quotedText}” <small>page {item.source.page}</small>
+          </Typography>
+        )}
+        {key.startsWith('email.') && !confirmed && canEdit && (
+          <Typography variant="body2">
+            The buyer’s claim. To dismiss it, type “none” in the box.
+          </Typography>
+        )}
+      </Box>
       {canEdit && (
-        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          useFlexGap
+          sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+        >
           {!confirmed && !unresolved && (
             <Button
               variant="contained"
@@ -73,6 +92,7 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
           )}
           <TextField
             size="small"
+            sx={{ width: 160 }}
             value={text}
             onChange={(e) => setText(e.target.value)}
             slotProps={{
@@ -93,6 +113,6 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
           </Button>
         </Stack>
       )}
-    </Paper>
+    </Box>
   )
 }

@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import { useState } from 'react'
@@ -36,17 +37,22 @@ export function CaseTabs({ caseData, onChanged }: Props) {
     <HistoryPanel key="history" events={caseData.timeline ?? []} />,
   ]
   return (
-    <>
-      <Tabs value={tab} onChange={(_, value: number) => setTab(value)} variant="scrollable">
+    <Card variant="outlined">
+      <Tabs
+        value={tab}
+        onChange={(_, value: number) => setTab(value)}
+        variant="scrollable"
+        sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}
+      >
         {LABELS.map((label) => (
           <Tab key={label} label={label} data-testid={`tab-${label.toLowerCase()}`} />
         ))}
       </Tabs>
       {panels.map((panel, index) => (
-        <Box key={LABELS[index]} hidden={tab !== index} sx={{ pt: 2 }}>
+        <Box key={LABELS[index]} hidden={tab !== index} sx={{ p: { xs: 4, sm: 6 } }}>
           {panel}
         </Box>
       ))}
-    </>
+    </Card>
   )
 }

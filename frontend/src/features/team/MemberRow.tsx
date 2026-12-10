@@ -14,7 +14,11 @@ interface Props {
 
 export function MemberRow({ member, busy, onRole, onRemove }: Props) {
   return (
-    <ListItem data-testid={`member-${member.email}`} sx={{ gap: 1 }}>
+    <ListItem
+      data-testid={`member-${member.email}`}
+      divider
+      sx={{ gap: 3, px: 0, flexWrap: 'wrap' }}
+    >
       <ListItemText primary={member.email} />
       <Field
         select

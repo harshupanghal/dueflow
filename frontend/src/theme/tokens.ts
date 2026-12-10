@@ -7,7 +7,14 @@ export const neutrals = {
   textPrimary: '#1E2933',
   textSecondary: '#4A5866',
   border: '#7A8794',
+  /** Decorative rules and card edges only; anything a person must see to operate uses `border`. */
+  hairline: '#DFE5EA',
+  /** Table heads, hover and quiet fills. */
+  subtle: '#EEF2F4',
 } as const
+
+/** The navigation rail and the sign-in side panel: a deep shade of the teal. */
+export const ink = { background: '#0C2F30', hover: '#16494A', text: '#FFFFFF', muted: '#B7D0CF' }
 
 export const primary = { main: '#0B6E69', contrastText: '#FFFFFF' } as const
 

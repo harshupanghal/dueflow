@@ -10,6 +10,7 @@ import type { CaseSummary, Job } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { DocumentLink } from '../../components/DocumentLink'
 import { ErrorLine } from '../../components/Field'
+import { Icon } from '../../components/Icon'
 import { BuyerEmailForm } from './BuyerEmailForm'
 import { UploadRow } from './UploadRow'
 
@@ -63,15 +64,17 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
       <Typography id="documents-heading" variant="h6" component="h2">
         Documents
       </Typography>
-      <List dense>
+      <List dense sx={{ mb: 4 }}>
         {(caseData.documents ?? []).map((d) => (
           <ListItem
             key={d.documentId}
+            divider
             data-testid={`document-${d.documentType}`}
             secondaryAction={
               <DocumentLink documentId={d.documentId} label={`Download ${d.name}`} />
             }
           >
+            <Icon name="file" sx={{ mr: 3, color: 'primary.main' }} />
             <ListItemText
               primary={names[d.documentType] ?? d.documentType}
               secondary={`${d.name} (${d.pageCount} ${d.pageCount === 1 ? 'page' : 'pages'})`}
@@ -95,6 +98,7 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
       {canExtract && (
         <Button
           variant="contained"
+          sx={{ mt: 4 }}
           data-testid="extract-button"
           disabled={busy || active}
           onClick={() => void extract()}

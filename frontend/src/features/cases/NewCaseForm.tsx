@@ -63,6 +63,8 @@ export function NewCaseForm({ buyers }: { buyers: Buyer[] }) {
         type="submit"
         variant="contained"
         data-testid="case-submit"
+        fullWidth
+        sx={{ mt: 3 }}
         disabled={busy || buyerId === '' || poReference.trim() === ''}
       >
         Create case

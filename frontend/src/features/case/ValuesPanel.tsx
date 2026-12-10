@@ -82,7 +82,7 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
           No values yet. Upload the documents and run extraction, or enter them by hand.
         </Typography>
       ) : (
-        <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0 }}>
+        <Stack component="ul" sx={{ listStyle: 'none', p: 0, mb: 6 }}>
           {items.map((item) => (
             <ValueRow
               key={item.fieldKey}

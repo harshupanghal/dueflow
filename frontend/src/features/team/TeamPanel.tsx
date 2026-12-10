@@ -40,7 +40,7 @@ export function TeamPanel() {
     <>
       <InviteForm onInvited={load} />
       <ErrorLine message={error} />
-      <List>
+      <List sx={{ mt: 3 }}>
         {team.users.map((member) => (
           <MemberRow
             key={member.userId}

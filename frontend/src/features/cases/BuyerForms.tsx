@@ -1,3 +1,4 @@
+import Divider from '@mui/material/Divider'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
@@ -56,12 +57,17 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
           type="submit"
           variant="outlined"
           data-testid="buyer-submit"
+          sx={{ mt: 2 }}
           disabled={buyerAction.busy || name.trim() === ''}
         >
           Add buyer
         </Button>
       </form>
+      <Divider sx={{ my: 4 }} />
       <form onSubmit={(e) => void addContact(e)} data-testid="contact-form">
+        <Typography variant="body2" color="text.secondary">
+          Add the person who receives messages.
+        </Typography>
         <Field
           select
           label="Buyer"
@@ -94,6 +100,7 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
           type="submit"
           variant="outlined"
           data-testid="contact-submit"
+          sx={{ mt: 2 }}
           disabled={
             contactAction.busy || buyerId === '' || contactName.trim() === '' || contactEmail === ''
           }

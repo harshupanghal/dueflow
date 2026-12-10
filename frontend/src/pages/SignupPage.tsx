@@ -1,9 +1,11 @@
+import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAction } from '../api/useAction'
+import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
 
 export default function SignupPage() {
@@ -24,44 +26,61 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <p role="status" data-testid="signup-sent">
-        Check your email for a verification link, then <Link to="/login">sign in</Link>.
-      </p>
+      <AuthLayout>
+        <p role="status" data-testid="signup-sent">
+          Check your email for a verification link, then <Link to="/login">sign in</Link>.
+        </p>
+      </AuthLayout>
     )
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} data-testid="signup-form">
-      <h1>Create your workspace</h1>
-      <Field
-        label="Workspace name"
-        testId="signup-workspace"
-        value={workspaceName}
-        onChange={(e) => setWorkspaceName(e.target.value)}
-      />
-      <Field
-        label="Email"
-        testId="signup-email"
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Field
-        label="Password"
-        testId="signup-password"
-        type="password"
-        autoComplete="new-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <ErrorLine message={error} />
-      <Button type="submit" variant="contained" data-testid="signup-submit" disabled={busy}>
-        {busy ? 'Creating…' : 'Create workspace'}
-      </Button>
-      <p>
-        Already have an account? <Link to="/login">Sign in</Link>
-      </p>
-    </form>
+    <AuthLayout>
+      <form onSubmit={(e) => void submit(e)} data-testid="signup-form">
+        <Typography variant="h5" component="h1" gutterBottom>
+          Create your workspace
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>
+          You will be its Owner. You can invite your team afterwards.
+        </Typography>
+        <Field
+          label="Workspace name"
+          testId="signup-workspace"
+          value={workspaceName}
+          onChange={(e) => setWorkspaceName(e.target.value)}
+        />
+        <Field
+          label="Email"
+          testId="signup-email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          label="Password"
+          testId="signup-password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <ErrorLine message={error} />
+        <Button
+          type="submit"
+          variant="contained"
+          data-testid="signup-submit"
+          size="large"
+          fullWidth
+          sx={{ mt: 3, mb: 2 }}
+          disabled={busy}
+        >
+          {busy ? 'Creating…' : 'Create workspace'}
+        </Button>
+        <p>
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
+      </form>
+    </AuthLayout>
   )
 }

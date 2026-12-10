@@ -1,12 +1,7 @@
-import AppBar from '@mui/material/AppBar'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Toolbar from '@mui/material/Toolbar'
-import Typography from '@mui/material/Typography'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useSession } from './api/session'
+import { AppShell } from './components/AppShell'
 import { AppThemeProvider } from './theme/AppThemeProvider'
 import { routeRegistry } from './routes/registry'
 import type { RouteEntry } from './routes/registry'
@@ -20,45 +15,9 @@ function Guard({ entry, children }: { entry: RouteEntry; children: ReactNode }) 
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const { me, signOut } = useSession()
   return (
     <AppThemeProvider>
-      <AppBar position="static">
-        <Toolbar sx={{ gap: 2 }}>
-          <Typography variant="h6" component="strong">
-            DueFlow
-          </Typography>
-          <Box component="nav" aria-label="Main" sx={{ display: 'flex', gap: 1, flexGrow: 1 }}>
-            {me &&
-              routeRegistry
-                .filter((r) => r.nav)
-                .map((r) => (
-                  <Button
-                    key={r.path}
-                    color="inherit"
-                    component={Link}
-                    to={r.path}
-                    data-testid={`nav-${r.label.toLowerCase()}`}
-                  >
-                    {r.label}
-                  </Button>
-                ))}
-          </Box>
-          {me && (
-            <>
-              <Typography variant="body2">
-                {me.email} ({me.role})
-              </Typography>
-              <Button color="inherit" data-testid="sign-out" onClick={() => void signOut()}>
-                Sign out
-              </Button>
-            </>
-          )}
-        </Toolbar>
-      </AppBar>
-      <Container component="main" maxWidth="md" sx={{ py: 3 }}>
-        {children}
-      </Container>
+      <AppShell pages={routeRegistry.filter((r) => r.nav)}>{children}</AppShell>
     </AppThemeProvider>
   )
 }

@@ -1,0 +1,31 @@
+import SvgIcon from '@mui/material/SvgIcon'
+import type { SvgIconProps } from '@mui/material/SvgIcon'
+
+// One stroke family for the whole app: 24px grid, 1.8px round strokes.
+const PATHS = {
+  cases: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16',
+  approvals: 'M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
+  team: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3.5 19a5.5 5.5 0 0111 0M16 6a3 3 0 010 5.5M17 14a5 5 0 013.5 5',
+  audit: 'M7 4h10v16H7zM10 9h4M10 13h4M10 17h2',
+  file: 'M7 3h7l4 4v14H7zM14 3v4h4',
+  back: 'M15 5l-7 7 7 7',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  next: 'M9 5l7 7-7 7',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name, ...props }: { name: IconName } & SvgIconProps) {
+  return (
+    <SvgIcon aria-hidden="true" {...props}>
+      <path
+        d={PATHS[name]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </SvgIcon>
+  )
+}

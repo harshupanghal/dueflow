@@ -38,7 +38,9 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
               <TableCell>
                 {!item.actorId ? 'System' : item.actorId === myUserId ? 'You' : item.actorId}
               </TableCell>
-              <TableCell>{item.action.replace(/-/g, ' ')}</TableCell>
+              <TableCell sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>
+                {item.action.replace(/-/g, ' ')}
+              </TableCell>
               <TableCell>
                 {item.caseId && (
                   <Link to={`/cases/${item.caseId}`}>
@@ -46,7 +48,7 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
                   </Link>
                 )}
               </TableCell>
-              <TableCell>{item.outcome}</TableCell>
+              <TableCell sx={{ textTransform: 'capitalize' }}>{item.outcome}</TableCell>
             </TableRow>
           ))}
         </TableBody>

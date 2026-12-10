@@ -66,6 +66,7 @@ export function ChecksPanel({ caseData, onChanged }: Props) {
         <Button
           variant="contained"
           data-testid="run-checks-button"
+          sx={{ mt: 3 }}
           disabled={busy}
           onClick={() => void runChecks()}
         >

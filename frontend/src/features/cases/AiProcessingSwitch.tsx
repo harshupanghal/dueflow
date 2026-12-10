@@ -1,6 +1,7 @@
 import Alert from '@mui/material/Alert'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
+import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
@@ -25,7 +26,11 @@ export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
   }
 
   return (
-    <Alert severity={on ? 'success' : 'info'} data-testid="ai-processing">
+    <Alert
+      severity={on ? 'success' : 'info'}
+      data-testid="ai-processing"
+      sx={{ alignItems: 'flex-start' }}
+    >
       <FormControlLabel
         label="AI processing"
         control={
@@ -37,10 +42,10 @@ export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
           />
         }
       />
-      <div>
+      <Typography variant="body2">
         When this is on, the text of uploaded documents is sent to a hosted AI provider (Google
         Gemini or Anthropic, as this installation is set up) to read values from them.
-      </div>
+      </Typography>
       <ErrorLine message={error} />
     </Alert>
   )

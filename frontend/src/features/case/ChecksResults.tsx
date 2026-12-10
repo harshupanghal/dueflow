@@ -15,7 +15,7 @@ const OUTCOMES: Record<string, [ChipKind, string]> = {
 
 export function ResultList({ results }: { results: CheckResult[] }) {
   return (
-    <Stack component="ul" spacing={0.5} sx={{ listStyle: 'none', p: 0 }}>
+    <Stack component="ul" sx={{ listStyle: 'none', p: 0, my: 4 }}>
       {results.map((r) => {
         const [kind, label] = OUTCOMES[r.outcome] ?? ['neutral', r.outcome]
         return (
@@ -25,7 +25,7 @@ export function ResultList({ results }: { results: CheckResult[] }) {
             spacing={1}
             key={`${r.ruleId}-${r.lineRef}`}
             data-testid={`check-row-${r.lineRef ?? 'case'}`}
-            sx={{ alignItems: 'center' }}
+            sx={{ alignItems: 'center', gap: 2, py: 2, borderBottom: 1, borderColor: 'divider' }}
           >
             <span data-testid="check-outcome">
               <StatusChip kind={kind} label={label} />
@@ -46,9 +46,14 @@ export function ResultList({ results }: { results: CheckResult[] }) {
 
 export function ExceptionList({ items }: { items: CaseException[] }) {
   return (
-    <Stack spacing={1}>
+    <Stack spacing={3}>
       {items.map((ex) => (
-        <Paper key={ex.exceptionId} variant="outlined" data-testid="exception" sx={{ p: 1.5 }}>
+        <Paper
+          key={ex.exceptionId}
+          variant="outlined"
+          data-testid="exception"
+          sx={{ p: 4, bgcolor: 'background.default' }}
+        >
           {ex.issue && <Typography variant="subtitle2">{ex.issue}</Typography>}
           {ex.statements.map((s) => (
             <div key={s.text}>

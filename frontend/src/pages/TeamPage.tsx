@@ -1,14 +1,18 @@
-import Typography from '@mui/material/Typography'
+import { PageHeader } from '../components/PageHeader'
+import { Panel } from '../components/Panel'
 import { TeamPanel } from '../features/team/TeamPanel'
 
 /** The backend decides who may manage the team and says so in plain words. */
 export default function TeamPage() {
   return (
     <>
-      <Typography variant="h5" component="h1">
-        Team
-      </Typography>
-      <TeamPanel />
+      <PageHeader
+        title="Team"
+        description="Who can work in this workspace, and what they may do."
+      />
+      <Panel>
+        <TeamPanel />
+      </Panel>
     </>
   )
 }

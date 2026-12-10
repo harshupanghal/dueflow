@@ -1,5 +1,5 @@
 // WCAG 2.1 contrast (NFR11.3): the ratio function and every theme colour pair that must meet it.
-import { chipKinds, chips, focusRing, neutrals, primary, roles } from './tokens'
+import { chipKinds, chips, focusRing, ink, neutrals, primary, roles } from './tokens'
 import type { Role } from './tokens'
 
 /** `text` needs 4.5:1; `large` text and `ui` parts (borders, focus, icons) need 3:1. */
@@ -66,6 +66,10 @@ export const contrastPairs: readonly ContrastPair[] = [
       background,
       kind: 'text',
     })),
+  ]),
+  ...[ink.background, ink.hover].flatMap((background): ContrastPair[] => [
+    { name: `navigation text on ${background}`, foreground: ink.text, background, kind: 'text' },
+    { name: `navigation detail on ${background}`, foreground: ink.muted, background, kind: 'text' },
   ]),
   {
     name: 'primary contrast text on primary',

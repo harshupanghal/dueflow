@@ -1,9 +1,14 @@
 import Alert from '@mui/material/Alert'
-import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
 import type { CaseSummary } from '../api/types'
+import { Icon } from '../components/Icon'
+import { PageHeader } from '../components/PageHeader'
+import { StateChip } from '../components/StateChip'
+import { CaseProgress } from '../features/case/CaseProgress'
 import { CaseTabs } from '../features/case/CaseTabs'
 import { LifecyclePanel } from '../features/case/LifecyclePanel'
 
@@ -38,17 +43,36 @@ export default function CasePage() {
 
   return (
     <>
-      <Typography variant="h5" component="h1">
-        Case {caseData.caseNumber}{' '}
-        <Typography component="small" color="text.secondary" data-testid="case-state">
-          {caseData.state.replace(/-/g, ' ')}
-        </Typography>
-      </Typography>
-      <Typography>
-        PO {caseData.poReference}
-        {caseData.invoiceNumber ? `, invoice ${caseData.invoiceNumber}` : ''}
-      </Typography>
-      <LifecyclePanel caseData={caseData} onChanged={reload} onDeleted={() => navigate('/cases')} />
+      <Button
+        component={Link}
+        to="/cases"
+        size="small"
+        startIcon={<Icon name="back" />}
+        sx={{ ml: -2, mb: 2 }}
+      >
+        All cases
+      </Button>
+      <PageHeader
+        title={
+          <>
+            Case {caseData.caseNumber}{' '}
+            <Box component="span" data-testid="case-state" sx={{ verticalAlign: 'middle', ml: 2 }}>
+              <StateChip state={caseData.state} />
+            </Box>
+          </>
+        }
+        description={`PO ${caseData.poReference}${
+          caseData.invoiceNumber ? `, invoice ${caseData.invoiceNumber}` : ''
+        }`}
+        actions={
+          <LifecyclePanel
+            caseData={caseData}
+            onChanged={reload}
+            onDeleted={() => navigate('/cases')}
+          />
+        }
+      />
+      <CaseProgress state={caseData.state} />
       <CaseTabs caseData={caseData} onChanged={reload} />
     </>
   )
