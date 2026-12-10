@@ -70,7 +70,7 @@ def test_every_entity_table_exists_after_migration(migrated_db: Database) -> Non
     tables = set(inspect(migrated_db.engine).get_table_names())
     expected = {
         "workspace", "app_user", "verification_token", "session", "buyer", "buyer_contact", "case",
-        "timeline_event", "document", "job", "extraction_run", "extracted_value", "confirmed_value",
+        "timeline_event", "reply", "document", "job", "extraction_run", "extracted_value", "confirmed_value",
         "value_change", "rule_set", "check_run", "check_result", "case_exception",
         "explanation_statement", "draft", "approval_request", "send_attempt", "audit_entry",
         "rate_counter",

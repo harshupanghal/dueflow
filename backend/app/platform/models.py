@@ -228,6 +228,8 @@ class TimelineEvent(Base):
                     "send-failed",
                     "send-unknown",
                     "state-change",
+                    "reply",
+                    "classification",
                 ),
             ),
             name="ck_timeline_type",
@@ -287,7 +289,7 @@ class Job(Base):
     )
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     __table_args__ = (
-        CheckConstraint("kind = 'extraction'", name="ck_job_kind"),
+        CheckConstraint("kind in ('extraction', 'reply-classification')", name="ck_job_kind"),
         CheckConstraint(
             _in("status", ("queued", "running", "succeeded", "failed", "cancelled")),
             name="ck_job_status",

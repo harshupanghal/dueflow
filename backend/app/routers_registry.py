@@ -35,4 +35,7 @@ def all_routers() -> list[APIRouter]:
     from app.approval.router import router as approval_router
 
     routers.append(approval_router)
+    from app.extraction.reply_router import router as reply_router
+
+    routers.append(reply_router)
     return routers

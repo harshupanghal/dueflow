@@ -36,13 +36,20 @@ class Claimed:
         return self.started_at + ABANDON_AFTER
 
 
-def enqueue(session: Any, ctx: WorkspaceContext, case_id: str, *, now: Clock = utc_now) -> Job:
+def enqueue(
+    session: Any,
+    ctx: WorkspaceContext,
+    case_id: str,
+    *,
+    kind: str = "extraction",
+    now: Clock = utc_now,
+) -> Job:
     moment = now()
     job = Job(
         job_id=new_id(),
         workspace_id=ctx.workspace_id,
         case_id=case_id,
-        kind="extraction",
+        kind=kind,
         status="queued",
         created_at=moment,
         updated_at=moment,

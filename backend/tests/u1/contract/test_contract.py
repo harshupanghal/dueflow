@@ -34,8 +34,7 @@ DEFERRED = {
     ("delete", "/cases/{caseId}"), ("post", "/cases/{caseId}/actions/{action}"),
     ("patch", "/documents/{documentId}"), ("post", "/cases/{caseId}/buyer-email"),
     ("post", "/cases/{caseId}/values/bulk-confirm"), ("get", "/cases/{caseId}/line-matches"),
-    ("put", "/cases/{caseId}/line-matches"), ("post", "/cases/{caseId}/replies"),
-    ("get", "/cases/{caseId}/replies/{replyId}"), ("put", "/replies/{replyId}/classification"),
+    ("put", "/cases/{caseId}/line-matches"),
     ("get", "/audit-log"),
 }  # fmt: skip
 METHODS = ("get", "post", "put", "patch", "delete")

@@ -177,6 +177,21 @@
         "title": "CaseBody",
         "type": "object"
       },
+      "ClassificationBody": {
+        "additionalProperties": false,
+        "properties": {
+          "classification": {
+            "maxLength": 20,
+            "title": "Classification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classification"
+        ],
+        "title": "ClassificationBody",
+        "type": "object"
+      },
       "ConfirmValueBody": {
         "additionalProperties": false,
         "properties": {
@@ -393,6 +408,21 @@
           "reason"
         ],
         "title": "RejectBody",
+        "type": "object"
+      },
+      "ReplyBody": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 10000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReplyBody",
         "type": "object"
       },
       "SignupBody": {
@@ -1425,6 +1455,146 @@
         "summary": "Start Extraction"
       }
     },
+    "/v1/cases/{case_id}/replies": {
+      "get": {
+        "operationId": "list_replies_v1_cases__case_id__replies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Replies V1 Cases  Case Id  Replies Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Replies"
+      },
+      "post": {
+        "operationId": "add_reply_v1_cases__case_id__replies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Reply V1 Cases  Case Id  Replies Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Reply"
+      }
+    },
+    "/v1/cases/{case_id}/replies/{reply_id}": {
+      "get": {
+        "operationId": "get_reply_v1_cases__case_id__replies__reply_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "title": "Reply Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Reply V1 Cases  Case Id  Replies  Reply Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reply"
+      }
+    },
     "/v1/cases/{case_id}/timeline": {
       "get": {
         "operationId": "get_timeline_v1_cases__case_id__timeline_get",
@@ -1753,6 +1923,57 @@
           }
         },
         "summary": "Me"
+      }
+    },
+    "/v1/replies/{reply_id}/classification": {
+      "put": {
+        "operationId": "confirm_classification_v1_replies__reply_id__classification_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "title": "Reply Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassificationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Confirm Classification V1 Replies  Reply Id  Classification Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Classification"
       }
     },
     "/v1/workspace/ai-processing": {

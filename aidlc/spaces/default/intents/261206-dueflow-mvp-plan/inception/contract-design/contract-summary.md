@@ -290,6 +290,7 @@ paths:
   /cases/{caseId}/timeline:
     get: { summary: Timeline events, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/TimelineEvent' } } } } } } } } }
   /cases/{caseId}/replies:
+    get: { summary: List the case's buyer replies, oldest first (added 2026-12-10 with the user's approval), parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Reply' } } } } } } } } }
     post:
       summary: >
         Add a buyer reply as pasted text (the MVP accepts pasted text only; an uploaded reply file is out of scope here and is added as a buyer-email document instead). The reply is saved first. With AI processing on, the API layer (not Case) then calls Extraction's proposeReplyClassification and the response carries a job to poll;

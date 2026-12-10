@@ -11,16 +11,14 @@ import random
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
 from app.extraction.provider import (
-    SYSTEM_PROMPT,
     TIMEOUT_SECONDS,
     HostedExtractor,
     Usage,
-    user_message,
 )
 from app.platform.context import Clock, utc_now
 
@@ -61,10 +59,10 @@ class GeminiExtractor(HostedExtractor):
             return "timeout"
         return "unavailable"
 
-    def _call_once(self, document_type: str, pages: Sequence[str]) -> tuple[str, Usage]:
+    def _complete(self, system: str, user: str) -> tuple[str, Usage]:
         request: dict[str, Any] = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": user_message(document_type, pages)}]}],
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "temperature": 0,

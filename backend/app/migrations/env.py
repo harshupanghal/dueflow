@@ -10,11 +10,11 @@ import os
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from app.platform.models import Base
+from app.platform.reply_models import Reply
 from app.settings import normalise_database_url
 
 config = context.config
-target_metadata = Base.metadata
+target_metadata = Reply.metadata
 
 
 def _url() -> str:
