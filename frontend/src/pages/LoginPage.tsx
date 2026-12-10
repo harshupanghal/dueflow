@@ -62,6 +62,9 @@ export default function LoginPage() {
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
         <p>
+          <Link to="/reset">Forgot your password?</Link>
+        </p>
+        <p>
           No account? <Link to="/signup">Sign up</Link>
         </p>
       </form>

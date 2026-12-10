@@ -48,7 +48,7 @@ export default function JoinPage() {
           Join the workspace
         </Typography>
         <PasswordField
-          label="Choose a password (12 characters or more)"
+          label="Choose a password (10 characters or more)"
           testId="join-password"
           autoComplete="new-password"
           value={password}
