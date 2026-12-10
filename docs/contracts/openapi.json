@@ -492,6 +492,62 @@
         "title": "Joined",
         "type": "object"
       },
+      "LineMatchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveryLineRef": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliverylineref"
+          },
+          "invoiceLineRef": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicelineref"
+          },
+          "matchVersion": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Matchversion",
+            "type": "integer"
+          },
+          "poLineRef": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Polineref",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "no-match"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "poLineRef",
+          "status",
+          "matchVersion"
+        ],
+        "title": "LineMatchBody",
+        "type": "object"
+      },
       "LoginBody": {
         "additionalProperties": false,
         "properties": {
@@ -1948,6 +2004,96 @@
           }
         },
         "summary": "Start Extraction"
+      }
+    },
+    "/v1/cases/{case_id}/line-matches": {
+      "get": {
+        "operationId": "list_line_matches_v1_cases__case_id__line_matches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Line Matches V1 Cases  Case Id  Line Matches Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Line Matches"
+      },
+      "put": {
+        "operationId": "put_line_match_v1_cases__case_id__line_matches_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineMatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Line Match V1 Cases  Case Id  Line Matches Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Line Match"
       }
     },
     "/v1/cases/{case_id}/replies": {

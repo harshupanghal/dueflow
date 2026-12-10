@@ -31,8 +31,7 @@ DEFERRED = {
     ("post", "/auth/google"), ("post", "/auth/password-reset"), ("post", "/auth/password-reset/confirm"),
     ("patch", "/contacts/{contactId}"),
     ("patch", "/documents/{documentId}"),
-    ("post", "/cases/{caseId}/values/bulk-confirm"), ("get", "/cases/{caseId}/line-matches"),
-    ("put", "/cases/{caseId}/line-matches"),
+    ("post", "/cases/{caseId}/values/bulk-confirm"),
 }  # fmt: skip
 METHODS = ("get", "post", "put", "patch", "delete")
 

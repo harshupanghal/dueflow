@@ -20,6 +20,7 @@ AUDIT_ACTIONS = frozenset(
     {
         "sign-up",
         "user-invited",
+        "line-matched",
         "invite-accepted",
         "role-changed",
         "user-removed",
@@ -57,6 +58,7 @@ REF_TYPES = frozenset(
         "workspace",
         "user",
         "invite",
+        "line_match",
         "buyer",
         "contact",
         "case",

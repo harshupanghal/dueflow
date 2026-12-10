@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,7 +20,9 @@ from app.exceptions.service import create_for_run
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.errors import checks_blocked
 from app.platform.models import Case, CaseException, CheckResult, CheckRun, ConfirmedValue
+from app.rules import matching
 from app.rules.full_checks import evaluate_all, input_keys
+from app.values.line_matches import matches_for
 from app.values.readiness import ValueState, assess
 
 RULE_SET_VERSION = "full-2"
@@ -32,10 +35,12 @@ class CheckOutput:
     exceptions: list[CaseException]
 
 
-def inputs_hash(values: list[ConfirmedValue]) -> str:
+def inputs_hash(values: list[ConfirmedValue], matches: Sequence[matching.Match] = ()) -> str:
     """SHA-256 of the sorted confirmed quantity inputs: equal inputs always give an equal hash."""
     pairs = sorted((v.field_key, v.current_value) for v in values if v.money_affecting)
-    return hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
+    paired = [(m.po_line, m.invoice_line, m.delivery_line, m.status) for m in matches]
+    data: object = [pairs, paired] if paired else pairs
+    return hashlib.sha256(json.dumps(data, separators=(",", ":")).encode()).hexdigest()
 
 
 def is_stale(run: CheckRun, case: Case) -> bool:
@@ -64,7 +69,10 @@ def run_checks(
             )
         ).scalars()
     )
-    readiness = assess([ValueState(v.field_key, v.money_affecting, v.status) for v in values])
+    matches = matches_for(session, ctx, case_id)
+    readiness = assess(
+        [ValueState(v.field_key, v.money_affecting, v.status) for v in values], matches
+    )
     if not readiness.ready:
         raise checks_blocked(readiness.unconfirmed, readiness.unmatched)
 
@@ -74,14 +82,19 @@ def run_checks(
         case_id=case_id,
         rule_set_version=RULE_SET_VERSION,
         case_content_version=case.content_version,
-        inputs_hash=inputs_hash(values),
+        inputs_hash=inputs_hash(values, matches),
         ran_by=ctx.user_id or "",
         ran_at=now(),
     )
     session.add(run)
     session.flush()
     results: list[CheckResult] = []
-    for item in evaluate_all({v.field_key: v.current_value for v in values}):
+    mapped = matching.apply({v.field_key: v.current_value for v in values}, matches)
+
+    def printed_keys(rule_id: str, line_ref: str | None) -> list[str]:
+        return [mapped.original(key) for key in input_keys(rule_id, line_ref)]
+
+    for item in evaluate_all(mapped.values):
         result = CheckResult(
             check_result_id=new_id(),
             check_run_id=run.check_run_id,
@@ -89,12 +102,12 @@ def run_checks(
             line_ref=item.line_ref or None,
             outcome=item.outcome,
             compared_values=item.compared_values,
-            missing_items=item.missing_items,
+            missing_items=[mapped.original(key) for key in item.missing_items],
         )
         session.add(result)
         results.append(result)
     session.flush()
-    exceptions = create_for_run(session, ctx, case, results, input_keys, now=now)
+    exceptions = create_for_run(session, ctx, case, results, printed_keys, now=now)
     version = case.version if expected_case_version is None else expected_case_version
     case_service.request_transition(session, ctx, case_id, "complete-checks", version, now=now)
     case_service.add_timeline(

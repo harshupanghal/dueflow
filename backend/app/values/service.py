@@ -16,8 +16,8 @@ from app.audit.recorder import record
 from app.case import service as case_service
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.errors import AppError, not_found, validation_failed, version_conflict
-from app.platform.models import ConfirmedValue, Document, ExtractedValue, ValueChange
-from app.values import readiness
+from app.platform.models import ConfirmedValue, ExtractedValue, ValueChange
+from app.values import line_matches, readiness
 
 ACTIONS = ("confirm", "correct", "enter")
 _AUDIT = {"confirm": "value-confirmed", "correct": "value-corrected", "enter": "value-entered"}
@@ -182,11 +182,11 @@ def put_value(
     case_service.add_timeline(
         session, ctx, case, _TIMELINE[action], f"{field_key} {action}", now=now
     )
-    _advance_when_ready(session, ctx, case_id, now)
+    advance_when_ready(session, ctx, case_id, now)
     return value_view(session, row)
 
 
-def _advance_when_ready(session: Session, ctx: WorkspaceContext, case_id: str, now: Clock) -> None:
+def advance_when_ready(session: Session, ctx: WorkspaceContext, case_id: str, now: Clock) -> None:
     case = case_service.get_case(session, ctx, case_id, for_update=True)
     if case.state != "values-review":
         return
@@ -194,10 +194,8 @@ def _advance_when_ready(session: Session, ctx: WorkspaceContext, case_id: str, n
         readiness.ValueState(r.field_key, r.money_affecting, r.status)
         for r in _rows(session, ctx, case_id)
     ]
-    if readiness.assess(states).ready:
+    matches = line_matches.matches_for(session, ctx, case_id)
+    if readiness.assess(states, matches).ready:
         case_service.request_transition(
             session, ctx, case_id, "mark-ready-for-checks", case.version, now=now
         )
-
-
-_ = Document

@@ -7,10 +7,11 @@ caller. Line matching is judged on PO and invoice quantity keys.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.platform.errors import validation_failed
-from app.rules import fields
+from app.rules import fields, matching
 
 _LINE_QUANTITY = re.compile(r"(po|invoice)\.line\.(.+)\.quantity")
 CONFIRMED_STATUSES = frozenset({"confirmed", "corrected"})
@@ -58,15 +59,22 @@ def validate_value_text(field_key: str, text: str) -> str:
         raise validation_failed("value", str(exc)) from None
 
 
-def assess(values: list[ValueState]) -> Readiness:
-    """Which money-affecting values are unconfirmed and which PO or invoice lines have no partner."""
+def assess(values: list[ValueState], matches: Sequence[matching.Match] = ()) -> Readiness:
+    """Which money-affecting values are unconfirmed and which PO or invoice lines have no partner.
+
+    A PO line may be marked as having no match. Once a person has decided about every PO line that
+    needed it, invoice lines left over no longer block: their checks say they cannot be determined.
+    """
     unconfirmed = sorted(
         v.field_key for v in values if v.money_affecting and v.status not in CONFIRMED_STATUSES
     )
     po_lines: set[str] = set()
     invoice_lines: set[str] = set()
-    for v in values:
-        parsed = line_ref_of(v.field_key)
+    for key in matching.apply({v.field_key: None for v in values}, matches).values:
+        parsed = line_ref_of(key)
         if parsed is not None:
             (po_lines if parsed[0] == "po" else invoice_lines).add(parsed[1])
-    return Readiness(unconfirmed, sorted(po_lines ^ invoice_lines), bool(po_lines))
+    absent = {m.po_line for m in matches if m.status == "no-match"}
+    open_po = po_lines - invoice_lines - absent
+    extra = set() if matches and not open_po else invoice_lines - po_lines
+    return Readiness(unconfirmed, sorted(open_po | extra), bool(po_lines))
