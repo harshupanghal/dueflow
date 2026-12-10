@@ -7,6 +7,7 @@ import type { CaseSummary, ValueItem } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine } from '../../components/Field'
 import { AddValueForm } from './AddValueForm'
+import { LineMatches } from './LineMatches'
 import { CONFIRMED, ValueRow } from './ValueRow'
 import type { SaveAction } from './ValueRow'
 
@@ -98,6 +99,12 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
           ))}
         </Stack>
       )}
+      <LineMatches
+        caseId={caseData.caseId}
+        revision={items.map((i) => `${i.fieldKey}:${i.valueVersion}`).join()}
+        canEdit={canEdit}
+        onChanged={onChanged}
+      />
       {canEdit && (
         <AddValueForm
           caseId={caseData.caseId}
