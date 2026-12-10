@@ -1,22 +1,22 @@
-// Design tokens for the Ledger direction: cool slate neutrals, a teal accent, IBM Plex Sans, light
+// Design tokens for the Ledger direction: cool slate neutrals, a cobalt accent, IBM Plex Sans, light
 // only. Every colour pair a person reads is listed in `contrast.ts` and tested against WCAG 2.1.
 
 export const neutrals = {
-  background: '#F4F6F8',
+  background: '#F6F8FB',
   paper: '#FFFFFF',
-  textPrimary: '#1E2933',
-  textSecondary: '#4A5866',
-  border: '#7A8794',
+  textPrimary: '#152033',
+  textSecondary: '#46546C',
+  border: '#75849C',
   /** Decorative rules and card edges only; anything a person must see to operate uses `border`. */
-  hairline: '#DFE5EA',
+  hairline: '#DEE5F0',
   /** Table heads, hover and quiet fills. */
-  subtle: '#EEF2F4',
+  subtle: '#ECF1F8',
 } as const
 
-/** The navigation rail and the sign-in side panel: a deep shade of the teal. */
-export const ink = { background: '#0C2F30', hover: '#16494A', text: '#FFFFFF', muted: '#B7D0CF' }
+/** The navigation rail and the sign-in side panel: a deep navy. */
+export const ink = { background: '#0E1B33', hover: '#1D3157', text: '#FFFFFF', muted: '#B7C6E4' }
 
-export const primary = { main: '#0B6E69', contrastText: '#FFFFFF' } as const
+export const primary = { main: '#1D4ED8', contrastText: '#FFFFFF' } as const
 
 export type Role = 'success' | 'warning' | 'danger' | 'info'
 

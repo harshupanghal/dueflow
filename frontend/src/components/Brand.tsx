@@ -11,7 +11,7 @@ export function Brand() {
         <path
           d="M8 11h12M8 16h8M16 22l3 3 6-8"
           fill="none"
-          stroke="#0B6E69"
+          stroke="#1D4ED8"
           strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"

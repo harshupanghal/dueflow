@@ -8,7 +8,7 @@ describe('contrastRatio', () => {
   it('matches known WCAG values', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5)
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21, 5)
-    expect(contrastRatio('#0B6E69', '#0B6E69')).toBe(1)
+    expect(contrastRatio('#1D4ED8', '#1D4ED8')).toBe(1)
     // #767676 on white is the classic 4.54:1 grey.
     expect(contrastRatio('#767676', '#FFFFFF')).toBeCloseTo(4.54, 2)
   })
@@ -51,9 +51,9 @@ describe('theme colour pairs', () => {
 })
 
 describe('theme', () => {
-  it('is light only with the Ledger primary', () => {
+  it('is light only with the cobalt primary', () => {
     expect(theme.palette.mode).toBe('light')
-    expect(theme.palette.primary.main).toBe('#0B6E69')
+    expect(theme.palette.primary.main).toBe('#1D4ED8')
   })
 
   it('uses IBM Plex Sans first with a sans-serif fallback at 16 px', () => {

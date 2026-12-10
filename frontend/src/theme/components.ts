@@ -8,7 +8,7 @@ const float = '0 12px 32px rgba(16, 38, 48, 0.18)'
 export const components: Components<Theme> = {
   MuiCssBaseline: {
     styleOverrides: {
-      '::selection': { background: '#BFE3E0', color: neutrals.textPrimary },
+      '::selection': { background: '#CBDCFA', color: neutrals.textPrimary },
       html: { scrollbarColor: `${neutrals.border} transparent` },
       body: { fontVariantNumeric: 'tabular-nums', WebkitFontSmoothing: 'antialiased' },
       a: { color: primary.main, textUnderlineOffset: 3 },
