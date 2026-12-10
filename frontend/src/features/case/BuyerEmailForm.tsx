@@ -1,0 +1,48 @@
+import Button from '@mui/material/Button'
+import { useState } from 'react'
+import { api } from '../../api/client'
+import { useAction } from '../../api/useAction'
+import { ErrorLine, Field } from '../../components/Field'
+
+interface Props {
+  caseId: string
+  onDone: () => void
+}
+
+/** Pasted email text becomes a case document, read with the others when extraction runs. */
+export function BuyerEmailForm({ caseId, onDone }: Props) {
+  const [text, setText] = useState('')
+  const { busy, error, run } = useAction()
+
+  async function add() {
+    const added = await run(() => api.post(`/v1/cases/${caseId}/buyer-email`, { text }))
+    if (added) {
+      setText('')
+      onDone()
+    }
+  }
+
+  return (
+    <div>
+      <Field
+        label="Buyer's email about this invoice (optional)"
+        testId="buyer-email-text"
+        multiline
+        minRows={4}
+        helperText="Run extraction afterwards. What the email claims is used only once you confirm it."
+        value={text}
+        disabled={busy}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <Button
+        variant="outlined"
+        data-testid="buyer-email-add"
+        disabled={busy || text.trim() === ''}
+        onClick={() => void add()}
+      >
+        Add email
+      </Button>
+      <ErrorLine message={error} />
+    </div>
+  )
+}

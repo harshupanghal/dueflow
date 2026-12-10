@@ -9,6 +9,7 @@ import { api } from '../../api/client'
 import type { CaseSummary, Job } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine } from '../../components/Field'
+import { BuyerEmailForm } from './BuyerEmailForm'
 import { UploadRow } from './UploadRow'
 
 const TYPES = [
@@ -17,6 +18,8 @@ const TYPES = [
   ['delivery-evidence', 'Delivery challan'],
   ['buyer-receipt', 'Goods receipt'],
 ] as const
+
+const EMAIL = 'buyer-email'
 
 interface Props {
   caseData: CaseSummary
@@ -52,7 +55,8 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
     if (started) setJob(started)
   }
 
-  const names: Record<string, string> = Object.fromEntries(TYPES)
+  const names: Record<string, string> = { ...Object.fromEntries(TYPES), [EMAIL]: 'Buyer email' }
+  const hasEmail = (caseData.documents ?? []).some((d) => d.documentType === EMAIL)
   return (
     <section aria-labelledby="documents-heading" data-testid="documents-panel">
       <Typography id="documents-heading" variant="h6" component="h2">
@@ -73,11 +77,14 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
           key={type}
           caseId={caseData.caseId}
           type={type}
-          label={`${label} (PDF)`}
+          label={`${label} (PDF or image)`}
           disabled={!canUpload}
           onDone={onChanged}
         />
       ))}
+      {caseData.allowedActions.includes('add-buyer-email') && !hasEmail && (
+        <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
+      )}
       {canExtract && (
         <Button
           variant="contained"

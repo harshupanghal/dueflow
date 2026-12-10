@@ -1,13 +1,15 @@
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
 import type { CaseSummary } from '../api/types'
 import { CaseTabs } from '../features/case/CaseTabs'
+import { LifecyclePanel } from '../features/case/LifecyclePanel'
 
 export default function CasePage() {
   const { caseId = '' } = useParams()
+  const navigate = useNavigate()
   const [caseData, setCaseData] = useState<CaseSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,6 +48,7 @@ export default function CasePage() {
         PO {caseData.poReference}
         {caseData.invoiceNumber ? `, invoice ${caseData.invoiceNumber}` : ''}
       </Typography>
+      <LifecyclePanel caseData={caseData} onChanged={reload} onDeleted={() => navigate('/cases')} />
       <CaseTabs caseData={caseData} onChanged={reload} />
     </>
   )

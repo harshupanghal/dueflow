@@ -53,6 +53,11 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
           “{item.source.quotedText}” <small>page {item.source.page}</small>
         </Typography>
       )}
+      {key.startsWith('email.') && !confirmed && canEdit && (
+        <Typography variant="body2">
+          The buyer’s claim. To dismiss it, type “none” in the box.
+        </Typography>
+      )}
       {canEdit && (
         <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
           {!confirmed && !unresolved && (

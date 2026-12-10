@@ -50,6 +50,10 @@ export interface CaseSummary {
   state: CaseState
   contentVersion: number
   allowedActions: string[]
+  version?: number
+  acceptanceRequested?: boolean
+  closedAt?: string | null
+  deleteOn?: string | null
   documents?: DocumentItem[]
   timeline?: TimelineItem[]
 }

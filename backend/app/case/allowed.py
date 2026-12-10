@@ -15,7 +15,7 @@ _BY_STATE: dict[str, tuple[str, ...]] = {
         "close",
     ),
     "awaiting-approval": ("view-approval",),
-    "sent": ("edit-values", "upload-documents", "request-acceptance", "accept", "close"),
+    "sent": ("edit-values", "upload-documents", "add-buyer-email", "request-acceptance", "accept", "close"),
     "accepted": ("close",),
     "closed": ("reopen",),
 }  # fmt: skip
