@@ -5,8 +5,9 @@ import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAction } from '../api/useAction'
+import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
-import { ErrorLine, Field } from '../components/Field'
+import { ErrorLine } from '../components/Field'
 
 /** The invitation link lands here: choosing a password creates the account in that workspace. */
 export default function JoinPage() {
@@ -46,13 +47,12 @@ export default function JoinPage() {
         <Typography variant="h5" component="h1">
           Join the workspace
         </Typography>
-        <Field
+        <PasswordField
           label="Choose a password (12 characters or more)"
           testId="join-password"
-          type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={setPassword}
         />
         <ErrorLine message={error} />
         <Button

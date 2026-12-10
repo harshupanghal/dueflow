@@ -5,6 +5,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAction } from '../api/useAction'
+import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
 
@@ -57,13 +58,12 @@ export default function SignupPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Field
+        <PasswordField
           label="Password"
           testId="signup-password"
-          type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={setPassword}
         />
         <ErrorLine message={error} />
         <Button

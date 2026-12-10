@@ -4,6 +4,7 @@ import AuditPage from '../pages/AuditPage'
 import CasePage from '../pages/CasePage'
 import CasesPage from '../pages/CasesPage'
 import JoinPage from '../pages/JoinPage'
+import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import SignupPage from '../pages/SignupPage'
 import TeamPage from '../pages/TeamPage'
@@ -11,6 +12,7 @@ import VerifyPage from '../pages/VerifyPage'
 import { registerRoute, routeRegistry } from './registry'
 
 if (routeRegistry.length === 0) {
+  registerRoute({ path: '/', label: 'Home', protected: false, component: LandingPage })
   registerRoute({ path: '/signup', label: 'Sign up', protected: false, component: SignupPage })
   registerRoute({ path: '/verify', label: 'Verify', protected: false, component: VerifyPage })
   registerRoute({ path: '/join', label: 'Join', protected: false, component: JoinPage })

@@ -31,6 +31,7 @@ const ME = {
 describe('route registry', () => {
   it('has one entry per page of the shell', () => {
     expect(routeRegistry.map((r) => r.path)).toEqual([
+      '/',
       '/signup',
       '/verify',
       '/join',
