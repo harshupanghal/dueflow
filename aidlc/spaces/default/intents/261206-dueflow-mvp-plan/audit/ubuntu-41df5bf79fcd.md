@@ -18575,3 +18575,892 @@
 **Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"d785959809b910ce"}}
 
 ---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T01:44:52Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: spec-writer
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T01:48:45Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T01:48:45Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: spec-writer
+**Agent ID**: ad5006fd10812ab52
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T01:48:51Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: builder
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:01:21Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:01:21Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: builder
+**Agent ID**: a7b2f9b3384361e46
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T02:01:28Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: reviewer-security
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T02:01:30Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: reviewer-ux
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T02:01:32Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: reviewer-ui
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T02:01:34Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: reviewer-code
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:01:51Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:01:51Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: reviewer-ux
+**Agent ID**: a9f9c698e2d861df7
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:01:53Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: reviewer-ui
+**Agent ID**: a61756a632f2931a5
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:01:55Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:02:18Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:02:18Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: reviewer-security
+**Agent ID**: a73d1758e79de04e6
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:02:24Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: reviewer-code
+**Agent ID**: a139c06232c8c92ad
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:02:27Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T02:02:33Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: approver
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:03:10Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:03:10Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: approver
+**Agent ID**: a061a32fa57d0f04a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T02:05:03Z
+**Event**: HUMAN_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: person
+**Source**: typed
+**Message Id**: e0327140
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"d785959809b910ce"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:06:02Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a3b47b6ff1cd7e59d
+**Message**: Show me the diffs and verification results
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-09T02:07:28Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Write
+**Target**: <project-dir>/factory/jobs/001-t1-foundation-was-steps-1-5-wave-1-depen/spec.md
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Stage**: code-generation
+**Unit**: u12-web-app-core
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T02:07:41Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:07:41Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: spec-writer
+**Agent ID**: ad5006fd10812ab52
+
+---
+
+## Question Asked
+**Timestamp**: 2026-12-09T02:07:47Z
+**Event**: QUESTION_ASKED
+**Question Id**: e7b87a8a
+**Question Type**: plan-approval
+**Question Chat**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Question Shows**: sha256:1b218867e98f84294dda2f936bde2203e60340a9a51a47d0741475d896e7d127
+**Stage**: code-generation
+**Unit**: u12-web-app-core
+**Ask Id**: 128fd2aeb0424306288dcdbfc5e709e8
+**Options**: ["Approve Plan","Request Changes","I'll edit the files"]
+**Question Text SHA-256**: 20ee5b719caaf728c42fefc5d4c7c7733b91a8495237e1eebee0aca765257eaf
+**Questions File**: aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:07:54Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a4aa131706d3a07bf
+**Message**: Approve Plan
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T02:10:55Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae6cc0cafdd8ba7b6
+**Message**: We're building U12's first task, T1 Foundation, through the factory. It passed its first review, but your requested fixes need the plan re-approved because I added the font package. Next, approve the 
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-09T03:01:47Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T03:02:59Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a2b0d1d8eaca01698
+**Message**: <analysis>\nChronological walk-through of the part of the conversation since the earlier compaction summary.\n\n**Earlier summary state:** Phases 1–3 were done, and the P0 preparation (structure checker,
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T03:39:30Z
+**Event**: HUMAN_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: person
+**Source**: typed
+**Message Id**: a02cc8d7
+**Open Questions**: e7b87a8a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Plan Approval Recorded
+**Timestamp**: 2026-12-09T03:39:39Z
+**Event**: PLAN_APPROVAL_RECORDED
+**Stage**: code-generation
+**Details**: Approve Plan
+**Checkpoint**: plan-approval
+**Plan Target**: unit:u12-web-app-core
+**Intent**: 01a24c10-8d2a-7e77-b554-050a14509069
+**Directive Epoch**: sha256:c487fb6b9ceb3f8b9d59a06a8c9de46fd4b878a04453a82fbe51df1c340b3f63
+**Run floor**: WORKFLOW_STARTED:2026-12-06T15:54:42Z#1
+**Approval Fingerprint**: sha256:v3:938645718021cf157d12f9c08ec2f6a33981829230f4a29c9fe398ab034848c0
+**Questions File**: aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md
+**Questions SHA-256**: 1724b66fa06c21cbfff79b095d16ca155d7dda7411f5ae6ad5f9e525ecb7f5d1
+**Prompt SHA-256**: f744894d44e1644add50c58fefc7c0e6003b824ac18eb13627abff042bbcb0ff
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Asked By**: engine
+**Person Reply**: Approve Plan
+**Message Id**: a02cc8d7
+**Unit**: u12-web-app-core
+**Git Name**: harshupanghal
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T03:40:20Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a85f1e7ad94c8700a
+**Message**: show me the T1 rework report
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T03:49:40Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T03:49:40Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: spec-writer
+**Agent ID**: ad5006fd10812ab52
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-09T03:49:53Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: builder
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-09T04:00:35Z
+**Event**: HOST_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T04:00:35Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: builder
+**Agent ID**: aed9b1aaff87ba54c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T04:00:46Z
+**Event**: HUMAN_TURN
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+**Origin**: person
+**Source**: typed
+**Message Id**: ad273267
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T04:01:01Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a62ca350a8a7f71ab
+**Message**: Investigate the stage 3 lock failure
+
+---
+
+## Session End
+**Timestamp**: 2026-12-09T04:01:09Z
+**Event**: SESSION_ENDED
+**Reason**: other
+**Session**: b9293602-79cd-415b-9c61-af82ca821b1d
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-09T14:23:58Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:24:50Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: 90ba4745
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:25:08Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a215da618a48e157b
+**Message**: lay out a minimal demo scope with unit ordering
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:25:58Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: 5ccbf3ae
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:26:38Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a7c9303ad48d28de2
+**Message**: start the worker too
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:29:00Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: 3c4890a5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:29:11Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: aba47e80e64cf2639
+**Message**: write the unit order for the demo scope
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:31:17Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: ccb04af3
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:31:33Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: aa919a0e4c79fa0a7
+**Message**: yes, go ahead with that scope, use recorded responses
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:33:46Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: 139efbe5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:34:41Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: a7f0929e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:34:47Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a758d9ac90255f9bc
+**Message**: yes, run /aidlc-session-cost
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-09T14:35:35Z
+**Event**: HUMAN_TURN
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+**Origin**: person
+**Source**: typed
+**Message Id**: cda6fef4
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-09T14:35:51Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ad1b92af788ed0aab
+**Message**: start the thin plan with the backend
+
+---
+
+## Session End
+**Timestamp**: 2026-12-09T14:36:37Z
+**Event**: SESSION_ENDED
+**Reason**: other
+**Session**: fc38b943-81ec-41b2-b1b3-c4aa3cecb2e3
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-10T03:38:59Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T03:39:19Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: aabc64fa
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T03:39:30Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: af0966de12606731b
+**Message**: continue, start by merging T1
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T03:39:48Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: 5609cabb
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T03:41:13Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: picker
+**Picked**: ["Half-up to paise, exact (Recommended)","I'll add a key"]
+**Message Id**: 00d55142
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T03:41:14Z
+**Event**: QUESTION_REPLIED
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Question**: DueFlow's new money checks (line totals, tax, invoice total) need a rounding rule and none is recorded. Which should I use?
+**Reply**: Half-up to paise, exact (Recommended)
+**Options**: ["Half-up to paise, exact (Recommended)","Half-up, ±₹1 on total","Banker's rounding, exact"]
+**Recommended**: ["Half-up to paise, exact"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T03:41:14Z
+**Event**: QUESTION_REPLIED
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Question**: AI_API_KEY is not set, so DueFlow can't read documents live. What should tomorrow's demo use?
+**Reply**: I'll add a key
+**Options**: ["I'll add a key","Recorded responses","Both"]
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T04:06:32Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ad8ac7fe618360ee0
+**Message**: yes, approve all three
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T04:08:08Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: 1c5865d5
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T04:23:47Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: picker
+**Picked**: ["Add Gemini support","Local database (Recommended)"]
+**Message Id**: 3b0a68b0
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T04:23:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Question**: The AI_API_KEY you added is the same as GEMINI_API_KEY (a Google key), but DueFlow only calls Anthropic. How should the demo read documents?
+**Reply**: Add Gemini support
+**Options**: ["Add Gemini support","I'll get an Anthropic key","Recorded answers"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T04:23:47Z
+**Event**: QUESTION_REPLIED
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Question**: The Neon database in .env already holds 17 tables from another project (cases, buyers, invoices, payments and more). I have not written to it. Which database should the demo use?
+**Reply**: Local database (Recommended)
+**Options**: ["Local database (Recommended)","New empty Neon database"]
+**Recommended**: ["Local database"]
+
+---
+
+## Session Compacted
+**Timestamp**: 2026-12-10T04:27:17Z
+**Event**: SESSION_COMPACTED
+**Current Stage**: functional-design
+**State Validity**: valid
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T04:27:52Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae68213f9ffd856ef
+**Message**: <analysis>\nChronological walk:\n\n1. User: "remember the goal and approach from yesterday's session" — I read memory file demo-thin-plan-dec11.md and reported the plan.\n2. User: "continue" — executed th
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T04:50:25Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a2642f518dc03358a
+**Message**: yes, approve all three
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T04:53:27Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ad3d1eb36bfd84abb
+**Message**: We're getting DueFlow ready for tomorrow's demo; the core flow is built and Gemini reading works. Next, enable billing on your Google project, since the free daily quota is used up.
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T05:16:47Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: f51f9564
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T05:16:54Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ac78efda6d555613a
+**Message**: yes, build the recorded-answers fallback
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T05:20:12Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: 5f5c7161
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T05:25:11Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a169d0c5fe9931e12
+**Message**: yes, build the buyer reply next
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T05:26:01Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: 370da933
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T05:26:53Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: picker
+**Picked**: ["Add it (Recommended)"]
+**Message Id**: bb13d774
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-10T05:26:54Z
+**Event**: QUESTION_REPLIED
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Question**: To show buyer replies on a case, the approved API contract needs one new read-only endpoint, GET /v1/cases/{caseId}/replies. Add it?
+**Reply**: Add it (Recommended)
+**Options**: ["Add it (Recommended)","Don't change it"]
+**Recommended**: ["Add it"]
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T05:41:25Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a2baa085fd1c0cebf
+**Message**: build the audit log screen
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T05:43:55Z
+**Event**: HUMAN_TURN
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+**Origin**: person
+**Source**: typed
+**Message Id**: 937090ac
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T05:47:58Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ad48b0fed292857f0
+**Message**: yes, check the screens in a browser yourself
+
+---
+
+## Session End
+**Timestamp**: 2026-12-10T05:49:20Z
+**Event**: SESSION_ENDED
+**Reason**: other
+**Session**: 896f290d-d006-4a8b-9d4d-dfdc8ca994fd
+
+---
+
+## Session Start
+**Timestamp**: 2026-12-10T14:47:07Z
+**Event**: SESSION_STARTED
+**Source**: startup
+**Session**: a99c5c53-66c9-4ebc-ad8d-1f879172debb
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T14:47:32Z
+**Event**: HUMAN_TURN
+**Session**: a99c5c53-66c9-4ebc-ad8d-1f879172debb
+**Origin**: person
+**Source**: typed
+**Message Id**: e04a26a8
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T14:54:18Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a1672935e37c7e76d
+**Message**: I've enabled billing, approve the models.py exception, and rerun extraction live
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:01:40Z
+**Event**: HUMAN_TURN
+**Session**: a99c5c53-66c9-4ebc-ad8d-1f879172debb
+**Origin**: person
+**Source**: typed
+**Message Id**: f1ea82cd
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T15:01:48Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: a890d6e39f0e81633
+**Message**: key is updated, do the live runs
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:02:34Z
+**Event**: HUMAN_TURN
+**Session**: a99c5c53-66c9-4ebc-ad8d-1f879172debb
+**Origin**: person
+**Source**: typed
+**Message Id**: a36d343e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-10T15:02:51Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: unknown
+**Agent ID**: ae7bf827fd64edc54
+**Message**: yes, build both
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-10T15:05:25Z
+**Event**: HUMAN_TURN
+**Session**: a99c5c53-66c9-4ebc-ad8d-1f879172debb
+**Origin**: person
+**Source**: typed
+**Message Id**: 22cccf1e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-questions.md","entries":{"Plan Approval":"337df148d5203894"}}
+
+---

@@ -10,14 +10,13 @@ Approve the code plan for u12-web-app-core?
 - Builds: the web app's core screens S1–S4a and S9–S11 on MUI, built as 10 factory tasks (T1–T10) that run in isolated Git worktrees, each with four parallel reviews and an approver, under AI-DLC gov...
 - Touches: `frontend/src/` (api, theme, components, layouts, features/{auth,cases,case,timeline,settings,audit}, routes, thin pages; U1 panels stay in `panels/`), `frontend/vite.config.ts`, `frontend...
 - Tests: about 110 Vitest tests in `*.u12.test.ts(x)` files, split across the tasks, plus the existing suite and the build gates on every task.
-- Adds: 4 new packages (3 runtime, 1 dev-only) and no data-model element; see Assumptions.
-- Already changed before you approved (5 files): AGENTS.md, docs/quality/u12-factory-cost-estimate.md, factory/backlog.md, factory/tests/test_factory_guard.py, factory/tools/factory_guard.py.
+- Adds: 5 new packages (4 runtime, 1 dev-only; the fifth, `@fontsource/ibm-plex-sans`, was added by the user's decision after T1's first build) and no data-model element; see Assumptions.
 
 Full plan: aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261206-dueflow-mvp-plan/construction/u12-web-app-core/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:3dbf7fbd91da97ea4cf835c62cd5284bd37e9e9bece0e7da95eb09d3294b15fc
-[Planned Source]: 8c1da43a652b1bbd279e0764f356d33de4f5d574f56ed48ef90507cd5ea5df8a
+[Approval Fingerprint]: sha256:v3:938645718021cf157d12f9c08ec2f6a33981829230f4a29c9fe398ab034848c0
+[Planned Source]: 9d0d9bf60e04e2f22b8409a618d5d4a9c8fcf67903e8831f3519927d56d0c556
 
 - A. Approve Plan
 - B. Request Changes

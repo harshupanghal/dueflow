@@ -5,7 +5,7 @@
 - Builds: the web app's core screens S1–S4a and S9–S11 on MUI, built as 10 factory tasks (T1–T10) that run in isolated Git worktrees, each with four parallel reviews and an approver, under AI-DLC governance.
 - Touches: `frontend/src/` (api, theme, components, layouts, features/{auth,cases,case,timeline,settings,audit}, routes, thin pages; U1 panels stay in `panels/`), `frontend/vite.config.ts`, `frontend/package.json` and lock file, `frontend/eslint.config.js`, `frontend/.env.example`, `frontend/scripts/`, `scripts/verify.sh`, `docs/quality/web-app-core-checklist.md`, plus six prerequisite integration items (I1–I6) that fix the Factory's missing pieces first.
 - Tests: about 110 Vitest tests in `*.u12.test.ts(x)` files, split across the tasks, plus the existing suite and the build gates on every task.
-- Adds: 4 new packages (3 runtime, 1 dev-only) and no data-model element; see Assumptions.
+- Adds: 5 new packages (4 runtime, 1 dev-only; the fifth, `@fontsource/ibm-plex-sans`, was added by the user's decision after T1's first build) and no data-model element; see Assumptions.
 
 ## Roles (who owns what)
 
@@ -51,14 +51,14 @@ If any of I1–I4 is not done, or a job ends `needs-human`, or the worktree setu
 
 Nothing upstream is added to the data model; the interface stores nothing. Decisions needing your approval with this plan:
 
-- **Dependencies (4).** Justified below; approving this plan approves exactly these four and no others.
+- **Dependencies (5).** Justified below; approving this plan approves exactly these five and no others. `@fontsource/ibm-plex-sans` was added by the user's decision on 2026-12-09 so the approved Ledger font (IBM Plex Sans) is actually served.
 - **Design amendment A1: narrower style policy.** The approved infrastructure design allows `style-src 'self' 'unsafe-inline'`. This plan replaces it with a narrower rule: `style-src 'self'` and `style-src-attr 'none'` stay strict, and only style *elements* (what MUI's styling library injects) get an exception: `style-src-elem 'self' 'unsafe-inline'`. Scripts keep `script-src 'self'`. If the component tests or the real-browser check show MUI needs inline style attributes, the exception widens only to `style-src-attr` and goes back to you before it is made. Approving this plan records A1 as a decision update to `nfr-design/security-design.md` and `infrastructure-design/infrastructure-specification.md`; I amend those two documents' header table after approval and before T9. Nonces are still the stricter option if a host can set one.
 - **Shared-file changes.** Each is owned by one task (matrix below); approving this plan approves exactly those and no others.
 - **Contract gaps** (open in the functional spec): built against `Case.allowedActions` as typed; the Close dialog states the 90-day rule in words (no date field yet); a reloaded page cannot pick up a running extraction (no `activeJobId` yet). The contract is not edited.
 - **Google sign-in header sources** are read from Google's current documentation in T3/T9 and recorded in the code summary, not guessed.
 - **Existing U1 tests stay.** U1's frontend tests (`api/client.test.ts`, `pages/auth.test.tsx`, `panels/panels.test.tsx`, `routes/registry.test.tsx`, `smoke.test.ts`) keep passing in every task. If replacing a page with its MUI version forces a selector change in a U1 test, the change is listed in `build.md`, reviewed by `reviewer-code`, and never weakens an assertion.
 
-## Dependency justification (the four new packages)
+## Dependency justification (the five new packages)
 
 | Package | Kind | Need | Alternatives and why not | Cost and checks |
 |---|---|---|---|---|
@@ -66,6 +66,7 @@ Nothing upstream is added to the data model; the interface stores nothing. Decis
 | `@emotion/react` | runtime (peer of MUI) | Required by `@mui/material`'s default styling engine. | `@mui/styled-engine-sc` needs `styled-components`: a different, larger family. | Same budget and audit; no separate use in app code. |
 | `@emotion/styled` | runtime (peer of MUI) | Required with `@emotion/react` by the default engine. | As above. | As above. |
 | `eslint-plugin-react` | **dev-only** (`devDependencies`) | Supplies the `react/no-danger` rule that bans `dangerouslySetInnerHTML` (NFR2.12); `eslint-plugin-jsx-a11y` does not have it. | A custom lint rule: more code to own. A grep test: weaker. | Never bundled: lint only. Checked by a verification command, `npm --prefix frontend ls --omit=dev eslint-plugin-react`, which must report it absent from production dependencies. |
+| `@fontsource/ibm-plex-sans` | runtime (font files) | Serves IBM Plex Sans, the approved Ledger font, from the app's own origin (`font-src 'self'`), with no request to a font CDN (NFR3 privacy, CSP). Only the weights the theme uses are imported (400, 500, 600, latin subset). | System sans fallback: not the approved direction. A font CDN: a third-party request and a CSP exception. | SIL Open Font License 1.1; font files only, no code; counted in the first-load budget; checked by `npm audit` and a test that the theme's font stack starts with IBM Plex Sans and the imports exist. |
 
 ## Testing contract
 
@@ -118,7 +119,7 @@ Every builder runs, inside its worktree, and every integration repeats on the in
 Requirement mapping for all tasks: FR1.1–FR1.3, FR1.5, FR2.2, FR2.3, FR3.1, FR4.1–FR4.6, FR5.1, FR10.7, FR11.1, FR11.2, FR12.3, FR13, FR15.1; NFR1.1, NFR1.2, NFR2.8–NFR2.14, NFR3.9–NFR3.11, NFR5.2–NFR5.8, NFR11.1–NFR11.6; workflows W1–W14 (`functional-design/functional-spec.md`), components (`frontend-components.md`), `nfr-design/`, `infrastructure-design/`. Tests use file names `*.u12.test.ts(x)`. "Verify" below means the five gates above, in order, plus the card's own checks.
 
 - [ ] **T1: Foundation** (was Steps 1–5). Wave 1. Depends on: I1–I4.
-  - Scope: add the four packages and install; `react/no-danger` and console-data ban in ESLint; `api/client.ts` `patch` and `del` helpers and a single 401 hook (not fired by `POST /v1/auth/login`, `POST /v1/auth/google` or the bootstrap `GET /v1/me`); `api/session.tsx` `resetAll()`, memory-only state; `useResource`, `usePolling`, `useCan`; `theme/` from the tokens; shared components `StatusChip`, `ConfirmDialog`, `LiveRegion`, `ErrorMessage`, `DataRegion`, `RouteErrorBoundary`, `OfflineBanner`. Tests first for 401, `useCan`, polling, contrast.
+  - Scope: add the five packages (the fifth is `@fontsource/ibm-plex-sans`, imported for weights 400, 500 and 600 only) and install; `react/no-danger` and console-data ban in ESLint; `api/client.ts` `patch` and `del` helpers and a single 401 hook (not fired by `POST /v1/auth/login`, `POST /v1/auth/google` or the bootstrap `GET /v1/me`); `api/session.tsx` `resetAll()`, memory-only state; `useResource`, `usePolling`, `useCan`; `theme/` from the tokens; shared components `StatusChip`, `ConfirmDialog`, `LiveRegion`, `ErrorMessage`, `DataRegion`, `RouteErrorBoundary`, `OfflineBanner`. Tests first for 401, `useCan`, polling, contrast.
   - Owned files: `frontend/package.json`, lock file, `eslint.config.js`, `src/api/{client,session,useResource,usePolling,useCan}.*`, `src/theme/**`, `src/components/**` (new ones), their `*.u12.test.*`.
   - Acceptance: the 401 hook fires for ordinary calls and not for the three excluded ones; every state-changing helper sends `X-CSRF-Token`; after sign-out and a different sign-in no earlier data shows and browser storage holds no password or token; polling is non-overlapping, 2 s, stops at a final status and after three failures; `useCan` is true only for names in `allowedActions`; every theme text and background pair meets 4.5:1 (3:1 large and interface parts); `dangerouslySetInnerHTML` fails lint; the existing suite is green.
   - Extra verification: `npm --prefix frontend ls --omit=dev eslint-plugin-react` shows it is not a production dependency; `npm --prefix frontend audit --omit=dev --audit-level=high` passes.

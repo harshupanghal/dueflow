@@ -19,7 +19,7 @@ from app.platform.context import utc_now
 from app.platform.db import Database
 from app.platform.models import AuditEntry, Base, SendAttempt
 from app.platform.retention_models import DeletionRecord
-from tests.u1.apihelp import PO_LINES, build_pdf, extracted_case, new_case, signed_in
+from tests.u1.apihelp import PASSWORD, PO_LINES, build_pdf, extracted_case, new_case, signed_in
 from tests.u1.approval.world import seed_approval
 
 pytestmark = pytest.mark.db
@@ -176,12 +176,12 @@ def test_unknown_send_blocks_deletion_until_the_owner_settles_it(
         ).scalar_one()
         s.execute(
             text("update app_user set password_hash = :h where user_id = :u"),
-            {"h": sec.hash_password("a long enough password"), "u": world.owner.user_id},
+            {"h": sec.hash_password(PASSWORD), "u": world.owner.user_id},
         )
     client = TestClient(create_app(settings, db=migrated_db, mail=FileMailbox(tmp_path / "m")))
     login = client.post(
         "/v1/auth/login",
-        json={"email": email, "password": "a long enough password"},
+        json={"email": email, "password": PASSWORD},
         headers={"Origin": "http://localhost:5173"},
     )
     client.headers["X-CSRF-Token"] = login.json()["csrfToken"]
