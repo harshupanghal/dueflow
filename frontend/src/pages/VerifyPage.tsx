@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
 
+// The token works once, and StrictMode runs effects twice: both runs share one request.
+const requests = new Map<string, Promise<void>>()
+
+function verifyOnce(token: string) {
+  let request = requests.get(token)
+  if (!request) {
+    request = api.post<void>('/v1/auth/verify-email', { token })
+    requests.set(token, request)
+  }
+  return request
+}
+
 export default function VerifyPage() {
   const [params] = useSearchParams()
   const token = params.get('token')
@@ -11,8 +23,7 @@ export default function VerifyPage() {
   useEffect(() => {
     if (!token) return
     let live = true
-    api
-      .post<void>('/v1/auth/verify-email', { token })
+    verifyOnce(token)
       .then(() => live && setState('done'))
       .catch((e) => {
         if (!live) return

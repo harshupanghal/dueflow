@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -96,6 +97,23 @@ describe('verify', () => {
     expect(await screen.findByTestId('verify-done')).toBeInTheDocument()
     const call = calls.find((c) => c.path === '/v1/auth/verify-email')!
     expect(call.init.body).toBe('{"token":"abc"}')
+  })
+
+  it('posts a one-time token only once under StrictMode', async () => {
+    let posts = 0
+    mockApi({
+      'GET /v1/me': () => errorResponse(401, 'unauthenticated', 'no'),
+      'POST /v1/auth/verify-email': () =>
+        ++posts === 1 ? new Response(null, { status: 204 }) : errorResponse(422, 'invalid', 'used'),
+    })
+    wrap(
+      <StrictMode>
+        <VerifyPage />
+      </StrictMode>,
+      '/verify?token=once',
+    )
+    expect(await screen.findByTestId('verify-done')).toBeInTheDocument()
+    expect(posts).toBe(1)
   })
 
   it('explains a failed or missing token', async () => {

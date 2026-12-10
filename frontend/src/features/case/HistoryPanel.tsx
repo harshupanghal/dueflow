@@ -3,8 +3,9 @@ import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
 import type { TimelineItem } from '../../api/types'
+import { summaryLabel } from './labels'
 
-/** What happened to the case, oldest first, exactly as the backend recorded it. */
+/** What happened to the case, oldest first, as the backend recorded it. */
 export function HistoryPanel({ events }: { events: TimelineItem[] }) {
   return (
     <section aria-labelledby="history-heading" data-testid="history-panel">
@@ -18,7 +19,7 @@ export function HistoryPanel({ events }: { events: TimelineItem[] }) {
           {events.map((e) => (
             <ListItem key={e.eventId} data-testid="history-event">
               <ListItemText
-                primary={e.summary || e.kind.replace(/-/g, ' ')}
+                primary={e.summary ? summaryLabel(e.summary) : e.kind.replace(/-/g, ' ')}
                 secondary={`${e.kind.replace(/-/g, ' ')} · ${new Date(e.time).toLocaleString()}`}
               />
             </ListItem>

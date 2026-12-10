@@ -55,3 +55,18 @@ const RULES: Record<string, string> = {
 export function ruleLabel(ruleId: string): string {
   return RULES[ruleId] ?? ruleId
 }
+
+const VERBS: Record<string, string> = {
+  confirm: 'confirmed',
+  correct: 'corrected',
+  enter: 'entered',
+}
+const FIELD_CHANGE = /^((?:po|invoice|delivery|receipt)\.\S+) (confirm|correct|enter)$/
+const RECORD_ID = / [0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/
+
+/** A recorded timeline summary in plain words: field keys named, internal record ids left out. */
+export function summaryLabel(summary: string): string {
+  const change = FIELD_CHANGE.exec(summary)
+  if (change) return `${labelFor(change[1])} ${VERBS[change[2]]}`
+  return summary.replace(RECORD_ID, '').replace(/^Check run$/, 'Checks run')
+}
