@@ -33,7 +33,7 @@ export function RepliesPanel({ caseData, onChanged }: Props) {
           minRows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          inputProps={{ maxLength: 5000 }}
+          slotProps={{ htmlInput: { maxLength: 5000 } }}
         />
         <Button variant="contained" onClick={submit} disabled={!text.trim()}>
           Add reply
