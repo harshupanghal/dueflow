@@ -7,7 +7,9 @@ from app.platform.models import Case
 # What each state allows; the owner-only rows are filtered by role in ``allowed_actions``.
 _BY_STATE: dict[str, tuple[str, ...]] = {
     "new": ("upload-documents", "add-buyer-email"),
-    "documents-ready": ("upload-documents", "add-buyer-email", "run-extraction", "start-values-review"),
+    "documents-ready": (
+        "upload-documents", "add-buyer-email", "run-extraction", "start-values-review", "edit-values",
+    ),
     "values-review": ("upload-documents", "add-buyer-email", "run-extraction", "edit-values", "mark-ready-for-checks"),
     "ready-for-checks": ("upload-documents", "add-buyer-email", "edit-values", "run-checks"),
     "checks-complete": (

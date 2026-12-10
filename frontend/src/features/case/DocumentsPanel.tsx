@@ -99,7 +99,7 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
         <Alert severity={job.status === 'failed' ? 'error' : 'info'} data-testid="job-status">
           {job.status === 'succeeded' && 'Extraction finished.'}
           {job.status === 'failed' &&
-            `Extraction failed${job.failureReason ? `: ${job.failureReason}` : ''}. Try again later.`}
+            `Extraction failed${job.failureReason ? `: ${job.failureReason}` : ''}. Try again, or enter the values by hand on the Values tab.`}
           {active && 'Extraction is running.'}
         </Alert>
       )}

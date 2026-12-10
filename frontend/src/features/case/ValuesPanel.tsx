@@ -6,6 +6,7 @@ import { api } from '../../api/client'
 import type { CaseSummary, ValueItem } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine } from '../../components/Field'
+import { AddValueForm } from './AddValueForm'
 import { CONFIRMED, ValueRow } from './ValueRow'
 import type { SaveAction } from './ValueRow'
 
@@ -78,7 +79,7 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
       <ErrorLine message={error} />
       {items.length === 0 ? (
         <Typography data-testid="values-empty">
-          No values yet. Upload the documents and run extraction.
+          No values yet. Upload the documents and run extraction, or enter them by hand.
         </Typography>
       ) : (
         <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0 }}>
@@ -96,6 +97,16 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
             />
           ))}
         </Stack>
+      )}
+      {canEdit && (
+        <AddValueForm
+          caseId={caseData.caseId}
+          existing={new Set(items.map((i) => i.fieldKey))}
+          onDone={() => {
+            load().catch(() => undefined)
+            onChanged()
+          }}
+        />
       )}
     </section>
   )

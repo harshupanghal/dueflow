@@ -22,7 +22,7 @@ export const CONFIRMED = new Set(['confirmed', 'corrected', 'entered'])
 export function ValueRow({ item, canEdit, busy, onSave }: Props) {
   const [text, setText] = useState('')
   const confirmed = CONFIRMED.has(item.status)
-  const unresolved = item.status === 'unresolved' || item.proposedValue === null
+  const unresolved = !confirmed && (item.status === 'unresolved' || item.proposedValue === null)
   const key = item.fieldKey
   const status = item.status[0].toUpperCase() + item.status.slice(1)
   return (
