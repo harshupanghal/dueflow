@@ -2,9 +2,28 @@
 // error envelope into an `ApiError`, and maps statuses to plain messages. No business rules here.
 
 let csrfToken: string | null = null
+let onUnauthorized: (() => void) | null = null
+// Advanced by the session each time a session starts or ends. A request remembers the value it
+// started under, so a 401 that belongs to an earlier session cannot end the current one.
+let sessionEpoch = 0
+
+// Calls whose 401 means "not signed in yet", not "the session ended". Matched exactly by method and
+// path; no caller can add to or bypass this list.
+const UNAUTHORIZED_EXEMPT = new Set(['POST /v1/auth/login', 'POST /v1/auth/google', 'GET /v1/me'])
 
 export function setCsrfToken(token: string | null): void {
   csrfToken = token
+}
+
+/** The single reaction to a 401 (the session registers its reset here). `null` removes it. */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler
+}
+
+/** Marks the start of a new session: a 401 from a request started before this no longer fires the
+ *  401 hook (it still rejects with its `ApiError`). */
+export function beginSession(): void {
+  sessionEpoch += 1
 }
 
 export class ApiError extends Error {
@@ -62,6 +81,7 @@ export async function request<T>(method: string, path: string, options: Options 
     body = options.form
   }
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken
+  const startedIn = sessionEpoch
 
   let response: Response
   try {
@@ -77,6 +97,8 @@ export async function request<T>(method: string, path: string, options: Options 
     payload = null
   }
   if (!response.ok) {
+    const exempt = UNAUTHORIZED_EXEMPT.has(`${method} ${path}`)
+    if (response.status === 401 && !exempt && startedIn === sessionEpoch) onUnauthorized?.()
     const envelope = (payload as { error?: Record<string, unknown> } | null)?.error
     const serverMessage = typeof envelope?.message === 'string' ? envelope.message : undefined
     throw new ApiError(
@@ -95,5 +117,7 @@ export const api = {
   post: <T>(path: string, json?: unknown, headers?: Record<string, string>) =>
     request<T>('POST', path, { json, headers }),
   put: <T>(path: string, json: unknown) => request<T>('PUT', path, { json }),
+  patch: <T>(path: string, json: unknown) => request<T>('PATCH', path, { json }),
+  del: <T>(path: string) => request<T>('DELETE', path),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
 }
