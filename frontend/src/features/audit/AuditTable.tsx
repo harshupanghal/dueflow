@@ -1,0 +1,56 @@
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import { Link } from 'react-router-dom'
+
+export interface AuditItem {
+  time: string
+  actorId: string
+  action: string
+  caseId: string
+  outcome: string
+}
+
+interface Props {
+  items: AuditItem[]
+  myUserId: string
+  caseNumbers: Record<string, string>
+}
+
+export function AuditTable({ items, myUserId, caseNumbers }: Props) {
+  return (
+    <TableContainer>
+      <Table size="small" aria-label="Audit log">
+        <TableHead>
+          <TableRow>
+            {['When', 'Who', 'What', 'Case', 'Result'].map((name) => (
+              <TableCell key={name}>{name}</TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {items.map((item, index) => (
+            <TableRow key={`${item.time}-${index}`} data-testid="audit-row">
+              <TableCell>{new Date(item.time).toLocaleString()}</TableCell>
+              <TableCell>
+                {!item.actorId ? 'System' : item.actorId === myUserId ? 'You' : item.actorId}
+              </TableCell>
+              <TableCell>{item.action.replace(/-/g, ' ')}</TableCell>
+              <TableCell>
+                {item.caseId && (
+                  <Link to={`/cases/${item.caseId}`}>
+                    {caseNumbers[item.caseId] ?? 'Open case'}
+                  </Link>
+                )}
+              </TableCell>
+              <TableCell>{item.outcome}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )
+}
