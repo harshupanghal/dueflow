@@ -73,6 +73,16 @@ _TEXT: dict[str, tuple[str, str, str]] = {
         "Invoice line {line} states quantity {invoiceQuantity}; "
         "the goods receipt states {receivedQuantity}.",
     ),
+    "REVIEW_PARTIAL_PAYMENT": (
+        "The buyer says they paid only part: needs your review",
+        "Check the payment received before asking for the rest",
+        "The buyer's email reports a part payment.",
+    ),
+    "EMAIL_CONFLICT": (
+        "The buyer's email and the goods receipt disagree on line {line}",
+        "Ask the buyer to confirm the received quantity for line {line}",
+        "The goods receipt states {receivedQuantity}; the buyer's email states {emailQuantity}.",
+    ),
     "REVIEW_PARTIAL_DELIVERY": (
         "Partial delivery on line {line}: needs your review",
         "Confirm what was delivered before asking for payment of line {line}",
@@ -83,7 +93,9 @@ _TEXT: dict[str, tuple[str, str, str]] = {
 
 def explain(rule_id: str, line_ref: str, compared: Mapping[str, str]) -> Wording:
     """The wording for one result. A result with no compared values has no statement."""
-    issue, next_step, statement = _TEXT[rule_id]
+    issue, next_step, statement = _TEXT[
+        "EMAIL_CONFLICT" if "emailQuantity" in compared else rule_id
+    ]
     values = {**compared, "line": line_ref}
     return Wording(
         issue.format_map(values),

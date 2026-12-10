@@ -202,7 +202,7 @@ def test_document_uniques_and_checks(migrated_db: Database, base) -> None:
     rejected(
         migrated_db,
         lambda s: s.add(
-            _document(base, mime_type="text/plain", content_hash="f" * 64, document_type="invoice")
+            _document(base, mime_type="image/gif", content_hash="f" * 64, document_type="invoice")
         ),
     )
 
@@ -371,5 +371,6 @@ def test_migration_up_down_up(engine: Engine) -> None:
         assert set(conn.execute(select(RuleSet.rule_set_version)).scalars()) == {
             "skeleton-1",
             "full-1",
+            "full-2",
         }
     assert Case.__tablename__ == "case"

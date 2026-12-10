@@ -265,7 +265,10 @@ class Document(Base):
             ),
             name="ck_document_type",
         ),
-        CheckConstraint("mime_type = 'application/pdf'", name="ck_document_mime"),
+        CheckConstraint(
+            "mime_type in ('application/pdf', 'image/png', 'image/jpeg', 'text/plain')",
+            name="ck_document_mime",
+        ),
         CheckConstraint("size_bytes between 1 and 10485760", name="ck_document_size"),
         CheckConstraint("page_count >= 1", name="ck_document_pages"),
         Index("ix_document_workspace_case", "workspace_id", "case_id"),
@@ -439,6 +442,7 @@ RULE_IDS = (
     "INVOICE_DELIVERY_QUANTITY",
     "INVOICE_RECEIPT_QUANTITY",
     "REVIEW_PARTIAL_DELIVERY",
+    "REVIEW_PARTIAL_PAYMENT",
 )
 
 

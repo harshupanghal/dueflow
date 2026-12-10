@@ -1,4 +1,4 @@
-"""Content checks for an uploaded file: PDF by its bytes, not its name (BR2.3, FR4.2, FR4.3, FR4.4)."""
+"""Content checks for an uploaded file: PDF, PNG or JPEG by its bytes, not its name (BR2.3, FR4.2, FR4.3, FR4.4)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,10 @@ from pypdf.errors import PyPdfError
 MAX_BYTES = 10 * 1024 * 1024
 MAX_FILES_PER_CASE = 10
 MAGIC = b"%PDF-"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+JPEG_MAGIC = b"\xff\xd8\xff"
+MAX_IMAGE_PIXELS = 50_000_000
+MAX_EMAIL_CHARACTERS = 20_000
 
 
 @dataclass(frozen=True)
@@ -20,6 +24,7 @@ class Checked:
     reason: str | None  # too_large | unsupported | empty | corrupted | password_protected
     page_count: int = 0
     content_hash: str = ""
+    mime_type: str = "application/pdf"
 
 
 def check_pdf(data: bytes) -> Checked:
@@ -50,3 +55,29 @@ def check_pdf(data: bytes) -> Checked:
     return Checked(
         ok=True, reason=None, page_count=pages, content_hash=hashlib.sha256(data).hexdigest()
     )
+
+
+def _accepted(data: bytes, mime_type: str) -> Checked:
+    digest = hashlib.sha256(data).hexdigest()
+    return Checked(ok=True, reason=None, page_count=1, content_hash=digest, mime_type=mime_type)
+
+
+def check_file(data: bytes) -> Checked:
+    """A PDF, or a PNG or JPEG image read as one page."""
+    if len(data) > MAX_BYTES or not data.startswith((PNG_MAGIC, JPEG_MAGIC)):
+        return check_pdf(data)
+    if data.startswith(JPEG_MAGIC):
+        return _accepted(data, "image/jpeg")
+    width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if not 0 < width * height <= MAX_IMAGE_PIXELS:
+        return Checked(ok=False, reason="corrupted")
+    return _accepted(data, "image/png")
+
+
+def check_email_text(data: bytes) -> Checked:
+    text = data.decode("utf-8", errors="replace")
+    if not text.strip():
+        return Checked(ok=False, reason="empty")
+    if len(text) > MAX_EMAIL_CHARACTERS:
+        return Checked(ok=False, reason="too_large")
+    return _accepted(data, "text/plain")

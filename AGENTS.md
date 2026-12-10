@@ -35,7 +35,7 @@ Frontend and backend stay separate. They talk only through the API contract.
 
 ## Set up a fresh checkout
 
-Prerequisites **[verified]**: Docker with a running daemon, Node 20 or newer, `uv` (or Python 3.12). The checked machine had Node 24 and uv 0.13.
+Prerequisites **[verified]**: Docker with a running daemon, Node 20 or newer, `uv` (or Python 3.12). The checked machine had Node 24 and uv 0.13. Reading scanned pages and images also needs the system programs `tesseract` (English and Hindi data) and `pdftoppm`: `sudo apt-get install tesseract-ocr tesseract-ocr-hin poppler-utils`. Without them text PDFs still work and a scan fails with `ocr_unavailable`.
 
 ```bash
 # backend (verified: this is what scripts/verify.sh stage 3 runs)

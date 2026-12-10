@@ -44,10 +44,14 @@ HEADER_FIELDS: dict[str, dict[str, str]] = {
     },
     "delivery": {"challanNumber": "text", "deliveryDate": "date"},
     "receipt": {"grnNumber": "text", "receiptDate": "date"},
+    # What the buyer's email claims. Proposed by AI, used only after a person confirms it;
+    # "none" is how a person dismisses a claim.
+    "email": {"receivedQuantity": "claim-quantity", "paymentClaim": "claim-payment"},
 }
+PAYMENT_CLAIMS = ("partial", "full", "none")
 
 _LINE = re.compile(r"(po|invoice|delivery|receipt)\.line\.([^.]{1,40})\.([A-Za-z]+)")
-_HEADER = re.compile(r"(po|invoice|delivery|receipt)\.([A-Za-z]+)")
+_HEADER = re.compile(r"(po|invoice|delivery|receipt|email)\.([A-Za-z]+)")
 _AMOUNT = re.compile(r"(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?")
 
 
@@ -77,7 +81,10 @@ def is_money_affecting(key: str) -> bool:
     if parsed is None:
         return False
     _, _, name, kind = parsed
-    return kind in ("quantity", "money", "rate", "currency") or name == "paymentDueDate"
+    return (
+        kind in ("quantity", "money", "rate", "currency", "claim-quantity", "claim-payment")
+        or name == "paymentDueDate"
+    )
 
 
 def canonical_value(key: str, text: str) -> str:
@@ -86,7 +93,13 @@ def canonical_value(key: str, text: str) -> str:
     if parsed is None:
         raise FieldError("That field is not known.")
     kind, cleaned = parsed[3], text.strip()
-    if kind == "quantity":
+    if kind == "claim-payment":
+        if cleaned.lower() not in PAYMENT_CLAIMS:
+            raise FieldError("Enter partial, full or none.")
+        return cleaned.lower()
+    if kind == "claim-quantity" and cleaned.lower() == "none":
+        return "none"
+    if kind in ("quantity", "claim-quantity"):
         try:
             return canonical(parse_quantity(text))
         except QuantityError:

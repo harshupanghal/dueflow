@@ -290,10 +290,10 @@ def test_pdf_that_passed_upload_but_cannot_be_read_later(env, monkeypatch) -> No
     enable_ai(client)
     case = case_with_docs(client)
     job_id = start(client, case["caseId"]).json()["jobId"]
-    from app.extraction import service
+    from app.extraction import page_text
 
     monkeypatch.setattr(
-        service, "PdfReader", lambda *_a, **_k: (_ for _ in ()).throw(ValueError("TEXT"))
+        page_text, "PdfReader", lambda *_a, **_k: (_ for _ in ()).throw(ValueError("TEXT"))
     )
     run_worker(db, settings, RecordedExtractor(RECORDED))
     assert client.get(f"/v1/jobs/{job_id}").json()["failureReason"] == "document_unreadable"

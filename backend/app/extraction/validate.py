@@ -13,6 +13,7 @@ ROLE_OF = {
     "invoice": "invoice",
     "delivery-evidence": "delivery",
     "buyer-receipt": "receipt",
+    "buyer-email": "email",
 }
 _SPACE = re.compile(r"\s+")
 _NUMBER_TOKEN = re.compile(r"\d+(?:,\d{2,3})*(?:\.\d+)?")  # western or Indian digit grouping
@@ -31,7 +32,11 @@ def _quote_states_value(key: str, stored: str, raw_value: str, quote: str) -> bo
     """
     parsed = fields.parse_key(key)
     assert parsed is not None
-    if parsed[3] not in ("quantity", "money", "rate"):
+    if parsed[3] == "claim-payment":
+        return (
+            True  # a judgement, not a figure: the quoted words are shown to the person who decides
+        )
+    if parsed[3] not in ("quantity", "money", "rate", "claim-quantity"):
         pattern = rf"(?<![0-9a-z\-]){re.escape(_norm(raw_value))}(?![0-9a-z\-])"
         return re.search(pattern, quote) is not None
     for token in _NUMBER_TOKEN.findall(quote):

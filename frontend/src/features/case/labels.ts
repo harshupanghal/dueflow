@@ -4,6 +4,7 @@ const DOCUMENTS: Record<string, string> = {
   invoice: 'Invoice',
   delivery: 'Delivery',
   receipt: 'Receipt',
+  email: 'Buyer email',
 }
 
 const FIELDS: Record<string, string> = {
@@ -27,6 +28,7 @@ const FIELDS: Record<string, string> = {
   deliveryDate: 'delivery date',
   grnNumber: 'GRN number',
   receiptDate: 'receipt date',
+  paymentClaim: 'payment claim',
 }
 
 export function documentLabel(role: string): string {
@@ -50,6 +52,7 @@ const RULES: Record<string, string> = {
   INVOICE_DELIVERY_QUANTITY: 'Quantity matches delivery',
   INVOICE_RECEIPT_QUANTITY: 'Quantity matches goods receipt',
   REVIEW_PARTIAL_DELIVERY: 'Partial delivery',
+  REVIEW_PARTIAL_PAYMENT: 'Part payment reported',
 }
 
 export function ruleLabel(ruleId: string): string {
@@ -61,7 +64,7 @@ const VERBS: Record<string, string> = {
   correct: 'corrected',
   enter: 'entered',
 }
-const FIELD_CHANGE = /^((?:po|invoice|delivery|receipt)\.\S+) (confirm|correct|enter)$/
+const FIELD_CHANGE = /^((?:po|invoice|delivery|receipt|email)\.\S+) (confirm|correct|enter)$/
 const RECORD_ID = / [0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/
 
 /** A recorded timeline summary in plain words: field keys named, internal record ids left out. */

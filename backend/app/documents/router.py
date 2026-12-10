@@ -7,14 +7,12 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
-from sqlalchemy import select
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.case import directory
-from app.case import service as case_service
 from app.documents import pdf_check, service
 from app.documents.store import DocumentStore
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.platform.models import Document
+from app.platform.errors import validation_failed
 
 router = APIRouter()
 
@@ -27,13 +25,7 @@ def get_store(request: Request) -> DocumentStore:
 @router.get("/cases/{case_id}/documents", name="list_documents")
 def list_documents(case_id: str, auth: Authed, db: DbDep) -> dict[str, Any]:
     with db.begin() as s:
-        case_service.get_case(s, auth.ctx, case_id)
-        docs = s.execute(
-            select(Document)
-            .where(Document.workspace_id == auth.ctx.workspace_id, Document.case_id == case_id)
-            .order_by(Document.uploaded_at, Document.document_id)
-        ).scalars()
-        return {"items": [directory.document_view(d) for d in docs]}
+        return {"items": service.list_documents(s, auth.ctx, case_id)}
 
 
 @router.post("/cases/{case_id}/documents", status_code=207, name="upload_documents")
@@ -59,14 +51,42 @@ def upload_documents(
     return JSONResponse(result, status_code=207)
 
 
+class BuyerEmailBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(max_length=pdf_check.MAX_EMAIL_CHARACTERS)
+
+
+@router.post("/cases/{case_id}/buyer-email", status_code=201, name="add_buyer_email")
+def add_buyer_email(
+    case_id: str, body: BuyerEmailBody, request: Request, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    result = service.upload(
+        db,
+        get_store(request),
+        auth.ctx,
+        case_id,
+        [("buyer-email.txt", body.text.encode())],
+        "buyer-email",
+        now=clock,
+        check=pdf_check.check_email_text,
+    )
+    if result["refused"]:
+        raise validation_failed(
+            "text", f"The email was not added: {result['refused'][0]['reason']}."
+        )
+    return dict(result["accepted"][0])
+
+
 @router.get("/documents/{document_id}", name="download_document")
 def download_document(
     document_id: str, request: Request, auth: Authed, db: DbDep, clock: ClockDep
 ) -> Response:
-    data, name = service.download(db, get_store(request), auth.ctx, document_id, now=clock)
+    data, name, mime_type = service.download(
+        db, get_store(request), auth.ctx, document_id, now=clock
+    )
     return Response(
         data,
-        media_type="application/pdf",
+        media_type=mime_type,
         headers={
             "Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}",
             "Cache-Control": "no-store",

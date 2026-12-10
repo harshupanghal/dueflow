@@ -72,8 +72,10 @@ def create_for_run(
         line_ref = result.line_ref or ""
         unknowns = list(result.missing_items)
         statement_sources: list[dict[str, Any]] = []
-        if result.outcome in ("fail", "review"):
-            keys = input_keys(result.rule_id, result.line_ref)
+        conflict = "emailQuantity" in result.compared_values
+        if result.outcome in ("fail", "review") or conflict:
+            rule = "EMAIL_CONFLICT" if conflict else result.rule_id
+            keys = input_keys(rule, result.line_ref)
             sources = {key: _source_of(session, ctx, case.case_id, key) for key in keys}
             unknowns += [key for key, src in sources.items() if src is None]
             statement_sources = [src for src in sources.values() if src is not None]

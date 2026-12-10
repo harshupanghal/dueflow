@@ -9,14 +9,16 @@ and reported; the files accepted before it stay.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
+from app.case import directory
 from app.case import service as case_service
 from app.documents import pdf_check
 from app.documents.store import DocumentStore, StoredFile, StoreError
@@ -35,6 +37,16 @@ def clean_name(raw: str) -> str:
     return name or "document.pdf"
 
 
+def list_documents(session: Session, ctx: WorkspaceContext, case_id: str) -> list[dict[str, Any]]:
+    case_service.get_case(session, ctx, case_id)
+    docs = session.execute(
+        select(Document)
+        .where(Document.workspace_id == ctx.workspace_id, Document.case_id == case_id)
+        .order_by(Document.uploaded_at, Document.document_id)
+    ).scalars()
+    return [directory.document_view(d) for d in docs]
+
+
 def upload(
     db: Database,
     store: DocumentStore,
@@ -44,6 +56,7 @@ def upload(
     document_type: str,
     *,
     now: Clock = utc_now,
+    check: Callable[[bytes], pdf_check.Checked] = pdf_check.check_file,
 ) -> dict[str, Any]:
     if document_type not in DOCUMENT_TYPES:
         raise validation_failed("documentType", "Choose a document type from the list.")
@@ -53,7 +66,7 @@ def upload(
     candidates: list[tuple[str, bytes, pdf_check.Checked]] = []
     for raw_name, data in files:
         name = clean_name(raw_name)
-        checked = pdf_check.check_pdf(data)
+        checked = check(data)
         if checked.ok:
             candidates.append((name, data, checked))
         else:
@@ -106,7 +119,7 @@ def upload(
                         document_type=document_type,
                         content_hash=checked.content_hash,
                         original_name=name,
-                        mime_type="application/pdf",
+                        mime_type=checked.mime_type,
                         size_bytes=len(data),
                         page_count=checked.page_count,
                         storage_key=stored.storage_key,
@@ -144,7 +157,7 @@ def download(
     document_id: str,
     *,
     now: Clock = utc_now,
-) -> tuple[bytes, str]:
+) -> tuple[bytes, str, str]:
     """Return (bytes, file name) of an original in this workspace, and audit the read (NFR2.15)."""
     with db.begin() as session:
         doc = scoped(session, ctx, Document, "document_id").require(
@@ -152,6 +165,7 @@ def download(
         )
         stored = StoredFile(doc.storage_key, doc.key_id, doc.nonce)
         name = doc.original_name
+        mime_type = doc.mime_type
         record(
             session,
             ctx,
@@ -161,7 +175,7 @@ def download(
             now=now,
         )
     try:
-        return store.get(ctx.workspace_id, document_id, stored), name
+        return store.get(ctx.workspace_id, document_id, stored), name, mime_type
     except StoreError as exc:
         raise AppError("server_error", "The file could not be read.") from exc
 

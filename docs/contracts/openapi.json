@@ -172,6 +172,21 @@
         "title": "BuyerBody",
         "type": "object"
       },
+      "BuyerEmailBody": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "BuyerEmailBody",
+        "type": "object"
+      },
       "CaseBody": {
         "additionalProperties": false,
         "properties": {
@@ -1387,6 +1402,57 @@
           }
         },
         "summary": "Case Action"
+      }
+    },
+    "/v1/cases/{case_id}/buyer-email": {
+      "post": {
+        "operationId": "add_buyer_email_v1_cases__case_id__buyer_email_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyerEmailBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Buyer Email V1 Cases  Case Id  Buyer Email Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Buyer Email"
       }
     },
     "/v1/cases/{case_id}/checks": {

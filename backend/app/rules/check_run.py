@@ -22,7 +22,7 @@ from app.platform.models import Case, CaseException, CheckResult, CheckRun, Conf
 from app.rules.full_checks import evaluate_all, input_keys
 from app.values.readiness import ValueState, assess
 
-RULE_SET_VERSION = "full-1"
+RULE_SET_VERSION = "full-2"
 
 
 @dataclass(frozen=True)

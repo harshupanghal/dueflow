@@ -28,6 +28,8 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Install OCR programs
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-hin poppler-utils
       - name: Verify (all stages)
         run: bash scripts/verify.sh
       - name: Attach coverage data and the OpenAPI file

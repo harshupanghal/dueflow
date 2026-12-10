@@ -152,6 +152,8 @@ SYSTEM_PROMPT = (
     "lines: line.<lineRef>.quantity, .unitPrice, .lineTotal, .taxRate, .taxAmount. "
     "delivery-evidence: challanNumber, deliveryDate, line.<lineRef>.deliveredQuantity. "
     "buyer-receipt: grnNumber, receiptDate, line.<lineRef>.receivedQuantity. "
+    "buyer-email: receivedQuantity (how many items the buyer says arrived) and paymentClaim "
+    "(rawValue exactly partial or full, only if the buyer says they paid). "
     "quotedText must be copied exactly from the page and must contain the value. Numbers are plain "
     "decimals without commas or currency signs; dates are YYYY-MM-DD. If you cannot read a field, "
     "list its fieldKey under unresolved; never guess and never report a field that is not there."

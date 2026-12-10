@@ -8,19 +8,18 @@ the provider could not read, or whose quoted text cannot be found on the cited p
 
 from __future__ import annotations
 
-import io
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from pypdf import PdfReader
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
 from app.case import service as case_service
 from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.extraction.page_text import page_texts
 from app.extraction.provider import AiError, AiExtractor, AiGateProof, ExtractionOutput, RawValue
 from app.extraction.validate import ROLE_OF, add_omitted_required, validate
 from app.platform import jobs
@@ -105,13 +104,7 @@ class _Source:
     document_type: str
     page_count: int
     stored: StoredFile
-
-
-def _page_texts(data: bytes) -> list[str]:
-    try:
-        return [(page.extract_text() or "") for page in PdfReader(io.BytesIO(data)).pages]
-    except Exception:  # noqa: BLE001 - an unreadable file is reported, its text is never shown
-        raise JobFailure("document_unreadable") from None
+    mime_type: str = "application/pdf"
 
 
 def _store_results(
@@ -203,6 +196,7 @@ def run_extraction(
                 d.document_type,
                 d.page_count,
                 StoredFile(d.storage_key, d.key_id, d.nonce),
+                d.mime_type,
             )
             for d in session.execute(
                 select(Document)
@@ -222,7 +216,7 @@ def run_extraction(
             data = store.get(ctx.workspace_id, source.document_id, source.stored)
         except StoreError:
             raise JobFailure("document_unreadable") from None
-        pages = _page_texts(data)
+        pages = page_texts(data, source.mime_type)
         with db.begin() as session:  # the gate: checked again immediately before each provider call
             workspace = session.get(Workspace, ctx.workspace_id)
             if workspace is None or not workspace.ai_processing_enabled:

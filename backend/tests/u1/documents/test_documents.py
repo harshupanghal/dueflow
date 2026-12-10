@@ -86,7 +86,7 @@ def test_stored_bytes_are_encrypted_and_download_round_trips(env) -> None:
     [
         (b"", "empty"),
         (b"hello this is text", "unsupported"),
-        (b"\x89PNG\r\n\x1a\n" + b"0" * 100, "unsupported"),
+        (b"GIF89a" + b"0" * 100, "unsupported"),
         (b"%PDF-1.4\nthis is not a real pdf body", "corrupted"),
         (b"%PDF-" + b"0" * (pdf_check.MAX_BYTES + 10), "too_large"),
     ],

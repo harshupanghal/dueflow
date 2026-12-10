@@ -47,6 +47,9 @@ _INPUTS: dict[str, tuple[str, ...]] = {
         "invoice.line.{r}.quantity",
         "delivery.line.{r}.deliveredQuantity",
     ),
+    "REVIEW_PARTIAL_PAYMENT": ("email.paymentClaim",),
+    # Not a rule of its own: what INVOICE_RECEIPT_QUANTITY cites when the email disagrees.
+    "EMAIL_CONFLICT": ("receipt.line.{r}.receivedQuantity", "email.receivedQuantity"),
 }
 
 
@@ -152,6 +155,25 @@ def _supply_results(values: Values, ref: str) -> list[LineResult]:
     return results
 
 
+def _email_conflict(values: Values, refs: list[str], results: list[LineResult]) -> None:
+    """The buyer's email and the goods receipt disagree: neither is trusted over the other.
+
+    The email names no line, so this applies only to a one-line invoice.
+    """
+    claimed = values.get("email.receivedQuantity")
+    if claimed is None or claimed == "none" or len(refs) != 1:
+        return
+    received = values.get(f"receipt.line.{refs[0]}.receivedQuantity")
+    if received is None or Decimal(received) == Decimal(claimed):
+        return
+    shown = {"receivedQuantity": received, "emailQuantity": claimed}
+    unsure = LineResult("INVOICE_RECEIPT_QUANTITY", refs[0], "cannot-determine", shown, [])
+    results[:] = [
+        r for r in results if (r.rule_id, r.line_ref) != ("INVOICE_RECEIPT_QUANTITY", refs[0])
+    ]
+    results.append(unsure)
+
+
 def evaluate_all(values: Values) -> list[LineResult]:
     """Every applicable result, in a fixed order. ``line_ref`` is "" for a document-level rule."""
     refs = _line_refs(values)
@@ -204,6 +226,10 @@ def evaluate_all(values: Values) -> list[LineResult]:
         if f"invoice.line.{ref}.lineTotal" in values:
             results.append(_run(values, "INVOICE_LINE_ARITHMETIC", ref, _line_arithmetic))
         results += _supply_results(values, ref)
+    _email_conflict(values, refs, results)
+    if values.get("email.paymentClaim") == "partial":
+        shown = {"paymentClaim": "partial"}
+        results.append(LineResult("REVIEW_PARTIAL_PAYMENT", "", "review", shown, []))
     has_delivery = any(key.startswith("delivery.") for key in values)
     if full_read and not has_delivery:  # one result for the case: the document itself is missing
         results.append(
