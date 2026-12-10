@@ -3,14 +3,17 @@ import ApprovalsPage from '../pages/ApprovalsPage'
 import AuditPage from '../pages/AuditPage'
 import CasePage from '../pages/CasePage'
 import CasesPage from '../pages/CasesPage'
+import JoinPage from '../pages/JoinPage'
 import LoginPage from '../pages/LoginPage'
 import SignupPage from '../pages/SignupPage'
+import TeamPage from '../pages/TeamPage'
 import VerifyPage from '../pages/VerifyPage'
 import { registerRoute, routeRegistry } from './registry'
 
 if (routeRegistry.length === 0) {
   registerRoute({ path: '/signup', label: 'Sign up', protected: false, component: SignupPage })
   registerRoute({ path: '/verify', label: 'Verify', protected: false, component: VerifyPage })
+  registerRoute({ path: '/join', label: 'Join', protected: false, component: JoinPage })
   registerRoute({ path: '/login', label: 'Sign in', protected: false, component: LoginPage })
   registerRoute({
     path: '/cases',
@@ -32,6 +35,7 @@ if (routeRegistry.length === 0) {
     protected: true,
     component: ApprovalsPage,
   })
+  registerRoute({ path: '/team', label: 'Team', nav: true, protected: true, component: TeamPage })
   registerRoute({
     path: '/audit-log',
     label: 'Audit',

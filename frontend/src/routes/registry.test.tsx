@@ -33,10 +33,12 @@ describe('route registry', () => {
     expect(routeRegistry.map((r) => r.path)).toEqual([
       '/signup',
       '/verify',
+      '/join',
       '/login',
       '/cases',
       '/cases/:caseId',
       '/approvals',
+      '/team',
       '/audit-log',
     ])
   })
