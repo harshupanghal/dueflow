@@ -18,7 +18,7 @@ from app.identity import security as sec
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
-from app.platform.errors import AppError, forbidden, unauthenticated, validation_failed
+from app.platform.errors import AppError, unauthenticated, validation_failed
 from app.platform.logging import log_error
 from app.platform.models import AppUser, Session, VerificationToken, Workspace
 
@@ -207,7 +207,8 @@ def login(
         raise rate_limit.limited(FIFTEEN_MINUTES)
     with db.begin() as session:
         found = session.execute(select(AppUser).where(AppUser.email == email)).scalar_one_or_none()
-    if not sec.verify_password(found.password_hash if found else None, password) or found is None:
+    matches = sec.verify_password(found.password_hash if found else None, password)
+    if not matches or found is None or found.status == "removed":
         raise _refuse_login(db, found, request_id, now, email)
     if found.status != "active":
         with db.begin() as session:
@@ -288,51 +289,3 @@ def me(db: Database, auth: AuthContext) -> dict[str, Any]:
         workspace = session.get(Workspace, auth.ctx.workspace_id)
         assert user is not None and workspace is not None
         return _me(user, workspace, auth.csrf_token)
-
-
-def ai_setting(workspace: Workspace) -> dict[str, Any]:
-    return {
-        "enabled": workspace.ai_processing_enabled,
-        "consentNoticeVersion": workspace.ai_consent_notice_version,
-        "consentedBy": workspace.ai_consent_user_id,
-        "consentedAt": workspace.ai_consent_at.isoformat() if workspace.ai_consent_at else None,
-    }
-
-
-def get_ai_setting(db: Database, ctx: WorkspaceContext) -> dict[str, Any]:
-    with db.begin() as session:
-        workspace = session.get(Workspace, ctx.workspace_id)
-        assert workspace is not None
-        return ai_setting(workspace)
-
-
-def set_ai_processing(
-    db: Database,
-    ctx: WorkspaceContext,
-    *,
-    enabled: bool,
-    consent_notice_version: str | None,
-    now: Clock = utc_now,
-) -> dict[str, Any]:
-    """BR1.8: Owner only (checked by ``authorize`` before this runs); turning on needs a notice version."""
-    if not ctx.is_owner:  # defence in depth: the route has already called authorize()
-        raise forbidden()
-    version = (consent_notice_version or "").strip()
-    if enabled and not 1 <= len(version) <= 40:
-        raise validation_failed("consentNoticeVersion", "A consent notice version is required.")
-    with db.begin() as session:
-        workspace = session.get(Workspace, ctx.workspace_id)
-        assert workspace is not None
-        if enabled:
-            workspace.ai_consent_user_id = ctx.user_id
-            workspace.ai_consent_notice_version = version
-            workspace.ai_consent_at = now()
-        workspace.ai_processing_enabled = enabled
-        record(
-            session,
-            ctx,
-            "ai-processing-changed",
-            ref=("workspace", workspace.workspace_id),
-            now=now,
-        )
-        return ai_setting(workspace)

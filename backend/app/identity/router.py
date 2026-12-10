@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.identity import ai_setting as ai
 from app.identity import security as sec
 from app.identity import service as identity
 from app.identity.deps import Authed, ClockDep, DbDep, OriginChecked, SettingsDep, source_of
@@ -131,7 +132,7 @@ def get_me(auth: Authed, db: DbDep) -> dict[str, Any]:
     "/workspace/ai-processing", response_model=AiProcessingSetting, name="get_ai_processing"
 )
 def get_ai_processing(auth: Authed, db: DbDep) -> dict[str, Any]:
-    return identity.get_ai_setting(db, auth.ctx)
+    return ai.get_ai_setting(db, auth.ctx)
 
 
 @router.put(
@@ -141,7 +142,7 @@ def put_ai_processing(
     body: AiProcessingBody, auth: Authed, db: DbDep, clock: ClockDep
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "set-ai-processing", now=clock)
-    return identity.set_ai_processing(
+    return ai.set_ai_processing(
         db,
         auth.ctx,
         enabled=body.enabled,

@@ -23,8 +23,10 @@ def world(migrated_db: Database):
         return ws, user, ctx_for(ws, user, request_id="req-audit-1")
 
 
-def test_action_list_is_exactly_br10_4() -> None:
-    assert len(AUDIT_ACTIONS) == 27
+def test_action_list_is_br10_4_plus_member_events() -> None:
+    members = {"user-invited", "invite-accepted", "role-changed", "user-removed"}
+    assert members <= AUDIT_ACTIONS
+    assert len(AUDIT_ACTIONS - members) == 27
     assert {"sign-up", "send-result", "state-changed", "approval-approved"} <= AUDIT_ACTIONS
 
 

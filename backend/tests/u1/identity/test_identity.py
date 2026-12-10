@@ -15,6 +15,7 @@ from app.delivery.doubles import FailingMail
 from app.delivery.mail import FileMailbox, read_mailbox
 from app.identity import security as sec
 from app.identity import service as identity
+from app.identity.ai_setting import set_ai_processing
 from app.main import create_app
 from app.platform import rate_limit
 from app.platform.db import Database
@@ -349,7 +350,7 @@ def test_service_level_owner_check_for_ai_setting(env) -> None:
 
     db = env[3]
     with pytest.raises(AppError):
-        identity.set_ai_processing(
+        set_ai_processing(
             db,
             WorkspaceContext("w", "u", "accounts-executive", "r"),
             enabled=False,

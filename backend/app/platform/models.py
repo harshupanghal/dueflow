@@ -95,9 +95,9 @@ class AppUser(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
         CheckConstraint(_in("role", ("accounts-executive", "owner")), name="ck_user_role"),
-        CheckConstraint(_in("status", ("unverified", "active")), name="ck_user_status"),
+        CheckConstraint(_in("status", ("unverified", "active", "removed")), name="ck_user_status"),
         CheckConstraint(
-            "(status = 'active') = (email_verified_at is not null)",
+            "status = 'removed' or (status = 'active') = (email_verified_at is not null)",
             name="ck_user_active_iff_verified",
         ),
         CheckConstraint("email = lower(email)", name="ck_user_email_lower"),

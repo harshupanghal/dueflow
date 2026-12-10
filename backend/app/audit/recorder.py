@@ -19,6 +19,10 @@ from app.platform.models import AuditEntry
 AUDIT_ACTIONS = frozenset(
     {
         "sign-up",
+        "user-invited",
+        "invite-accepted",
+        "role-changed",
+        "user-removed",
         "email-verified",
         "sign-in",
         "sign-in-refused",
@@ -52,6 +56,7 @@ REF_TYPES = frozenset(
     {
         "workspace",
         "user",
+        "invite",
         "buyer",
         "contact",
         "case",
