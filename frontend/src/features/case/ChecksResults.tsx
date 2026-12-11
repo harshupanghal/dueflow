@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -46,7 +47,15 @@ export function ResultList({ results }: { results: CheckResult[] }) {
 
 export function ExceptionList({ items }: { items: CaseException[] }) {
   return (
-    <Stack spacing={3}>
+    <Box
+      sx={{
+        display: 'grid',
+        gap: 4,
+        alignItems: 'start',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        my: 4,
+      }}
+    >
       {items.map((ex) => (
         <Paper
           key={ex.exceptionId}
@@ -77,6 +86,6 @@ export function ExceptionList({ items }: { items: CaseException[] }) {
           )}
         </Paper>
       ))}
-    </Stack>
+    </Box>
   )
 }

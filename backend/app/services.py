@@ -8,14 +8,24 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from app.delivery.mail import FileMailbox
+from app.delivery.mail import FileMailbox, MailProvider
+from app.delivery.smtp_mail import SmtpMail
 from app.documents.store import LocalEncryptedStore
 from app.settings import Settings
 
 
 def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]) -> None:
     """Attach ``mail``, ``store`` (and ``extractor``) to ``app.state``; injected doubles win."""
-    app.state.mail = FileMailbox(settings.mailbox_root)
+    mail: MailProvider = FileMailbox(settings.mailbox_root)
+    if settings.smtp_host:
+        mail = SmtpMail(
+            host=settings.smtp_host,
+            port=settings.smtp_port,
+            user=settings.smtp_user,
+            password=settings.smtp_password.get_secret_value(),
+            allowlist=settings.email_allowlist,
+        )
+    app.state.mail = mail
     app.state.store = LocalEncryptedStore(
         settings.document_root, settings.file_key_current, settings.file_key_bytes
     )

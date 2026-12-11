@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -43,7 +44,12 @@ export function AddValueForm({ caseId, existing, onDone }: Props) {
 
   const options = FIELD_CHOICES[role]
   return (
-    <section aria-label="Enter a value by hand" data-testid="add-value-form">
+    <Box
+      component="section"
+      aria-label="Enter a value by hand"
+      data-testid="add-value-form"
+      sx={{ mt: 6, p: 5, borderRadius: 3, bgcolor: 'background.default' }}
+    >
       <Typography variant="subtitle1" component="h3">
         Enter a value by hand
       </Typography>
@@ -112,6 +118,6 @@ export function AddValueForm({ caseId, existing, onDone }: Props) {
       </Stack>
       {taken && <Typography variant="body2">That value is already in the list above.</Typography>}
       <ErrorLine message={error} />
-    </section>
+    </Box>
   )
 }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
 
-const SECRET = 'invoice INV-9 total mismatch at rules.ts:12'
+const SECRET = 'invoice INV-9 total mismatch at rules.ts:12' // pragma: allowlist secret
 
 function Boom(): never {
   throw new Error(SECRET)

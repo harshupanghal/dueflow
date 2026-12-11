@@ -42,6 +42,11 @@ class Settings(BaseModel):
     db_max_overflow: int
     ai_model: str
     ai_provider: str = "anthropic"
+    smtp_host: str = ""  # empty: mail is written to MAILBOX_ROOT instead of sent
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    email_allowlist: tuple[str, ...] = ()
 
     @property
     def secure_cookie(self) -> bool:
@@ -103,7 +108,18 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if ai_provider == "gemini" and not source.get("AI_MODEL", "").strip():
         raise SettingsError("AI_PROVIDER=gemini needs AI_MODEL")
     cors = tuple(o.strip() for o in source.get("CORS_ORIGINS", "").split(",") if o.strip())
+    smtp_host = source.get("SMTP_HOST", "").strip()
+    smtp_user = source.get("SMTP_USER", "").strip()
+    smtp_password = source.get("SMTP_PASSWORD", "").strip()
+    if smtp_host and not (smtp_user and smtp_password):
+        raise SettingsError("SMTP_HOST needs SMTP_USER and SMTP_PASSWORD")
+    allowlist = tuple(a.strip() for a in source.get("EMAIL_ALLOWLIST", "").split(",") if a.strip())
     return Settings(
+        smtp_host=smtp_host,
+        smtp_port=int(source.get("SMTP_PORT", "").strip() or "587"),
+        smtp_user=smtp_user,
+        smtp_password=SecretStr(smtp_password),
+        email_allowlist=allowlist,
         database_url=SecretStr(database_url),
         data_class=data_class,
         environment=source.get("ENVIRONMENT", "local").strip() or "local",

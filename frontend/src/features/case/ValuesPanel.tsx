@@ -1,14 +1,16 @@
 import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { CaseSummary, ValueItem } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine } from '../../components/Field'
 import { AddValueForm } from './AddValueForm'
 import { LineMatches } from './LineMatches'
-import { CONFIRMED, ValueRow } from './ValueRow'
+import { ValueGroups } from './ValueGroups'
+import { CONFIRMED } from './ValueRow'
 import type { SaveAction } from './ValueRow'
 
 /** Bulk confirmation covers only proposals at or above this confidence (U6). */
@@ -79,25 +81,25 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
       )}
       <ErrorLine message={error} />
       {items.length === 0 ? (
-        <Typography data-testid="values-empty">
-          No values yet. Upload the documents and run extraction, or enter them by hand.
-        </Typography>
+        <Box sx={{ my: 4 }}>
+          <EmptyState
+            icon="file"
+            testId="values-empty"
+            title="No values yet."
+            hint="Upload the documents and run extraction, or enter them by hand."
+          />
+        </Box>
       ) : (
-        <Stack component="ul" sx={{ listStyle: 'none', p: 0, mb: 6 }}>
-          {items.map((item) => (
-            <ValueRow
-              key={item.fieldKey}
-              item={item}
-              canEdit={canEdit}
-              busy={busy}
-              onSave={(i, action, value) =>
-                void apply(async () => {
-                  await put(i, action, value)
-                })
-              }
-            />
-          ))}
-        </Stack>
+        <ValueGroups
+          items={items}
+          canEdit={canEdit}
+          busy={busy}
+          onSave={(i, action, value) =>
+            void apply(async () => {
+              await put(i, action, value)
+            })
+          }
+        />
       )}
       <LineMatches
         caseId={caseData.caseId}

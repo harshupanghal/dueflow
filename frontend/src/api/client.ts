@@ -104,7 +104,10 @@ export async function request<T>(method: string, path: string, options: Options 
     throw new ApiError(
       response.status,
       typeof envelope?.code === 'string' ? envelope.code : 'error',
-      messageFor(response.status, serverMessage),
+      // A refused sign-in is not an expired session: show why it was refused.
+      response.status === 401 && path === '/v1/auth/login' && serverMessage
+        ? serverMessage
+        : messageFor(response.status, serverMessage),
       (envelope?.details as Record<string, unknown> | undefined) ?? {},
       typeof envelope?.requestId === 'string' ? envelope.requestId : null,
     )

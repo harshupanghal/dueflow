@@ -40,7 +40,7 @@ export function AppShell({
         sx={{
           bgcolor: ink.background,
           color: ink.text,
-          width: { md: 232 },
+          width: { md: 216 },
           flexShrink: 0,
           position: { md: 'sticky' },
           top: 0,
@@ -93,8 +93,8 @@ export function AppShell({
           </Button>
         </Box>
       </Box>
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 4, md: 8 } }}>
-        <Box sx={{ maxWidth: 1080, mx: 'auto' }}>{children}</Box>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 4, md: 6, xl: 8 } }}>
+        <Box sx={{ maxWidth: 1520, mx: 'auto' }}>{children}</Box>
       </Box>
     </Box>
   )

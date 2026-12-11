@@ -104,6 +104,8 @@ fi
 py="$backend/.venv/bin/python"
 if command -v uv >/dev/null 2>&1; then
   tmp_lock="$(mktemp "$backend/.lock-check.XXXXXX")"
+  # start from the committed pins: this catches pyproject drift, not every new upstream release
+  cp "$backend/requirements.lock" "$tmp_lock"
   uv pip compile "$backend/pyproject.toml" --extra dev --extra fixtures --python 3.12 -o "$tmp_lock" >/dev/null 2>&1 || { rm -f "$tmp_lock"; fail "could not resolve the backend dependencies"; }
   # comment lines name the output path and are ignored; every pinned package and version is compared
   if ! diff -q <(grep -v '^ *#' "$tmp_lock") <(grep -v '^ *#' "$backend/requirements.lock") >/dev/null; then

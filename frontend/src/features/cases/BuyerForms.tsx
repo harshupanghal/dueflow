@@ -1,4 +1,4 @@
-import Divider from '@mui/material/Divider'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
@@ -7,10 +7,12 @@ import { api } from '../../api/client'
 import type { Buyer, Contact } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
+import { BuyerList } from './BuyerList'
 
 export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: () => void }) {
   const buyerAction = useAction()
   const contactAction = useAction()
+  const [adding, setAdding] = useState<'buyer' | 'contact' | null>(null)
   const [name, setName] = useState('')
   const [buyerId, setBuyerId] = useState('')
   const [contactName, setContactName] = useState('')
@@ -45,7 +47,29 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
       <Typography id="buyers-heading" variant="h6" component="h2">
         Buyers and contacts
       </Typography>
-      <form onSubmit={(e) => void addBuyer(e)} data-testid="buyer-form">
+      <BuyerList buyers={buyers} />
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+        {(['buyer', 'contact'] as const).map((kind) => (
+          <Button
+            key={kind}
+            variant="outlined"
+            size="small"
+            data-testid={`show-${kind}-form`}
+            aria-expanded={adding === kind}
+            disabled={kind === 'contact' && buyers.length === 0}
+            onClick={() => setAdding(adding === kind ? null : kind)}
+          >
+            New {kind}
+          </Button>
+        ))}
+      </Box>
+      <Box
+        component="form"
+        hidden={adding !== 'buyer'}
+        onSubmit={(e: FormEvent) => void addBuyer(e)}
+        data-testid="buyer-form"
+        sx={{ mt: 3 }}
+      >
         <Field
           label="Buyer name"
           testId="buyer-name"
@@ -62,9 +86,14 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
         >
           Add buyer
         </Button>
-      </form>
-      <Divider sx={{ my: 4 }} />
-      <form onSubmit={(e) => void addContact(e)} data-testid="contact-form">
+      </Box>
+      <Box
+        component="form"
+        hidden={adding !== 'contact'}
+        onSubmit={(e: FormEvent) => void addContact(e)}
+        data-testid="contact-form"
+        sx={{ mt: 3 }}
+      >
         <Typography variant="body2" color="text.secondary">
           Add the person who receives messages.
         </Typography>
@@ -107,7 +136,7 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
         >
           Add contact
         </Button>
-      </form>
+      </Box>
     </section>
   )
 }

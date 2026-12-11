@@ -38,10 +38,28 @@ export function CaseProgress({ state }: { state: string }) {
             color: i <= done ? 'text.primary' : 'text.secondary',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {i < done && <Icon name="check" color="primary" sx={{ fontSize: 16 }} />}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                display: { xs: 'none', sm: 'grid' },
+                placeItems: 'center',
+                width: 28,
+                height: 28,
+                flexShrink: 0,
+                borderRadius: '50%',
+                fontSize: '0.8125rem',
+                fontWeight: 600,
+                border: 1,
+                borderColor: i <= done ? 'primary.main' : 'divider',
+                bgcolor: i < done ? 'primary.main' : 'background.paper',
+                color: i < done ? 'primary.contrastText' : 'inherit',
+              }}
+            >
+              {i < done ? <Icon name="check" sx={{ fontSize: 16 }} /> : i + 1}
+            </Box>
             <Typography
-              variant="caption"
+              variant="body2"
               noWrap
               sx={{
                 fontWeight: i === done ? 600 : 400,

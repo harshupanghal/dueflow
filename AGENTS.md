@@ -73,10 +73,14 @@ docker compose -f infra/docker-compose.test.yml down            # stop the datab
 - Migration down and up: `alembic downgrade base` then `alembic upgrade head` **[verified]** as part of `verify.sh` stage 7.
 - **[environment]** A hosted database (Neon) needs `DATABASE_URL` with `sslmode=require` and `DATA_CLASS=synthetic`; the app refuses a non-local database without it. Copy `backend/.env.example` to `backend/.env` (never commit it). `AI_API_KEY` is only for the live demo; tests and CI never use it. These paths were not run here.
 
+### Demo run
+
+`bash scripts/demo.sh` starts a persistent demo database (port 5434, `infra/docker-compose.demo.yml`), the API, the worker and the web app, reading AI and SMTP settings from `backend/.env`. Test and verify runs use the other database (port 5433) and never touch demo data. With `SMTP_HOST` set, email is really sent, only to addresses in `EMAIL_ALLOWLIST`.
+
 ## Verify (the single definition of "the build is good")
 
 ```bash
-bash scripts/verify.sh          # all stages, stops at the first failure [verified: exit 0, 2026-12-09]
+bash scripts/verify.sh          # all stages, stops at the first failure [verified: exit 0, 2026-12-11]
 bash scripts/verify.sh --self-test   # checks the missing-Docker message
 ```
 
@@ -156,12 +160,11 @@ Dependencies point downward: router → service → policy/persistence → platf
 api/          the only code that calls fetch (api/client.ts), plus session, useResource, usePolling, useCan; generated schema.ts
 theme/        design tokens and the MUI theme
 components/   shared, feature-agnostic UI: StatusChip, ConfirmDialog, LiveRegion, ErrorMessage, DataRegion
-layouts/      AppShell, AuthLayout
 features/<f>/ one folder per feature (auth, cases, case, timeline, settings, audit): its components, hooks and tests
 pages/        thin route targets that compose a feature; no logic
 routes/       the route registry
 ```
-`features/`, `layouts/` and `theme/` are created by U12; until then the existing `panels/` and `pages/` stay as they are. Dependencies point downward: pages → features → components → api/theme. `components/`, `api/` and `theme/` never import `features/`, `pages/` or `layouts/`. A feature never imports another feature; shared code moves to `components/` or `api/`.
+`layouts/` does not exist; the shells live in `components/`. Dependencies point downward: pages → features → components → api/theme. `components/`, `api/` and `theme/` never import `features/`, `pages/` or `layouts/`. A feature never imports another feature; shared code moves to `components/` or `api/`.
 
 ### One owner per shared behaviour
 
@@ -209,7 +212,7 @@ A task card lists its owned files. Edit only those. A shared file (`package.json
 
 ## Git and worktrees
 
-- One branch, `main`, no remote is configured yet. Commit messages are short, one line, conventional style (for example `chore: establish DueFlow project baseline`).
+- `main` is the base; factory jobs integrate into `aidlc/<unit>`. No remote is configured yet. Commit messages are short, one line, conventional style (for example `chore: establish DueFlow project baseline`).
 - Stage explicit paths, never `git add -A`. Leave the tree clean when you finish.
 - Parallel work uses one Git worktree and one branch each, one bounded task per worker, and no two workers edit the same file. The controller resolves conflicts.
 - Original binary documents (`.docx`) are intentionally not in Git (`docs/context/source/README.md`).
@@ -229,4 +232,4 @@ Rules for every factory agent:
 7. **Merging.** Jobs integrate only into their unit branch `aidlc/<unit>`, never `main`, and only through `python3 factory/tools/factory_guard.py --repo . integrate --job <id>` (squash commit, SHA recorded in `integration.json`). Do not run `git merge`, `checkout`, `reset` or `push` for a job. The guard refuses a missing or `main` target, anything but four `VERDICT: PASS` files in the final round plus an `APPROVE` decision, conflicts, a dirty worktree, and any diff under `aidlc/`, `.claude/` or `factory/`. AI-DLC verifies the unit branch, accepts the unit and merges it to `main`. Details: `.claude/skills/factory/SKILL.md`.
 8. Worktrees: `../dueflow-factory/<job-id>` on branch `factory/<job-id>`. Ports: builder `5100 + 10n`, UX reviewer `5101 + 10n`, UI reviewer `5102 + 10n`, where `n` is the job number; start Vite on that port as shown above.
 9. **Test database.** Compose names its project after the folder (`infra`) in every worktree and the port 5433 is fixed, so concurrent runs share one container. This was reproduced: with two overlapping jobs, one job's `down` stopped the other's database. Any command that starts the test database must run under the lock: `python3 factory/tools/factory_guard.py --repo . db-lock --holder <job-id> -- bash scripts/verify.sh`. With the lock the same overlapping run finished cleanly. Database jobs are therefore serialised, not parallel; frontend-only commands need no lock. A database per job is a later improvement.
-10. **[environment]** Builders and the UX and UI reviewers look at pages with the `agent-browser` CLI. It is not installed yet. Until it is, say in your file that the page was not viewed rather than claiming it was.
+10. **[environment]** Builders and the UX and UI reviewers look at pages with the `agent-browser` CLI. It was installed on the checked machine on 2026-12-11 (headless use there needs `--args --no-sandbox`). Where it is missing, say in your file that the page was not viewed rather than claiming it was.

@@ -4,20 +4,11 @@ Supplier invoice readiness and exception resolution. DueFlow reads a supplier's 
 
 ## Status
 
-| Unit | What | State |
-|---|---|---|
-| U1 | Walking skeleton: sign in, upload a case, extract, one check, one approval (backend and a basic UI) | Built and verified |
-| U14 | Synthetic fixtures: 10 invented invoice packs and their checks | Built; every pack is `review-pending` until a person signs it off |
-| U12 | Web app core (MUI interface, screens S1 to S4a and S9 to S11) | Design done; code plan awaiting approval; not started |
-| U2 to U11, U13, U15 | Identity, audit log, intake, extraction, validation rules, review, exceptions, email, approval, lifecycle, evaluation | Designed in the unit plan; not built |
+A working MVP that runs locally on synthetic data. Accuracy has not been measured and nothing is deployed.
+What works, what is missing and what changed from the approved documents: [`docs/STATUS.md`](docs/STATUS.md).
+Next tasks: [`factory/backlog.md`](factory/backlog.md).
 
-## Known limitations
-
-- Case lifecycle actions `accept`, `close`, `reopen` and `resolve-send` are refused until U11.
-- Only the case, documents, values, checks and approval panels exist, in a plain unstyled interface.
-- Extraction is tested against a recorded response; the live AI provider path has not been verified.
-- No cloud deployment is defined yet: the app runs locally and in CI (the browser reaches the API through the Vite dev proxy).
-- No real customer documents are used anywhere; see `docs/quality/real-documents-procedure.md`.
+Demo: `bash scripts/demo.sh`, then http://localhost:5173.
 
 ## Run it
 
@@ -55,6 +46,6 @@ Requirements, design and decisions are AI-DLC records, kept once and not copied 
 
 ## How work is done
 
-- **AI-DLC** governs the lifecycle: requirements, architecture, contracts, plan approval, unit review and the merge to `main`. Instructions: [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
-- **Software Factory** implements approved task cards: spec, build in an isolated worktree, four independent reviews, approver, then a guarded squash into the unit branch `aidlc/<unit>`. It never merges to `main` and never edits `aidlc/`. Details: `.claude/skills/factory/SKILL.md`.
+- **Software Factory** (current way of working): `/factory next` takes the first task in `factory/backlog.md`, writes a spec, builds in an isolated worktree, runs four independent reviews and an approver, then squashes into the unit branch `aidlc/<unit>`. It never merges to `main`; you do, after checking the branch: `git merge --ff-only aidlc/<unit>`. Details: `.claude/skills/factory/SKILL.md`.
+- **AI-DLC** is paused (2026-12-11). Its records under `aidlc/` stay as the approved requirements and design.
 - The original proposal `.docx` is not stored in Git; see [`docs/context/source/README.md`](docs/context/source/README.md).

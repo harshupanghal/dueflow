@@ -5,6 +5,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import { Link } from 'react-router-dom'
+import { StatusChip } from '../../components/StatusChip'
 
 export interface AuditItem {
   time: string
@@ -33,7 +34,7 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
         </TableHead>
         <TableBody>
           {items.map((item, index) => (
-            <TableRow key={`${item.time}-${index}`} data-testid="audit-row">
+            <TableRow key={`${item.time}-${index}`} data-testid="audit-row" hover>
               <TableCell>{new Date(item.time).toLocaleString()}</TableCell>
               <TableCell>
                 {!item.actorId ? 'System' : item.actorId === myUserId ? 'You' : item.actorId}
@@ -48,7 +49,12 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
                   </Link>
                 )}
               </TableCell>
-              <TableCell sx={{ textTransform: 'capitalize' }}>{item.outcome}</TableCell>
+              <TableCell sx={{ textTransform: 'capitalize' }}>
+                <StatusChip
+                  kind={item.outcome === 'success' ? 'success' : 'danger'}
+                  label={item.outcome}
+                />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

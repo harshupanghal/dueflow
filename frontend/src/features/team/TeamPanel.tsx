@@ -7,6 +7,9 @@ import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorText } from '../../api/client'
 import { useAction } from '../../api/useAction'
+import { Columns } from '../../components/Columns'
+import { Initials } from '../../components/Initials'
+import { Panel } from '../../components/Panel'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorLine } from '../../components/Field'
 import { InviteForm } from './InviteForm'
@@ -38,46 +41,69 @@ export function TeamPanel() {
 
   return (
     <>
-      <InviteForm onInvited={load} />
-      <ErrorLine message={error} />
-      <List sx={{ mt: 3 }}>
-        {team.users.map((member) => (
-          <MemberRow
-            key={member.userId}
-            member={member}
-            busy={busy}
-            onRole={(role) => void change(() => api.patch(`/v1/users/${member.userId}`, { role }))}
-            onRemove={() => setRemoving(member)}
-          />
-        ))}
-      </List>
-      {team.invites.length > 0 && (
-        <section aria-label="Waiting invitations">
-          <Typography variant="h6" component="h2">
-            Waiting invitations
-          </Typography>
-          <List>
-            {team.invites.map((invite) => (
-              <ListItem key={invite.inviteId} data-testid={`invite-${invite.email}`}>
-                <ListItemText
-                  primary={invite.email}
-                  secondary={`${ROLE_NAMES[invite.role] ?? invite.role} · ${invite.status}`}
+      <Columns
+        main={
+          <Panel>
+            <Typography variant="h6" component="h2">
+              Members
+            </Typography>
+            <ErrorLine message={error} />
+            <List>
+              {team.users.map((member) => (
+                <MemberRow
+                  key={member.userId}
+                  member={member}
+                  busy={busy}
+                  onRole={(role) =>
+                    void change(() => api.patch(`/v1/users/${member.userId}`, { role }))
+                  }
+                  onRemove={() => setRemoving(member)}
                 />
-                <Stack direction="row">
-                  <Button
-                    disabled={busy}
-                    onClick={() =>
-                      void change(() => api.post(`/v1/invites/${invite.inviteId}/resend`))
-                    }
-                  >
-                    Resend
-                  </Button>
-                </Stack>
-              </ListItem>
-            ))}
-          </List>
-        </section>
-      )}
+              ))}
+            </List>
+            {team.invites.length > 0 && (
+              <section aria-label="Waiting invitations">
+                <Typography variant="h6" component="h2">
+                  Waiting invitations
+                </Typography>
+                <List>
+                  {team.invites.map((invite) => (
+                    <ListItem
+                      key={invite.inviteId}
+                      data-testid={`invite-${invite.email}`}
+                      sx={{ gap: 4, px: 0 }}
+                    >
+                      <Initials of={invite.email} />
+                      <ListItemText
+                        primary={invite.email}
+                        secondary={`${ROLE_NAMES[invite.role] ?? invite.role} · ${invite.status}`}
+                      />
+                      <Stack direction="row">
+                        <Button
+                          disabled={busy}
+                          onClick={() =>
+                            void change(() => api.post(`/v1/invites/${invite.inviteId}/resend`))
+                          }
+                        >
+                          Resend
+                        </Button>
+                      </Stack>
+                    </ListItem>
+                  ))}
+                </List>
+              </section>
+            )}
+          </Panel>
+        }
+        side={
+          <Panel>
+            <Typography variant="h6" component="h2" sx={{ mb: 3 }}>
+              Invite someone
+            </Typography>
+            <InviteForm onInvited={load} />
+          </Panel>
+        }
+      />
       {removing && (
         <ConfirmDialog
           open

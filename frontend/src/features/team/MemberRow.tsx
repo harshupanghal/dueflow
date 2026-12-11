@@ -2,6 +2,7 @@ import Button from '@mui/material/Button'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import { Field } from '../../components/Field'
+import { Initials } from '../../components/Initials'
 import { ROLE_NAMES } from './types'
 import type { Member } from './types'
 
@@ -17,12 +18,22 @@ export function MemberRow({ member, busy, onRole, onRemove }: Props) {
     <ListItem
       data-testid={`member-${member.email}`}
       divider
-      sx={{ gap: 3, px: 0, flexWrap: 'wrap' }}
+      sx={{ gap: 4, px: 0, py: 3, flexWrap: 'wrap' }}
     >
+      <Initials of={member.email} />
       <ListItemText primary={member.email} />
       <Field
         select
-        label={`Role of ${member.email}`}
+        label="Role"
+        slotProps={{
+          // the accessible name still says whose role this is
+          htmlInput: {
+            'data-testid': `role-${member.email}`,
+            'aria-label': `Role of ${member.email}`,
+          },
+          select: { native: true },
+          inputLabel: { shrink: true },
+        }}
         testId={`role-${member.email}`}
         value={member.role}
         disabled={busy}

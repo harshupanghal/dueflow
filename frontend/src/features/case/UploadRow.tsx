@@ -6,6 +6,11 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 
+const REASONS: Record<string, string> = {
+  duplicate: 'this file is already in the case',
+  unsupported: 'this file type is not accepted here',
+}
+
 interface Props {
   caseId: string
   type: string
@@ -32,14 +37,18 @@ export function UploadRow({ caseId, type, label, disabled, onDone }: Props) {
       ),
     )
     if (result) {
-      setRefused(result.refused.map((r) => `${r.name ?? 'The file'}: ${r.reason ?? 'refused'}`))
+      setRefused(
+        result.refused.map(
+          (r) => `${r.name ?? 'The file'}: ${REASONS[r.reason ?? ''] ?? r.reason ?? 'refused'}`,
+        ),
+      )
       onDone()
     }
   }
 
   return (
     <div>
-      <Stack direction="row" spacing={3} sx={{ alignItems: 'center', mt: 3 }}>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
         <Field
           label={label}
           testId={`upload-input-${type}`}

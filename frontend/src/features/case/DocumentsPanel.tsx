@@ -1,8 +1,6 @@
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import List from '@mui/material/List'
-import ListItem from '@mui/material/ListItem'
-import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
@@ -12,7 +10,7 @@ import { DocumentLink } from '../../components/DocumentLink'
 import { ErrorLine } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { BuyerEmailForm } from './BuyerEmailForm'
-import { UploadRow } from './UploadRow'
+import { DocumentSlot } from './DocumentSlot'
 
 const TYPES = [
   ['po', 'Purchase order'],
@@ -57,57 +55,40 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
     if (started) setJob(started)
   }
 
-  const names: Record<string, string> = { ...Object.fromEntries(TYPES), [EMAIL]: 'Buyer email' }
-  const hasEmail = (caseData.documents ?? []).some((d) => d.documentType === EMAIL)
+  const documents = caseData.documents ?? []
+  const find = (type: string) => documents.find((d) => d.documentType === type)
+  const added = TYPES.filter(([type]) => find(type)).length
+  const email = find(EMAIL)
+  const others = documents.filter((d) => !TYPES.some(([type]) => type === d.documentType))
   return (
     <section aria-labelledby="documents-heading" data-testid="documents-panel">
-      <Typography id="documents-heading" variant="h6" component="h2">
-        Documents
-      </Typography>
-      <List dense sx={{ mb: 4 }}>
-        {(caseData.documents ?? []).map((d) => (
-          <ListItem
-            key={d.documentId}
-            divider
-            data-testid={`document-${d.documentType}`}
-            secondaryAction={
-              <DocumentLink documentId={d.documentId} label={`Download ${d.name}`} />
-            }
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center', mb: 5 }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography id="documents-heading" variant="h6" component="h2">
+            Documents
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {added} of {TYPES.length} added
+          </Typography>
+        </Box>
+        {canExtract && (
+          <Button
+            variant="contained"
+            size="large"
+            data-testid="extract-button"
+            disabled={busy || active}
+            onClick={() => void extract()}
           >
-            <Icon name="file" sx={{ mr: 3, color: 'primary.main' }} />
-            <ListItemText
-              primary={names[d.documentType] ?? d.documentType}
-              secondary={`${d.name} (${d.pageCount} ${d.pageCount === 1 ? 'page' : 'pages'})`}
-            />
-          </ListItem>
-        ))}
-      </List>
-      {TYPES.map(([type, label]) => (
-        <UploadRow
-          key={type}
-          caseId={caseData.caseId}
-          type={type}
-          label={`${label} (PDF or image${type === 'po' || type === 'invoice' ? ', or CSV of lines' : ''})`}
-          disabled={!canUpload}
-          onDone={onChanged}
-        />
-      ))}
-      {caseData.allowedActions.includes('add-buyer-email') && !hasEmail && (
-        <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
-      )}
-      {canExtract && (
-        <Button
-          variant="contained"
-          sx={{ mt: 4 }}
-          data-testid="extract-button"
-          disabled={busy || active}
-          onClick={() => void extract()}
-        >
-          {active ? 'Reading documents…' : 'Run extraction'}
-        </Button>
-      )}
+            {active ? 'Reading documents…' : 'Run extraction'}
+          </Button>
+        )}
+      </Box>
       {job && (
-        <Alert severity={job.status === 'failed' ? 'error' : 'info'} data-testid="job-status">
+        <Alert
+          severity={job.status === 'failed' ? 'error' : 'info'}
+          data-testid="job-status"
+          sx={{ mb: 4 }}
+        >
           {job.status === 'succeeded' && 'Extraction finished.'}
           {job.status === 'failed' &&
             `Extraction failed${job.failureReason ? `: ${job.failureReason}` : ''}. Try again, or enter the values by hand on the Values tab.`}
@@ -115,6 +96,42 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
         </Alert>
       )}
       <ErrorLine message={error} />
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 4,
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+        }}
+      >
+        {TYPES.map(([type, label]) => (
+          <DocumentSlot
+            key={type}
+            caseId={caseData.caseId}
+            type={type}
+            label={label}
+            accepts={`PDF or image${type === 'po' || type === 'invoice' ? ', or CSV of lines' : ''}`}
+            document={find(type)}
+            disabled={!canUpload}
+            onDone={onChanged}
+          />
+        ))}
+      </Box>
+      {others.map((d) => (
+        <Box
+          key={d.documentId}
+          data-testid={`document-${d.documentType}`}
+          sx={{ display: 'flex', gap: 3, alignItems: 'center', mt: 4 }}
+        >
+          <Icon name="file" sx={{ color: 'primary.main' }} />
+          <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0 }} noWrap>
+            {d.documentType === EMAIL ? 'Buyer email' : d.documentType}: {d.name}
+          </Typography>
+          <DocumentLink documentId={d.documentId} label={`Download ${d.name}`} />
+        </Box>
+      ))}
+      {caseData.allowedActions.includes('add-buyer-email') && !email && (
+        <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
+      )}
     </section>
   )
 }

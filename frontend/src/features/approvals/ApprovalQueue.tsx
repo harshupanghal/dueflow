@@ -1,11 +1,14 @@
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
-import Typography from '@mui/material/Typography'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, errorText } from '../../api/client'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine } from '../../components/Field'
+import { Icon } from '../../components/Icon'
+import { Initials } from '../../components/Initials'
+import { StatusChip } from '../../components/StatusChip'
 
 interface Waiting {
   approvalId: string
@@ -31,7 +34,13 @@ export function ApprovalQueue() {
     <>
       <ErrorLine message={error} />
       {items === null && !error && <p role="status">Loading approvals…</p>}
-      {items?.length === 0 && <Typography>Nothing is waiting for approval.</Typography>}
+      {items?.length === 0 && (
+        <EmptyState
+          icon="approvals"
+          title="Nothing is waiting for approval."
+          hint="When someone asks for a message to be approved, it appears here."
+        />
+      )}
       <List>
         {(items ?? []).map((a) => (
           <ListItemButton
@@ -39,11 +48,16 @@ export function ApprovalQueue() {
             component={Link}
             to={`/cases/${a.caseId}`}
             data-testid={`approval-item-${a.caseNumber}`}
+            divider
+            sx={{ gap: 4, py: 4 }}
           >
+            <Initials of={a.buyerName} />
             <ListItemText
               primary={`${a.caseNumber} · ${a.buyerName}`}
               secondary={`Requested ${new Date(a.requestedAt).toLocaleString()}`}
             />
+            <StatusChip kind="warning" label="Waiting" />
+            <Icon name="next" fontSize="small" sx={{ color: 'text.secondary' }} />
           </ListItemButton>
         ))}
       </List>

@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { Approval, CaseException, CaseSummary, Draft } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { Columns } from '../../components/Columns'
 import { ErrorLine, Field } from '../../components/Field'
+import { MessageRules } from './MessageRules'
 import { ApproveDialog } from './ApproveDialog'
 import { useDraft } from './useDraft'
 
@@ -77,106 +79,114 @@ export function ApprovalPanel({ caseData, onChanged }: Props) {
 
   return (
     <section aria-labelledby="approval-heading" data-testid="approval-panel">
-      <Typography id="approval-heading" variant="h6" component="h2">
+      <Typography id="approval-heading" variant="h6" component="h2" sx={{ mb: 5 }}>
         Message and approval
       </Typography>
-      {caseData.state === 'sent' && (
-        <Alert severity="success" role="status" data-testid="approval-sent">
-          The message was approved and sent.
-        </Alert>
-      )}
-      {!draft && actions.includes('create-draft') && (
-        <div>
-          <Field
-            select
-            label="Proposed recipient"
-            testId="draft-contact"
-            value={contactId}
-            onChange={(e) => setContactId(e.target.value)}
-          >
-            <option value="">No recipient yet</option>
-            {contacts.map((c) => (
-              <option key={c.contactId} value={c.contactId}>
-                {c.name} ({c.email})
-              </option>
-            ))}
-          </Field>
-          <Button
-            variant="contained"
-            data-testid="create-draft-button"
-            disabled={busy}
-            onClick={() => void createDraft()}
-          >
-            Draft message from the checks
-          </Button>
-        </div>
-      )}
-      {draft && (
-        <div data-testid="draft">
-          <Field
-            label="Subject"
-            testId="draft-subject"
-            value={subject}
-            disabled={awaiting || busy}
-            onChange={(e) => setSubject(e.target.value)}
-          />
-          <Field
-            label="Message"
-            testId="draft-body"
-            multiline
-            minRows={6}
-            value={body}
-            disabled={awaiting || busy}
-            onChange={(e) => setBody(e.target.value)}
-          />
-          {!awaiting && caseData.state !== 'sent' && (
-            <Stack direction="row" spacing={1}>
-              <Button
-                variant="outlined"
-                data-testid="save-draft-button"
-                disabled={busy || (subject === draft.subject && body === draft.body)}
-                onClick={() => void saveDraft(draft)}
-              >
-                Save changes
-              </Button>
-              {actions.includes('request-approval') && (
+      <Columns
+        side={<MessageRules />}
+        main={
+          <>
+            {caseData.state === 'sent' && (
+              <Alert severity="success" role="status" data-testid="approval-sent">
+                The message was approved and sent.
+              </Alert>
+            )}
+            {!draft && actions.includes('create-draft') && (
+              <div>
+                <Field
+                  select
+                  label="Proposed recipient"
+                  testId="draft-contact"
+                  value={contactId}
+                  onChange={(e) => setContactId(e.target.value)}
+                >
+                  <option value="">No recipient yet</option>
+                  {contacts.map((c) => (
+                    <option key={c.contactId} value={c.contactId}>
+                      {c.name} ({c.email})
+                    </option>
+                  ))}
+                </Field>
                 <Button
                   variant="contained"
-                  data-testid="request-approval-button"
+                  data-testid="create-draft-button"
+                  sx={{ mt: 3 }}
                   disabled={busy}
-                  onClick={() => void requestApproval(draft)}
+                  onClick={() => void createDraft()}
                 >
-                  Request approval
+                  Draft message from the checks
                 </Button>
-              )}
-            </Stack>
-          )}
-        </div>
-      )}
-      {awaiting && !canApprove && (
-        <Alert severity="info" role="status" data-testid="waiting-for-owner">
-          Waiting for the workspace Owner to review and approve this message.
-        </Alert>
-      )}
-      {awaiting && canApprove && approvalId && !open && (
-        <Button
-          variant="contained"
-          data-testid="open-approval-button"
-          onClick={() => setOpen(true)}
-        >
-          Review and approve
-        </Button>
-      )}
-      {awaiting && canApprove && approvalId && open && (
-        <ApproveDialog
-          approvalId={approvalId}
-          onDone={() => {
-            setOpen(false)
-            onChanged()
-          }}
-        />
-      )}
-      <ErrorLine message={error} />
+              </div>
+            )}
+            {draft && (
+              <div data-testid="draft">
+                <Field
+                  label="Subject"
+                  testId="draft-subject"
+                  value={subject}
+                  disabled={awaiting || busy}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+                <Field
+                  label="Message"
+                  testId="draft-body"
+                  multiline
+                  minRows={12}
+                  value={body}
+                  disabled={awaiting || busy}
+                  onChange={(e) => setBody(e.target.value)}
+                />
+                {!awaiting && caseData.state !== 'sent' && (
+                  <Stack direction="row" spacing={1}>
+                    <Button
+                      variant="outlined"
+                      data-testid="save-draft-button"
+                      disabled={busy || (subject === draft.subject && body === draft.body)}
+                      onClick={() => void saveDraft(draft)}
+                    >
+                      Save changes
+                    </Button>
+                    {actions.includes('request-approval') && (
+                      <Button
+                        variant="contained"
+                        data-testid="request-approval-button"
+                        disabled={busy}
+                        onClick={() => void requestApproval(draft)}
+                      >
+                        Request approval
+                      </Button>
+                    )}
+                  </Stack>
+                )}
+              </div>
+            )}
+            {awaiting && !canApprove && (
+              <Alert severity="info" role="status" data-testid="waiting-for-owner">
+                Waiting for the workspace Owner to review and approve this message.
+              </Alert>
+            )}
+            {awaiting && canApprove && approvalId && !open && (
+              <Button
+                variant="contained"
+                data-testid="open-approval-button"
+                onClick={() => setOpen(true)}
+              >
+                Review and approve
+              </Button>
+            )}
+            {awaiting && canApprove && approvalId && open && (
+              <ApproveDialog
+                approvalId={approvalId}
+                onDone={() => {
+                  setOpen(false)
+                  onChanged()
+                }}
+              />
+            )}
+            <ErrorLine message={error} />
+          </>
+        }
+      />
     </section>
   )
 }

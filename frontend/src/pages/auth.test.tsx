@@ -31,8 +31,10 @@ describe('login', () => {
     await user.type(screen.getByTestId('login-password'), 'secret-pass')
     await user.click(screen.getByTestId('login-submit'))
     expect(screen.getByTestId('login-submit')).toBeDisabled()
-    release(errorResponse(401, 'invalid_credentials', 'bad'))
-    expect(await screen.findByTestId('error-message')).toHaveTextContent('Please sign in again.')
+    release(errorResponse(401, 'unauthenticated', 'The email or password is not correct.'))
+    expect(await screen.findByTestId('error-message')).toHaveTextContent(
+      'The email or password is not correct.',
+    )
     expect(screen.getByTestId('login-submit')).toBeEnabled()
     expect(screen.getByTestId('login-email')).toHaveValue('a@b.test')
     expect(screen.getByTestId('login-password')).toHaveValue('secret-pass')

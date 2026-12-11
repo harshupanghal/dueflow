@@ -1,6 +1,7 @@
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { useSession } from '../api/session'
+import { EmptyState } from '../components/EmptyState'
 import { ErrorLine } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
@@ -18,7 +19,9 @@ export default function AuditPage() {
       />
       <ErrorLine message={error} />
       {loading && <Typography role="status">Loading…</Typography>}
-      {!loading && !error && items.length === 0 && <Typography>Nothing recorded yet.</Typography>}
+      {!loading && !error && items.length === 0 && (
+        <EmptyState icon="audit" title="Nothing recorded yet." />
+      )}
       {items.length > 0 && (
         <Panel>
           <AuditTable items={items} myUserId={me?.userId ?? ''} caseNumbers={caseNumbers} />

@@ -237,8 +237,8 @@ After AI-DLC has copied the evidence, `cleanup --job <job-id>` removes the workt
 branch. Never push. If the guard refuses, set `stage: "needs-human"` and give the user
 its message.
 
-AI-DLC, not the factory, verifies the integration branch, accepts the unit and merges it
-into `main`.
+The factory never merges into `main`. While AI-DLC is paused (since 2026-12-11) the user checks the
+unit branch and merges it with `git merge --ff-only aidlc/<unit>`.
 
 ### Needs human
 

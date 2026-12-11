@@ -31,8 +31,8 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
       data-testid={`value-row-${key}`}
       sx={{
         py: 4,
-        borderBottom: 1,
         borderColor: 'divider',
+        '&:not(:last-of-type)': { borderBottom: 1, borderColor: 'divider' },
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
@@ -94,6 +94,7 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
             size="small"
             sx={{ width: 160 }}
             value={text}
+            placeholder="New value"
             onChange={(e) => setText(e.target.value)}
             slotProps={{
               htmlInput: {

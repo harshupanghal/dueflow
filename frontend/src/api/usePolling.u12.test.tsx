@@ -222,7 +222,7 @@ describe('usePolling across sessions', () => {
     )
     await advance(0)
     signedIn = userA
-    await act(() => hook.result.current.session.signIn({ email: userA.email, password: 'pw' }))
+    await act(() => hook.result.current.session.signIn({ email: userA.email, password: 'pw' })) // pragma: allowlist secret
     await advance(2000)
     expect(hook.result.current.poll.data?.jobId).toBe('job-w-1')
     return { calls, result: hook.result }
@@ -267,7 +267,7 @@ describe('usePolling across sessions', () => {
     const before = calls.length
     const from = seen.length
     signedIn = { ...userA, workspaceId: 'w-2' }
-    await act(() => result.current.session.signIn({ email: userA.email, password: 'pw' }))
+    await act(() => result.current.session.signIn({ email: userA.email, password: 'pw' })) // pragma: allowlist secret
     expect(result.current.poll.stopped).toBe(false)
     await advance(0)
     expect(calls).toHaveLength(before + 1)

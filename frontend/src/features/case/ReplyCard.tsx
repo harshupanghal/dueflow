@@ -32,9 +32,9 @@ export function ReplyCard({ reply, onConfirm }: Props) {
     confirmed: 'Confirmed by a person.',
   }[reply.classificationStatus]
   return (
-    <Paper variant="outlined" sx={{ p: 2 }} data-testid="reply">
+    <Paper variant="outlined" sx={{ p: 5 }} data-testid="reply">
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{reply.text}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 2, mb: 4 }}>
         {new Date(reply.receivedAt).toLocaleString()} · {note}
       </Typography>
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>

@@ -2,12 +2,12 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
-import ListItemText from '@mui/material/ListItemText'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Buyer } from '../../api/types'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine, Field } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { StateChip } from '../../components/StateChip'
@@ -77,13 +77,16 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
       </Stack>
       <ErrorLine message={error} />
       {cases?.length === 0 && (
-        <Box sx={{ textAlign: 'center', py: 12, px: 4 }}>
-          <Icon name="cases" sx={{ fontSize: 40, color: 'text.secondary', mb: 2 }} />
-          <Typography data-testid="cases-empty" color="text.secondary">
-            {filtered
-              ? 'No cases match.'
-              : 'No cases yet. Add a buyer, then create your first case.'}
-          </Typography>
+        <Box sx={{ mt: 4 }}>
+          <EmptyState
+            icon="cases"
+            testId="cases-empty"
+            title={
+              filtered
+                ? 'No cases match.'
+                : 'No cases yet. Add a buyer, then create your first case.'
+            }
+          />
         </Box>
       )}
       <List disablePadding sx={{ mt: 3 }}>
@@ -94,19 +97,35 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
             to={`/cases/${c.caseId}`}
             data-testid={`case-item-${c.caseNumber}`}
             divider
-            sx={{ gap: 3, py: 3, px: 2, flexWrap: 'wrap' }}
+            sx={{ gap: 3, py: 4, px: 2, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
           >
-            <ListItemText
-              primary={`${c.caseNumber} · PO ${c.poReference}`}
-              secondary={[
-                buyers.find((b) => b.buyerId === c.buyerId)?.name,
-                c.invoiceNumber && `Invoice ${c.invoiceNumber}`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-              slotProps={{ primary: { sx: { fontWeight: 600 } } }}
-            />
-            <StateChip state={c.state} />
+            <Box
+              sx={{
+                flexGrow: 1,
+                minWidth: 0,
+                display: 'grid',
+                columnGap: 4,
+                alignItems: 'center',
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  md: 'minmax(0, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.6fr)',
+                },
+              }}
+            >
+              <Typography variant="subtitle1" component="span" noWrap>
+                {c.caseNumber}
+              </Typography>
+              <Typography variant="body2" component="span" noWrap>
+                {buyers.find((b) => b.buyerId === c.buyerId)?.name}
+              </Typography>
+              <Typography variant="body2" component="span" color="text.secondary" noWrap>
+                PO {c.poReference}
+                {c.invoiceNumber && ` · Invoice ${c.invoiceNumber}`}
+              </Typography>
+            </Box>
+            <Box sx={{ width: { md: 170 }, flexShrink: 0 }}>
+              <StateChip state={c.state} />
+            </Box>
             <Icon name="next" fontSize="small" sx={{ color: 'text.secondary' }} />
           </ListItemButton>
         ))}

@@ -201,6 +201,7 @@ Not verified here and environment-specific: running against a hosted database, t
 
 ### Software Factory and AI-DLC
 
-- Factory agents must never modify `aidlc/` or `.claude/`. AI-DLC keeps requirements, architecture, contracts, plan approval, the unit review and gate, and the merge to `main`.
-- The Factory builds approved task cards only. Each job targets one unit branch `aidlc/<unit>` and integrates into it only through `factory/tools/factory_guard.py` (squash commit, never `main`). AI-DLC verifies the unit branch, approves the unit and merges to `main`.
+- **Since 2026-12-11 AI-DLC is paused and development goes through the Factory.** Do not run AI-DLC commands unless the user asks. `docs/STATUS.md` lists what changed since the approved documents.
+- Factory agents must never modify `aidlc/` or `.claude/`. The records under `aidlc/` stay as the approved requirements and design. The user approves scope, contract and architecture changes, and the merge to `main`.
+- The Factory builds approved task cards only. Each job targets one unit branch `aidlc/<unit>` and integrates into it only through `factory/tools/factory_guard.py` (squash commit, never `main`). The user checks the unit branch and merges it to `main` (`git merge --ff-only aidlc/<unit>`).
 - Commands that start the test database run under `factory_guard.py db-lock`. See `AGENTS.md` and `.claude/skills/factory/SKILL.md`.

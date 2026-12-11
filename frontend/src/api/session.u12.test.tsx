@@ -7,7 +7,7 @@ import { useResource } from './useResource'
 import { errorResponse, jsonResponse, mockApi } from '../test/mockApi'
 import type { Call } from '../test/mockApi'
 
-const PASSWORD = 'pw-Known-Secret-123'
+const PASSWORD = 'pw-Known-Secret-123' // pragma: allowlist secret
 const userA: Me = {
   userId: 'u-a',
   email: 'a@example.test',

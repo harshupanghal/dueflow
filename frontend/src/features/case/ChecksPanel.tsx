@@ -1,11 +1,14 @@
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, api } from '../../api/client'
 import type { CaseException, CaseSummary, CheckRun } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine } from '../../components/Field'
+import { CheckSummary } from './CheckSummary'
 import { ExceptionList, ResultList } from './ChecksResults'
 import { labelFor } from './labels'
 
@@ -94,11 +97,31 @@ export function ChecksPanel({ caseData, onChanged }: Props) {
               These results are out of date because values changed. Run the checks again.
             </Alert>
           )}
-          <ResultList results={latest.results} />
-          <ExceptionList items={exceptions} />
+          <CheckSummary results={latest.results} />
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 6,
+              alignItems: 'start',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                lg: exceptions.length > 0 ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+              },
+            }}
+          >
+            <ResultList results={latest.results} />
+            <ExceptionList items={exceptions} />
+          </Box>
         </>
       ) : (
-        <Typography data-testid="checks-empty">No checks have been run yet.</Typography>
+        <Box sx={{ mt: 4 }}>
+          <EmptyState
+            icon="approvals"
+            testId="checks-empty"
+            title="No checks have been run yet."
+            hint="Confirm the values first. The checks then compare the order, invoice and delivery."
+          />
+        </Box>
       )}
     </section>
   )

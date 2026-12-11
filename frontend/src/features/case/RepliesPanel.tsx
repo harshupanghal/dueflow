@@ -5,6 +5,8 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { CaseSummary } from '../../api/types'
+import { Columns } from '../../components/Columns'
+import { EmptyState } from '../../components/EmptyState'
 import { ReplyCard } from './ReplyCard'
 import { useReplies } from './useReplies'
 
@@ -22,27 +24,42 @@ export function RepliesPanel({ caseData, onChanged }: Props) {
   }
   return (
     <section aria-labelledby="replies-heading" data-testid="replies-panel">
-      <Typography id="replies-heading" variant="h6" component="h2" gutterBottom>
+      <Typography id="replies-heading" variant="h6" component="h2" sx={{ mb: 5 }}>
         Buyer replies
       </Typography>
-      <Stack spacing={2}>
-        {error && <Alert severity="error">{error}</Alert>}
-        <TextField
-          label="Paste the buyer's reply"
-          multiline
-          minRows={4}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          slotProps={{ htmlInput: { maxLength: 5000 } }}
-        />
-        <Button variant="contained" onClick={submit} disabled={!text.trim()}>
-          Add reply
-        </Button>
-        {suggesting && <Alert severity="info">Waiting for the AI suggestion…</Alert>}
-        {replies.map((reply) => (
-          <ReplyCard key={reply.replyId} reply={reply} onConfirm={confirm} />
-        ))}
-      </Stack>
+      <Columns
+        main={
+          <Stack spacing={3}>
+            {error && <Alert severity="error">{error}</Alert>}
+            {suggesting && <Alert severity="info">Waiting for the AI suggestion…</Alert>}
+            {replies.length === 0 && (
+              <EmptyState
+                icon="file"
+                title="No replies yet"
+                hint="Paste what the buyer wrote back, then confirm what kind of reply it is."
+              />
+            )}
+            {replies.map((reply) => (
+              <ReplyCard key={reply.replyId} reply={reply} onConfirm={confirm} />
+            ))}
+          </Stack>
+        }
+        side={
+          <Stack spacing={3}>
+            <TextField
+              label="Paste the buyer's reply"
+              multiline
+              minRows={8}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 5000 } }}
+            />
+            <Button variant="contained" onClick={submit} disabled={!text.trim()}>
+              Add reply
+            </Button>
+          </Stack>
+        }
+      />
     </section>
   )
 }
