@@ -42,7 +42,7 @@ fixtures = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["app*", "fixture_checks*"]
+include = ["app*", "fixture_checks*", "evals*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,7 +55,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.coverage.run]
 branch = true
-source = ["app", "fixture_checks"]
+source = ["app", "fixture_checks", "evals"]
 omit = ["app/migrations/*"]
 
 [tool.coverage.report]

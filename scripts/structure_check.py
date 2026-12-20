@@ -44,7 +44,7 @@ PAGE_LIMIT = 120
 COMPONENT_LIMIT = 200
 OTHER_LIMIT = 300
 
-BACKEND_ROOTS = ("backend/app", "backend/fixture_checks")
+BACKEND_ROOTS = ("backend/app", "backend/fixture_checks", "backend/evals")
 FRONTEND_ROOT = "frontend/src"
 COMPOSITION_MODULES = {"main", "routers_registry", "services", "settings"}
 PURE_FILES = {"policy.py", "transitions.py"}

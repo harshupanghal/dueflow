@@ -144,7 +144,7 @@ stage 7 "Migrations"
 stage 8 "Backend tests and 80% overall coverage"
 (
   cd "$backend"
-  "$py" -m pytest tests/u1 tests/fixtures_packs -q --cov=app --cov=fixture_checks --cov-branch --cov-report= --cov-fail-under=80 -m "not volume"
+  "$py" -m pytest tests/u1 tests/fixtures_packs tests/evals -q --cov=app --cov=fixture_checks --cov=evals --cov-branch --cov-report= --cov-fail-under=80 -m "not volume"
 ) || fail "a backend test failed or coverage is under 80%"
 
 stage 9 "Per-module 100% coverage floor"
