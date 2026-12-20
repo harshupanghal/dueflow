@@ -1,6 +1,6 @@
 # Project status and changes since the AI-DLC documents
 
-Last updated 2026-12-11. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
+Last updated 2026-12-19. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
 where they differ from this file, this file and the code describe what exists.
 
 ## What works
@@ -15,11 +15,11 @@ buyer-email claims; accept, close, reopen, delete and 90-day retention; case his
 
 | Gap | Note |
 |---|---|
-| Evaluation of the synthetic packs (FR14.3, NFR4) | Not built; no accuracy figures exist. Backlog F1 |
+| Evaluation of the synthetic packs (FR14.3, NFR4) | Harness built (`backend/evals/`, 2026-12-19); not yet run for real. No accuracy figures exist: it needs a real `AI_API_KEY` and the packs are still `review-pending` (no sign-off) |
 | Google sign-in (FR1.2) | Waits for a client ID and a dependency approval |
 | Message attachments (FR10.3) | Drafts carry none; the SMTP sender refuses if any appear. Backlog F4 |
 | Scanned and Hindi documents | OCR is built; barely tried on real scans |
-| Deployment | Local only; no HTTPS, backups or monitoring |
+| Deployment | Image and Render blueprint built (`Dockerfile`, `render.yaml`, 2026-12-21; see `docs/deploy.md`), but never actually deployed — no live URL, database or domain exist yet. Still no backups or monitoring once it is |
 | Independent code and security review | Not run on the quick-build work |
 
 ## Changes against the approved documents
@@ -36,6 +36,31 @@ buyer-email claims; accept, close, reopen, delete and 90-day retention; case his
   system emails have an HTML version. Approved buyer messages stay plain text.
 - **Demo database (2026-12-11):** separate and persistent, port 5434.
 - **Buyer replies** appear in case history but not in the audit log (the audit action list is unchanged).
+- **Exceptions (2026-12-19, migration `0009`):** `CaseException` now carries `category`, `severity`
+  and `uncertainty`, set once at creation from the rule and its result (`exceptions/wording.classify`,
+  same deterministic, no-AI pattern as the existing wording); `likelyOwner` is a real value (e.g.
+  "Buyer's AP / procurement team", "Buyer's receiving / warehouse team", or the supplier's own
+  accounts team for an invoice-arithmetic error) instead of the former hardcoded placeholder
+  `"to be determined"`. A `status` (`open`→`addressed`) and `resolutionOutcome` (`follow-up-sent`)
+  are set automatically once an approved message citing the exception is actually sent
+  (`exceptions.service.mark_addressed`, called from `approval/send_flow.py`); there is still no
+  workflow to resolve an exception beyond that one automatic step. The `GET /v1/cases/{id}/exceptions`
+  response gains these fields; no contract regeneration was needed (`additionalProperties: true`).
+  This was the audit's (`docs/audits/2026-12-19-vision-alignment-audit.md`) recommended smallest
+  next step toward the broader MSME-intelligence-layer vision; the canonical event-timeline/provenance
+  unification and the NFR4 evaluation harness remain open (see that audit, §8 and §10).
+- **Evaluation harness (2026-12-19, U15, FR14.3/NFR4):** `backend/evals/` runs the golden fixture
+  packs through the real app (upload, extraction, confirmation, line matching, checks, exceptions)
+  and reports critical-field accuracy, exception precision/recall, evidence coverage, abstention
+  behaviour, and AI cost/time per case, with Hindi packs reported apart from the rest. It is a tool,
+  not a CI gate: `python -m evals.cli` needs a real `AI_API_KEY` (never used in `verify.sh` or the
+  test suite) and is not run automatically. `backend/tests/evals/` tests the harness itself with a
+  recorded provider, proving the wiring, not real accuracy. No run against the real packs has
+  happened yet (they are still `review-pending`), so NFR4's five gates remain unmeasured.
+- **Deployment (2026-12-21):** a production `Dockerfile` and Render `render.yaml` exist
+  (`docs/deploy.md`), serving the built frontend and the API from one origin
+  (`app/main.py` mounts `frontend/dist`) with the worker alongside in the same container. Not yet
+  deployed anywhere; no live database, domain or secrets exist.
 
 ## Running the demo
 

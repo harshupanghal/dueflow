@@ -16,7 +16,9 @@ backend/                 Python 3.12 API and worker (FastAPI, SQLAlchemy, Alembi
                          documents, exceptions, extraction, identity, platform, rules, values)
   app/migrations/        Alembic migrations (script_location in backend/alembic.ini)
   fixture_checks/        validators for the golden-set fixtures (never imported by app/)
-  tests/                 u1/ (walking skeleton), fixtures_packs/ (fixture checks)
+  evals/                 NFR4/FR14.3 evaluation harness over the golden packs (never imported by
+                         app/; needs a real AI_API_KEY, so it is not part of verify.sh or CI)
+  tests/                 u1/ (walking skeleton), fixtures_packs/ (fixture checks), evals/ (harness)
   requirements.lock      pinned dependencies (see "Dependencies")
 frontend/                React 18, TypeScript, Vite, Vitest (separate from the backend)
   src/api/               typed client; schema.ts is GENERATED from docs/contracts/openapi.json
@@ -24,11 +26,14 @@ data/fixtures/           synthetic documents only (see "Fixtures")
 docs/contracts/          openapi.json, the committed API contract (generated, do not hand-edit)
 docs/context/            the project brief (Markdown); docs/quality/ procedures and evidence
                          (requirements, architecture decisions and unit designs are AI-DLC records: see README.md)
-infra/                   docker-compose.test.yml (test database only)
+infra/                   docker-compose.test.yml (test database), docker-compose.demo.yml (local
+                         demo database), start-prod.sh (the production image's entrypoint)
 scripts/                 verify.sh, structure_check.py (+ baseline, exceptions) and their helpers
 factory/                 Software Factory: backlog, dashboard, tools/ (guard script), tests/ (jobs/ is gitignored)
 aidlc/                   AI-DLC records, audit log and memory. Governance files: see the rules below
 .claude/                 AI-DLC framework, agents, skills, project instructions
+Dockerfile               production image (frontend build + backend); see docs/deploy.md
+render.yaml              Render blueprint; see docs/deploy.md
 ```
 
 Frontend and backend stay separate. They talk only through the API contract.
@@ -93,8 +98,9 @@ Individual checks, each **[verified]** on 2026-12-09:
 | Backend lint | `cd backend && .venv/bin/python -m ruff check --config pyproject.toml .` |
 | Backend format check | `cd backend && .venv/bin/python -m ruff format --config pyproject.toml --check .` |
 | Backend type-check | `cd backend && .venv/bin/python -m mypy .` |
-| Backend tests with coverage | `cd backend && .venv/bin/python -m pytest tests/u1 tests/fixtures_packs -q --cov=app --cov=fixture_checks --cov-branch --cov-report= --cov-fail-under=80 -m "not volume"` (needs the test database up) |
+| Backend tests with coverage | `cd backend && .venv/bin/python -m pytest tests/u1 tests/fixtures_packs tests/evals -q --cov=app --cov=fixture_checks --cov=evals --cov-branch --cov-report= --cov-fail-under=80 -m "not volume"` (needs the test database up) **[verified 2026-12-19]** |
 | Fixture checks only | `cd backend && .venv/bin/python -m pytest tests/fixtures_packs -q --no-cov -m "not volume"` |
+| Evaluation harness (NFR4/FR14.3) | `cd backend && .venv/bin/python -m evals.cli` **[environment]**: needs a real `AI_API_KEY` (never used by tests or CI) and the fixture packs signed off (`data/fixtures/packs/README.md`); not run here. `tests/evals` tests the harness itself with a recorded provider, not a real one. |
 | 100% coverage floor | `PYTHON=backend/.venv/bin/python bash scripts/coverage_floor.sh` (after the coverage run above) |
 | Secret scan | `backend/.venv/bin/python scripts/secret_scan.py` |
 | Frontend lint | `cd frontend && npm run lint` |
