@@ -2,6 +2,14 @@
 # worker and the built frontend all run in one container (Dockerfile), because the session cookie
 # is same-origin only (app/main.py) and because the API and worker share one local document store.
 #
+# Free plan, no persistent disk, no payment info (docs/deploy.md "Starting free"): Render's free
+# web services don't take card details, but a disk does (that is what was prompting for one).
+# The tradeoff is that /app/data is ephemeral on this plan: uploaded documents and the local
+# mailbox are lost on every redeploy or restart, and the free plan spins the service down after
+# inactivity, which pauses the worker too until the next request wakes it up. Fine for a
+# synthetic-data pilot; move to a paid plan with a disk (git history has the original config)
+# before anyone relies on files surviving a restart.
+#
 # `sync: false` env vars are set by hand in the Render dashboard (secrets, or values this file
 # cannot know, such as the domain). Everything else is set here so a fresh environment is
 # reproducible from this file.
@@ -11,14 +19,10 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     region: oregon
     healthCheckPath: /health
     autoDeploy: true
-    disk:
-      name: dueflow-data
-      mountPath: /app/data
-      sizeGB: 1
     envVars:
       - key: ENVIRONMENT
         value: production
@@ -29,7 +33,7 @@ services:
       # Neon connection string, with sslmode=require (docs/deploy.md "Database").
       - key: DATABASE_URL
         sync: false
-      # Generate with: python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
+      # Generate with: python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
       - key: SESSION_SECRET
         sync: false
       - key: FILE_KEY_CURRENT
@@ -44,6 +48,7 @@ services:
         value: claude-sonnet-4-5
       - key: AI_API_KEY
         sync: false
+      # Ephemeral on the free plan (no disk mounted here) - fine for now, see the note above.
       - key: DOCUMENT_ROOT
         value: /app/data/documents
       - key: MAILBOX_ROOT
@@ -51,6 +56,8 @@ services:
       # The production domain, e.g. https://app.example.com (no trailing slash).
       - key: APP_ORIGIN
         sync: false
+      # Gmail: smtp.gmail.com. Needs a Google-account App Password, not the real account
+      # password (docs/deploy.md "Email" - Gmail requires 2-Step Verification to create one).
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

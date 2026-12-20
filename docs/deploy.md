@@ -26,12 +26,28 @@ code rather than assumed:
   Neon was the team's own stated preference, never previously confirmed — this deployment confirms
   it).
 - A domain you control, for DNS.
-- A transactional email provider for SMTP (SES, Postmark, SendGrid, or similar) — pick one and get
-  its SMTP host/port/username/password. Not decided yet; any works, `app/settings.py` only needs
-  `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and `SMTP_PORT`, default 587).
-- A real `AI_API_KEY` for the provider you choose (Anthropic by default, or Gemini). The free Gemini
-  tier (20 requests/day, noted in `docs/STATUS.md`) is not enough for real usage — budget for a
-  paid key before inviting real users.
+- A Gmail account for SMTP (see "Email" below for the App Password it needs).
+- An `AI_API_KEY` for the provider you choose (Anthropic by default, or Gemini). The free Gemini
+  tier (20 requests/day, noted in `docs/STATUS.md`) works for a first pilot on the free plan below;
+  budget for a paid key once usage grows past that.
+
+### Starting free
+
+`render.yaml` is set to Render's **free** web-service plan with no persistent disk, so the
+blueprint never asks for payment details. The tradeoff, accepted deliberately for a first
+synthetic-data pilot, not an oversight:
+
+- **No persistent disk** → `DOCUMENT_ROOT`/`MAILBOX_ROOT` live on the container's own ephemeral
+  filesystem. Uploaded documents (and anything in the local mailbox) are lost on every redeploy
+  or restart. Fine while every document is a synthetic fixture you can re-upload; not fine once
+  real supplier documents exist (see "Moving off synthetic data").
+- **The service spins down after inactivity** and wakes on the next request (with a delay). Since
+  the worker runs in the same container as the API (see above), it pauses too while spun down —
+  so extraction, the retention job, and anything else the worker does only run while something is
+  actively hitting the API.
+- When you outgrow this (want files to survive a restart, or the worker to run continuously),
+  move to a paid plan and add back a `disk:` block — the version of `render.yaml` before this one
+  had exactly that, in git history.
 
 ## First deploy
 
@@ -64,6 +80,13 @@ code rather than assumed:
 
 ## Email
 
+Using Gmail as the free SMTP provider: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`,
+`SMTP_USER=<your gmail address>`. For `SMTP_PASSWORD`, Gmail refuses your real account password
+for this — turn on **2-Step Verification** on the Google account (Google Account → Security), then
+create an **App Password** (same page, or myaccount.google.com/apppasswords) scoped to "Mail". Use
+the 16-character value it gives you, with the spaces removed, as `SMTP_PASSWORD`. A regular Gmail
+account caps outbound mail at roughly 500 messages/day — far more than a pilot needs.
+
 `EMAIL_ALLOWLIST` restricts which addresses the *approved* buyer-facing send can reach — the same
 safety mechanism `scripts/demo.sh` uses locally. While validating with real suppliers but still on
 synthetic data, keep this set to known test addresses. Widening or removing it is a deliberate
@@ -91,6 +114,8 @@ walking skeleton didn't need it yet. Don't build this ahead of actually needing 
 
 ## What is still missing after this first deploy
 
+- **Persistent storage and an always-on worker.** Deliberate for now on the free plan — see
+  "Starting free" above, not forgotten.
 - **Backups.** Neon has its own backup/point-in-time-recovery options depending on plan — confirm
   which one you're on; this deployment does not configure anything extra.
 - **Monitoring.** Render's own dashboard gives basic uptime/logs; no external error tracking or
