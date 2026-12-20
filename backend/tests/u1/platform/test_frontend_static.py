@@ -20,7 +20,9 @@ from app.settings import Settings
 pytestmark = pytest.mark.db
 
 
-def test_no_frontend_build_means_no_static_routes(settings: Settings, migrated_db: Database) -> None:
+def test_no_frontend_build_means_no_static_routes(
+    settings: Settings, migrated_db: Database
+) -> None:
     client = TestClient(create_app(settings, db=migrated_db), raise_server_exceptions=False)
     assert client.get("/").status_code == 404
     assert client.get("/cases/123").status_code == 404

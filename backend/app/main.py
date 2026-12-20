@@ -57,7 +57,9 @@ def create_app(
     for router in all_routers():
         app.include_router(router, prefix="/v1")
     if FRONTEND_DIST.is_dir():
-        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="frontend-assets")
+        app.mount(
+            "/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="frontend-assets"
+        )
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def serve_frontend(full_path: str) -> FileResponse:

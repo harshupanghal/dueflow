@@ -42,7 +42,7 @@ code rather than assumed:
 2. **Secrets.** Generate `SESSION_SECRET` and `FILE_KEY_k1` the same way as
    `backend/.env.example` documents:
    ```bash
-   python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
+   python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
    ```
    Run it twice (once per secret). Save `FILE_KEY_k1` somewhere outside Render too: it is the only
    key that can decrypt stored documents, and losing it makes every stored file unreadable forever.
