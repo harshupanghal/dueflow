@@ -1,0 +1,65 @@
+# Render blueprint for DueFlow (docs/deploy.md has the full procedure). One service: the API, the
+# worker and the built frontend all run in one container (Dockerfile), because the session cookie
+# is same-origin only (app/main.py) and because the API and worker share one local document store.
+#
+# `sync: false` env vars are set by hand in the Render dashboard (secrets, or values this file
+# cannot know, such as the domain). Everything else is set here so a fresh environment is
+# reproducible from this file.
+services:
+  - type: web
+    name: dueflow
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: dueflow-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      # Keep as "synthetic" until a deliberate decision to accept real supplier documents
+      # (docs/deploy.md "Moving off synthetic data"; NFR3.3, docs/quality/real-documents-procedure.md).
+      - key: DATA_CLASS
+        value: synthetic
+      # Neon connection string, with sslmode=require (docs/deploy.md "Database").
+      - key: DATABASE_URL
+        sync: false
+      # Generate with: python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
+      - key: SESSION_SECRET
+        sync: false
+      - key: FILE_KEY_CURRENT
+        value: k1
+      # Generate the same way as SESSION_SECRET (32 random bytes, base64). Losing this makes every
+      # stored document unreadable; back it up outside Render when it is first set.
+      - key: FILE_KEY_k1
+        sync: false
+      - key: AI_PROVIDER
+        value: anthropic
+      - key: AI_MODEL
+        value: claude-sonnet-4-5
+      - key: AI_API_KEY
+        sync: false
+      - key: DOCUMENT_ROOT
+        value: /app/data/documents
+      - key: MAILBOX_ROOT
+        value: /app/data/mailbox
+      # The production domain, e.g. https://app.example.com (no trailing slash).
+      - key: APP_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      # Comma-separated recipient addresses the approved-send path is allowed to reach, while still
+      # validating with real suppliers (docs/deploy.md "Email").
+      - key: EMAIL_ALLOWLIST
+        sync: false

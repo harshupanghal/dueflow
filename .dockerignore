@@ -1,0 +1,16 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+backend/.data
+backend/.mailbox
+backend/htmlcov
+backend/.coverage
+frontend/dist
+frontend/coverage
+aidlc
+.claude
+.git

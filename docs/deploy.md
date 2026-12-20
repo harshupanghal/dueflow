@@ -1,0 +1,101 @@
+# Deploying DueFlow
+
+Status: not yet deployed. This is the procedure for the first live deployment, decided
+2026-12-21: Render (managed PaaS), Neon (managed Postgres), synthetic/demo data only for now.
+`docs/STATUS.md` records when a real deployment exists and what changed since this was written.
+
+## Architecture: one service, not three
+
+The API, the background worker and the built frontend all run in **one** container
+(`Dockerfile`, `infra/start-prod.sh`), not as separate services. Two reasons, found by reading the
+code rather than assumed:
+
+- The frontend calls the API with `fetch(path, { credentials: 'same-origin' })`
+  (`frontend/src/api/client.ts`). The session cookie is not sent cross-origin, so the frontend and
+  API must be served from the same domain. `app/main.py` mounts the built frontend as static files
+  and serves it from the same FastAPI app as `/v1/*`, so there is one origin and no CORS needed.
+- The API and the worker (`app.worker`) both read and write the same document store
+  (`LocalEncryptedStore`, local disk). On one container that is just the filesystem; splitting them
+  into two Render services would need S3-compatible object storage first (not built yet — see
+  "Scaling past one instance" below).
+
+## Prerequisites
+
+- A [Render](https://render.com) account, with this repository's GitHub connected.
+- A [Neon](https://neon.tech) Postgres project (or any Postgres reachable with `sslmode=require`;
+  Neon was the team's own stated preference, never previously confirmed — this deployment confirms
+  it).
+- A domain you control, for DNS.
+- A transactional email provider for SMTP (SES, Postmark, SendGrid, or similar) — pick one and get
+  its SMTP host/port/username/password. Not decided yet; any works, `app/settings.py` only needs
+  `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and `SMTP_PORT`, default 587).
+- A real `AI_API_KEY` for the provider you choose (Anthropic by default, or Gemini). The free Gemini
+  tier (20 requests/day, noted in `docs/STATUS.md`) is not enough for real usage — budget for a
+  paid key before inviting real users.
+
+## First deploy
+
+1. **Database.** Create a Neon project and database. Copy its connection string; it must include
+   `sslmode=require`. `app/settings.py` refuses a non-local `DATABASE_URL` unless `DATA_CLASS` is
+   also set to `synthetic` and `sslmode=require`/`verify` is present — that is intentional (NFR3.3)
+   and is not a bug to work around.
+2. **Secrets.** Generate `SESSION_SECRET` and `FILE_KEY_k1` the same way as
+   `backend/.env.example` documents:
+   ```bash
+   python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"
+   ```
+   Run it twice (once per secret). Save `FILE_KEY_k1` somewhere outside Render too: it is the only
+   key that can decrypt stored documents, and losing it makes every stored file unreadable forever.
+3. **Render.** In the Render dashboard, "New Blueprint", point it at this repository; it reads
+   `render.yaml`. Fill in every `sync: false` value it asks for: `DATABASE_URL`, `SESSION_SECRET`,
+   `FILE_KEY_k1`, `AI_API_KEY`, `APP_ORIGIN` (your domain, e.g. `https://app.example.com`),
+   `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_ALLOWLIST` (see "Email" below).
+4. **Domain.** Add your custom domain in the Render service's settings and point its DNS (a CNAME
+   or Render's given A/AAAA records) at Render. Render issues and renews the TLS certificate
+   automatically; there is nothing else to configure for HTTPS.
+5. **Deploy.** Render builds the `Dockerfile` and starts the container. `infra/start-prod.sh` runs
+   `alembic upgrade head` before starting the API and worker, so the first deploy also creates the
+   schema. Watch the Render logs for the migration and the "extraction_finished"/worker heartbeat
+   lines that confirm both processes are up.
+6. **Verify.** `GET https://<your-domain>/health` should return 200 (it's Render's own health
+   check too, already set in `render.yaml`). Then sign up through the real UI and run one case with
+   a synthetic fixture pack end to end, the same way `docs/STATUS.md` "Running the demo" describes
+   locally.
+
+## Email
+
+`EMAIL_ALLOWLIST` restricts which addresses the *approved* buyer-facing send can reach — the same
+safety mechanism `scripts/demo.sh` uses locally. While validating with real suppliers but still on
+synthetic data, keep this set to known test addresses. Widening or removing it is a deliberate
+decision for when you're ready for messages to reach real buyer inboxes, not a default.
+
+## Moving off synthetic data
+
+`DATA_CLASS=synthetic` is a deliberate, code-enforced gate (`app/settings.py`, NFR3.3), not
+something to flip casually. Before setting `DATA_CLASS` to anything else (the setting only accepts
+exactly `synthetic` today for a non-local database — accepting real data needs its own code change
+and decision, not just an env var edit), read `docs/quality/real-documents-procedure.md` and make
+sure: backups exist for the Neon database, the 90-day retention job is verified to actually run in
+this environment, and someone has explicitly decided your org is ready to hold real customer
+documents. This is a product and compliance decision — raise it explicitly before proceeding, not
+as a side effect of a deploy.
+
+## Scaling past one instance
+
+The current design (one container, local disk) works for one Render instance. If you ever need to
+run more than one instance, or split the worker into its own service, the document store
+(`LocalEncryptedStore`) needs to move to S3-compatible object storage first (Cloudflare R2 or AWS
+S3 both work) — this was already named as DocumentStore's intended external dependency in the
+original architecture (`aidlc/.../domain-design/components.md`) and was never built because the
+walking skeleton didn't need it yet. Don't build this ahead of actually needing it.
+
+## What is still missing after this first deploy
+
+- **Backups.** Neon has its own backup/point-in-time-recovery options depending on plan — confirm
+  which one you're on; this deployment does not configure anything extra.
+- **Monitoring.** Render's own dashboard gives basic uptime/logs; no external error tracking or
+  alerting is wired up.
+- **CI/CD.** `.github/workflows/ci.yml` still only verifies; Render's own GitHub auto-deploy
+  (`autoDeploy: true` in `render.yaml`) is what actually ships `main` to production. There is no
+  staging environment yet.
+- **Independent security review.** `docs/STATUS.md` already notes this was never run.

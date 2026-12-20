@@ -1,0 +1,31 @@
+# Production image: the built frontend served by the backend from one origin (see app/main.py),
+# plus the background worker, started together by infra/start-prod.sh. Not used by scripts/demo.sh
+# or the tests, which run both processes directly from source.
+
+FROM node:20-slim AS frontend-build
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim AS backend
+
+# Tesseract (English and Hindi) and poppler for scanned/image documents (AGENTS.md prerequisites);
+# without them text PDFs still work and a scan fails with ocr_unavailable.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr tesseract-ocr-hin poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY backend/pyproject.toml backend/requirements.lock backend/
+RUN pip install --no-cache-dir -r backend/requirements.lock
+COPY backend/ backend/
+RUN pip install --no-cache-dir --no-deps -e backend
+COPY --from=frontend-build /src/frontend/dist frontend/dist
+COPY infra/start-prod.sh /app/start-prod.sh
+RUN chmod +x /app/start-prod.sh
+
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["/app/start-prod.sh"]
