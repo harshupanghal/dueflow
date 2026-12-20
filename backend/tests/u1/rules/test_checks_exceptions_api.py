@@ -90,6 +90,10 @@ def test_quantity_mismatch_gives_one_fail_with_difference_20_and_one_cited_excep
     }
     assert all(s["page"] == 1 and s["documentId"] for s in statement["sources"])
     assert "buyer-receipt-status" in exc["notVerified"]
+    assert exc["category"] == "quantity-mismatch" and exc["severity"] == "high"
+    assert exc["uncertainty"] == "confirmed" and exc["status"] == "open"
+    assert exc["likelyOwner"] == "Buyer's AP / procurement team"
+    assert "resolutionOutcome" not in exc
 
 
 def test_matching_quantities_pass_and_make_no_exception(env) -> None:

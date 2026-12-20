@@ -12,6 +12,7 @@ from app.approval.views import approval_view
 from app.case import service as case_service
 from app.delivery.mail import MailProvider
 from app.delivery.send_once import MessageSnapshot, SendRefused, send
+from app.exceptions.service import mark_addressed
 from app.platform.authz import authorize
 from app.platform.context import Clock, WorkspaceContext, utc_now
 from app.platform.db import Database, scoped
@@ -58,6 +59,7 @@ def approve_and_send(
     with db.begin() as session:
         claim = claim_approval(session, ctx, inp, now=now)
         case_id, draft_id = claim.case.case_id, claim.draft.draft_id
+        exception_ids = list(claim.draft.exception_ids)
         snapshot = MessageSnapshot(
             subject=claim.draft.subject,
             body=claim.draft.body,
@@ -82,6 +84,8 @@ def approve_and_send(
                 case_service.record_send_outcome(
                     session, ctx, case_id, inp.approval_id, _OUTCOME[result.status], now=now
                 )
+                if result.status == "sent" and exception_ids:
+                    mark_addressed(session, ctx, case_id, exception_ids, now=now)
                 if result.status == "failed":
                     draft = session.get(Draft, draft_id)
                     assert draft is not None

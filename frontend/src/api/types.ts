@@ -119,6 +119,11 @@ export interface CaseException {
   nextStep?: string
   unknowns?: string[]
   statements: Statement[]
+  likelyOwner?: string
+  category?: string
+  severity?: 'high' | 'medium' | 'low'
+  uncertainty?: 'confirmed' | 'incomplete-evidence' | 'cannot-determine'
+  status?: 'open' | 'addressed'
 }
 
 export interface Draft {

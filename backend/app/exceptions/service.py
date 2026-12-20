@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
-from app.exceptions.wording import explain
+from app.exceptions.wording import classify, explain
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.models import (
@@ -82,6 +82,14 @@ def create_for_run(
             if len(statement_sources) < len(keys):
                 statement_sources = []  # every compared value needs its source (BR6.2)
         wording = explain(result.rule_id, line_ref, result.compared_values)
+        classification = classify(result.rule_id, result.compared_values)
+        uncertainty = (
+            "cannot-determine"
+            if result.outcome == "cannot-determine"
+            else "incomplete-evidence"
+            if unknowns
+            else "confirmed"
+        )
         exc = CaseException(
             exception_id=new_id(),
             workspace_id=ctx.workspace_id,
@@ -91,8 +99,13 @@ def create_for_run(
             compared_values=dict(result.compared_values),
             unknowns=unknowns,
             not_verified=list(NOT_VERIFIED),
-            likely_owner="to be determined",
+            likely_owner=classification.likely_owner,
             next_step=wording.next_step[:200],
+            category=classification.category,
+            severity=classification.severity,
+            uncertainty=uncertainty,
+            status="open",
+            resolution_outcome=None,
             created_at=now(),
         )
         session.add(exc)
@@ -160,6 +173,11 @@ def exceptions_view(session: Session, ctx: WorkspaceContext, case: Case) -> list
                 "notVerified": exc.not_verified,
                 "likelyOwner": exc.likely_owner,
                 "nextStep": exc.next_step,
+                "category": exc.category,
+                "severity": exc.severity,
+                "uncertainty": exc.uncertainty,
+                "status": exc.status,
+                **({"resolutionOutcome": exc.resolution_outcome} if exc.resolution_outcome else {}),
                 "stale": run.case_content_version < case.content_version,
             }
         )
@@ -172,3 +190,32 @@ def require_exceptions(
     repo = scoped(session, ctx, CaseException, "exception_id")
     found = [repo.require(i, what="The exception") for i in exception_ids]
     return [e for e in found if e.case_id == case_id]
+
+
+def mark_addressed(
+    session: Session,
+    ctx: WorkspaceContext,
+    case_id: str,
+    exception_ids: list[str],
+    *,
+    now: Clock = utc_now,
+) -> None:
+    """An approved message citing these exceptions was sent: they are addressed, not resolved.
+
+    "Addressed" only means the supplier has followed up; it does not mean the buyer accepted the
+    explanation. A still-open exception can be cited again by a later draft.
+    """
+    for exc in require_exceptions(session, ctx, case_id, exception_ids):
+        if exc.status == "addressed":
+            continue
+        exc.status = "addressed"
+        exc.resolution_outcome = "follow-up-sent"
+        record(
+            session,
+            ctx,
+            "exception-addressed",
+            case_id=case_id,
+            ref=("exception", exc.exception_id),
+            now=now,
+        )
+    session.flush()

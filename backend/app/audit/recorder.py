@@ -43,6 +43,7 @@ AUDIT_ACTIONS = frozenset(
         "value-entered",
         "check-run",
         "exception-created",
+        "exception-addressed",
         "draft-created",
         "draft-edited",
         "approval-requested",

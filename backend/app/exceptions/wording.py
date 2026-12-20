@@ -16,6 +16,15 @@ class Wording:
     statement: str
 
 
+@dataclass(frozen=True)
+class Classification:
+    """A rule's fixed category, severity and likely owner (BR6.1 generalization). Pure: no AI."""
+
+    category: str
+    severity: str
+    likely_owner: str
+
+
 # rule -> (issue, next step, statement). "{line}" is the line reference; the rest are compared values.
 _TEXT: dict[str, tuple[str, str, str]] = {
     "PO_INVOICE_REFERENCE": (
@@ -89,6 +98,52 @@ _TEXT: dict[str, tuple[str, str, str]] = {
         "Invoice line {line} states quantity {invoiceQuantity}; less has been delivered so far.",
     ),
 }
+
+
+# rule -> (category, severity, likely owner). Owner names who on the buyer's side (or, for an
+# invoice-arithmetic error, on the supplier's own side) is likely able to resolve the issue.
+_CLASSIFICATION: dict[str, Classification] = {
+    "PO_INVOICE_REFERENCE": Classification(
+        "reference-mismatch", "high", "Buyer's AP / procurement team"
+    ),
+    "DATE_PO_VALIDITY": Classification("date-issue", "medium", "Buyer's procurement team"),
+    "PO_INVOICE_QUANTITY": Classification(
+        "quantity-mismatch", "high", "Buyer's AP / procurement team"
+    ),
+    "PO_INVOICE_UNIT_PRICE": Classification(
+        "amount-mismatch", "high", "Buyer's AP / procurement team"
+    ),
+    "PO_INVOICE_LINE_TOTAL": Classification(
+        "amount-mismatch", "high", "Buyer's AP / procurement team"
+    ),
+    "PO_INVOICE_TOTAL": Classification("amount-mismatch", "high", "Buyer's AP / procurement team"),
+    "INVOICE_LINE_ARITHMETIC": Classification(
+        "arithmetic-error", "high", "Your own accounts team (correct and reissue the invoice)"
+    ),
+    "INVOICE_TOTAL_ARITHMETIC": Classification(
+        "arithmetic-error", "high", "Your own accounts team (correct and reissue the invoice)"
+    ),
+    "INVOICE_DELIVERY_QUANTITY": Classification(
+        "quantity-mismatch", "high", "Buyer's receiving / warehouse team"
+    ),
+    "INVOICE_RECEIPT_QUANTITY": Classification(
+        "quantity-mismatch", "high", "Buyer's receiving / warehouse team"
+    ),
+    "REVIEW_PARTIAL_DELIVERY": Classification(
+        "quantity-mismatch", "medium", "Buyer's receiving / warehouse team"
+    ),
+    "REVIEW_PARTIAL_PAYMENT": Classification(
+        "payment-discrepancy", "medium", "Buyer's AP / finance team"
+    ),
+    "EMAIL_CONFLICT": Classification(
+        "quantity-mismatch", "medium", "Buyer's receiving / warehouse team"
+    ),
+}
+
+
+def classify(rule_id: str, compared: Mapping[str, str]) -> Classification:
+    """The category, severity and likely owner for one result. Pure, versioned with the rule set."""
+    return _CLASSIFICATION["EMAIL_CONFLICT" if "emailQuantity" in compared else rule_id]
 
 
 def explain(rule_id: str, line_ref: str, compared: Mapping[str, str]) -> Wording:

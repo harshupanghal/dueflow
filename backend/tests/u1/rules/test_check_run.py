@@ -50,7 +50,13 @@ def test_failing_quantity_stores_run_result_exception_statement_and_moves_state(
         (exc,) = out.exceptions
         assert exc.issue == "Invoice quantity differs from PO quantity for line L1"
         assert exc.not_verified == ["buyer-receipt-status"] and exc.unknowns == []
-        assert exc.likely_owner == "to be determined"
+        assert exc.likely_owner == "Buyer's AP / procurement team"
+        assert (exc.category, exc.severity, exc.uncertainty, exc.status) == (
+            "quantity-mismatch",
+            "high",
+            "confirmed",
+            "open",
+        )
         statements = list(s.execute(select(ExplanationStatement)).scalars())
         (stmt,) = [x for x in statements if x.exception_id == exc.exception_id]
         assert stmt.text == "Invoice line L1 states quantity 120; PO line L1 states quantity 100."

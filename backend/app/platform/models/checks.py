@@ -76,6 +76,9 @@ class CheckResult(Base):
     )
 
 
+RESOLUTION_OUTCOMES = ("follow-up-sent",)
+
+
 class CaseException(Base):
     __tablename__ = "case_exception"
     exception_id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -90,8 +93,27 @@ class CaseException(Base):
     not_verified: Mapped[list[str]] = mapped_column(JsonType)
     likely_owner: Mapped[str] = mapped_column(String(80))
     next_step: Mapped[str] = mapped_column(String(200))
+    # Classification set once at creation, from the rule and its result (wording.classify):
+    category: Mapped[str] = mapped_column(String(40))
+    severity: Mapped[str] = mapped_column(String(10))
+    uncertainty: Mapped[str] = mapped_column(String(30))
+    # Lifecycle, updated after creation (exceptions.service.mark_addressed):
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    resolution_outcome: Mapped[str | None] = mapped_column(String(40), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    __table_args__ = (Index("ix_exception_workspace_case", "workspace_id", "case_id"),)
+    __table_args__ = (
+        CheckConstraint(_in("severity", ("high", "medium", "low")), name="ck_exception_severity"),
+        CheckConstraint(
+            _in("uncertainty", ("confirmed", "incomplete-evidence", "cannot-determine")),
+            name="ck_exception_uncertainty",
+        ),
+        CheckConstraint(_in("status", ("open", "addressed")), name="ck_exception_status"),
+        CheckConstraint(
+            f"resolution_outcome is null or {_in('resolution_outcome', RESOLUTION_OUTCOMES)}",
+            name="ck_exception_resolution",
+        ),
+        Index("ix_exception_workspace_case", "workspace_id", "case_id"),
+    )
 
 
 class ExplanationStatement(Base):

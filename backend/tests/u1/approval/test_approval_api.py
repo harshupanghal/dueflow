@@ -289,6 +289,9 @@ def test_preview_warns_when_checks_are_stale_or_value_unconfirmed(env: Env) -> N
 
 def test_approve_sends_one_message_and_a_repeat_returns_the_first_result(env: Env) -> None:
     contact = env.add_contact()
+    exception_id = env.owner.get(f"/v1/cases/{env.case_id}/exceptions").json()["items"][0][
+        "exceptionId"
+    ]
     approval = env.request(env.draft(contact)["draftId"])
     aid = approval["approvalId"]
     body = env.approve_body(aid, contact)
@@ -307,6 +310,9 @@ def test_approve_sends_one_message_and_a_repeat_returns_the_first_result(env: En
         or "100" in message["body"]
     )
     assert env.case()["state"] == "sent" and env.case()["sendMarker"] == "none"
+    exc = env.owner.get(f"/v1/cases/{env.case_id}/exceptions").json()["items"][0]
+    assert exc["exceptionId"] == exception_id
+    assert exc["status"] == "addressed" and exc["resolutionOutcome"] == "follow-up-sent"
     again = env.owner.post(
         f"/v1/approvals/{aid}/approve", json=body, headers={"Idempotency-Key": "key-1"}
     )
@@ -321,9 +327,13 @@ def test_approve_sends_one_message_and_a_repeat_returns_the_first_result(env: En
     with env.db.begin() as s:
         assert len(s.execute(select(SendAttempt)).scalars().all()) == 1
         actions = [e.action for e in entries_for_test(s, env.ws_id)]
-        assert {"approval-requested", "approval-approved", "send-attempted", "send-result"} <= set(
-            actions
-        )
+        assert {
+            "approval-requested",
+            "approval-approved",
+            "send-attempted",
+            "send-result",
+            "exception-addressed",
+        } <= set(actions)
 
 
 def test_approve_is_owner_only_and_audited(env: Env) -> None:

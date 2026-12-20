@@ -317,6 +317,7 @@ def test_statement_needs_a_source(migrated_db: Database, base) -> None:
             exception_id=new_id(), workspace_id=base["ws"], case_id=base["case"],
             check_result_id=res.check_result_id, issue="i", compared_values={}, unknowns=[],
             not_verified=["buyer-receipt-status"], likely_owner="x", next_step="y", created_at=NOW,
+            category="quantity-mismatch", severity="high", uncertainty="confirmed",
         )  # fmt: skip
         s.add(exc)
         s.flush()
