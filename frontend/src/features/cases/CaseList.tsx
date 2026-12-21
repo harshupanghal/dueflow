@@ -7,11 +7,11 @@ import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Buyer } from '../../api/types'
+import { useCaseList } from '../../api/useCaseList'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine, Field } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { StateChip } from '../../components/StateChip'
-import { useCaseList } from './useCaseList'
 
 const STATES = [
   'new',

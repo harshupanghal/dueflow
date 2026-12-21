@@ -1,9 +1,9 @@
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useCaseList } from '../../api/useCaseList'
 import { Field } from '../../components/Field'
-import { useCaseList } from '../cases/useCaseList'
 
 interface Props {
   onPick: (caseId: string) => void
@@ -13,7 +13,7 @@ interface Props {
 /** Search cases by number, PO or invoice number and pick one (reused for assign and reassign). */
 export function CasePicker({ onPick, disabled }: Props) {
   const [q, setQ] = useState('')
-  const filters = { q, state: '', buyerId: '' }
+  const filters = useMemo(() => ({ q, state: '', buyerId: '' }), [q])
   const { cases } = useCaseList(filters)
   const matches = q.trim() ? (cases ?? []).slice(0, 5) : []
 

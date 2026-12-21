@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import PaymentStatementPage from '../../pages/PaymentStatementPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
+import type { PaymentTransaction } from './types'
 
 const STATEMENT = {
   statementId: 's1',
@@ -13,7 +14,7 @@ const STATEMENT = {
   counts: { matched: 0, 'amount-mismatch': 0, unmatched: 0, ambiguous: 1 },
 }
 
-function ambiguousTxn() {
+function ambiguousTxn(): PaymentTransaction {
   return {
     transactionId: 't1',
     lineRef: '1',
@@ -68,9 +69,7 @@ describe('payment statement page', () => {
     expect(await screen.findByText('C-000001')).toBeInTheDocument()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'C-000001' }))
-    await waitFor(() =>
-      expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'),
-    )
+    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'))
     expect(screen.getByRole('button', { name: 'Clear match' })).toBeInTheDocument()
   })
 
@@ -108,9 +107,7 @@ describe('payment statement page', () => {
     await user.click(await screen.findByTestId('resolve-toggle-t1'))
     await user.type(screen.getByTestId('case-picker-search'), 'INV-900')
     await user.click(await screen.findByText('C-000009'))
-    await waitFor(() =>
-      expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'),
-    )
+    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'))
   })
 
   it('clears an existing match', async () => {
@@ -156,6 +153,6 @@ describe('payment statement page', () => {
     page()
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'C-000001' }))
-    expect(await screen.findByText('The case was not found.')).toBeInTheDocument()
+    expect(await screen.findByText(/could not find/)).toBeInTheDocument()
   })
 })

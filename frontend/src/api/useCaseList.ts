@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, errorText } from '../../api/client'
-import type { CaseSummary } from '../../api/types'
+import { api, errorText } from './client'
+import type { CaseSummary } from './types'
 
 export interface CaseFilters {
   q: string
