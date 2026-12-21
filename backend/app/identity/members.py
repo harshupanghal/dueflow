@@ -20,7 +20,7 @@ from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
 from app.platform.errors import AppError, validation_failed
 from app.platform.invite_models import Invite
-from app.platform.logging import log_error
+from app.platform.logging import log_error, log_event
 from app.platform.models import AppUser, Session, Workspace
 
 INVITE_DAYS = 7
@@ -67,6 +67,7 @@ def _taken(session: DbSession, workspace_id: str, email: str) -> bool:
 def _send(mail: MailProvider, email: str, link: str) -> None:
     try:
         mail.send_system_mail(to=email, template="invite", variables={"link": link})
+        log_event("invite_mail_sent")
     except MailError as exc:  # the invite stays listed, so the Owner can resend it
         log_error("invite_mail_failed", error_kind=exc.kind)
 

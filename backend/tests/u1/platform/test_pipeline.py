@@ -151,7 +151,8 @@ def test_every_request_log_line_is_allow_listed(settings: Settings, migrated_db:
     TestClient(app).get("/health")
     lines = [json.loads(x) for x in stream.getvalue().splitlines()]
     assert lines and all(set(line) <= ALLOWED_FIELDS for line in lines)
-    assert lines[0]["route"] == "health" and lines[0]["status"] == 200
+    request_lines = [line for line in lines if line.get("event") == "request_finished"]
+    assert request_lines[0]["route"] == "health" and request_lines[0]["status"] == 200
 
 
 def test_authorize_owner_only_action_refused_and_audited(migrated_db: Database) -> None:

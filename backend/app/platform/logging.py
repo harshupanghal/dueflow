@@ -35,6 +35,7 @@ ALLOWED_FIELDS = frozenset(
         "tokens",
         "estimated_cost",
         "worker_id",
+        "provider",
     }
 )
 

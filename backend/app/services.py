@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from app.delivery.mail import FileMailbox, MailProvider
 from app.delivery.smtp_mail import SmtpMail
 from app.documents.store import LocalEncryptedStore
+from app.platform.logging import log_event
 from app.settings import Settings
 
 
@@ -25,6 +26,7 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
             password=settings.smtp_password.get_secret_value(),
             allowlist=settings.email_allowlist,
         )
+    log_event("mail_provider_selected", provider="smtp" if settings.smtp_host else "file")
     app.state.mail = mail
     app.state.store = LocalEncryptedStore(
         settings.document_root, settings.file_key_current, settings.file_key_bytes

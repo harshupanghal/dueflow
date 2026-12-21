@@ -19,7 +19,7 @@ from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
 from app.platform.errors import AppError, unauthenticated, validation_failed
-from app.platform.logging import log_error
+from app.platform.logging import log_error, log_event
 from app.platform.models import AppUser, Session, VerificationToken, Workspace
 
 FIFTEEN_MINUTES = 15 * 60
@@ -80,6 +80,7 @@ def send_verification_mail(
     for attempt in range(len(waits) + 1):
         try:
             mail.send_system_mail(to=email, template="verify", variables={"link": link})
+            log_event("verification_mail_sent")
             return
         except MailError as exc:
             if attempt == len(waits):

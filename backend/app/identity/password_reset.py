@@ -13,7 +13,7 @@ from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
 from app.platform.errors import validation_failed
-from app.platform.logging import log_error
+from app.platform.logging import log_error, log_event
 from app.platform.models import AppUser, Session
 from app.platform.reset_models import PasswordResetToken
 
@@ -56,6 +56,7 @@ def request_reset(
         mail.send_system_mail(
             to=email, template="reset", variables={"link": f"{app_origin}/reset?token={token}"}
         )
+        log_event("reset_mail_sent")
     except MailError as exc:  # the answer must not differ, so the failure is only logged
         log_error("reset_mail_failed", error_kind=exc.kind)
 
