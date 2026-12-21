@@ -46,6 +46,8 @@ class Settings(BaseModel):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""  # empty: mail appears to come from smtp_user (Gmail-style); set when the
+    # SMTP login isn't an email address (e.g. Resend's fixed "resend" username)
     email_allowlist: tuple[str, ...] = ()
 
     @property
@@ -111,6 +113,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     smtp_host = source.get("SMTP_HOST", "").strip()
     smtp_user = source.get("SMTP_USER", "").strip()
     smtp_password = source.get("SMTP_PASSWORD", "").strip()
+    smtp_from = source.get("SMTP_FROM", "").strip()
     if smtp_host and not (smtp_user and smtp_password):
         raise SettingsError("SMTP_HOST needs SMTP_USER and SMTP_PASSWORD")
     allowlist = tuple(a.strip() for a in source.get("EMAIL_ALLOWLIST", "").split(",") if a.strip())
@@ -119,6 +122,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         smtp_port=int(source.get("SMTP_PORT", "").strip() or "587"),
         smtp_user=smtp_user,
         smtp_password=SecretStr(smtp_password),
+        smtp_from=smtp_from,
         email_allowlist=allowlist,
         database_url=SecretStr(database_url),
         data_class=data_class,

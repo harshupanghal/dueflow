@@ -26,7 +26,8 @@ code rather than assumed:
   Neon was the team's own stated preference, never previously confirmed — this deployment confirms
   it).
 - A domain you control, for DNS.
-- A Gmail account for SMTP (see "Email" below for the App Password it needs).
+- A [Resend](https://resend.com) account for SMTP (see "Email" below) and a domain to verify with
+  it, or at least its own sandbox sender for a first test.
 - An `AI_API_KEY` for the provider you choose (Anthropic by default, or Gemini). The free Gemini
   tier (20 requests/day, noted in `docs/STATUS.md`) works for a first pilot on the free plan below;
   budget for a paid key once usage grows past that.
@@ -65,7 +66,7 @@ synthetic-data pilot, not an oversight:
 3. **Render.** In the Render dashboard, "New Blueprint", point it at this repository; it reads
    `render.yaml`. Fill in every `sync: false` value it asks for: `DATABASE_URL`, `SESSION_SECRET`,
    `FILE_KEY_k1`, `AI_API_KEY`, `APP_ORIGIN` (your domain, e.g. `https://app.example.com`),
-   `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_ALLOWLIST` (see "Email" below).
+   `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `EMAIL_ALLOWLIST` (see "Email" below).
 4. **Domain.** Add your custom domain in the Render service's settings and point its DNS (a CNAME
    or Render's given A/AAAA records) at Render. Render issues and renews the TLS certificate
    automatically; there is nothing else to configure for HTTPS.
@@ -80,17 +81,29 @@ synthetic-data pilot, not an oversight:
 
 ## Email
 
-Using Gmail as the free SMTP provider: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`,
-`SMTP_USER=<your gmail address>`. For `SMTP_PASSWORD`, Gmail refuses your real account password
-for this — turn on **2-Step Verification** on the Google account (Google Account → Security), then
-create an **App Password** (same page, or myaccount.google.com/apppasswords) scoped to "Mail". Use
-the 16-character value it gives you, with the spaces removed, as `SMTP_PASSWORD`. A regular Gmail
-account caps outbound mail at roughly 500 messages/day — far more than a pilot needs.
+Using [Resend](https://resend.com) as the SMTP provider: `SMTP_HOST=smtp.resend.com`,
+`SMTP_PORT=587`, `SMTP_USER=resend` (that literal string — it is Resend's fixed SMTP username, not
+an email address), `SMTP_PASSWORD=<your Resend API key>`. Resend's free tier gives real delivery
+logs per message in its dashboard, which a personal Gmail account does not — worth checking there
+first if a message seems to have gone nowhere.
 
-`EMAIL_ALLOWLIST` restricts which addresses the *approved* buyer-facing send can reach — the same
-safety mechanism `scripts/demo.sh` uses locally. While validating with real suppliers but still on
-synthetic data, keep this set to known test addresses. Widening or removing it is a deliberate
-decision for when you're ready for messages to reach real buyer inboxes, not a default.
+`SMTP_FROM` is the address mail appears to come from, and must be at a domain you've verified with
+Resend (Resend walks you through adding its DNS records); until a domain is verified, Resend only
+accepts `SMTP_FROM=onboarding@resend.dev`, and even then only delivers to the email address on
+your own Resend account — fine for a first smoke test, not for anyone else.
+
+A personal Gmail account (`SMTP_HOST=smtp.gmail.com`, `SMTP_USER=<your address>`, an **App
+Password** from Google Account → Security → 2-Step Verification, `SMTP_FROM` left unset so it
+defaults to `SMTP_USER`) still works — the code path is unchanged — but is not the recommended
+setup: Gmail has no per-message delivery visibility, and outbound automated mail from a personal
+account is inconsistently delivered without any error the app can detect.
+
+`EMAIL_ALLOWLIST` restricts every address the app will send to, not only the approved buyer-facing
+send — verification, password-reset and invite mail are refused just as silently for an address
+not on the list. The same safety mechanism `scripts/demo.sh` uses locally. While validating with
+real suppliers but still on synthetic data, keep this set to known test addresses (including
+whichever address you sign up with). Widening or removing it is a deliberate decision for when
+you're ready for messages to reach real buyer inboxes, not a default.
 
 ## Moving off synthetic data
 

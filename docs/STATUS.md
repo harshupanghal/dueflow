@@ -55,6 +55,15 @@ partial-payment ledgers, and any bank/API connector (CSV upload only).
 - **Layout:** the frontend uses `pages/`, `features/` and `components/`; there is no `layouts/`.
 - **Email (2026-12-11):** real sending over SMTP when `SMTP_HOST` is set, limited by `EMAIL_ALLOWLIST`;
   system emails have an HTML version. Approved buyer messages stay plain text.
+- **Email provider and diagnostics (2026-12-21):** production SMTP moved from a personal Gmail
+  account to Resend (`docs/deploy.md` "Email") after Gmail silently dropped verification/reset
+  mail with no error the app could see. A new `SMTP_FROM` setting lets the SMTP login (Resend's
+  fixed `resend` username) differ from the sending address (`backend/app/delivery/smtp_mail.py`);
+  `SMTP_FROM` is unset, defaulting to `SMTP_USER`, for an unchanged Gmail setup. Added structured
+  log lines — `mail_provider_selected` at startup (`smtp` or `file`) and `verification_mail_sent`/
+  `reset_mail_sent`/`invite_mail_sent` on every successful send (no address or content, same
+  allow-listed log fields as everything else) — so a silent delivery failure is now distinguishable
+  from a misconfigured provider.
 - **Demo database (2026-12-11):** separate and persistent, port 5434.
 - **Buyer replies** appear in case history but not in the audit log (the audit action list is unchanged).
 - **Exceptions (2026-12-19, migration `0009`):** `CaseException` now carries `category`, `severity`

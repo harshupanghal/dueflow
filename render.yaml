@@ -56,8 +56,10 @@ services:
       # The production domain, e.g. https://app.example.com (no trailing slash).
       - key: APP_ORIGIN
         sync: false
-      # Gmail: smtp.gmail.com. Needs a Google-account App Password, not the real account
-      # password (docs/deploy.md "Email" - Gmail requires 2-Step Verification to create one).
+      # Resend (docs/deploy.md "Email"): smtp.resend.com, user is the literal string "resend",
+      # password is the Resend API key. SMTP_FROM must be an address at a domain verified in
+      # Resend (or, before domain verification, onboarding@resend.dev - but that can only
+      # deliver to the Resend account's own address).
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -65,6 +67,8 @@ services:
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
         sync: false
       # Comma-separated recipient addresses the approved-send path is allowed to reach, while still
       # validating with real suppliers (docs/deploy.md "Email").

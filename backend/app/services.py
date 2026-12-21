@@ -24,6 +24,7 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
             port=settings.smtp_port,
             user=settings.smtp_user,
             password=settings.smtp_password.get_secret_value(),
+            from_address=settings.smtp_from or None,
             allowlist=settings.email_allowlist,
         )
     log_event("mail_provider_selected", provider="smtp" if settings.smtp_host else "file")

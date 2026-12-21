@@ -54,6 +54,30 @@ def test_sends_one_message_to_one_recipient(monkeypatch: pytest.MonkeyPatch) -> 
     assert message["Cc"] is None and message["Bcc"] is None
 
 
+def test_from_address_defaults_to_user_when_not_given(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = FakeServer()
+    message_id = _send(_mail(server, monkeypatch, ("buyer@example.test",)))
+    [message] = server.sent
+    assert message["From"] == "me@example.test"
+    assert message_id == message["Message-ID"]
+
+
+def test_from_address_can_differ_from_the_login_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Resend-style setup: the SMTP login is a fixed username, not an email address."""
+    server = FakeServer()
+    mail = SmtpMail(
+        host="smtp.resend.com",
+        port=587,
+        user="resend",
+        password="re_x",
+        from_address="noreply@example.test",
+        allowlist=("buyer@example.test",),
+    )
+    monkeypatch.setattr(mail, "_connect", lambda: server)
+    _send(mail)
+    assert server.sent[0]["From"] == "noreply@example.test"
+
+
 def test_an_address_off_the_allowlist_is_never_contacted(monkeypatch: pytest.MonkeyPatch) -> None:
     server = FakeServer()
     with pytest.raises(MailError, match="rejected"):

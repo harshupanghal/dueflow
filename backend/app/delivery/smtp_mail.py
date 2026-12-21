@@ -2,6 +2,11 @@
 
 ``rejected`` means nothing was delivered; ``unknown`` means the message may have gone and is never
 retried. When an allowlist is configured, no other address is ever contacted.
+
+The SMTP login (``user``) and the address mail appears to come from (``from_address``) are not
+always the same account: a provider such as Resend authenticates with a fixed username
+("resend") and a verified sending domain, unlike Gmail where they coincide. ``from_address``
+defaults to ``user`` so an existing Gmail setup needs no change.
 """
 
 from __future__ import annotations
@@ -21,9 +26,17 @@ SMTP_TIMEOUT_SECONDS = 20.0  # below the send timeout of BR8.5
 
 class SmtpMail:
     def __init__(
-        self, *, host: str, port: int, user: str, password: str, allowlist: Sequence[str] = ()
+        self,
+        *,
+        host: str,
+        port: int,
+        user: str,
+        password: str,
+        from_address: str | None = None,
+        allowlist: Sequence[str] = (),
     ) -> None:
         self.host, self.port, self.user, self._password = host, port, user, password
+        self.from_address = from_address or user
         self.allowlist = frozenset(a.strip().lower() for a in allowlist if a.strip())
 
     def _connect(self) -> smtplib.SMTP:
@@ -44,7 +57,7 @@ class SmtpMail:
         if self.allowlist and to.strip().lower() not in self.allowlist:
             raise MailError("rejected")
         message = EmailMessage()
-        sender = formataddr((name, self.user)) if name else self.user
+        sender = formataddr((name, self.from_address)) if name else self.from_address
         message["From"], message["To"], message["Subject"] = sender, to, subject
         message["Message-ID"] = make_msgid()
         message.set_content(body)

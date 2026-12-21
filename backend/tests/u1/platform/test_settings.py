@@ -30,6 +30,16 @@ def test_current_key_must_exist(tmp_path: Path) -> None:
         load_settings(env)
 
 
+def test_smtp_from_defaults_empty_and_can_be_set(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    assert load_settings(env).smtp_from == ""
+    env["SMTP_HOST"] = "smtp.resend.com"
+    env["SMTP_USER"] = "resend"
+    env["SMTP_PASSWORD"] = "re_x"
+    env["SMTP_FROM"] = "noreply@example.test"
+    assert load_settings(env).smtp_from == "noreply@example.test"
+
+
 def test_hosted_database_needs_synthetic_acknowledgement(tmp_path: Path) -> None:
     env = make_test_env(tmp_path)
     env["DATABASE_URL"] = "postgresql://u:p@ep-example.neon.tech/db?sslmode=require"
