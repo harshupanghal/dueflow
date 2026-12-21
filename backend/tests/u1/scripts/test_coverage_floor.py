@@ -19,6 +19,7 @@ EXPECTED = {
     "app/approval/approve.py",
     "app/delivery/send_once.py",
     "app/case/transitions.py",
+    "app/payments/reconcile.py",
     # U14 golden-set checks
     *(
         f"fixture_checks/{name}.py"

@@ -11,6 +11,27 @@ sources, or typed entry; value confirmation; line matching; deterministic checks
 drafted message, Owner approval and a single send (SMTP or a local file mailbox); buyer replies and
 buyer-email claims; accept, close, reopen, delete and 90-day retention; case history; audit log.
 
+## Payment Intelligence (new module, 2026-12-21)
+
+The first module beyond invoice-exception resolution, per the audit's roadmap
+(`docs/audits/2026-12-19-vision-alignment-audit.md` §8 priority 6): `POST /v1/payments/statements`
+parses an uploaded bank-statement CSV, and deterministically reconciles each transaction against
+the workspace's cases (reference match on the invoice number in the statement's narration, else an
+exact-amount-and-date fallback within 45 days — no AI, no tolerance). Results are `matched`,
+`amount-mismatch`, `unmatched` or `ambiguous` (never auto-picked when more than one case
+qualifies). New tables (`payment_statement`, `bank_transaction`, `payment_match`, migration
+`0010`) are workspace-scoped, not case-scoped — a statement reconciles against many cases at once
+and is not itself a case action, so it does not extend `Document`/`CaseException`, which are both
+tied to exactly one case. A minimal `/payments` page lists uploaded statements with their
+reconciliation counts. Built directly (no AI-DLC, no Factory), with the user's explicit approval
+of scope and endpoints; `aidlc/.../contract-design/contract-summary.md` was extended with the new
+paths/schemas (same precedent as the buyer-replies addition) rather than left to drift from the
+served API.
+
+Not yet built: a UI to resolve an `ambiguous` or `amount-mismatch` outcome, re-matching when a
+case's invoice is edited after a statement was reconciled (no staleness tracking), multi-currency,
+partial-payment ledgers, and any bank/API connector (CSV upload only).
+
 ## Not built or not proven
 
 | Gap | Note |

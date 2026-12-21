@@ -315,6 +315,22 @@ paths:
         - { name: action, in: query, schema: { type: string } }
         - { name: cursor, in: query, schema: { type: string } }
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } } }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /payments/statements:
+    get:
+      summary: List bank statements uploaded to this workspace, each with its reconciliation counts
+      responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/PaymentStatement' } } } } } } } }
+    post:
+      summary: Upload a bank statement CSV; parses it, reconciles every transaction against the workspace's cases (reference match, else amount-and-date within 45 days) and stores the result
+      requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } } } } } }
+      responses: { '201': { description: Ingested, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatementResult' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /payments/statements/{statementId}:
+    get: { summary: A statement's transactions with each one's reconciliation outcome, parameters: [{ $ref: '#/components/parameters/StatementId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatementDetail' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
+  /payments/transactions/{transactionId}/match:
+    put:
+      summary: Assign, reassign or clear (null) the case on a credit transaction; the match status is recomputed from the chosen case's confirmed invoice total, never chosen by the caller. Refused for a debit.
+      parameters: [{ $ref: '#/components/parameters/TransactionId' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { caseId: { type: string, nullable: true } } } } } }
+      responses: { '200': { description: Resolved, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentTransaction' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
 components:
   securitySchemes:
     sessionCookie: { type: apiKey, in: cookie, name: dueflow_session }
@@ -331,6 +347,8 @@ components:
     UserId: { name: userId, in: path, required: true, schema: { type: string } }
     InviteId: { name: inviteId, in: path, required: true, schema: { type: string } }
     ReplyId: { name: replyId, in: path, required: true, schema: { type: string } }
+    StatementId: { name: statementId, in: path, required: true, schema: { type: string } }
+    TransactionId: { name: transactionId, in: path, required: true, schema: { type: string } }
   requestBodies:
     Signup: { content: { application/json: { schema: { type: object, required: [email, password, workspaceName], properties: { email: { type: string, format: email }, password: { type: string }, workspaceName: { type: string } } } } } }
   responses:
@@ -477,6 +495,18 @@ components:
     Reply: { type: object, required: [replyId, text, classificationStatus], properties: { replyId: { type: string }, text: { type: string }, classification: { type: string, nullable: true, enum: [correction-request, partial-acceptance, objection, acceptance, other] }, classificationStatus: { type: string, enum: [none, proposed, confirmed, unavailable] }, receivedAt: { type: string, format: date-time } } }
     ReplyCreated: { type: object, required: [reply], properties: { reply: { $ref: '#/components/schemas/Reply' }, job: { allOf: [{ $ref: '#/components/schemas/Job' }], nullable: true } } }
     AuditPage: { type: object, properties: { items: { type: array, items: { type: object, properties: { time: { type: string, format: date-time }, actorId: { type: string }, action: { type: string }, caseId: { type: string }, outcome: { type: string } } } }, nextCursor: { type: string, nullable: true } } }
+    PaymentMatchStatus: { type: string, enum: [matched, amount-mismatch, unmatched, ambiguous] }
+    PaymentStatementCounts: { type: object, properties: { matched: { type: integer }, amount-mismatch: { type: integer }, unmatched: { type: integer }, ambiguous: { type: integer } } }
+    PaymentStatement: { type: object, required: [statementId, originalName, rowCount, uploadedAt, counts], properties: { statementId: { type: string }, originalName: { type: string }, rowCount: { type: integer }, uploadedAt: { type: string, format: date-time }, counts: { $ref: '#/components/schemas/PaymentStatementCounts' } } }
+    PaymentStatementResult: { type: object, required: [statementId, rowCount, counts], properties: { statementId: { type: string }, rowCount: { type: integer }, counts: { $ref: '#/components/schemas/PaymentStatementCounts' } } }
+    PaymentMatch: { type: object, required: [status, caseId, comparedValues], properties: { status: { $ref: '#/components/schemas/PaymentMatchStatus' }, caseId: { type: string, nullable: true }, comparedValues: { type: object, additionalProperties: { type: string } }, resolvedBy: { type: string, nullable: true }, resolvedAt: { type: string, format: date-time, nullable: true } } }
+    PaymentTransaction: { type: object, required: [transactionId, lineRef, date, amount, direction, match], properties: { transactionId: { type: string }, lineRef: { type: string }, date: { type: string, format: date }, amount: { type: string }, direction: { type: string, enum: [credit, debit] }, reference: { type: string, nullable: true }, match: { $ref: '#/components/schemas/PaymentMatch' } } }
+    PaymentStatementDetail:
+      allOf:
+        - $ref: '#/components/schemas/PaymentStatement'
+        - type: object
+          required: [transactions]
+          properties: { transactions: { type: array, items: { $ref: '#/components/schemas/PaymentTransaction' } } }
 ```
 
 ## C2. Case operations (shared schema)

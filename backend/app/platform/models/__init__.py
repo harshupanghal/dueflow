@@ -29,6 +29,7 @@ from app.platform.models.identity import (
     VerificationToken,
     Workspace,
 )
+from app.platform.models.payments import BankTransaction, PaymentMatch, PaymentStatement
 
 __all__ = [
     "CASE_STATES",
@@ -59,4 +60,7 @@ __all__ = [
     "Draft",
     "ApprovalRequest",
     "SendAttempt",
+    "PaymentStatement",
+    "BankTransaction",
+    "PaymentMatch",
 ]

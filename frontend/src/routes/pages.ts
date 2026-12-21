@@ -6,6 +6,8 @@ import CasesPage from '../pages/CasesPage'
 import JoinPage from '../pages/JoinPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
+import PaymentStatementPage from '../pages/PaymentStatementPage'
+import PaymentsPage from '../pages/PaymentsPage'
 import ResetPage from '../pages/ResetPage'
 import SignupPage from '../pages/SignupPage'
 import TeamPage from '../pages/TeamPage'
@@ -38,6 +40,19 @@ if (routeRegistry.length === 0) {
     nav: true,
     protected: true,
     component: ApprovalsPage,
+  })
+  registerRoute({
+    path: '/payments',
+    label: 'Payments',
+    nav: true,
+    protected: true,
+    component: PaymentsPage,
+  })
+  registerRoute({
+    path: '/payments/:statementId',
+    label: 'Statement',
+    protected: true,
+    component: PaymentStatementPage,
   })
   registerRoute({ path: '/team', label: 'Team', nav: true, protected: true, component: TeamPage })
   registerRoute({

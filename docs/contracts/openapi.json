@@ -179,6 +179,21 @@
         "title": "Body_upload_documents_v1_cases__case_id__documents_post",
         "type": "object"
       },
+      "Body_upload_payment_statement_v1_payments_statements_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_payment_statement_v1_payments_statements_post",
+        "type": "object"
+      },
       "BuyerBody": {
         "additionalProperties": false,
         "properties": {
@@ -678,6 +693,25 @@
           "email"
         ],
         "title": "ResetRequestBody",
+        "type": "object"
+      },
+      "ResolveMatchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caseid"
+          }
+        },
+        "title": "ResolveMatchBody",
         "type": "object"
       },
       "RoleBody": {
@@ -2776,6 +2810,156 @@
           }
         },
         "summary": "Me"
+      }
+    },
+    "/v1/payments/statements": {
+      "get": {
+        "operationId": "list_payment_statements_v1_payments_statements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Payment Statements V1 Payments Statements Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Payment Statements"
+      },
+      "post": {
+        "operationId": "upload_payment_statement_v1_payments_statements_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_payment_statement_v1_payments_statements_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upload Payment Statement V1 Payments Statements Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Payment Statement"
+      }
+    },
+    "/v1/payments/statements/{statement_id}": {
+      "get": {
+        "operationId": "get_payment_statement_v1_payments_statements__statement_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "title": "Statement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Payment Statement V1 Payments Statements  Statement Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Payment Statement"
+      }
+    },
+    "/v1/payments/transactions/{transaction_id}/match": {
+      "put": {
+        "operationId": "resolve_payment_match_v1_payments_transactions__transaction_id__match_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveMatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resolve Payment Match V1 Payments Transactions  Transaction Id  Match Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Payment Match"
       }
     },
     "/v1/replies/{reply_id}/classification": {

@@ -40,6 +40,8 @@ describe('route registry', () => {
       '/cases',
       '/cases/:caseId',
       '/approvals',
+      '/payments',
+      '/payments/:statementId',
       '/team',
       '/audit-log',
     ])
