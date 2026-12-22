@@ -13,8 +13,8 @@ import type { CasePayments, CaseSummary } from '../../api/types'
 import { useResource } from '../../api/useResource'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
-import { StatusChip } from '../../components/StatusChip'
-import { outstandingText, PAYMENT_STATUS } from './paymentLabels'
+import { PaymentStatusChip } from '../../components/PaymentStatusChip'
+import { outstandingText } from './paymentLabels'
 
 /** What the bank says about this case: credits linked to it and how much is still due. The
  *  backend computes every figure; this panel only shows them. */
@@ -36,13 +36,12 @@ export function PaymentsPanel({ caseData }: { caseData: CaseSummary }) {
 }
 
 function PaymentsSummary({ payments }: { payments: CasePayments }) {
-  const status = PAYMENT_STATUS[payments.status]
   const outstanding = outstandingText(payments)
   return (
     <>
       <Stack direction="row" spacing={4} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <span data-testid="payment-status">
-          <StatusChip kind={status.kind} label={status.label} />
+          <PaymentStatusChip status={payments.status} />
         </span>
         {payments.invoiceTotal !== null && (
           <Typography variant="body2">Invoice total {payments.invoiceTotal}</Typography>

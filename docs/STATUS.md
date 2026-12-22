@@ -41,9 +41,22 @@ floor). Several part payments, across statements, add up. Read-only: it never li
 changes a case state. The route was added to `contract-summary.md` like the other payment routes.
 
 Not yet built: re-matching when a case's invoice is edited after a statement was reconciled (no
-staleness tracking; the case view always recomputes from the current confirmed total, but the
-statement page keeps the status computed at the time), payment status on the cases list,
-multi-currency, and any bank/API connector (CSV upload only).
+staleness tracking; the case and receivables views always recompute from the current confirmed
+total, but the statement page keeps the status computed at the time), multi-currency, and any
+bank/API connector (CSV upload only).
+
+**Receivables (2026-12-22).** `GET /v1/payments/receivables` and a Receivables panel at the top of
+the Payments page: every case with its buyer, invoice, total, received, outstanding and payment
+status, longest-owed first, with workspace totals (invoiced, received, outstanding, overpaid) and
+the outstanding amount by days since the invoice date (0-30, 31-60, 61-90, over 90). A status
+filter narrows the list, never the totals. Age is whole days since the confirmed invoice date,
+"today" in India time (fixed +05:30), shown only while money is due; it is elapsed time, never a
+due date (MSMED dates and interest stay out of scope). Money owed on a case with no confirmed
+invoice date is counted but not aged, and said so. Pure rules in
+`app/payments/receivables_rules.py` (written test-first, on the 100% coverage floor); three
+queries whatever the number of cases; no paging yet (fine at pilot scale). It lives on the
+Payments page, not the cases list, because `case` importing `payments` would close a package
+cycle (payments -> documents -> case).
 
 ## Not built or not proven
 

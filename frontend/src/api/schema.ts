@@ -693,6 +693,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Receivables */
+        get: operations["get_receivables_v1_payments_receivables_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/statements": {
         parameters: {
             query?: never;
@@ -908,8 +925,11 @@ export interface components {
             amount: string;
             /** Date */
             date: string;
-            /** Linkedby */
-            linkedBy: string;
+            /**
+             * Linkedby
+             * @enum {string}
+             */
+            linkedBy: "reconciliation" | "person";
             /** Reference */
             reference: string | null;
             /** Statementid */
@@ -931,8 +951,11 @@ export interface components {
             payments: components["schemas"]["CasePayment"][];
             /** Received */
             received: string;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unpaid" | "part-paid" | "paid" | "overpaid" | "total-unknown";
         };
         /** ClassificationBody */
         ClassificationBody: {
@@ -1072,6 +1095,63 @@ export interface components {
             userId: string;
             /** Workspaceid */
             workspaceId: string;
+        };
+        /** ReceivableItem */
+        ReceivableItem: {
+            /** Agebucket */
+            ageBucket: ("0-30" | "31-60" | "61-90" | "90+") | null;
+            /** Agedays */
+            ageDays: number | null;
+            /** Buyername */
+            buyerName: string;
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Invoicedate */
+            invoiceDate: string | null;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** Invoicetotal */
+            invoiceTotal: string | null;
+            /** Outstanding */
+            outstanding: string | null;
+            /** Received */
+            received: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unpaid" | "part-paid" | "paid" | "overpaid" | "total-unknown";
+        };
+        /** Receivables */
+        Receivables: {
+            /** Items */
+            items: components["schemas"]["ReceivableItem"][];
+            summary: components["schemas"]["ReceivablesSummary"];
+            /** Today */
+            today: string;
+        };
+        /** ReceivablesSummary */
+        ReceivablesSummary: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Invoiced */
+            invoiced: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Outstandingbyage */
+            outstandingByAge: {
+                [key: string]: string;
+            };
+            /** Overpaid */
+            overpaid: string;
+            /** Received */
+            received: string;
+            /** Unagedoutstanding */
+            unagedOutstanding: string;
         };
         /** RejectBody */
         RejectBody: {
@@ -2786,6 +2866,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    get_receivables_v1_payments_receivables_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receivables"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -2,13 +2,16 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { SessionProvider } from '../../api/session'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
 import PaymentsPage from '../../pages/PaymentsPage'
 
 const page = () =>
   render(
     <MemoryRouter>
-      <PaymentsPage />
+      <SessionProvider>
+        <PaymentsPage />
+      </SessionProvider>
     </MemoryRouter>,
   )
 

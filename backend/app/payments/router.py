@@ -3,15 +3,17 @@ the bank says about one case."""
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, Query, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.documents.pdf_check import MAX_BYTES
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.payments import service
 from app.payments.case_view import case_payments
+from app.payments.receivables import receivables
+from app.payments.receivables_rules import india_today
 from app.platform.errors import AppError
 
 router = APIRouter()
@@ -21,6 +23,9 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+PaymentStatus = Literal["unpaid", "part-paid", "paid", "overpaid", "total-unknown"]
+
+
 class CasePayment(BaseModel):
     transactionId: str  # noqa: N815 - contract field name
     statementId: str  # noqa: N815
@@ -28,16 +33,46 @@ class CasePayment(BaseModel):
     date: str
     amount: str
     reference: str | None
-    linkedBy: str  # noqa: N815 - reconciliation | person
+    linkedBy: Literal["reconciliation", "person"]  # noqa: N815
 
 
 class CasePayments(BaseModel):
     caseId: str  # noqa: N815
-    status: str  # unpaid | part-paid | paid | overpaid | total-unknown
+    status: PaymentStatus
     invoiceTotal: str | None  # noqa: N815
     received: str
     outstanding: str | None
     payments: list[CasePayment]
+
+
+class ReceivableItem(BaseModel):
+    caseId: str  # noqa: N815 - contract field name
+    caseNumber: str  # noqa: N815
+    buyerName: str  # noqa: N815
+    invoiceNumber: str | None  # noqa: N815
+    invoiceDate: str | None  # noqa: N815
+    invoiceTotal: str | None  # noqa: N815
+    received: str
+    outstanding: str | None
+    status: PaymentStatus
+    ageDays: int | None  # noqa: N815 - days since the invoice date, only while money is due
+    ageBucket: Literal["0-30", "31-60", "61-90", "90+"] | None  # noqa: N815
+
+
+class ReceivablesSummary(BaseModel):
+    invoiced: str
+    received: str
+    outstanding: str
+    overpaid: str
+    unagedOutstanding: str  # noqa: N815
+    outstandingByAge: dict[str, str]  # noqa: N815
+    counts: dict[str, int]
+
+
+class Receivables(BaseModel):
+    today: str
+    summary: ReceivablesSummary
+    items: list[ReceivableItem]
 
 
 class ResolveMatchBody(StrictModel):
@@ -77,3 +112,14 @@ def resolve_match(
 def get_case_payments(case_id: str, auth: Authed, db: DbDep) -> dict[str, Any]:
     with db.begin() as s:
         return case_payments(s, auth.ctx, case_id)
+
+
+@router.get("/payments/receivables", response_model=Receivables, name="get_receivables")
+def get_receivables(
+    auth: Authed,
+    db: DbDep,
+    clock: ClockDep,
+    status: str | None = Query(default=None, max_length=20),
+) -> dict[str, Any]:
+    with db.begin() as s:
+        return receivables(s, auth.ctx, today=india_today(clock()), status=status)

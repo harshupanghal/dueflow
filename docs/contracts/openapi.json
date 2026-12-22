@@ -268,6 +268,10 @@
             "type": "string"
           },
           "linkedBy": {
+            "enum": [
+              "reconciliation",
+              "person"
+            ],
             "title": "Linkedby",
             "type": "string"
           },
@@ -347,6 +351,13 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "unpaid",
+              "part-paid",
+              "paid",
+              "overpaid",
+              "total-unknown"
+            ],
             "title": "Status",
             "type": "string"
           }
@@ -821,6 +832,198 @@
           "aiProcessingEnabled"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "ReceivableItem": {
+        "properties": {
+          "ageBucket": {
+            "anyOf": [
+              {
+                "enum": [
+                  "0-30",
+                  "31-60",
+                  "61-90",
+                  "90+"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agebucket"
+          },
+          "ageDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agedays"
+          },
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "invoiceDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicedate"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "invoiceTotal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicetotal"
+          },
+          "outstanding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outstanding"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unpaid",
+              "part-paid",
+              "paid",
+              "overpaid",
+              "total-unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "buyerName",
+          "invoiceNumber",
+          "invoiceDate",
+          "invoiceTotal",
+          "received",
+          "outstanding",
+          "status",
+          "ageDays",
+          "ageBucket"
+        ],
+        "title": "ReceivableItem",
+        "type": "object"
+      },
+      "Receivables": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivableItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ReceivablesSummary"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "summary",
+          "items"
+        ],
+        "title": "Receivables",
+        "type": "object"
+      },
+      "ReceivablesSummary": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "invoiced": {
+            "title": "Invoiced",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "outstandingByAge": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Outstandingbyage",
+            "type": "object"
+          },
+          "overpaid": {
+            "title": "Overpaid",
+            "type": "string"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          },
+          "unagedOutstanding": {
+            "title": "Unagedoutstanding",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiced",
+          "received",
+          "outstanding",
+          "overpaid",
+          "unagedOutstanding",
+          "outstandingByAge",
+          "counts"
+        ],
+        "title": "ReceivablesSummary",
         "type": "object"
       },
       "RejectBody": {
@@ -3246,6 +3449,53 @@
           }
         },
         "summary": "Me"
+      }
+    },
+    "/v1/payments/receivables": {
+      "get": {
+        "operationId": "get_receivables_v1_payments_receivables_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receivables"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Receivables"
       }
     },
     "/v1/payments/statements": {
