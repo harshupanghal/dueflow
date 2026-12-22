@@ -436,6 +436,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Case Payments */
+        get: operations["get_case_payments_v1_cases__case_id__payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/replies": {
         parameters: {
             query?: never;
@@ -866,6 +883,38 @@ export interface components {
             invoiceNumber?: string | null;
             /** Poreference */
             poReference: string;
+        };
+        /** CasePayment */
+        CasePayment: {
+            /** Amount */
+            amount: string;
+            /** Date */
+            date: string;
+            /** Linkedby */
+            linkedBy: string;
+            /** Reference */
+            reference: string | null;
+            /** Statementid */
+            statementId: string;
+            /** Statementname */
+            statementName: string;
+            /** Transactionid */
+            transactionId: string;
+        };
+        /** CasePayments */
+        CasePayments: {
+            /** Caseid */
+            caseId: string;
+            /** Invoicetotal */
+            invoiceTotal: string | null;
+            /** Outstanding */
+            outstanding: string | null;
+            /** Payments */
+            payments: components["schemas"]["CasePayment"][];
+            /** Received */
+            received: string;
+            /** Status */
+            status: string;
         };
         /** ClassificationBody */
         ClassificationBody: {
@@ -2134,6 +2183,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_case_payments_v1_cases__case_id__payments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePayments"];
                 };
             };
             /** @description Validation Error */

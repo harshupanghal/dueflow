@@ -7,6 +7,7 @@ app/approval/approve.py
 app/delivery/send_once.py
 app/case/transitions.py
 app/payments/reconcile.py
+app/payments/case_status.py
 # U14 golden-set checks (the pure modules of backend/fixture_checks/)
 fixture_checks/money.py
 fixture_checks/dates.py

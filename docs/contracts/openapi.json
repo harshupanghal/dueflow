@@ -257,6 +257,111 @@
         "title": "CaseBody",
         "type": "object"
       },
+      "CasePayment": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "linkedBy": {
+            "title": "Linkedby",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "statementId": {
+            "title": "Statementid",
+            "type": "string"
+          },
+          "statementName": {
+            "title": "Statementname",
+            "type": "string"
+          },
+          "transactionId": {
+            "title": "Transactionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId",
+          "statementId",
+          "statementName",
+          "date",
+          "amount",
+          "reference",
+          "linkedBy"
+        ],
+        "title": "CasePayment",
+        "type": "object"
+      },
+      "CasePayments": {
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "invoiceTotal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicetotal"
+          },
+          "outstanding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outstanding"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/CasePayment"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "status",
+          "invoiceTotal",
+          "received",
+          "outstanding",
+          "payments"
+        ],
+        "title": "CasePayments",
+        "type": "object"
+      },
       "ClassificationBody": {
         "additionalProperties": false,
         "properties": {
@@ -2349,6 +2454,45 @@
           }
         },
         "summary": "Put Line Match"
+      }
+    },
+    "/v1/cases/{case_id}/payments": {
+      "get": {
+        "operationId": "get_case_payments_v1_cases__case_id__payments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePayments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Payments"
       }
     },
     "/v1/cases/{case_id}/replies": {

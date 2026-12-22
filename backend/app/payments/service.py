@@ -34,7 +34,7 @@ from app.platform.models import (
 _STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous")
 
 
-def _invoice_totals_and_dates(
+def invoice_totals_and_dates(
     session: Session, ctx: WorkspaceContext, case_ids: list[str]
 ) -> tuple[dict[str, Decimal], dict[str, date]]:
     if not case_ids:
@@ -70,7 +70,7 @@ def _candidates(session: Session, ctx: WorkspaceContext) -> list[reconcile.CaseC
     )
     if not cases:
         return []
-    totals, dates = _invoice_totals_and_dates(session, ctx, [c.case_id for c in cases])
+    totals, dates = invoice_totals_and_dates(session, ctx, [c.case_id for c in cases])
     return [
         reconcile.CaseCandidate(
             case_id=c.case_id,
@@ -215,7 +215,7 @@ def resolve_match(
             status, compared_values = "unmatched", {"transactionAmount": f"{txn.amount:.2f}"}
         else:
             scoped(session, ctx, Case, "case_id").require(case_id, what="The case")
-            totals, _ = _invoice_totals_and_dates(session, ctx, [case_id])
+            totals, _ = invoice_totals_and_dates(session, ctx, [case_id])
             status, compared_values = reconcile.status_for_case(txn.amount, totals.get(case_id))
         match.case_id = case_id
         match.status = status

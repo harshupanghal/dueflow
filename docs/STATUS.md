@@ -28,9 +28,22 @@ of scope and endpoints; `aidlc/.../contract-design/contract-summary.md` was exte
 paths/schemas (same precedent as the buyer-replies addition) rather than left to drift from the
 served API.
 
-Not yet built: a UI to resolve an `ambiguous` or `amount-mismatch` outcome, re-matching when a
-case's invoice is edited after a statement was reconciled (no staleness tracking), multi-currency,
-partial-payment ledgers, and any bank/API connector (CSV upload only).
+A person can assign, reassign or clear the case on any credit from the statement page
+(`PUT /v1/payments/transactions/{id}/match`, 2026-12-21).
+
+**Payment status on the case (2026-12-22).** `GET /v1/cases/{id}/payments` and a Payments tab on
+the case page close the loop from the bank back to the invoice: every credit linked to the case
+(by reconciliation or by a person), the confirmed invoice total, the amount received and what is
+still due. Status is `unpaid`, `part-paid`, `paid`, `overpaid` or `total-unknown` (no confirmed
+total: shown as unknown, never guessed), computed by the pure money rule
+`app/payments/case_status.py` (exact decimals, half-up, no tolerance; added to the 100% coverage
+floor). Several part payments, across statements, add up. Read-only: it never links, unlinks or
+changes a case state. The route was added to `contract-summary.md` like the other payment routes.
+
+Not yet built: re-matching when a case's invoice is edited after a statement was reconciled (no
+staleness tracking; the case view always recomputes from the current confirmed total, but the
+statement page keeps the status computed at the time), payment status on the cases list,
+multi-currency, and any bank/API connector (CSV upload only).
 
 ## Not built or not proven
 

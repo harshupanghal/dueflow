@@ -337,6 +337,8 @@ paths:
       parameters: [{ $ref: '#/components/parameters/TransactionId' }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { caseId: { type: string, nullable: true } } } } } }
       responses: { '200': { description: Resolved, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentTransaction' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /cases/{caseId}/payments:
+    get: { summary: "What the bank says about one case (added 2026-12-22): every credit linked to it by reconciliation or by a person, and its payment status computed from the confirmed invoice total (exact decimals, no tolerance; total-unknown when there is no confirmed total)", parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CasePayments' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
 components:
   securitySchemes:
     sessionCookie: { type: apiKey, in: cookie, name: dueflow_session }
@@ -507,6 +509,8 @@ components:
     PaymentStatementResult: { type: object, required: [statementId, rowCount, counts], properties: { statementId: { type: string }, rowCount: { type: integer }, counts: { $ref: '#/components/schemas/PaymentStatementCounts' } } }
     PaymentMatch: { type: object, required: [status, caseId, comparedValues], properties: { status: { $ref: '#/components/schemas/PaymentMatchStatus' }, caseId: { type: string, nullable: true }, comparedValues: { type: object, additionalProperties: { type: string } }, resolvedBy: { type: string, nullable: true }, resolvedAt: { type: string, format: date-time, nullable: true } } }
     PaymentTransaction: { type: object, required: [transactionId, lineRef, date, amount, direction, match], properties: { transactionId: { type: string }, lineRef: { type: string }, date: { type: string, format: date }, amount: { type: string }, direction: { type: string, enum: [credit, debit] }, reference: { type: string, nullable: true }, match: { $ref: '#/components/schemas/PaymentMatch' } } }
+    CasePayment: { type: object, required: [transactionId, statementId, statementName, date, amount, linkedBy], properties: { transactionId: { type: string }, statementId: { type: string }, statementName: { type: string }, date: { type: string, format: date }, amount: { type: string }, reference: { type: string, nullable: true }, linkedBy: { type: string, enum: [reconciliation, person] } } }
+    CasePayments: { type: object, required: [caseId, status, invoiceTotal, received, outstanding, payments], properties: { caseId: { type: string }, status: { type: string, enum: [unpaid, part-paid, paid, overpaid, total-unknown] }, invoiceTotal: { type: string, nullable: true }, received: { type: string }, outstanding: { type: string, nullable: true, description: negative when overpaid }, payments: { type: array, items: { $ref: '#/components/schemas/CasePayment' } } } }
     PaymentStatementDetail:
       allOf:
         - $ref: '#/components/schemas/PaymentStatement'
