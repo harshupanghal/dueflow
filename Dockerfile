@@ -7,6 +7,10 @@ WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+# The Google client ID is built into the web app (VITE_*), so it must be known at build time. Render
+# passes a service's environment variables to the Docker build as build arguments of the same name.
+ARG VITE_GOOGLE_CLIENT_ID=""
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 RUN npm run build
 
 FROM python:3.12-slim AS backend

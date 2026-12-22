@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, beginSession, setCsrfToken, setUnauthorizedHandler } from './client'
-import type { LoginBody, Me } from './types'
+import type { GoogleBody, LoginBody, Me } from './types'
 
 // Session state lives in memory only: nothing is written to browser storage, and the CSRF token is
 // kept only in the client module. `sessionKey` changes on every reset so resource hooks drop data.
@@ -16,6 +16,7 @@ interface SessionValue {
   sessionKey: number
   notice: string | null
   signIn: (body: LoginBody) => Promise<void>
+  signInWithGoogle: (body: GoogleBody) => Promise<void>
   signOut: () => Promise<void>
   resetAll: () => void
 }
@@ -84,6 +85,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
 
+  const signInWithGoogle = useCallback(
+    async (body: GoogleBody) => {
+      const m = await api.post<Me>('/v1/auth/google', body)
+      adopt(m)
+      setNotice(null)
+    },
+    [adopt],
+  )
+
   // Fails closed: the local session is cleared even when the logout call fails.
   const signOut = useCallback(async () => {
     try {
@@ -94,8 +104,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [resetAll])
 
   const value = useMemo(
-    () => ({ me, loading, sessionKey, notice, signIn, signOut, resetAll }),
-    [me, loading, sessionKey, notice, signIn, signOut, resetAll],
+    () => ({ me, loading, sessionKey, notice, signIn, signInWithGoogle, signOut, resetAll }),
+    [me, loading, sessionKey, notice, signIn, signInWithGoogle, signOut, resetAll],
   )
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

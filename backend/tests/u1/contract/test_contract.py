@@ -28,7 +28,6 @@ APP_DIR = Path(__file__).resolve().parents[3] / "app"
 
 # C1 operations that belong to later units (U2 to U12); U1 must not serve them yet.
 DEFERRED = {
-    ("post", "/auth/google"),
     ("patch", "/contacts/{contactId}"),
     ("patch", "/documents/{documentId}"),
     ("post", "/cases/{caseId}/values/bulk-confirm"),

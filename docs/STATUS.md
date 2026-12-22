@@ -1,11 +1,11 @@
 # Project status and changes since the AI-DLC documents
 
-Last updated 2026-12-19. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
+Last updated 2026-12-22. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
 where they differ from this file, this file and the code describe what exists.
 
 ## What works
 
-Sign up, email verification, sign in, password reset; invite, roles and removal; buyers and contacts;
+Sign up, email verification (with a new-link request), sign in, Google sign-in, password reset; invite, roles and removal; buyers and contacts;
 cases with search and filters; upload of PDF, image or CSV; AI extraction (Gemini or Anthropic) with
 sources, or typed entry; value confirmation; line matching; deterministic checks and cited exceptions;
 drafted message, Owner approval and a single send (SMTP or a local file mailbox); buyer replies and
@@ -37,7 +37,6 @@ partial-payment ledgers, and any bank/API connector (CSV upload only).
 | Gap | Note |
 |---|---|
 | Evaluation of the synthetic packs (FR14.3, NFR4) | Harness built (`backend/evals/`, 2026-12-19); not yet run for real. No accuracy figures exist: it needs a real `AI_API_KEY` and the packs are still `review-pending` (no sign-off) |
-| Google sign-in (FR1.2) | Waits for a client ID and a dependency approval |
 | Message attachments (FR10.3) | Drafts carry none; the SMTP sender refuses if any appear. Backlog F4 |
 | Scanned and Hindi documents | OCR is built; barely tried on real scans |
 | Deployment | Image and Render blueprint built (`Dockerfile`, `render.yaml`, 2026-12-21; see `docs/deploy.md`), but never actually deployed — no live URL, database or domain exist yet. Still no backups or monitoring once it is |
@@ -64,6 +63,23 @@ partial-payment ledgers, and any bank/API connector (CSV upload only).
   `reset_mail_sent`/`invite_mail_sent` on every successful send (no address or content, same
   allow-listed log fields as everything else) — so a silent delivery failure is now distinguishable
   from a misconfigured provider.
+- **Auth and email fixes (2026-12-22):** verification and reset mail never arrived from Render
+  because Render's free plan blocks outbound SMTP ports; mail now goes over Resend's HTTPS API when
+  `RESEND_API_KEY` is set (`backend/app/delivery/resend_mail.py`). `APP_ORIGIN` is now required
+  outside `ENVIRONMENT=local` and a trailing slash is dropped: unset, it silently defaulted to
+  `http://localhost:5173`, so the Origin check refused every sign-up and sign-in on the hosted app
+  (the page said "You do not have permission to do that.", now a message naming the real cause).
+  New `POST /v1/auth/verify-email/resend`, offered on the sign-up confirmation screen and when
+  sign-in is refused for an unverified address; before it, an account whose first email was lost
+  could never be verified.
+- **Google sign-in (FR1.2, 2026-12-22):** built as the approved U12 design says: Google's sign-in
+  script on the sign-in and sign-up pages, client ID from `VITE_GOOGLE_CLIENT_ID`, one call to
+  `POST /v1/auth/google`. The backend checks the token's RS256 signature against Google's keys
+  (`cryptography`, already a dependency; `httpx` is now declared directly but was already locked).
+  One additive change to C1, recorded in `contract-summary.md`: an optional `workspaceName`, sent
+  only from sign-up, so a new address gets a workspace it named (FR1.4); from the sign-in page an
+  address with no account gets 422 instead. Accounts are linked by verified email; no Google
+  subject id is stored. Setup: `docs/deploy.md` "Google sign-in".
 - **Demo database (2026-12-11):** separate and persistent, port 5434.
 - **Buyer replies** appear in case history but not in the audit log (the audit action list is unchanged).
 - **Exceptions (2026-12-19, migration `0009`):** `CaseException` now carries `category`, `severity`

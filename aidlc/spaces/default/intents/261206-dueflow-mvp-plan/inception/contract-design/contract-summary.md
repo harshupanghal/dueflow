@@ -63,7 +63,7 @@ info:
   version: 1.0.0
   description: >
     Versioned in the path (/v1). Authentication is a session cookie set by the backend, not readable by page scripts;
-    every POST, PUT, PATCH and DELETE also needs the X-CSRF-Token header, except the unauthenticated routes (signup, login, google, verify-email, password-reset), which instead require an Origin header equal to the app's own origin. The cookie is HttpOnly, Secure and SameSite=Lax, and a new session id is issued at every sign-in. The CSRF token is returned by every sign-in response and by GET /me, and changes with the session. A missing or wrong token gives 403 forbidden with details.reason csrf_invalid. Every authenticated route may also return 401, 403, 404 and 429 as described under Conventions. The backend decides every state change and every
+    every POST, PUT, PATCH and DELETE also needs the X-CSRF-Token header, except the unauthenticated routes (signup, login, google, verify-email, verify-email/resend, password-reset), which instead require an Origin header equal to the app's own origin. The cookie is HttpOnly, Secure and SameSite=Lax, and a new session id is issued at every sign-in. The CSRF token is returned by every sign-in response and by GET /me, and changes with the session. A missing or wrong token gives 403 forbidden with details.reason csrf_invalid. Every authenticated route may also return 401, 403, 404 and 429 as described under Conventions. The backend decides every state change and every
     permission; the interface only shows results.
 servers:
   - url: /v1
@@ -83,6 +83,12 @@ paths:
       security: []
       requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
       responses: { '204': { description: Verified }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /auth/verify-email/resend:
+    post:
+      summary: Send a new verification link to an unverified address and end the earlier links (added 2026-12-22); always 202, never reveals whether the address exists
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses: { '202': { description: Accepted }, '429': { $ref: '#/components/responses/RateLimited' } }
   /auth/login:
     post:
       summary: Sign in with email and password; refused for an unverified address
@@ -91,10 +97,10 @@ paths:
       responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' }, '403': { description: Email not verified }, '429': { $ref: '#/components/responses/RateLimited' } }
   /auth/google:
     post:
-      summary: Sign in or sign up with a Google identity token; links to an existing user with the same verified address
+      summary: Sign in or sign up with a Google identity token; links to an existing user with the same verified address. workspaceName (added 2026-12-22) is sent only from the sign-up page; an address with no account and no workspaceName gets 422 on workspaceName instead of a new workspace
       security: []
-      requestBody: { content: { application/json: { schema: { type: object, required: [idToken], properties: { idToken: { type: string } } } } } }
-      responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [idToken], properties: { idToken: { type: string }, workspaceName: { type: string, maxLength: 120 } } } } } }
+      responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /auth/logout:
     post: { summary: End the session, responses: { '204': { description: Signed out } } }
   /auth/password-reset:

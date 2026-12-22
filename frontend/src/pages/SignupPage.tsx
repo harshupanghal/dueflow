@@ -2,15 +2,20 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
+import { useSession } from '../api/session'
 import { useAction } from '../api/useAction'
 import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
+import { GoogleSignIn } from '../components/GoogleSignIn'
+import { ResendVerification } from '../components/ResendVerification'
 
 export default function SignupPage() {
   const { busy, error, run } = useAction()
+  const { signInWithGoogle } = useSession()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [workspaceName, setWorkspaceName] = useState('')
@@ -25,12 +30,23 @@ export default function SignupPage() {
     if (done) setSent(true)
   }
 
+  // Google has verified the address, so the workspace opens at once; no email to wait for.
+  async function google(idToken: string) {
+    const done = await run(async () => {
+      await signInWithGoogle({ idToken, workspaceName })
+      return true
+    })
+    if (done) navigate('/cases')
+  }
+
   if (sent) {
     return (
       <AuthLayout>
         <p role="status" data-testid="signup-sent">
           Check your email for a verification link, then <Link to="/login">sign in</Link>.
         </p>
+        <p>Nothing arrived after a few minutes?</p>
+        <ResendVerification email={email} />
       </AuthLayout>
     )
   }
@@ -77,6 +93,7 @@ export default function SignupPage() {
         >
           {busy ? 'Creating…' : 'Create workspace'}
         </Button>
+        <GoogleSignIn onToken={(t) => void google(t)} />
         <p>
           Already have an account? <Link to="/login">Sign in</Link>
         </p>

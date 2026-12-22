@@ -15,6 +15,7 @@ from sqlalchemy import delete, select
 from app.audit.recorder import record
 from app.delivery.mail import MailError, MailProvider
 from app.identity import security as sec
+from app.identity.sessions import me_body, open_session
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
@@ -35,19 +36,6 @@ class AuthContext:
     email: str
     csrf_token: str
     raw_session: str
-
-
-def _me(user: AppUser, workspace: Workspace, csrf: str | None) -> dict[str, Any]:
-    body: dict[str, Any] = {
-        "userId": user.user_id,
-        "email": user.email,
-        "role": user.role,
-        "workspaceId": user.workspace_id,
-        "aiProcessingEnabled": workspace.ai_processing_enabled,
-    }
-    if csrf is not None:
-        body["csrfToken"] = csrf
-    return body
 
 
 def validate_signup(email: str, password: str, workspace_name: str) -> tuple[str, str]:
@@ -226,32 +214,14 @@ def login(
             "forbidden", "Verify your email address to sign in.", {"reason": "email_not_verified"}
         )
 
-    raw = sec.new_token()
-    moment = now()
-    with db.begin() as session:
-        if previous_session:
-            session.execute(
-                delete(Session).where(Session.session_id == sec.sha256_hex(previous_session))
-            )
-        session.execute(
-            delete(Session).where(Session.user_id == found.user_id)
-        )  # earlier sessions end
-        session.add(
-            Session(
-                session_id=sec.sha256_hex(raw),
-                user_id=found.user_id,
-                workspace_id=found.workspace_id,
-                csrf_token_hash=sec.sha256_hex(sec.csrf_for(session_secret, raw)),
-                created_at=moment,
-                last_seen_at=moment,
-                expires_at=moment + timedelta(hours=sec.SESSION_ABSOLUTE_HOURS),
-            )
-        )
-        workspace = session.get(Workspace, found.workspace_id)
-        assert workspace is not None
-        ctx = WorkspaceContext(found.workspace_id, found.user_id, found.role, request_id)
-        record(session, ctx, "sign-in", ref=("user", found.user_id), now=now)
-        return _me(found, workspace, sec.csrf_for(session_secret, raw)), raw
+    return open_session(
+        db,
+        found,
+        session_secret=session_secret,
+        request_id=request_id,
+        previous_session=previous_session,
+        now=now,
+    )
 
 
 def load_session(
@@ -289,4 +259,4 @@ def me(db: Database, auth: AuthContext) -> dict[str, Any]:
         user = session.get(AppUser, auth.ctx.user_id)
         workspace = session.get(Workspace, auth.ctx.workspace_id)
         assert user is not None and workspace is not None
-        return _me(user, workspace, auth.csrf_token)
+        return me_body(user, workspace, auth.csrf_token)

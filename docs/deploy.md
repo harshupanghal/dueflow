@@ -81,22 +81,29 @@ synthetic-data pilot, not an oversight:
 
 ## Email
 
-Using [Resend](https://resend.com) as the SMTP provider: `SMTP_HOST=smtp.resend.com`,
-`SMTP_PORT=587`, `SMTP_USER=resend` (that literal string — it is Resend's fixed SMTP username, not
-an email address), `SMTP_PASSWORD=<your Resend API key>`. Resend's free tier gives real delivery
-logs per message in its dashboard, which a personal Gmail account does not — worth checking there
-first if a message seems to have gone nowhere.
+**Use Resend's HTTPS API: set `RESEND_API_KEY` (your Resend API key) and `SMTP_FROM`.** Render's
+free web services block outbound traffic on the SMTP ports (25, 465 and 587), so SMTP from Render's
+free plan never connects: before 2026-12-22 every verification and reset email was lost that way,
+with only a `verification_mail_failed` log line to show for it. The API on port 443 is not blocked.
+When `RESEND_API_KEY` is set it wins over any `SMTP_*` settings; the startup log line
+`mail_provider_selected` says which provider is in use (`resend`, `smtp` or `file`), and a hosted
+service with no provider at all also logs `mail_not_configured`. Resend's dashboard shows delivery
+status per message: check it first if a message seems to have gone nowhere.
 
 `SMTP_FROM` is the address mail appears to come from, and must be at a domain you've verified with
 Resend (Resend walks you through adding its DNS records); until a domain is verified, Resend only
 accepts `SMTP_FROM=onboarding@resend.dev`, and even then only delivers to the email address on
-your own Resend account — fine for a first smoke test, not for anyone else.
+your own Resend account. Any other recipient is refused (logged as `verification_mail_failed`
+with `error_kind=rejected`), so verify a domain before anyone else signs up.
 
-A personal Gmail account (`SMTP_HOST=smtp.gmail.com`, `SMTP_USER=<your address>`, an **App
-Password** from Google Account → Security → 2-Step Verification, `SMTP_FROM` left unset so it
-defaults to `SMTP_USER`) still works — the code path is unchanged — but is not the recommended
-setup: Gmail has no per-message delivery visibility, and outbound automated mail from a personal
-account is inconsistently delivered without any error the app can detect.
+SMTP still works on a host or plan that allows it: `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`,
+`SMTP_USER=resend` (Resend's fixed username), `SMTP_PASSWORD=<API key>`, with `RESEND_API_KEY`
+unset. A personal Gmail account (`SMTP_HOST=smtp.gmail.com`, an App Password, `SMTP_FROM` unset)
+also still works but is not recommended: Gmail gives no per-message delivery visibility.
+
+If a verification email is lost anyway, the person can ask for a new link from the sign-up
+confirmation screen or from the sign-in page (`POST /v1/auth/verify-email/resend`), or sign in with
+Google, which verifies the address itself.
 
 `EMAIL_ALLOWLIST` restricts every address the app will send to, not only the approved buyer-facing
 send — verification, password-reset and invite mail are refused just as silently for an address
@@ -104,6 +111,23 @@ not on the list. The same safety mechanism `scripts/demo.sh` uses locally. While
 real suppliers but still on synthetic data, keep this set to known test addresses (including
 whichever address you sign up with). Widening or removing it is a deliberate decision for when
 you're ready for messages to reach real buyer inboxes, not a default.
+
+## Google sign-in
+
+1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** of type
+   **Web application**. Under **Authorized JavaScript origins** add your `APP_ORIGIN` (for example
+   `https://dueflow.onrender.com`) and, for local work, `http://localhost:5173`. No redirect URI is
+   needed: Google's sign-in script returns the identity token to the page, which sends it to
+   `POST /v1/auth/google`.
+2. Set the client ID twice in Render, with the same value: `GOOGLE_CLIENT_ID` (the API checks every
+   token was issued for it) and `VITE_GOOGLE_CLIENT_ID` (built into the web app; Render passes it
+   to the Docker build). Then redeploy so the web app is rebuilt. The client secret is not used.
+3. Locally, put `VITE_GOOGLE_CLIENT_ID=<id>` in `frontend/.env` and export `GOOGLE_CLIENT_ID=<id>`
+   for the backend.
+
+With either value empty there is no Google button (or the API answers 404). A Google address that
+matches an existing account signs into it, verifying it if it was not yet verified; a new address
+gets a new workspace only from the sign-up page, where the workspace name is filled in first.
 
 ## Moving off synthetic data
 

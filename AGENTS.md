@@ -80,7 +80,7 @@ docker compose -f infra/docker-compose.test.yml down            # stop the datab
 
 ### Demo run
 
-`bash scripts/demo.sh` starts a persistent demo database (port 5434, `infra/docker-compose.demo.yml`), the API, the worker and the web app, reading AI and SMTP settings from `backend/.env`. Test and verify runs use the other database (port 5433) and never touch demo data. With `SMTP_HOST` set, email is really sent, only to addresses in `EMAIL_ALLOWLIST`.
+`bash scripts/demo.sh` starts a persistent demo database (port 5434, `infra/docker-compose.demo.yml`), the API, the worker and the web app, reading AI and SMTP settings from `backend/.env`. Test and verify runs use the other database (port 5433) and never touch demo data. With `RESEND_API_KEY` (HTTPS) or `SMTP_HOST` set, email is really sent, only to addresses in `EMAIL_ALLOWLIST`. `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (`frontend/.env`) turn on Google sign-in; see `docs/deploy.md`.
 
 ## Verify (the single definition of "the build is good")
 

@@ -9,16 +9,27 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from app.delivery.mail import FileMailbox, MailProvider
+from app.delivery.resend_mail import ResendMail
 from app.delivery.smtp_mail import SmtpMail
 from app.documents.store import LocalEncryptedStore
-from app.platform.logging import log_event
+from app.identity.google import GoogleVerifier
+from app.platform.logging import log_error, log_event
 from app.settings import Settings
 
 
 def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]) -> None:
     """Attach ``mail``, ``store`` (and ``extractor``) to ``app.state``; injected doubles win."""
     mail: MailProvider = FileMailbox(settings.mailbox_root)
-    if settings.smtp_host:
+    provider = "file"
+    if settings.resend_api_key.get_secret_value():
+        provider = "resend"
+        mail = ResendMail(
+            api_key=settings.resend_api_key.get_secret_value(),
+            from_address=settings.smtp_from or settings.smtp_user,
+            allowlist=settings.email_allowlist,
+        )
+    elif settings.smtp_host:
+        provider = "smtp"
         mail = SmtpMail(
             host=settings.smtp_host,
             port=settings.smtp_port,
@@ -27,10 +38,15 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
             from_address=settings.smtp_from or None,
             allowlist=settings.email_allowlist,
         )
-    log_event("mail_provider_selected", provider="smtp" if settings.smtp_host else "file")
+    log_event("mail_provider_selected", provider=provider)
+    if provider == "file" and settings.environment != "local":
+        log_error("mail_not_configured")  # hosted, but mail only reaches MAILBOX_ROOT on disk
     app.state.mail = mail
     app.state.store = LocalEncryptedStore(
         settings.document_root, settings.file_key_current, settings.file_key_bytes
+    )
+    app.state.google = (
+        GoogleVerifier(settings.google_client_id) if settings.google_client_id else None
     )
     for name, value in injected.items():
         setattr(app.state, name, value)

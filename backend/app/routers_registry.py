@@ -14,6 +14,9 @@ def all_routers() -> list[APIRouter]:
     routers: list[APIRouter] = []
     # REGISTER-ROUTERS-BELOW (add-only)
     routers.append(identity_router)
+    from app.identity.google_router import router as google_router
+
+    routers.append(google_router)
     from app.case.router import router as case_router
 
     routers.append(case_router)

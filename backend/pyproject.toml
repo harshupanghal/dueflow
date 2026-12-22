@@ -20,6 +20,7 @@ dependencies = [
     "cryptography>=42",
     "anthropic>=0.40",
     "structlog>=24.1",
+    "httpx>=0.27",  # Resend mail and Google's signing keys; already locked (the anthropic SDK uses it)
 ]
 
 [project.optional-dependencies]

@@ -49,6 +49,8 @@ class Settings(BaseModel):
     smtp_from: str = ""  # empty: mail appears to come from smtp_user (Gmail-style); set when the
     # SMTP login isn't an email address (e.g. Resend's fixed "resend" username)
     email_allowlist: tuple[str, ...] = ()
+    resend_api_key: SecretStr = SecretStr("")  # set: mail goes over Resend's HTTPS API, not SMTP
+    google_client_id: str = ""  # set: POST /auth/google accepts ID tokens issued for this client
 
     @property
     def secure_cookie(self) -> bool:
@@ -109,7 +111,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         raise SettingsError("AI_PROVIDER must be anthropic or gemini")
     if ai_provider == "gemini" and not source.get("AI_MODEL", "").strip():
         raise SettingsError("AI_PROVIDER=gemini needs AI_MODEL")
-    cors = tuple(o.strip() for o in source.get("CORS_ORIGINS", "").split(",") if o.strip())
+    cors = tuple(
+        o.strip().rstrip("/") for o in source.get("CORS_ORIGINS", "").split(",") if o.strip()
+    )
     smtp_host = source.get("SMTP_HOST", "").strip()
     smtp_user = source.get("SMTP_USER", "").strip()
     smtp_password = source.get("SMTP_PASSWORD", "").strip()
@@ -117,7 +121,22 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if smtp_host and not (smtp_user and smtp_password):
         raise SettingsError("SMTP_HOST needs SMTP_USER and SMTP_PASSWORD")
     allowlist = tuple(a.strip() for a in source.get("EMAIL_ALLOWLIST", "").split(",") if a.strip())
+    resend_api_key = source.get("RESEND_API_KEY", "").strip()
+    if resend_api_key and not (smtp_from or smtp_user):
+        raise SettingsError("RESEND_API_KEY needs SMTP_FROM, the address mail is sent from")
+    environment = source.get("ENVIRONMENT", "local").strip() or "local"
+    app_origin = source.get("APP_ORIGIN", "").strip().rstrip("/")
+    if not app_origin:
+        if environment != "local":
+            # Without it every sign-in is refused (the Origin check) and emailed links point at
+            # localhost, so a hosted deploy must name its own address.
+            raise SettingsError(
+                "required setting APP_ORIGIN is missing (e.g. https://app.example.com)"
+            )
+        app_origin = "http://localhost:5173"
     return Settings(
+        resend_api_key=SecretStr(resend_api_key),
+        google_client_id=source.get("GOOGLE_CLIENT_ID", "").strip(),
         smtp_host=smtp_host,
         smtp_port=int(source.get("SMTP_PORT", "").strip() or "587"),
         smtp_user=smtp_user,
@@ -126,7 +145,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         email_allowlist=allowlist,
         database_url=SecretStr(database_url),
         data_class=data_class,
-        environment=source.get("ENVIRONMENT", "local").strip() or "local",
+        environment=environment,
         session_secret=SecretStr(required("SESSION_SECRET")),
         file_key_current=file_key_current,
         file_keys=file_keys,
@@ -134,7 +153,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         ai_provider=ai_provider,
         document_root=Path(source.get("DOCUMENT_ROOT") or BACKEND_ROOT / ".data" / "documents"),
         mailbox_root=Path(source.get("MAILBOX_ROOT") or BACKEND_ROOT / ".mailbox"),
-        app_origin=source.get("APP_ORIGIN", "http://localhost:5173").strip(),
+        app_origin=app_origin,
         cors_origins=cors,
         db_pool_size=int(source.get("DB_POOL_SIZE", "5")),
         db_max_overflow=int(source.get("DB_MAX_OVERFLOW", "5")),

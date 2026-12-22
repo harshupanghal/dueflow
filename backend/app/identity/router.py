@@ -8,10 +8,11 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.identity import ai_setting as ai
-from app.identity import password_reset
+from app.identity import password_reset, verification
 from app.identity import security as sec
 from app.identity import service as identity
 from app.identity.deps import Authed, ClockDep, DbDep, OriginChecked, SettingsDep, source_of
+from app.identity.sessions import set_session_cookie
 from app.platform.authz import authorize
 from app.platform.deps import get_mail
 from app.platform.pipeline import request_id_of
@@ -122,6 +123,34 @@ def confirm_password_reset(
     return Response(status_code=204)
 
 
+class ResendVerificationBody(StrictModel):
+    email: str = Field(max_length=254)
+
+
+@router.post(
+    "/auth/verify-email/resend",
+    status_code=202,
+    dependencies=[OriginChecked],
+    name="resend_verification",
+)
+def resend_verification(
+    body: ResendVerificationBody,
+    request: Request,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+) -> Response:
+    verification.resend_verification(
+        db,
+        get_mail(request),
+        app_origin=settings.app_origin,
+        email=body.email,
+        source=source_of(request),
+        now=clock,
+    )
+    return Response(status_code=202)
+
+
 @router.post(
     "/auth/verify-email", status_code=204, dependencies=[OriginChecked], name="verify_email"
 )
@@ -149,15 +178,7 @@ def login(
         previous_session=request.cookies.get(sec.SESSION_COOKIE),
         now=clock,
     )
-    response.set_cookie(
-        sec.SESSION_COOKIE,
-        raw,
-        httponly=True,
-        secure=settings.secure_cookie,
-        samesite="lax",
-        max_age=sec.SESSION_ABSOLUTE_HOURS * 3600,
-        path="/",
-    )
+    set_session_cookie(response, raw, secure=settings.secure_cookie)
     return me
 
 

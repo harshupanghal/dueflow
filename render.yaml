@@ -53,13 +53,21 @@ services:
         value: /app/data/documents
       - key: MAILBOX_ROOT
         value: /app/data/mailbox
-      # The production domain, e.g. https://app.example.com (no trailing slash).
+      # The production address, e.g. https://dueflow.onrender.com or https://app.example.com.
+      # Required: the API refuses to start without it. Sign-up and sign-in only accept requests from
+      # this exact origin, and emailed links point here.
       - key: APP_ORIGIN
         sync: false
-      # Resend (docs/deploy.md "Email"): smtp.resend.com, user is the literal string "resend",
-      # password is the Resend API key. SMTP_FROM must be an address at a domain verified in
-      # Resend (or, before domain verification, onboarding@resend.dev - but that can only
-      # deliver to the Resend account's own address).
+      # Email (docs/deploy.md "Email"): set RESEND_API_KEY and SMTP_FROM. Mail then goes over
+      # Resend's HTTPS API, because Render's free plan blocks outbound SMTP ports (25, 465, 587),
+      # which is why SMTP mail silently never arrived. SMTP_FROM must be an address at a domain
+      # verified in Resend (or onboarding@resend.dev, which only delivers to the Resend account's
+      # own address). SMTP_HOST/USER/PASSWORD stay available for a paid plan or another host, and
+      # are ignored while RESEND_API_KEY is set.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -68,7 +76,11 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
-      - key: SMTP_FROM
+      # Google sign-in (docs/deploy.md "Google sign-in"): the OAuth web client ID, set twice with
+      # the same value - once for the API, once built into the web app. Empty: no Google button.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
         sync: false
       # Comma-separated recipient addresses the approved-send path is allowed to reach, while still
       # validating with real suppliers (docs/deploy.md "Email").

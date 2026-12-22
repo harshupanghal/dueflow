@@ -8,9 +8,13 @@ import { useAction } from '../api/useAction'
 import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
+import { GoogleSignIn } from '../components/GoogleSignIn'
+import { ResendVerification } from '../components/ResendVerification'
+
+const NOT_VERIFIED = 'Verify your email address to sign in.'
 
 export default function LoginPage() {
-  const { signIn } = useSession()
+  const { signIn, signInWithGoogle } = useSession()
   const navigate = useNavigate()
   const { busy, error, run } = useAction()
   const [email, setEmail] = useState('')
@@ -20,6 +24,14 @@ export default function LoginPage() {
     event.preventDefault()
     const done = await run(async () => {
       await signIn({ email, password })
+      return true
+    })
+    if (done) navigate('/cases')
+  }
+
+  async function google(idToken: string) {
+    const done = await run(async () => {
+      await signInWithGoogle({ idToken })
       return true
     })
     if (done) navigate('/cases')
@@ -50,6 +62,7 @@ export default function LoginPage() {
           onChange={setPassword}
         />
         <ErrorLine message={error} />
+        {error === NOT_VERIFIED && <ResendVerification email={email} />}
         <Button
           type="submit"
           variant="contained"
@@ -61,6 +74,7 @@ export default function LoginPage() {
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
+        <GoogleSignIn onToken={(t) => void google(t)} />
         <p>
           <Link to="/reset">Forgot your password?</Link>
         </p>

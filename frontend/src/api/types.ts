@@ -5,6 +5,7 @@ import type { components } from './schema'
 
 export type SignupBody = components['schemas']['SignupBody']
 export type LoginBody = components['schemas']['LoginBody']
+export type GoogleBody = components['schemas']['GoogleBody']
 export type ApproveBody = components['schemas']['ApproveBody']
 
 export interface Me {

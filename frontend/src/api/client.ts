@@ -60,6 +60,26 @@ export function messageFor(status: number, serverMessage?: string): string {
   return serverMessage || 'The request could not be completed.'
 }
 
+// Sign-in, sign-up and their email links run before any session exists, so their refusals mean
+// something other than "not signed in" or "no permission": say what actually happened.
+function authMessage(
+  status: number,
+  path: string,
+  envelope: Record<string, unknown> | undefined,
+): string | undefined {
+  if (!path.startsWith('/v1/auth/')) return undefined
+  const reason = (envelope?.details as { reason?: unknown } | undefined)?.reason
+  if (status === 403 && reason === 'csrf_invalid')
+    return 'This address is not where DueFlow expects to be opened. Open DueFlow from its main address and try again.'
+  const serverMessage = typeof envelope?.message === 'string' ? envelope.message : undefined
+  if (
+    (status === 401 || status === 403) &&
+    (path === '/v1/auth/login' || path === '/v1/auth/google')
+  )
+    return serverMessage
+  return undefined
+}
+
 export function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message
   return 'The request could not be completed. Check your connection and try again.'
@@ -104,10 +124,7 @@ export async function request<T>(method: string, path: string, options: Options 
     throw new ApiError(
       response.status,
       typeof envelope?.code === 'string' ? envelope.code : 'error',
-      // A refused sign-in is not an expired session: show why it was refused.
-      response.status === 401 && path === '/v1/auth/login' && serverMessage
-        ? serverMessage
-        : messageFor(response.status, serverMessage),
+      authMessage(response.status, path, envelope) ?? messageFor(response.status, serverMessage),
       (envelope?.details as Record<string, unknown> | undefined) ?? {},
       typeof envelope?.requestId === 'string' ? envelope.requestId : null,
     )

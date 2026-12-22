@@ -35,7 +35,7 @@ def test_smtp_from_defaults_empty_and_can_be_set(tmp_path: Path) -> None:
     assert load_settings(env).smtp_from == ""
     env["SMTP_HOST"] = "smtp.resend.com"
     env["SMTP_USER"] = "resend"
-    env["SMTP_PASSWORD"] = "re_x"
+    env["SMTP_PASSWORD"] = "re_x"  # pragma: allowlist secret
     env["SMTP_FROM"] = "noreply@example.test"
     assert load_settings(env).smtp_from == "noreply@example.test"
 
@@ -64,3 +64,35 @@ def test_secrets_are_masked_when_settings_are_printed(tmp_path: Path) -> None:
     assert "sk-test-not-real" not in text
     assert "test-session-secret" not in text
     assert "dueflow-test-only" not in text
+
+
+def test_hosted_environment_needs_app_origin(tmp_path: Path) -> None:
+    env = {**make_test_env(tmp_path), "ENVIRONMENT": "production"}
+    del env["APP_ORIGIN"]
+    with pytest.raises(SettingsError, match="APP_ORIGIN"):
+        load_settings(env)
+
+
+def test_local_app_origin_defaults_and_trailing_slash_is_dropped(tmp_path: Path) -> None:
+    env = make_test_env(tmp_path)
+    del env["APP_ORIGIN"]
+    assert load_settings(env).app_origin == "http://localhost:5173"
+    env["APP_ORIGIN"] = "https://app.example.test/"
+    env["CORS_ORIGINS"] = "https://other.example.test/"
+    s = load_settings(env)
+    assert s.app_origin == "https://app.example.test"
+    assert s.cors_origins == ("https://other.example.test",)
+
+
+def test_resend_needs_a_from_address(tmp_path: Path) -> None:
+    env = {**make_test_env(tmp_path), "RESEND_API_KEY": "re_x"}  # pragma: allowlist secret
+    with pytest.raises(SettingsError, match="SMTP_FROM"):
+        load_settings(env)
+    env["SMTP_FROM"] = "mail@example.test"
+    assert load_settings(env).resend_api_key.get_secret_value() == "re_x"
+
+
+def test_google_client_id_is_optional(tmp_path: Path) -> None:
+    assert load_settings(make_test_env(tmp_path)).google_client_id == ""
+    env = {**make_test_env(tmp_path), "GOOGLE_CLIENT_ID": " cid.apps.googleusercontent.com "}
+    assert load_settings(env).google_client_id == "cid.apps.googleusercontent.com"

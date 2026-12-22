@@ -69,7 +69,7 @@ def test_from_address_can_differ_from_the_login_user(monkeypatch: pytest.MonkeyP
         host="smtp.resend.com",
         port=587,
         user="resend",
-        password="re_x",
+        password="re_x",  # pragma: allowlist secret
         from_address="noreply@example.test",
         allowlist=("buyer@example.test",),
     )
