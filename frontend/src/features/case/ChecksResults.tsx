@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import type { CaseException, CheckResult } from '../../api/types'
 import { StatusChip } from '../../components/StatusChip'
 import type { ChipKind } from '../../theme/tokens'
+import { ExceptionResolution } from './ExceptionResolution'
 import { labelFor, ruleLabel } from './labels'
 
 const OUTCOMES: Record<string, [ChipKind, string]> = {
@@ -51,7 +52,13 @@ export function ResultList({ results }: { results: CheckResult[] }) {
   )
 }
 
-export function ExceptionList({ items }: { items: CaseException[] }) {
+interface ExceptionListProps {
+  items: CaseException[]
+  canResolve: boolean
+  onChanged: () => void
+}
+
+export function ExceptionList({ items, canResolve, onChanged }: ExceptionListProps) {
   return (
     <Box
       sx={{
@@ -103,6 +110,7 @@ export function ExceptionList({ items }: { items: CaseException[] }) {
                 Likely owner: {ex.likelyOwner}
               </Typography>
             )}
+            <ExceptionResolution exception={ex} canResolve={canResolve} onChanged={onChanged} />
           </Paper>
         )
       })}

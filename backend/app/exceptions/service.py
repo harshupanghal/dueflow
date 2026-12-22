@@ -142,6 +142,19 @@ def latest_run(session: Session, ctx: WorkspaceContext, case_id: str) -> CheckRu
     return session.execute(stmt).scalar_one_or_none()
 
 
+def resolution_view(exc: CaseException) -> dict[str, Any]:
+    """Where an exception stands, and who resolved it, when and how, while it is resolved."""
+    body: dict[str, Any] = {"status": exc.status}
+    if exc.resolution_outcome:
+        body["resolutionOutcome"] = exc.resolution_outcome
+    if exc.status == "resolved" and exc.resolved_at is not None:
+        body["resolvedBy"] = exc.resolved_by
+        body["resolvedAt"] = exc.resolved_at.isoformat()
+        if exc.resolution_note:
+            body["resolutionNote"] = exc.resolution_note
+    return body
+
+
 def exceptions_view(session: Session, ctx: WorkspaceContext, case: Case) -> list[dict[str, Any]]:
     """Exceptions of the case's checks with statements and the derived stale flag (BR5.4)."""
     rows = session.execute(
@@ -176,8 +189,7 @@ def exceptions_view(session: Session, ctx: WorkspaceContext, case: Case) -> list
                 "category": exc.category,
                 "severity": exc.severity,
                 "uncertainty": exc.uncertainty,
-                "status": exc.status,
-                **({"resolutionOutcome": exc.resolution_outcome} if exc.resolution_outcome else {}),
+                **resolution_view(exc),
                 "stale": run.case_content_version < case.content_version,
             }
         )

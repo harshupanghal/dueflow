@@ -590,6 +590,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/exceptions/{exception_id}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Resolve Exception */
+        put: operations["resolve_exception_v1_exceptions__exception_id__resolution_put"];
+        post?: never;
+        /** Reopen Exception */
+        delete: operations["reopen_exception_v1_exceptions__exception_id__resolution_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invites": {
         parameters: {
             query?: never;
@@ -962,6 +980,21 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** ExceptionStatus */
+        ExceptionStatus: {
+            /** Exceptionid */
+            exceptionId: string;
+            /** Resolutionnote */
+            resolutionNote?: string | null;
+            /** Resolutionoutcome */
+            resolutionOutcome?: string | null;
+            /** Resolvedat */
+            resolvedAt?: string | null;
+            /** Resolvedby */
+            resolvedBy?: string | null;
+            /** Status */
+            status: string;
+        };
         /** GoogleBody */
         GoogleBody: {
             /** Idtoken */
@@ -1066,6 +1099,13 @@ export interface components {
         ResetRequestBody: {
             /** Email */
             email: string;
+        };
+        /** ResolutionBody */
+        ResolutionBody: {
+            /** Note */
+            note?: string | null;
+            /** Outcome */
+            outcome: string;
         };
         /** ResolveMatchBody */
         ResolveMatchBody: {
@@ -2523,6 +2563,72 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_exception_v1_exceptions__exception_id__resolution_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExceptionStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_exception_v1_exceptions__exception_id__resolution_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExceptionStatus"];
                 };
             };
             /** @description Validation Error */

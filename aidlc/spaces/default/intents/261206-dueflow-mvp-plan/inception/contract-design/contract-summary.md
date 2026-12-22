@@ -246,6 +246,16 @@ paths:
     get: { summary: Latest check run with stale flag, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CheckRun' } } } } } }
   /cases/{caseId}/exceptions:
     get: { summary: Exceptions with cited statements and stale flag, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/CaseException' } } } } } } } } }
+  /exceptions/{exceptionId}/resolution:
+    put:
+      summary: "Record how an exception ended (added 2026-12-22): buyer-accepted, invoice-corrected or not-an-issue, with an optional note of up to 500 characters. Any member may do it while the case is ready-for-checks, checks-complete, sent or accepted (allowedActions has resolve-exception); refused while a message awaits approval and on a closed case. Sends nothing and never changes the case state. The same resolution again changes nothing; a different one replaces it."
+      parameters: [{ name: exceptionId, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [outcome], properties: { outcome: { type: string, enum: [buyer-accepted, invoice-corrected, not-an-issue] }, note: { type: string, maxLength: 500 } } } } } }
+      responses: { '200': { description: Resolved, content: { application/json: { schema: { $ref: '#/components/schemas/ExceptionStatus' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+    delete:
+      summary: Reopen a resolved exception (added 2026-12-22); it returns to open. 409 when it is not resolved.
+      parameters: [{ name: exceptionId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Reopened, content: { application/json: { schema: { $ref: '#/components/schemas/ExceptionStatus' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
   /cases/{caseId}/drafts:
     get: { summary: List drafts, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Draft' } } } } } } } } }
     post:
@@ -499,7 +509,13 @@ components:
         statements: { type: array, items: { type: object, required: [text, sources], properties: { text: { type: string }, sources: { type: array, items: { $ref: '#/components/schemas/Source' } } } } }
         notVerified: { type: array, items: { type: string }, description: Items that could not be verified }
         stale: { type: boolean }
-    TimelineEvent: { type: object, required: [eventId, time, kind], properties: { eventId: { type: string }, time: { type: string, format: date-time }, kind: { type: string, enum: [case-created, document-added, extraction, value-confirmed, checks-run, draft, approval-requested, approved, rejected, sent, send-failed, send-unknown, reply, classification, state-change, acceptance, closed, reopened] }, actorId: { type: string }, summary: { type: string } } }
+        status: { type: string, enum: [open, addressed, resolved], description: "addressed: a follow-up citing it was sent; resolved: a person recorded how it ended (added 2026-12-22)" }
+        resolutionOutcome: { type: string, enum: [follow-up-sent, buyer-accepted, invoice-corrected, not-an-issue] }
+        resolvedBy: { type: string }
+        resolvedAt: { type: string, format: date-time }
+        resolutionNote: { type: string }
+    ExceptionStatus: { type: object, required: [exceptionId, status], properties: { exceptionId: { type: string }, status: { type: string, enum: [open, addressed, resolved] }, resolutionOutcome: { type: string }, resolvedBy: { type: string }, resolvedAt: { type: string, format: date-time }, resolutionNote: { type: string } } }
+    TimelineEvent: { type: object, required: [eventId, time, kind], properties: { eventId: { type: string }, time: { type: string, format: date-time }, kind: { type: string, enum: [case-created, document-added, extraction, value-confirmed, checks-run, draft, approval-requested, approved, rejected, sent, send-failed, send-unknown, reply, classification, state-change, acceptance, closed, reopened, exception] }, actorId: { type: string }, summary: { type: string } } }
     Reply: { type: object, required: [replyId, text, classificationStatus], properties: { replyId: { type: string }, text: { type: string }, classification: { type: string, nullable: true, enum: [correction-request, partial-acceptance, objection, acceptance, other] }, classificationStatus: { type: string, enum: [none, proposed, confirmed, unavailable] }, receivedAt: { type: string, format: date-time } } }
     ReplyCreated: { type: object, required: [reply], properties: { reply: { $ref: '#/components/schemas/Reply' }, job: { allOf: [{ $ref: '#/components/schemas/Job' }], nullable: true } } }
     AuditPage: { type: object, properties: { items: { type: array, items: { type: object, properties: { time: { type: string, format: date-time }, actorId: { type: string }, action: { type: string }, caseId: { type: string }, outcome: { type: string } } } }, nextCursor: { type: string, nullable: true } } }

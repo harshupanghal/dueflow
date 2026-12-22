@@ -134,6 +134,18 @@ def test_create_draft_refusals(env: Env) -> None:
     )
 
 
+def test_a_resolved_exception_cannot_be_cited_until_reopened(env: Env) -> None:
+    c = f"/v1/cases/{env.case_id}/drafts"
+    exc = env.owner.get(f"/v1/cases/{env.case_id}/exceptions").json()["items"][0]["exceptionId"]
+    resolution = f"/v1/exceptions/{exc}/resolution"
+    assert env.owner.put(resolution, json={"outcome": "buyer-accepted"}).status_code == 200
+    refused = env.owner.post(c, json={"exceptionIds": [exc]})
+    assert refused.status_code == 422
+    assert refused.json()["error"]["details"]["fields"] == ["exceptionIds"]
+    assert env.owner.delete(resolution).status_code == 200
+    assert env.owner.post(c, json={"exceptionIds": [exc]}).status_code == 201
+
+
 def test_draft_without_a_cited_statement_is_refused(env: Env) -> None:
     from app.platform.models import ExplanationStatement
 

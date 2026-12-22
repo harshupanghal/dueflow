@@ -52,7 +52,8 @@ export function ApprovalPanel({ caseData, onChanged }: Props) {
       const path = `/v1/cases/${caseData.caseId}`
       const ex = await api.get<{ items: CaseException[] }>(`${path}/exceptions`)
       return api.post<Draft>(`${path}/drafts`, {
-        exceptionIds: ex.items.map((e) => e.exceptionId),
+        // A resolved exception is not chased again (the backend refuses it too).
+        exceptionIds: ex.items.filter((e) => e.status !== 'resolved').map((e) => e.exceptionId),
         ...(contactId ? { proposedContactId: contactId } : {}),
       })
     })

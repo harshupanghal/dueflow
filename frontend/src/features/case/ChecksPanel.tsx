@@ -110,7 +110,14 @@ export function ChecksPanel({ caseData, onChanged }: Props) {
             }}
           >
             <ResultList results={latest.results} />
-            <ExceptionList items={exceptions} />
+            <ExceptionList
+              items={exceptions}
+              canResolve={caseData.allowedActions.includes('resolve-exception')}
+              onChanged={() => {
+                void load()
+                onChanged()
+              }}
+            />
           </Box>
         </>
       ) : (

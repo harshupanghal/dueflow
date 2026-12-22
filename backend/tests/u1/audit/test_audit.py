@@ -34,7 +34,8 @@ def test_action_list_is_br10_4_plus_member_events() -> None:
         "user-removed",
     }
     assert members <= AUDIT_ACTIONS
-    assert len(AUDIT_ACTIONS - members) == 30
+    assert len(AUDIT_ACTIONS - members) == 32
+    assert {"exception-resolved", "exception-reopened"} <= AUDIT_ACTIONS
     assert {"sign-up", "send-result", "state-changed", "approval-approved"} <= AUDIT_ACTIONS
 
 

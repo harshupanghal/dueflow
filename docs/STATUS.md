@@ -93,6 +93,17 @@ multi-currency, and any bank/API connector (CSV upload only).
   only from sign-up, so a new address gets a workspace it named (FR1.4); from the sign-in page an
   address with no account gets 422 instead. Accounts are linked by verified email; no Google
   subject id is stored. Setup: `docs/deploy.md` "Google sign-in".
+- **Exception resolution (2026-12-22, migration `0012`):** a person records how an exception
+  actually ended: `buyer-accepted`, `invoice-corrected` or `not-an-issue`, with an optional
+  note (`PUT /v1/exceptions/{id}/resolution`), and can reopen it (`DELETE` on the same path).
+  "Addressed" (a follow-up was sent) never meant the buyer agreed; `resolved` is that answer,
+  always with who and when. Any member may do it once checks have run (`resolve-exception` in
+  `allowedActions` for ready-for-checks, checks-complete, sent, accepted); refused while a message
+  awaits approval and on a closed case. Nothing is sent and the case state never moves. Audited
+  (`exception-resolved`, `exception-reopened`) and shown in the case history (timeline kind
+  `exception`). A new draft cannot cite a resolved exception. Known gap: a draft created
+  *before* its exception was resolved still cites it; the Owner sees the text when approving.
+  Reopening returns to `open` even if a follow-up was sent earlier (the history still shows it).
 - **Demo database (2026-12-11):** separate and persistent, port 5434.
 - **Buyer replies** appear in case history but not in the audit log (the audit action list is unchanged).
 - **Exceptions (2026-12-19, migration `0009`):** `CaseException` now carries `category`, `severity`
@@ -102,8 +113,8 @@ multi-currency, and any bank/API connector (CSV upload only).
   accounts team for an invoice-arithmetic error) instead of the former hardcoded placeholder
   `"to be determined"`. A `status` (`open`→`addressed`) and `resolutionOutcome` (`follow-up-sent`)
   are set automatically once an approved message citing the exception is actually sent
-  (`exceptions.service.mark_addressed`, called from `approval/send_flow.py`); there is still no
-  workflow to resolve an exception beyond that one automatic step. The `GET /v1/cases/{id}/exceptions`
+  (`exceptions.service.mark_addressed`, called from `approval/send_flow.py`); a person can now
+  also resolve or reopen an exception (next entry). The `GET /v1/cases/{id}/exceptions`
   response gains these fields; no contract regeneration was needed (`additionalProperties: true`).
   This was the audit's (`docs/audits/2026-12-19-vision-alignment-audit.md`) recommended smallest
   next step toward the broader MSME-intelligence-layer vision; the canonical event-timeline/provenance

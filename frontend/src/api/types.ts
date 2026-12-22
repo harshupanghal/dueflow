@@ -125,7 +125,11 @@ export interface CaseException {
   category?: string
   severity?: 'high' | 'medium' | 'low'
   uncertainty?: 'confirmed' | 'incomplete-evidence' | 'cannot-determine'
-  status?: 'open' | 'addressed'
+  status?: 'open' | 'addressed' | 'resolved'
+  resolutionOutcome?: string
+  resolvedBy?: string
+  resolvedAt?: string
+  resolutionNote?: string
 }
 
 export interface Draft {

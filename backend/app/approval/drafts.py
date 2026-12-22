@@ -56,6 +56,10 @@ def create_draft(
     chosen = require_exceptions(session, ctx, case_id, exception_ids)
     if len(chosen) != len(set(exception_ids)):
         raise validation_failed("exceptionIds", "An exception does not belong to this case.")
+    if any(e.status == "resolved" for e in chosen):
+        raise validation_failed(
+            "exceptionIds", "A resolved exception is not chased again. Reopen it first."
+        )
     views = {
         v["exceptionId"]: v
         for v in exceptions_view(session, ctx, case)

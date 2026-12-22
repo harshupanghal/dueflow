@@ -76,7 +76,9 @@ class CheckResult(Base):
     )
 
 
-RESOLUTION_OUTCOMES = ("follow-up-sent",)
+RESOLUTION_OUTCOMES = ("follow-up-sent", "buyer-accepted", "invoice-corrected", "not-an-issue")
+# The outcomes a person may record when resolving an exception (rules.exception_resolution).
+PERSON_OUTCOMES = ("buyer-accepted", "invoice-corrected", "not-an-issue")
 
 
 class CaseException(Base):
@@ -97,9 +99,14 @@ class CaseException(Base):
     category: Mapped[str] = mapped_column(String(40))
     severity: Mapped[str] = mapped_column(String(10))
     uncertainty: Mapped[str] = mapped_column(String(30))
-    # Lifecycle, updated after creation (exceptions.service.mark_addressed):
+    # Lifecycle, updated after creation: open -> addressed when a follow-up citing it is sent
+    # (exceptions.service.mark_addressed); open or addressed -> resolved, and back to open, by a
+    # person (rules.exception_resolution).
     status: Mapped[str] = mapped_column(String(20), default="open")
     resolution_outcome: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    resolved_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.user_id"), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolution_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
         CheckConstraint(_in("severity", ("high", "medium", "low")), name="ck_exception_severity"),
@@ -107,7 +114,13 @@ class CaseException(Base):
             _in("uncertainty", ("confirmed", "incomplete-evidence", "cannot-determine")),
             name="ck_exception_uncertainty",
         ),
-        CheckConstraint(_in("status", ("open", "addressed")), name="ck_exception_status"),
+        CheckConstraint(
+            _in("status", ("open", "addressed", "resolved")), name="ck_exception_status"
+        ),
+        CheckConstraint(
+            "(status = 'resolved') = (resolved_at is not null and resolved_by is not null)",
+            name="ck_exception_resolved_by_person",
+        ),
         CheckConstraint(
             f"resolution_outcome is null or {_in('resolution_outcome', RESOLUTION_OUTCOMES)}",
             name="ck_exception_resolution",

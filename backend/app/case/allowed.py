@@ -11,14 +11,17 @@ _BY_STATE: dict[str, tuple[str, ...]] = {
         "upload-documents", "add-buyer-email", "run-extraction", "start-values-review", "edit-values",
     ),
     "values-review": ("upload-documents", "add-buyer-email", "run-extraction", "edit-values", "mark-ready-for-checks"),
-    "ready-for-checks": ("upload-documents", "add-buyer-email", "edit-values", "run-checks"),
+    "ready-for-checks": ("upload-documents", "add-buyer-email", "edit-values", "run-checks", "resolve-exception"),
     "checks-complete": (
         "upload-documents", "add-buyer-email", "edit-values", "run-checks", "create-draft", "request-approval",
-        "close",
+        "close", "resolve-exception",
     ),
     "awaiting-approval": ("view-approval",),
-    "sent": ("edit-values", "upload-documents", "add-buyer-email", "request-acceptance", "accept", "close"),
-    "accepted": ("close",),
+    "sent": (
+        "edit-values", "upload-documents", "add-buyer-email", "request-acceptance", "accept", "close",
+        "resolve-exception",
+    ),
+    "accepted": ("close", "resolve-exception"),
     "closed": ("reopen",),
 }  # fmt: skip
 OWNER_ONLY = frozenset(

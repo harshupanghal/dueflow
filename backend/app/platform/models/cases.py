@@ -124,6 +124,7 @@ class TimelineEvent(Base):
                     "state-change",
                     "reply",
                     "classification",
+                    "exception",
                 ),
             ),
             name="ck_timeline_type",
