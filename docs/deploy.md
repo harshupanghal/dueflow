@@ -122,8 +122,9 @@ you're ready for messages to reach real buyer inboxes, not a default.
 2. Set the client ID twice in Render, with the same value: `GOOGLE_CLIENT_ID` (the API checks every
    token was issued for it) and `VITE_GOOGLE_CLIENT_ID` (built into the web app; Render passes it
    to the Docker build). Then redeploy so the web app is rebuilt. The client secret is not used.
-3. Locally, put `VITE_GOOGLE_CLIENT_ID=<id>` in `frontend/.env` and export `GOOGLE_CLIENT_ID=<id>`
-   for the backend.
+3. Locally, put `GOOGLE_CLIENT_ID=<id>` in `backend/.env` and run `bash scripts/demo.sh`, which
+   passes it to both the API and the web app. Add `http://localhost:5173` and `http://localhost` as
+   authorized JavaScript origins of the same client.
 
 With either value empty there is no Google button (or the API answers 404). A Google address that
 matches an existing account signs into it, verifying it if it was not yet verified; a new address
