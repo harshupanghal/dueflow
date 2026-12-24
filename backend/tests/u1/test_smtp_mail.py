@@ -126,14 +126,29 @@ def test_send_failures_say_why(
 class FakeSmtp:
     """Stands in for smtplib.SMTP: each step can fail the way a real server does."""
 
-    def __init__(self, fail_at: str, error: Exception) -> None:
+    def __init__(self, fail_at: str, error: Exception, auth: str = "LOGIN PLAIN XOAUTH2") -> None:
         self.fail_at, self.error, self.closed = fail_at, error, False
+        self.esmtp_features = {"auth": f" {auth}"}
+        self.signed_in_with: str | None = None
+
+    def ehlo_or_helo_if_needed(self) -> None:
+        pass
 
     def starttls(self, context: object) -> None:
         if self.fail_at == "starttls":
             raise self.error
 
+    def auth_plain(self) -> str:
+        return "plain"
+
+    def auth(self, mechanism: str, authobject: object) -> tuple[int, bytes]:
+        self.signed_in_with = mechanism
+        if self.fail_at == "login":
+            raise self.error
+        return 235, b"ok"
+
     def login(self, user: str, password: str) -> None:
+        self.signed_in_with = "login()"
         if self.fail_at == "login":
             raise self.error
 

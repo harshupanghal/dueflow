@@ -65,7 +65,7 @@ class SmtpMail:
             server.close()
             raise MailError("rejected", "tls_failed", smtp_code=_code(exc), cause=exc) from exc
         try:
-            server.login(self.user, self._password)
+            self._sign_in(server)
         except smtplib.SMTPAuthenticationError as exc:
             server.close()
             raise MailError("rejected", "auth_failed", smtp_code=exc.smtp_code, cause=exc) from exc
@@ -73,6 +73,20 @@ class SmtpMail:
             server.close()
             raise MailError("rejected", "auth_failed", smtp_code=_code(exc), cause=exc) from exc
         return server
+
+    def _sign_in(self, server: smtplib.SMTP) -> None:
+        """One mechanism, so the server's own refusal (Gmail's 535) is what we report.
+
+        ``smtplib.login`` tries every advertised mechanism in turn; after a 535 on the first,
+        Gmail closes the connection on the next, and only that disconnect would reach the log.
+        """
+        server.ehlo_or_helo_if_needed()
+        offered = str(server.esmtp_features.get("auth", "")).upper().split()
+        if "PLAIN" not in offered:
+            server.login(self.user, self._password)
+            return
+        server.user, server.password = self.user, self._password
+        server.auth("PLAIN", server.auth_plain)
 
     def _deliver(
         self, to: str, subject: str, body: str, *, html: str | None = None, name: str = ""
