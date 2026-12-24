@@ -24,7 +24,8 @@ describe('exception resolution', () => {
     await user.click(screen.getByTestId('resolve-open'))
     expect(screen.getByTestId('resolve-save')).toBeDisabled() // an outcome is required
     await user.click(screen.getByLabelText('Invoice corrected'))
-    await user.type(screen.getByTestId('resolve-note'), 'Credit note CN-12 issued.')
+    await user.click(screen.getByTestId('resolve-note'))
+    await user.paste('Credit note CN-12 issued.') // pasted: typing key by key is slow under load
     await user.click(screen.getByTestId('resolve-save'))
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     expect(put).toHaveBeenCalledWith('/v1/exceptions/e1/resolution', {
