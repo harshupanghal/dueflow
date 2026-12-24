@@ -18,9 +18,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.approval.binding import content_hash as compute_hash
 from app.audit.recorder import record
 from app.case import service as case_service
-from app.delivery.mail import MailError, MailProvider
+from app.delivery.mail import MailError, MailProvider, failure_fields
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
+from app.platform.logging import log_error
 from app.platform.models import AppUser, BuyerContact, SendAttempt
 
 SEND_TIMEOUT_SECONDS = 30.0
@@ -157,8 +158,18 @@ def send(
     except MailError as exc:
         provider_id, reason = None, exc.kind
         status = "failed" if exc.kind == "rejected" else "unknown"
-    except Exception:  # a timeout or anything unexpected means no answer: unknown, never retried
+        log_error("approved_send_failed", case_id=case_id, **failure_fields(exc))
+    except (
+        Exception
+    ) as exc:  # a timeout or anything unexpected means no answer: unknown, never retried
         provider_id, status, reason = None, "unknown", "no_answer"
+        log_error(
+            "approved_send_failed",
+            case_id=case_id,
+            error_kind="unknown",
+            mail_reason="no_answer",
+            exception_type=type(exc).__name__,
+        )
     try:
         with db.begin() as session:
             attempt = session.get(SendAttempt, attempt_id)

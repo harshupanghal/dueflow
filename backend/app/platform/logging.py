@@ -36,6 +36,18 @@ ALLOWED_FIELDS = frozenset(
         "estimated_cost",
         "worker_id",
         "provider",
+        # Mail diagnostics (delivery.mail.failure_fields and the provider selection at startup):
+        # fixed words, numeric codes and host names only, never an address or message text.
+        "mail_reason",
+        "smtp_code",
+        "provider_status",
+        "provider_error",
+        "exception_type",
+        "attempt",
+        "attempts",
+        "smtp_host",
+        "smtp_port",
+        "from_domain",
     }
 )
 

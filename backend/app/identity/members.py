@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider
+from app.delivery.mail import MailError, MailProvider, failure_fields
 from app.identity import security as sec
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
@@ -69,7 +69,7 @@ def _send(mail: MailProvider, email: str, link: str) -> None:
         mail.send_system_mail(to=email, template="invite", variables={"link": link})
         log_event("invite_mail_sent")
     except MailError as exc:  # the invite stays listed, so the Owner can resend it
-        log_error("invite_mail_failed", error_kind=exc.kind)
+        log_error("invite_mail_failed", **failure_fields(exc))
 
 
 def _limit(db: Database, ctx: WorkspaceContext, now: Clock) -> None:

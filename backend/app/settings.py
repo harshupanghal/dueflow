@@ -48,7 +48,6 @@ class Settings(BaseModel):
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""  # empty: mail appears to come from smtp_user (Gmail-style); set when the
     # SMTP login isn't an email address (e.g. Resend's fixed "resend" username)
-    email_allowlist: tuple[str, ...] = ()
     resend_api_key: SecretStr = SecretStr("")  # set: mail goes over Resend's HTTPS API, not SMTP
     google_client_id: str = ""  # set: POST /auth/google accepts ID tokens issued for this client
 
@@ -120,7 +119,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     smtp_from = source.get("SMTP_FROM", "").strip()
     if smtp_host and not (smtp_user and smtp_password):
         raise SettingsError("SMTP_HOST needs SMTP_USER and SMTP_PASSWORD")
-    allowlist = tuple(a.strip() for a in source.get("EMAIL_ALLOWLIST", "").split(",") if a.strip())
     resend_api_key = source.get("RESEND_API_KEY", "").strip()
     if resend_api_key and not (smtp_from or smtp_user):
         raise SettingsError("RESEND_API_KEY needs SMTP_FROM, the address mail is sent from")
@@ -142,7 +140,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         smtp_user=smtp_user,
         smtp_password=SecretStr(smtp_password),
         smtp_from=smtp_from,
-        email_allowlist=allowlist,
         database_url=SecretStr(database_url),
         data_class=data_class,
         environment=environment,

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 import pytest
 
-from app.delivery.mail import MailError
+from app.delivery.mail import MailError, failure_fields
 from app.delivery.smtp_mail import SmtpMail
 
 
@@ -25,12 +26,8 @@ class FakeServer:
         pass
 
 
-def _mail(
-    server: FakeServer, monkeypatch: pytest.MonkeyPatch, allow: tuple[str, ...] = ()
-) -> SmtpMail:
-    mail = SmtpMail(
-        host="smtp.example", port=587, user="me@example.test", password="x", allowlist=allow
-    )
+def _mail(server: FakeServer, monkeypatch: pytest.MonkeyPatch) -> SmtpMail:
+    mail = SmtpMail(host="smtp.example", port=587, user="me@example.test", password="x")
     monkeypatch.setattr(mail, "_connect", lambda: server)
     return mail
 
@@ -47,7 +44,7 @@ def _send(mail: SmtpMail, attachments: list[dict[str, str]] | None = None) -> st
 
 def test_sends_one_message_to_one_recipient(monkeypatch: pytest.MonkeyPatch) -> None:
     server = FakeServer()
-    message_id = _send(_mail(server, monkeypatch, ("Buyer@Example.test",)))
+    message_id = _send(_mail(server, monkeypatch))
     [message] = server.sent
     assert (message["To"], message["From"]) == ("buyer@example.test", "me@example.test")
     assert message["Message-ID"] == message_id
@@ -56,7 +53,7 @@ def test_sends_one_message_to_one_recipient(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_from_address_defaults_to_user_when_not_given(monkeypatch: pytest.MonkeyPatch) -> None:
     server = FakeServer()
-    message_id = _send(_mail(server, monkeypatch, ("buyer@example.test",)))
+    message_id = _send(_mail(server, monkeypatch))
     [message] = server.sent
     assert message["From"] == "me@example.test"
     assert message_id == message["Message-ID"]
@@ -71,40 +68,132 @@ def test_from_address_can_differ_from_the_login_user(monkeypatch: pytest.MonkeyP
         user="resend",
         password="re_x",  # pragma: allowlist secret
         from_address="noreply@example.test",
-        allowlist=("buyer@example.test",),
     )
     monkeypatch.setattr(mail, "_connect", lambda: server)
     _send(mail)
     assert server.sent[0]["From"] == "noreply@example.test"
 
 
-def test_an_address_off_the_allowlist_is_never_contacted(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_any_address_is_sent_to(monkeypatch: pytest.MonkeyPatch) -> None:
+    """There is no recipient allow-list: every address is sent to (decision 2026-12-24)."""
     server = FakeServer()
-    with pytest.raises(MailError, match="rejected"):
-        _send(_mail(server, monkeypatch, ("someone@else.test",)))
-    assert server.sent == []
+    for to in ("someone@bravealias.com", "buyer@another.example"):
+        _mail(server, monkeypatch).send_system_mail(
+            to=to, template="verify", variables={"link": "http://x"}
+        )
+    assert [m["To"] for m in server.sent] == ["someone@bravealias.com", "buyer@another.example"]
 
 
 def test_attachments_are_refused_not_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
     server = FakeServer()
-    with pytest.raises(MailError, match="rejected"):
+    with pytest.raises(MailError) as caught:
         _send(_mail(server, monkeypatch), [{"documentId": "d"}])
+    assert caught.value.reason == "attachments_unsupported"
     assert server.sent == []
 
 
 @pytest.mark.parametrize(
-    ("failure", "kind"),
+    ("failure", "kind", "reason", "code"),
     [
-        (smtplib.SMTPRecipientsRefused({}), "rejected"),
-        (smtplib.SMTPServerDisconnected(), "unknown"),
-        (TimeoutError(), "unknown"),
+        (
+            smtplib.SMTPRecipientsRefused({"b@x.test": (550, b"no such user b@x.test")}),
+            "rejected",
+            "recipient_refused",
+            550,
+        ),
+        (smtplib.SMTPRecipientsRefused({}), "rejected", "recipient_refused", None),
+        (
+            smtplib.SMTPSenderRefused(553, b"not allowed", "me@x.test"),
+            "rejected",
+            "sender_refused",
+            553,
+        ),
+        (smtplib.SMTPDataError(554, b"spam"), "rejected", "data_refused", 554),
+        (smtplib.SMTPServerDisconnected(), "unknown", "send_interrupted", None),
+        (TimeoutError(), "unknown", "send_interrupted", None),
     ],
 )
-def test_failures_are_classified(
-    monkeypatch: pytest.MonkeyPatch, failure: Exception, kind: str
+def test_send_failures_say_why(
+    monkeypatch: pytest.MonkeyPatch, failure: Exception, kind: str, reason: str, code: int | None
 ) -> None:
-    with pytest.raises(MailError, match=kind):
+    with pytest.raises(MailError) as caught:
         _send(_mail(FakeServer(failure), monkeypatch))
+    assert (caught.value.kind, caught.value.reason, caught.value.smtp_code) == (kind, reason, code)
+    fields = failure_fields(caught.value)
+    assert "b@x.test" not in str(fields) and "spam" not in str(fields)  # no address, no server text
+
+
+class FakeSmtp:
+    """Stands in for smtplib.SMTP: each step can fail the way a real server does."""
+
+    def __init__(self, fail_at: str, error: Exception) -> None:
+        self.fail_at, self.error, self.closed = fail_at, error, False
+
+    def starttls(self, context: object) -> None:
+        if self.fail_at == "starttls":
+            raise self.error
+
+    def login(self, user: str, password: str) -> None:
+        if self.fail_at == "login":
+            raise self.error
+
+    def close(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.parametrize(
+    ("fail_at", "error", "reason", "code"),
+    [
+        ("starttls", smtplib.SMTPNotSupportedError("no STARTTLS"), "tls_failed", None),
+        ("starttls", smtplib.SMTPResponseException(454, b"TLS not available"), "tls_failed", 454),
+        (
+            "login",
+            smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted"),
+            "auth_failed",
+            535,
+        ),
+        ("login", smtplib.SMTPServerDisconnected(), "auth_failed", None),
+    ],
+)
+def test_connection_steps_say_which_one_failed(
+    monkeypatch: pytest.MonkeyPatch, fail_at: str, error: Exception, reason: str, code: int | None
+) -> None:
+    fake = FakeSmtp(fail_at, error)
+    monkeypatch.setattr(smtplib, "SMTP", lambda *a, **k: fake)
+    mail = SmtpMail(host="smtp.example", port=587, user="u", password="p")
+    with pytest.raises(MailError) as caught:
+        _send(mail)
+    assert (caught.value.kind, caught.value.reason, caught.value.smtp_code) == (
+        "rejected",
+        reason,
+        code,
+    )
+    assert fake.closed
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (TimeoutError(), "timeout"),
+        (ConnectionRefusedError(), "connect_failed"),
+        (OSError("Network is unreachable"), "connect_failed"),
+        (ssl.SSLError("bad handshake"), "tls_failed"),
+    ],
+)
+def test_connecting_failures_say_why(
+    monkeypatch: pytest.MonkeyPatch, error: Exception, reason: str
+) -> None:
+    def refuse(*_a: object, **_k: object) -> None:
+        raise error
+
+    monkeypatch.setattr(smtplib, "SMTP", refuse)
+    monkeypatch.setattr(smtplib, "SMTP_SSL", refuse)
+    for port in (587, 465):
+        mail = SmtpMail(host="smtp.example", port=port, user="u", password="p")
+        with pytest.raises(MailError) as caught:
+            _send(mail)
+        assert (caught.value.kind, caught.value.reason) == ("rejected", reason)
+        assert caught.value.exception_type == type(error).__name__
 
 
 @pytest.mark.parametrize("template", ["verify", "reset", "invite"])

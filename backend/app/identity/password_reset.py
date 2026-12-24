@@ -7,7 +7,7 @@ from datetime import timedelta
 from sqlalchemy import delete, select, update
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider
+from app.delivery.mail import MailError, MailProvider, failure_fields
 from app.identity import security as sec
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
@@ -58,7 +58,7 @@ def request_reset(
         )
         log_event("reset_mail_sent")
     except MailError as exc:  # the answer must not differ, so the failure is only logged
-        log_error("reset_mail_failed", error_kind=exc.kind)
+        log_error("reset_mail_failed", **failure_fields(exc))
 
 
 def confirm_reset(

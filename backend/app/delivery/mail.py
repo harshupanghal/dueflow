@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
@@ -16,11 +17,53 @@ from typing import Any, Protocol
 
 
 class MailError(Exception):
-    """``kind`` is ``rejected`` (the provider refused) or ``unknown`` (no answer; never retried)."""
+    """``kind`` is ``rejected`` (nothing was delivered) or ``unknown`` (no answer; never retried).
 
-    def __init__(self, kind: str) -> None:
+    The rest says why, for the log only: ``reason`` is a short fixed word (``connect_failed``,
+    ``timeout``, ``tls_failed``, ``auth_failed``, ``recipient_refused``, ``sender_refused``,
+    ``data_refused``, ``send_interrupted``, ``provider_refused``, ``provider_error``,
+    ``bad_response``, ``attachments_unsupported``, ``write_failed``); ``smtp_code`` and
+    ``provider_status`` are the server's numeric answer; ``provider_error`` is the provider's own
+    error name; ``exception_type`` names the underlying exception. None of them can hold an
+    address or message text: SMTP and provider message strings are never kept.
+    """
+
+    def __init__(
+        self,
+        kind: str,
+        reason: str = "",
+        *,
+        smtp_code: int | None = None,
+        provider_status: int | None = None,
+        provider_error: str | None = None,
+        cause: BaseException | None = None,
+    ) -> None:
         super().__init__(kind)
         self.kind = kind
+        self.reason = reason or kind
+        self.smtp_code = smtp_code
+        self.provider_status = provider_status
+        self.provider_error = provider_error
+        self.exception_type = type(cause).__name__ if cause is not None else None
+
+
+_SAFE_NAME = re.compile(r"^[a-z][a-z0-9_.-]{0,59}$")
+
+
+def failure_fields(exc: MailError) -> dict[str, Any]:
+    """The log fields of a mail failure: the one owner of how every caller logs one."""
+    fields: dict[str, Any] = {"error_kind": exc.kind, "mail_reason": exc.reason}
+    if exc.smtp_code is not None:
+        fields["smtp_code"] = exc.smtp_code
+    if exc.provider_status is not None:
+        fields["provider_status"] = exc.provider_status
+    if exc.provider_error and _SAFE_NAME.match(exc.provider_error):
+        fields["provider_error"] = (
+            exc.provider_error
+        )  # an error name like validation_error, never free text
+    if exc.exception_type:
+        fields["exception_type"] = exc.exception_type
+    return fields
 
 
 class MailProvider(Protocol):
@@ -70,7 +113,7 @@ class FileMailbox:
             )
             os.replace(temporary, final)
         except OSError as exc:
-            raise MailError("rejected") from exc
+            raise MailError("rejected", "write_failed", cause=exc) from exc
         return message_id
 
     def send_approved_message(

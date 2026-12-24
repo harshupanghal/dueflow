@@ -7,15 +7,14 @@ import json
 import httpx
 import pytest
 
-from app.delivery.mail import MailError
+from app.delivery.mail import MailError, failure_fields
 from app.delivery.resend_mail import RESEND_URL, ResendMail
 
 
-def _mail(handler, allow: tuple[str, ...] = ()) -> ResendMail:
+def _mail(handler) -> ResendMail:
     return ResendMail(
         api_key="re_test",  # pragma: allowlist secret
         from_address="mail@dueflow.example.test",
-        allowlist=allow,
         transport=httpx.MockTransport(handler),
     )
 
@@ -50,7 +49,7 @@ def test_approved_message_is_plain_text_and_carries_the_idempotency_key() -> Non
         seen.append(request)
         return httpx.Response(200, json={"id": "msg-2"})
 
-    mail = _mail(handler, ("buyer@example.test",))
+    mail = _mail(handler)
     mail.send_approved_message(
         to="buyer@example.test", subject="S", body="B", attachments=[], idempotency_key="k-1"
     )
@@ -59,47 +58,75 @@ def test_approved_message_is_plain_text_and_carries_the_idempotency_key() -> Non
     assert seen[0].headers["Idempotency-Key"] == "k-1"
 
 
-def test_allowlist_refuses_other_addresses_without_calling_resend() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:  # pragma: no cover - must not run
-        raise AssertionError("Resend was contacted")
-
-    with pytest.raises(MailError) as caught:
-        _system(_mail(handler, ("someone@else.test",)))
-    assert caught.value.kind == "rejected"
-
-
 def test_attachments_are_refused() -> None:
     mail = _mail(lambda r: httpx.Response(200, json={"id": "x"}))
     with pytest.raises(MailError) as caught:
         mail.send_approved_message(
             to="a@b.test", subject="S", body="B", attachments=[{"x": "y"}], idempotency_key="k"
         )
-    assert caught.value.kind == "rejected"
+    assert (caught.value.kind, caught.value.reason) == ("rejected", "attachments_unsupported")
 
 
 @pytest.mark.parametrize(
-    ("response", "kind"),
+    ("response", "kind", "reason", "error_name"),
     [
-        (httpx.Response(403, json={"message": "domain not verified"}), "rejected"),
-        (httpx.Response(429, json={}), "rejected"),
-        (httpx.Response(502, text="bad gateway"), "unknown"),
-        (httpx.Response(200, json={}), "unknown"),
+        (
+            httpx.Response(
+                403, json={"name": "validation_error", "message": "x@y.test domain not verified"}
+            ),
+            "rejected",
+            "provider_refused",
+            "validation_error",
+        ),
+        (
+            httpx.Response(401, json={"name": "missing_api_key"}),
+            "rejected",
+            "provider_refused",
+            "missing_api_key",
+        ),
+        (httpx.Response(429, json={}), "rejected", "provider_refused", None),
+        (httpx.Response(422, text="not json"), "rejected", "provider_refused", None),
+        (httpx.Response(502, text="bad gateway"), "unknown", "provider_error", None),
+        (httpx.Response(200, json={}), "unknown", "bad_response", None),
+        (httpx.Response(200, text="not json"), "unknown", "bad_response", None),
     ],
 )
-def test_refusals_and_unclear_answers(response: httpx.Response, kind: str) -> None:
+def test_refusals_and_unclear_answers_say_why(
+    response: httpx.Response, kind: str, reason: str, error_name: str | None
+) -> None:
     with pytest.raises(MailError) as caught:
         _system(_mail(lambda r: response))
-    assert caught.value.kind == kind
+    exc = caught.value
+    assert (exc.kind, exc.reason, exc.provider_status, exc.provider_error) == (
+        kind,
+        reason,
+        response.status_code,
+        error_name,
+    )
+    assert "x@y.test" not in str(failure_fields(exc))  # Resend's message text is never kept
+
+
+def test_an_unsafe_provider_error_name_is_not_logged() -> None:
+    response = httpx.Response(403, json={"name": "Contact me at x@y.test"})
+    with pytest.raises(MailError) as caught:
+        _system(_mail(lambda r: response))
+    assert "provider_error" not in failure_fields(caught.value)
 
 
 @pytest.mark.parametrize(
-    ("error", "kind"),
-    [(httpx.ConnectError("no route"), "rejected"), (httpx.ReadTimeout("slow"), "unknown")],
+    ("error", "kind", "reason"),
+    [
+        (httpx.ConnectError("no route"), "rejected", "connect_failed"),
+        (httpx.ConnectTimeout("slow dns"), "rejected", "timeout"),
+        (httpx.ReadTimeout("slow"), "unknown", "timeout"),
+        (httpx.RemoteProtocolError("closed"), "unknown", "send_interrupted"),
+    ],
 )
-def test_network_failures(error: Exception, kind: str) -> None:
+def test_network_failures(error: Exception, kind: str, reason: str) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise error
 
     with pytest.raises(MailError) as caught:
         _system(_mail(handler))
-    assert caught.value.kind == kind
+    assert (caught.value.kind, caught.value.reason) == (kind, reason)
+    assert caught.value.exception_type == type(error).__name__

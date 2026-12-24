@@ -1,7 +1,8 @@
 """Real mail over SMTP (C8, BR8.5): same interface as the file mailbox, chosen when SMTP_HOST is set.
 
 ``rejected`` means nothing was delivered; ``unknown`` means the message may have gone and is never
-retried. When an allowlist is configured, no other address is ever contacted.
+retried. Every failure says which step failed (connecting, TLS, signing in, or the server refusing
+the sender, a recipient or the message) and the SMTP reply code, so the log tells them apart.
 
 The SMTP login (``user``) and the address mail appears to come from (``from_address``) are not
 always the same account: a provider such as Resend authenticates with a fixed username
@@ -24,6 +25,11 @@ from app.delivery.mail_html import render
 SMTP_TIMEOUT_SECONDS = 20.0  # below the send timeout of BR8.5
 
 
+def _code(exc: BaseException) -> int | None:
+    code = getattr(exc, "smtp_code", None)
+    return code if isinstance(code, int) else None
+
+
 class SmtpMail:
     def __init__(
         self,
@@ -33,29 +39,44 @@ class SmtpMail:
         user: str,
         password: str,
         from_address: str | None = None,
-        allowlist: Sequence[str] = (),
     ) -> None:
         self.host, self.port, self.user, self._password = host, port, user, password
         self.from_address = from_address or user
-        self.allowlist = frozenset(a.strip().lower() for a in allowlist if a.strip())
 
     def _connect(self) -> smtplib.SMTP:
         context = ssl.create_default_context()
-        if self.port == 465:
-            server: smtplib.SMTP = smtplib.SMTP_SSL(
-                self.host, self.port, timeout=SMTP_TIMEOUT_SECONDS, context=context
-            )
-        else:
-            server = smtplib.SMTP(self.host, self.port, timeout=SMTP_TIMEOUT_SECONDS)
-            server.starttls(context=context)  # never sign in over an unencrypted connection
-        server.login(self.user, self._password)
+        try:
+            if self.port == 465:
+                server: smtplib.SMTP = smtplib.SMTP_SSL(
+                    self.host, self.port, timeout=SMTP_TIMEOUT_SECONDS, context=context
+                )
+            else:
+                server = smtplib.SMTP(self.host, self.port, timeout=SMTP_TIMEOUT_SECONDS)
+        except TimeoutError as exc:
+            raise MailError("rejected", "timeout", cause=exc) from exc
+        except ssl.SSLError as exc:
+            raise MailError("rejected", "tls_failed", cause=exc) from exc
+        except (OSError, smtplib.SMTPException) as exc:
+            raise MailError("rejected", "connect_failed", cause=exc) from exc
+        try:
+            if self.port != 465:
+                server.starttls(context=context)  # never sign in over an unencrypted connection
+        except (OSError, smtplib.SMTPException) as exc:
+            server.close()
+            raise MailError("rejected", "tls_failed", smtp_code=_code(exc), cause=exc) from exc
+        try:
+            server.login(self.user, self._password)
+        except smtplib.SMTPAuthenticationError as exc:
+            server.close()
+            raise MailError("rejected", "auth_failed", smtp_code=exc.smtp_code, cause=exc) from exc
+        except (OSError, smtplib.SMTPException) as exc:
+            server.close()
+            raise MailError("rejected", "auth_failed", smtp_code=_code(exc), cause=exc) from exc
         return server
 
     def _deliver(
         self, to: str, subject: str, body: str, *, html: str | None = None, name: str = ""
     ) -> str:
-        if self.allowlist and to.strip().lower() not in self.allowlist:
-            raise MailError("rejected")
         message = EmailMessage()
         sender = formataddr((name, self.from_address)) if name else self.from_address
         message["From"], message["To"], message["Subject"] = sender, to, subject
@@ -63,20 +84,22 @@ class SmtpMail:
         message.set_content(body)
         if html:
             message.add_alternative(html, subtype="html")
-        try:
-            server = self._connect()
-        except (OSError, smtplib.SMTPException) as exc:
-            raise MailError("rejected") from exc
+        server = self._connect()
         try:
             server.send_message(message)
-        except (
-            smtplib.SMTPRecipientsRefused,
-            smtplib.SMTPSenderRefused,
-            smtplib.SMTPDataError,
-        ) as exc:
-            raise MailError("rejected") from exc
+        except smtplib.SMTPRecipientsRefused as exc:
+            codes = [code for code, _ in exc.recipients.values()]
+            raise MailError(
+                "rejected", "recipient_refused", smtp_code=codes[0] if codes else None, cause=exc
+            ) from exc
+        except smtplib.SMTPSenderRefused as exc:
+            raise MailError(
+                "rejected", "sender_refused", smtp_code=exc.smtp_code, cause=exc
+            ) from exc
+        except smtplib.SMTPDataError as exc:
+            raise MailError("rejected", "data_refused", smtp_code=exc.smtp_code, cause=exc) from exc
         except (OSError, smtplib.SMTPException) as exc:
-            raise MailError("unknown") from exc
+            raise MailError("unknown", "send_interrupted", smtp_code=_code(exc), cause=exc) from exc
         finally:
             server.close()
         return str(message["Message-ID"])
@@ -91,7 +114,7 @@ class SmtpMail:
         idempotency_key: str,
     ) -> str:
         if attachments:  # file contents are not passed here: refuse rather than send without them
-            raise MailError("rejected")
+            raise MailError("rejected", "attachments_unsupported")
         return self._deliver(to, subject, body)
 
     def send_system_mail(self, *, to: str, template: str, variables: dict[str, str]) -> str:

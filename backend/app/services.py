@@ -17,6 +17,21 @@ from app.platform.logging import log_error, log_event
 from app.settings import Settings
 
 
+def _mail_setup(settings: Settings, provider: str) -> dict[str, object]:
+    """Where mail goes, for the startup log: host, port and the sending domain, never a secret."""
+    sender = settings.smtp_from or settings.smtp_user
+    domain = sender.rsplit("@", 1)[1] if "@" in sender else None
+    if provider == "smtp":
+        return {
+            "smtp_host": settings.smtp_host,
+            "smtp_port": settings.smtp_port,
+            "from_domain": domain,
+        }
+    if provider == "resend":
+        return {"from_domain": domain}
+    return {}
+
+
 def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]) -> None:
     """Attach ``mail``, ``store`` (and ``extractor``) to ``app.state``; injected doubles win."""
     mail: MailProvider = FileMailbox(settings.mailbox_root)
@@ -26,7 +41,6 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
         mail = ResendMail(
             api_key=settings.resend_api_key.get_secret_value(),
             from_address=settings.smtp_from or settings.smtp_user,
-            allowlist=settings.email_allowlist,
         )
     elif settings.smtp_host:
         provider = "smtp"
@@ -36,9 +50,8 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
             user=settings.smtp_user,
             password=settings.smtp_password.get_secret_value(),
             from_address=settings.smtp_from or None,
-            allowlist=settings.email_allowlist,
         )
-    log_event("mail_provider_selected", provider=provider)
+    log_event("mail_provider_selected", provider=provider, **_mail_setup(settings, provider))
     if provider == "file" and settings.environment != "local":
         log_error("mail_not_configured")  # hosted, but mail only reaches MAILBOX_ROOT on disk
     app.state.mail = mail

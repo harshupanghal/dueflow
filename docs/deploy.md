@@ -66,7 +66,7 @@ synthetic-data pilot, not an oversight:
 3. **Render.** In the Render dashboard, "New Blueprint", point it at this repository; it reads
    `render.yaml`. Fill in every `sync: false` value it asks for: `DATABASE_URL`, `SESSION_SECRET`,
    `FILE_KEY_k1`, `AI_API_KEY`, `APP_ORIGIN` (your domain, e.g. `https://app.example.com`),
-   `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `EMAIL_ALLOWLIST` (see "Email" below).
+   `RESEND_API_KEY` and `SMTP_FROM` (see "Email" below).
 4. **Domain.** Add your custom domain in the Render service's settings and point its DNS (a CNAME
    or Render's given A/AAAA records) at Render. Render issues and renews the TLS certificate
    automatically; there is nothing else to configure for HTTPS.
@@ -105,12 +105,28 @@ If a verification email is lost anyway, the person can ask for a new link from t
 confirmation screen or from the sign-in page (`POST /v1/auth/verify-email/resend`), or sign in with
 Google, which verifies the address itself.
 
-`EMAIL_ALLOWLIST` restricts every address the app will send to, not only the approved buyer-facing
-send — verification, password-reset and invite mail are refused just as silently for an address
-not on the list. The same safety mechanism `scripts/demo.sh` uses locally. While validating with
-real suppliers but still on synthetic data, keep this set to known test addresses (including
-whichever address you sign up with). Widening or removing it is a deliberate decision for when
-you're ready for messages to reach real buyer inboxes, not a default.
+Mail goes to any address: there is no recipient allow-list (removed 2026-12-24 at the user's
+request; an `EMAIL_ALLOWLIST` still set anywhere is ignored, and can be deleted). Buyer-facing
+mail still leaves only after an Owner approves it. Seeded and fixture buyer contacts use
+`example.test` addresses, which no mail server delivers to.
+
+**Reading a mail failure in the logs.** Every failure line (`verification_mail_failed`,
+`verification_mail_attempt_failed`, `reset_mail_failed`, `invite_mail_failed`,
+`approved_send_failed`) carries `mail_reason` and, when the server gave one, `smtp_code` or
+`provider_status` and `provider_error`; never the address or message text. The startup line
+`mail_provider_selected` names the provider, SMTP host and port, and the sending domain.
+
+| `mail_reason` | Usually means |
+|---|---|
+| `connect_failed`, `timeout` | The mail server cannot be reached: wrong host or port, or outbound SMTP blocked (Render's free plan blocks 25/465/587; use `RESEND_API_KEY`) |
+| `tls_failed` | Encryption could not be set up: port 465 needs implicit TLS, 587 needs STARTTLS |
+| `auth_failed` (`smtp_code` 535) | Wrong login: for Gmail an App Password, not the account password; for Resend SMTP the user `resend` and the API key |
+| `sender_refused` | The From address is not allowed for this login or domain (`SMTP_FROM`) |
+| `recipient_refused` (`smtp_code` 550) | The receiving server rejects that address |
+| `data_refused` | The server refused the message itself, often as spam |
+| `provider_refused` with `provider_status` 403 and `provider_error` `validation_error` | Resend: the sending domain is not verified, or `onboarding@resend.dev` was used for someone other than the Resend account's own address |
+| `provider_refused` 401/429, `provider_error` 5xx | Resend: bad or missing API key, rate limit, Resend outage |
+| `send_interrupted`, `bad_response` | The connection dropped mid-send: the message may or may not have gone (never retried) |
 
 ## Google sign-in
 

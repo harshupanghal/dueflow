@@ -82,7 +82,3 @@ services:
         sync: false
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false
-      # Comma-separated recipient addresses the approved-send path is allowed to reach, while still
-      # validating with real suppliers (docs/deploy.md "Email").
-      - key: EMAIL_ALLOWLIST
-        sync: false

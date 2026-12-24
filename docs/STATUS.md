@@ -78,7 +78,7 @@ cycle (payments -> documents -> case).
 - **Invitations** expire after 7 days; removed users are kept with status `removed`.
 - **Colour:** cobalt accent and navy navigation replace the teal "Ledger" accent (2026-12-10).
 - **Layout:** the frontend uses `pages/`, `features/` and `components/`; there is no `layouts/`.
-- **Email (2026-12-11):** real sending over SMTP when `SMTP_HOST` is set, limited by `EMAIL_ALLOWLIST`;
+- **Email (2026-12-11):** real sending over SMTP when `SMTP_HOST` is set (to any address since 2026-12-24, when the `EMAIL_ALLOWLIST` recipient limit was removed at the user's request; failures now log a `mail_reason`, see `docs/deploy.md`);
   system emails have an HTML version. Approved buyer messages stay plain text.
 - **Email provider and diagnostics (2026-12-21):** production SMTP moved from a personal Gmail
   account to Resend (`docs/deploy.md` "Email") after Gmail silently dropped verification/reset
@@ -148,7 +148,7 @@ cycle (payments -> documents -> case).
 ## Running the demo
 
 1. `bash scripts/demo.sh`, then open http://localhost:5173. Ctrl-C stops it; data is kept.
-2. Settings come from `backend/.env`: AI key and model, SMTP, allowlist.
+2. Settings come from `backend/.env`: AI key and model, SMTP, Google client ID.
 3. Use the sample pack `data/fixtures/packs/pk02-quantity-mismatch-en/` (`po.pdf`, `invoice.pdf`,
    `delivery-challan.pdf`, `grn.pdf`), each in its matching slot.
 4. The Gemini free tier allows 20 requests a day.

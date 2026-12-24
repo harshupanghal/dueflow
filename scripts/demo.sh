@@ -25,7 +25,7 @@ fi
 [ "$provider" != gemini ] || model="${model:-$(env_value GEMINI_MODEL)}"
 [ -z "$provider" ] || export AI_PROVIDER="$provider"
 [ -z "$model" ] || export AI_MODEL="$model"
-for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD EMAIL_ALLOWLIST GOOGLE_CLIENT_ID; do
+for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM GOOGLE_CLIENT_ID; do
   value="${!name:-$(env_value "$name")}"
   [ -z "$value" ] || export "$name=$value"
 done
@@ -36,7 +36,7 @@ if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
 else
   echo "Google sign-in: off (set GOOGLE_CLIENT_ID in backend/.env to turn it on)"
 fi
-if [ -n "${SMTP_HOST:-}" ]; then echo "Email: REAL, sent through SMTP"; else echo "Email: written to $MAILBOX_ROOT"; fi
+if [ -n "${SMTP_HOST:-}" ]; then echo "Email: REAL, sent through SMTP ($SMTP_HOST) to any address"; else echo "Email: written to $MAILBOX_ROOT"; fi
 echo "Reading documents with: ${AI_PROVIDER:-anthropic} ${AI_MODEL:-(default model)}"
 
 trap 'kill 0' EXIT

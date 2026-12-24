@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import delete, select
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider
+from app.delivery.mail import MailError, MailProvider, failure_fields
 from app.identity import security as sec
 from app.identity.sessions import me_body, open_session
 from app.platform import rate_limit
@@ -65,15 +65,18 @@ def send_verification_mail(
     import time
 
     pause = sleep or time.sleep
-    for attempt in range(len(waits) + 1):
+    attempts = len(waits) + 1
+    for attempt in range(attempts):
         try:
             mail.send_system_mail(to=email, template="verify", variables={"link": link})
-            log_event("verification_mail_sent")
+            log_event("verification_mail_sent", attempt=attempt + 1)
             return
         except MailError as exc:
+            fields = failure_fields(exc)
             if attempt == len(waits):
-                log_error("verification_mail_failed", error_kind=exc.kind)
+                log_error("verification_mail_failed", attempts=attempts, **fields)
                 return
+            log_event("verification_mail_attempt_failed", attempt=attempt + 1, **fields)
             pause(waits[attempt])
 
 
