@@ -25,7 +25,7 @@ from app.documents.store import DocumentStore, StoredFile, StoreError
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, validation_failed
-from app.platform.models import Document, RecordCopy
+from app.platform.models import CompanyDocument, Document, RecordCopy
 
 DOCUMENT_TYPES = ("po", "invoice", "delivery-evidence", "buyer-receipt", "buyer-email", "other")
 ORPHAN_GRACE = timedelta(minutes=30)
@@ -193,7 +193,7 @@ def download(
 def sweep_orphans(
     db: Database, store: DocumentStore, *, now: Clock = utc_now, grace: timedelta = ORPHAN_GRACE
 ) -> int:
-    """Delete stored files that no document or live record copy points to and that are older than ``grace`` (BR2.6)."""
+    """Delete stored files older than ``grace`` that no live row points to (BR2.6)."""
     cutoff: datetime = now() - grace
     old = [(key, at) for key, at in store.entries() if at < cutoff]
     if not old:
@@ -204,6 +204,7 @@ def sweep_orphans(
                 union_all(
                     select(Document.storage_key),
                     select(RecordCopy.storage_key).where(RecordCopy.removed_at.is_(None)),
+                    select(CompanyDocument.storage_key).where(CompanyDocument.removed_at.is_(None)),
                 )
             ).scalars()
         )

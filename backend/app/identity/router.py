@@ -7,13 +7,13 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.audit.gate import authorize
 from app.identity import ai_setting as ai
 from app.identity import password_reset, verification
 from app.identity import security as sec
 from app.identity import service as identity
 from app.identity.deps import Authed, ClockDep, DbDep, OriginChecked, SettingsDep, source_of
 from app.identity.sessions import set_session_cookie
-from app.platform.authz import authorize
 from app.platform.deps import get_mail
 from app.platform.pipeline import request_id_of
 

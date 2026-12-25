@@ -7,6 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, UploadFile
 
+from app.audit.gate import authorize
 from app.documents.upload import file_bytes
 from app.fulfilment import dispatches, orders
 from app.fulfilment.schemas import (
@@ -21,7 +22,6 @@ from app.fulfilment.schemas import (
 )
 from app.fulfilment.view import list_orders, order_view
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.platform.authz import authorize
 from app.procurement.supply import placed_order_view, placed_orders
 from app.rules.dates import india_today
 

@@ -7,8 +7,8 @@ from typing import Any
 from fastapi import APIRouter, Query
 
 from app.audit import log
+from app.audit.gate import authorize
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.platform.authz import authorize
 
 router = APIRouter()
 

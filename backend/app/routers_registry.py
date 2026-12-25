@@ -71,4 +71,7 @@ def all_routers() -> list[APIRouter]:
     from app.insights.router import router as insights_router
 
     routers.append(insights_router)
+    from app.knowledge.router import router as knowledge_router
+
+    routers.append(knowledge_router)
     return routers

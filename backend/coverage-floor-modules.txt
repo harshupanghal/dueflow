@@ -25,6 +25,8 @@ app/compliance/expiry.py
 app/compliance/case_checks.py
 app/insights/patterns.py
 app/insights/margin.py
+app/knowledge/words.py
+app/knowledge/ranking.py
 # U14 golden-set checks (the pure modules of backend/fixture_checks/)
 fixture_checks/money.py
 fixture_checks/dates.py

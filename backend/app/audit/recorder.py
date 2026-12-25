@@ -84,6 +84,10 @@ AUDIT_ACTIONS = frozenset(
         "record-copy-added",
         "record-copy-removed",
         "record-copy-viewed",
+        "knowledge-document-added",
+        "knowledge-document-approved",
+        "knowledge-document-removed",
+        "knowledge-document-viewed",
         "case-documents-chosen",
         "pack-downloaded",
     }
@@ -122,6 +126,7 @@ REF_TYPES = frozenset(
         "work_list",
         "required_record",
         "record_copy",
+        "company_document",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

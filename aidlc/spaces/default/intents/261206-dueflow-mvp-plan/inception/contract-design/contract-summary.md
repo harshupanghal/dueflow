@@ -521,6 +521,34 @@ paths:
       summary: "Exception pack of a period for an accountant: a ZIP of CSV lists (cases, findings, records, files) and the originals of cases with something to look at, up to 100 MB; what is left out is named. Amounts only when a person confirmed them. No tax or legal conclusion. The download and each original in it are audited."
       parameters: [{ name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
       responses: { '200': { description: ZIP file }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /knowledge/documents:
+    get:
+      summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LibraryView' } } } } }
+    post:
+      summary: "Add a PDF, PNG or JPEG (up to 200 pages, 5 of them scans). Its text is read on this server, without AI. It is searched only after an Owner approved it. Only an Owner may choose the audience owners."
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, title, kind], properties: { file: { type: string, format: binary }, title: { type: string }, kind: { type: string, enum: [policy, procedure, other] }, audience: { type: string, enum: [everyone, owners], default: everyone } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/LibraryView' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /knowledge/documents/{documentId}:
+    delete:
+      summary: "Owner only. Delete the file and its text; who removed it and when is kept."
+      parameters: [{ name: documentId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LibraryView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /knowledge/documents/{documentId}/approval:
+    post:
+      summary: "Owner only. From now on the document is searched, in place of an approved one of the same title, which is kept as replaced."
+      parameters: [{ name: documentId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LibraryView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /knowledge/documents/{documentId}/file:
+    get:
+      summary: "The original file; the download is audited"
+      parameters: [{ name: documentId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: The file }, '404': { $ref: '#/components/responses/NotFound' } }
+  /knowledge/search:
+    post:
+      summary: "Find the passage of an approved document this person may open, or the past resolution of a case, that holds more than half of the words asked for. Quotes the source word for word with its page, names the words found nowhere and says how much was searched; nothing found is said as such. No AI."
+      requestBody: { content: { application/json: { schema: { type: object, required: [question], properties: { question: { type: string, maxLength: 200 } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SearchView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /insights/inbox:
     get:
       summary: "What waits for a person in every module (business intelligence added 2026-12-25): customer orders with their reasons, cases with an open exception of the last check run, a message to approve or a send with no known result, bank credits without an invoice that nobody decided about, overdue supplier orders and records that are not valid. No score across them."

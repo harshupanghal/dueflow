@@ -881,6 +881,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/knowledge/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Company Documents */
+        get: operations["list_company_documents_v1_knowledge_documents_get"];
+        put?: never;
+        /** Add Company Document */
+        post: operations["add_company_document_v1_knowledge_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Company Document */
+        delete: operations["remove_company_document_v1_knowledge_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/documents/{document_id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Company Document */
+        post: operations["approve_company_document_v1_knowledge_documents__document_id__approval_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/documents/{document_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Company Document */
+        get: operations["download_company_document_v1_knowledge_documents__document_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search Company Knowledge
+         * @description A POST, so what a person looks for stays out of addresses and server logs.
+         */
+        post: operations["search_company_knowledge_v1_knowledge_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -1561,6 +1650,27 @@ export interface components {
             /** Subject */
             subject: string | null;
         };
+        /** Body_add_company_document_v1_knowledge_documents_post */
+        Body_add_company_document_v1_knowledge_documents_post: {
+            /**
+             * Audience
+             * @default everyone
+             * @enum {string}
+             */
+            audience: "everyone" | "owners";
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "policy" | "procedure" | "other";
+            /** Title */
+            title: string;
+        };
         /** Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post */
         Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post: {
             /**
@@ -2196,6 +2306,53 @@ export interface components {
              */
             reason: "not-sent" | "no-material-list" | "no-price" | "no-invoice-value";
         };
+        /** LibraryDocument */
+        LibraryDocument: {
+            /** Addedby */
+            addedBy: string | null;
+            /** Addedon */
+            addedOn: string;
+            /** Approvedby */
+            approvedBy: string | null;
+            /** Approvedon */
+            approvedOn: string | null;
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "everyone" | "owners";
+            /** Documentid */
+            documentId: string;
+            /** Filename */
+            fileName: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "policy" | "procedure" | "other";
+            /** Pagecount */
+            pageCount: number;
+            /** Replacescurrent */
+            replacesCurrent: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "approved" | "replaced";
+            /** Title */
+            title: string;
+            /** Unreadpages */
+            unreadPages: number[];
+        };
+        /** LibraryView */
+        LibraryView: {
+            /** Allowedactions */
+            allowedActions: ("add" | "approve" | "remove")[];
+            /** Audiences */
+            audiences: ("everyone" | "owners")[];
+            /** Documents */
+            documents: components["schemas"]["LibraryDocument"][];
+        };
         /** LineMatchBody */
         LineMatchBody: {
             /** Deliverylineref */
@@ -2396,6 +2553,26 @@ export interface components {
             /** Reference */
             reference: string;
         };
+        /** PassageFound */
+        PassageFound: {
+            /** Approvedon */
+            approvedOn: string;
+            /** Documentid */
+            documentId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "policy" | "procedure" | "other";
+            /** Page */
+            page: number;
+            /** Pagecount */
+            pageCount: number;
+            /** Quote */
+            quote: components["schemas"]["QuotePart"][];
+            /** Title */
+            title: string;
+        };
         /** PatternsView */
         PatternsView: {
             cash: components["schemas"]["ReceivablesSummary"];
@@ -2566,6 +2743,13 @@ export interface components {
             vendorId: string;
             /** Vendorname */
             vendorName: string;
+        };
+        /** QuotePart */
+        QuotePart: {
+            /** Found */
+            found: boolean;
+            /** Text */
+            text: string;
         };
         /** QuotedPrice */
         QuotedPrice: {
@@ -2791,6 +2975,28 @@ export interface components {
             /** Outcome */
             outcome: string;
         };
+        /** ResolutionFound */
+        ResolutionFound: {
+            /** Buyername */
+            buyerName: string;
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** Issue */
+            issue: components["schemas"]["QuotePart"][];
+            /** Note */
+            note: components["schemas"]["QuotePart"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "buyer-accepted" | "invoice-corrected" | "not-an-issue";
+            /** Resolvedon */
+            resolvedOn: string;
+        };
         /** ResolveMatchBody */
         ResolveMatchBody: {
             /** Caseid */
@@ -2910,6 +3116,30 @@ export interface components {
             today: string;
             /** Unknowns */
             unknowns: ("due-date" | "assignee" | "supply-date" | "shared-stock")[];
+        };
+        /** SearchBody */
+        SearchBody: {
+            /** Question */
+            question: string;
+        };
+        /** SearchView */
+        SearchView: {
+            /** Documents */
+            documents: components["schemas"]["PassageFound"][];
+            /** Notfound */
+            notFound: string[];
+            /** Resolutions */
+            resolutions: components["schemas"]["ResolutionFound"][];
+            searched: components["schemas"]["Searched"];
+        };
+        /** Searched */
+        Searched: {
+            /** Documents */
+            documents: number;
+            /** Resolutions */
+            resolutions: number;
+            /** Unreadpages */
+            unreadPages: number;
         };
         /** SentLine */
         SentLine: {
@@ -5173,6 +5403,185 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_company_documents_v1_knowledge_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryView"];
+                };
+            };
+        };
+    };
+    add_company_document_v1_knowledge_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_company_document_v1_knowledge_documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_company_document_v1_knowledge_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_company_document_v1_knowledge_documents__document_id__approval_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_company_document_v1_knowledge_documents__document_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_company_knowledge_v1_knowledge_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchView"];
                 };
             };
             /** @description Validation Error */

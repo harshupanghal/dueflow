@@ -230,6 +230,31 @@ Rules: `app/insights/patterns.py` and `margin.py`, on the 100% floor. Not covere
 had read even when nobody had confirmed it. They now use confirmed totals only, as the contract says;
 such a case shows "total unknown" until someone confirms it.
 
+## Company Knowledge (2026-12-25, migration `0020`)
+
+"Where is the relevant policy, SOP or past resolution?" The **Knowledge** page (`/knowledge`) and package
+`app/knowledge`. New tables: `company_document`, `document_passage`. No AI, no new service.
+
+- **Documents**: anyone adds a PDF, PNG or JPEG; only an Owner approves or removes it
+  (`manage-knowledge` in `platform/authz.py`), and only an approved one is searched. A newer document of
+  the same title replaces the old one when approved; the old one stays in the list, marked, until someone
+  removes it. A document for "Owners only" does not exist for anyone else: not in the list, the search,
+  the counts or by its address.
+- **Search** quotes the passage word for word with its document, page and approval date, and finds past
+  resolutions by the exception, the note, how it ended, the buyer and the case's numbers. A source is shown
+  only when it holds more than half of the words asked for. Otherwise it says that nothing covers it,
+  names the words found nowhere and says how much was searched and which pages could not be read.
+- Removing a document deletes its file and its text (the row stays, with who and when).
+
+Rules: `app/knowledge/words.py` and `ranking.py`, on the 100% floor. Limits worth knowing:
+
+- It matches words (with common English endings), **not meaning**: "holiday" does not find "leave".
+  Hindi words match only as written. Search by meaning would need an AI or embedding service.
+- The original file is encrypted like every upload, but the text it is searched by is stored in the
+  database as plain text, as buyer replies and quoted values already are.
+- Text is read while the person waits, so a scan can have up to 5 pages. No Word files.
+- Not covered: written answers, review dates for documents, and buyer replies or emails as sources.
+
 ## Not built or not proven
 
 | Gap | Note |

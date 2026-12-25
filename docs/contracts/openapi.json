@@ -324,6 +324,46 @@
         "title": "AttentionReason",
         "type": "object"
       },
+      "Body_add_company_document_v1_knowledge_documents_post": {
+        "properties": {
+          "audience": {
+            "default": "everyone",
+            "enum": [
+              "everyone",
+              "owners"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "policy",
+              "procedure",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "title",
+          "kind"
+        ],
+        "title": "Body_add_company_document_v1_knowledge_documents_post",
+        "type": "object"
+      },
       "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post": {
         "properties": {
           "deliveryDays": {
@@ -2267,6 +2307,158 @@
         "title": "LeftOut",
         "type": "object"
       },
+      "LibraryDocument": {
+        "properties": {
+          "addedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addedby"
+          },
+          "addedOn": {
+            "title": "Addedon",
+            "type": "string"
+          },
+          "approvedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvedby"
+          },
+          "approvedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvedon"
+          },
+          "audience": {
+            "enum": [
+              "everyone",
+              "owners"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "policy",
+              "procedure",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pageCount": {
+            "title": "Pagecount",
+            "type": "integer"
+          },
+          "replacesCurrent": {
+            "title": "Replacescurrent",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "approved",
+              "replaced"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unreadPages": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unreadpages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "documentId",
+          "title",
+          "kind",
+          "audience",
+          "fileName",
+          "pageCount",
+          "unreadPages",
+          "state",
+          "addedOn",
+          "addedBy",
+          "approvedOn",
+          "approvedBy",
+          "replacesCurrent"
+        ],
+        "title": "LibraryDocument",
+        "type": "object"
+      },
+      "LibraryView": {
+        "properties": {
+          "allowedActions": {
+            "items": {
+              "enum": [
+                "add",
+                "approve",
+                "remove"
+              ],
+              "type": "string"
+            },
+            "title": "Allowedactions",
+            "type": "array"
+          },
+          "audiences": {
+            "items": {
+              "enum": [
+                "everyone",
+                "owners"
+              ],
+              "type": "string"
+            },
+            "title": "Audiences",
+            "type": "array"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "documents",
+          "allowedActions",
+          "audiences"
+        ],
+        "title": "LibraryView",
+        "type": "object"
+      },
       "LineMatchBody": {
         "additionalProperties": false,
         "properties": {
@@ -2934,6 +3126,57 @@
         "title": "OrderView",
         "type": "object"
       },
+      "PassageFound": {
+        "properties": {
+          "approvedOn": {
+            "title": "Approvedon",
+            "type": "string"
+          },
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "policy",
+              "procedure",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageCount": {
+            "title": "Pagecount",
+            "type": "integer"
+          },
+          "quote": {
+            "items": {
+              "$ref": "#/components/schemas/QuotePart"
+            },
+            "title": "Quote",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "title",
+          "kind",
+          "page",
+          "pageCount",
+          "approvedOn",
+          "quote"
+        ],
+        "title": "PassageFound",
+        "type": "object"
+      },
       "PatternsView": {
         "properties": {
           "cash": {
@@ -3489,6 +3732,24 @@
           "lowest"
         ],
         "title": "QuotationView",
+        "type": "object"
+      },
+      "QuotePart": {
+        "properties": {
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "found"
+        ],
+        "title": "QuotePart",
         "type": "object"
       },
       "QuotedPrice": {
@@ -4195,6 +4456,72 @@
         "title": "ResolutionBody",
         "type": "object"
       },
+      "ResolutionFound": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "issue": {
+            "items": {
+              "$ref": "#/components/schemas/QuotePart"
+            },
+            "title": "Issue",
+            "type": "array"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/QuotePart"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "buyer-accepted",
+              "invoice-corrected",
+              "not-an-issue"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "resolvedOn": {
+            "title": "Resolvedon",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "buyerName",
+          "invoiceNumber",
+          "issue",
+          "outcome",
+          "note",
+          "resolvedOn"
+        ],
+        "title": "ResolutionFound",
+        "type": "object"
+      },
       "ResolveMatchBody": {
         "additionalProperties": false,
         "properties": {
@@ -4610,6 +4937,80 @@
           "allowedActions"
         ],
         "title": "SalesOrderView",
+        "type": "object"
+      },
+      "SearchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 200,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "SearchBody",
+        "type": "object"
+      },
+      "SearchView": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/PassageFound"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "notFound": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notfound",
+            "type": "array"
+          },
+          "resolutions": {
+            "items": {
+              "$ref": "#/components/schemas/ResolutionFound"
+            },
+            "title": "Resolutions",
+            "type": "array"
+          },
+          "searched": {
+            "$ref": "#/components/schemas/Searched"
+          }
+        },
+        "required": [
+          "documents",
+          "resolutions",
+          "notFound",
+          "searched"
+        ],
+        "title": "SearchView",
+        "type": "object"
+      },
+      "Searched": {
+        "properties": {
+          "documents": {
+            "title": "Documents",
+            "type": "integer"
+          },
+          "resolutions": {
+            "title": "Resolutions",
+            "type": "integer"
+          },
+          "unreadPages": {
+            "title": "Unreadpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "documents",
+          "unreadPages",
+          "resolutions"
+        ],
+        "title": "Searched",
         "type": "object"
       },
       "SentLine": {
@@ -8150,6 +8551,214 @@
           }
         },
         "summary": "Get Job"
+      }
+    },
+    "/v1/knowledge/documents": {
+      "get": {
+        "operationId": "list_company_documents_v1_knowledge_documents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Company Documents"
+      },
+      "post": {
+        "operationId": "add_company_document_v1_knowledge_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_company_document_v1_knowledge_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Company Document"
+      }
+    },
+    "/v1/knowledge/documents/{document_id}": {
+      "delete": {
+        "operationId": "remove_company_document_v1_knowledge_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Company Document"
+      }
+    },
+    "/v1/knowledge/documents/{document_id}/approval": {
+      "post": {
+        "operationId": "approve_company_document_v1_knowledge_documents__document_id__approval_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Company Document"
+      }
+    },
+    "/v1/knowledge/documents/{document_id}/file": {
+      "get": {
+        "operationId": "download_company_document_v1_knowledge_documents__document_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Company Document"
+      }
+    },
+    "/v1/knowledge/search": {
+      "post": {
+        "description": "A POST, so what a person looks for stays out of addresses and server logs.",
+        "operationId": "search_company_knowledge_v1_knowledge_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Company Knowledge"
       }
     },
     "/v1/me": {

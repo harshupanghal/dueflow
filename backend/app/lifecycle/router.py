@@ -7,11 +7,11 @@ from typing import Any, Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.audit.gate import authorize
 from app.case import directory
 from app.case import service as case_service
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.lifecycle import actions, retention
-from app.platform.authz import authorize
 from app.platform.errors import validation_failed
 
 router = APIRouter()

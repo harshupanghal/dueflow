@@ -38,6 +38,8 @@ EXPECTED = {
     "app/compliance/case_checks.py",
     "app/insights/patterns.py",
     "app/insights/margin.py",
+    "app/knowledge/words.py",
+    "app/knowledge/ranking.py",
     # U14 golden-set checks
     *(
         f"fixture_checks/{name}.py"

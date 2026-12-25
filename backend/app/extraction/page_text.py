@@ -47,7 +47,7 @@ def _render_page(pdf: Path, page: int) -> bytes:
     return done.stdout
 
 
-def _pdf_pages(data: bytes) -> list[str]:
+def _pdf_pages(data: bytes, max_scans: int) -> list[str]:
     try:
         pages = [(page.extract_text() or "") for page in PdfReader(io.BytesIO(data)).pages]
     except Exception:  # noqa: BLE001 - an unreadable file is reported, its text is never shown
@@ -55,7 +55,7 @@ def _pdf_pages(data: bytes) -> list[str]:
     scans = [i for i, text in enumerate(pages) if len(text.strip()) < OCR_BELOW_CHARACTERS]
     if not scans:
         return pages
-    if len(scans) > MAX_OCR_PAGES:
+    if len(scans) > max_scans:
         raise JobFailure("document_unreadable")
     with tempfile.TemporaryDirectory() as folder:  # the decrypted copy is removed right after
         pdf = Path(folder) / "scan.pdf"
@@ -65,9 +65,9 @@ def _pdf_pages(data: bytes) -> list[str]:
     return pages
 
 
-def page_texts(data: bytes, mime_type: str) -> list[str]:
+def page_texts(data: bytes, mime_type: str, max_scans: int = MAX_OCR_PAGES) -> list[str]:
     if mime_type == "text/plain":
         return [data.decode("utf-8", errors="replace")]
     if mime_type.startswith("image/"):
         return [ocr_image(data)]
-    return _pdf_pages(data)
+    return _pdf_pages(data, max_scans)

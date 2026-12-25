@@ -41,6 +41,7 @@ from app.platform.models.identity import (
     Workspace,
 )
 from app.platform.models.inventory import StockList, StockRow, WorkCentre, WorkList, WorkRow
+from app.platform.models.knowledge import CompanyDocument, DocumentPassage
 from app.platform.models.payments import (
     BankTransaction,
     CaseAdjustment,
@@ -114,5 +115,7 @@ __all__ = [
     "WorkRow",
     "CaseDocumentChoice",
     "RecordCopy",
+    "CompanyDocument",
+    "DocumentPassage",
     "RequiredRecord",
 ]

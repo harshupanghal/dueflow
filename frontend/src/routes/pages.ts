@@ -4,6 +4,7 @@ import AuditPage from '../pages/AuditPage'
 import CasePage from '../pages/CasePage'
 import CasesPage from '../pages/CasesPage'
 import JoinPage from '../pages/JoinPage'
+import KnowledgePage from '../pages/KnowledgePage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import OrderPage from '../pages/OrderPage'
@@ -114,6 +115,13 @@ if (routeRegistry.length === 0) {
     nav: true,
     protected: true,
     component: RecordsPage,
+  })
+  registerRoute({
+    path: '/knowledge',
+    label: 'Knowledge',
+    nav: true,
+    protected: true,
+    component: KnowledgePage,
   })
   registerRoute({ path: '/team', label: 'Team', nav: true, protected: true, component: TeamPage })
   registerRoute({

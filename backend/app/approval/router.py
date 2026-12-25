@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.approval import drafts, review, send_flow
 from app.approval.approve import ApproveInput
+from app.audit.gate import authorize
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.platform.authz import authorize
 from app.platform.deps import get_mail
 
 router = APIRouter()

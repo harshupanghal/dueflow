@@ -9,11 +9,11 @@ from sqlalchemy.orm import Session
 
 from app.approval.approve import ApproveInput, claim_approval
 from app.approval.views import approval_view
+from app.audit.gate import authorize
 from app.case import service as case_service
 from app.delivery.mail import MailProvider
 from app.delivery.send_once import MessageSnapshot, SendRefused, send
 from app.exceptions.service import mark_addressed
-from app.platform.authz import authorize
 from app.platform.context import Clock, WorkspaceContext, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, approval_blocked

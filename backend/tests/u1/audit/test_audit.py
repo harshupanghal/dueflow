@@ -34,7 +34,7 @@ def test_action_list_is_br10_4_plus_member_events() -> None:
         "user-removed",
     }
     assert members <= AUDIT_ACTIONS
-    assert len(AUDIT_ACTIONS - members) == 61
+    assert len(AUDIT_ACTIONS - members) == 65
     assert {"adjustment-recorded", "adjustment-removed"} <= AUDIT_ACTIONS
     assert {"vendor-created", "purchase-created"} <= AUDIT_ACTIONS
     assert {"quotation-added", "quotation-removed"} <= AUDIT_ACTIONS

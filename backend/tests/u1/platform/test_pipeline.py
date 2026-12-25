@@ -11,9 +11,10 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import create_engine
 
+from app.audit.gate import authorize
 from app.audit.recorder import entries_for_test
 from app.main import create_app
-from app.platform.authz import authorize, is_allowed
+from app.platform.authz import is_allowed
 from app.platform.context import WorkspaceContext
 from app.platform.db import Database, ScopedRepository, scoped
 from app.platform.errors import AppError, forbidden

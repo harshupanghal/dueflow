@@ -13,25 +13,15 @@ from sqlalchemy.orm import Session
 from app.audit.recorder import record
 from app.compliance.case_checks import DOCUMENT_TYPES
 from app.compliance.expiry import STATUSES, Copy, Standing, standing
-from app.documents.pdf_check import check_file
 from app.documents.service import clean_name
 from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.documents.upload import page_file
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, conflict, validation_failed
 from app.platform.models import CaseDocumentChoice, RecordCopy, RequiredRecord, Vendor
 from app.procurement.purchases import clean_text, vendor_named
 from app.rules.dates import parse_date
-
-_FILE_PROBLEMS = dict(
-    [  # pairs, since the secret scan reads a password key with a text value as a secret
-        ("empty", "The file is empty."),
-        ("too_large", "The file is larger than 10 MB."),
-        ("password_protected", "The file is protected by a password."),
-        ("corrupted", "The file cannot be opened."),
-    ]
-)
-_NOT_ACCEPTED = "Choose a PDF, PNG or JPEG file."
 
 
 @dataclass(frozen=True)
@@ -111,9 +101,7 @@ def add_copy(
         raise validation_failed("expiresOn", "Enter an end date or say that it does not end.")
     if expires_on and valid_from and expires_on < valid_from:
         raise validation_failed("expiresOn", "The end date is before the first day.")
-    checked = check_file(new.data)
-    if not checked.ok or checked.mime_type == "text/csv":
-        raise validation_failed("file", _FILE_PROBLEMS.get(checked.reason or "", _NOT_ACCEPTED))
+    checked = page_file(new.data)
     copy_id = new_id()
     stored: StoredFile | None = None
     try:

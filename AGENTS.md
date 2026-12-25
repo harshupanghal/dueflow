@@ -14,7 +14,8 @@ DueFlow reads supplier invoice packs (PO, invoice, delivery challan, GRN, emails
 backend/                 Python 3.12 API and worker (FastAPI, SQLAlchemy, Alembic, PostgreSQL)
   app/                   application code, one folder per domain (approval, audit, case, compliance,
                          delivery, documents, exceptions, extraction, fulfilment, identity,
-                         insights, inventory, payments, platform, procurement, rules, signals, values)
+                         insights, inventory, knowledge, payments, platform, procurement,
+                         rules, signals, values)
   app/migrations/        Alembic migrations (script_location in backend/alembic.ini)
   fixture_checks/        validators for the golden-set fixtures (never imported by app/)
   evals/                 NFR4/FR14.3 evaluation harness over the golden packs (never imported by
@@ -179,7 +180,7 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 
 | Behaviour | Owner | Notes |
 |---|---|---|
-| Who may do what | `platform/authz.py` (`authorize`, one action list) | the UI never infers permission from `role` or `state`; it uses `allowedActions` and `useCan` |
+| Who may do what | `platform/authz.py` (one action list), refused and audited by `audit/gate.py` (`authorize`) | the UI never infers permission from `role` or `state`; it uses `allowedActions` and `useCan` |
 | Case state transitions | `case/transitions.py` | pure; the allowed-actions table must be derived from or tested against it |
 | Audit entries | `audit/recorder.py` (`record`) | every state change and refusal |
 | Errors | `platform/errors.py` (one envelope); frontend `api/client.ts` (`messageFor`) | raise the helper, never a bare `HTTPException` |
