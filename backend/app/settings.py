@@ -116,6 +116,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     smtp_host = source.get("SMTP_HOST", "").strip()
     smtp_user = source.get("SMTP_USER", "").strip()
     smtp_password = source.get("SMTP_PASSWORD", "").strip()
+    if smtp_host.lower().endswith("gmail.com"):
+        # Google shows an App Password in four groups; the spaces are not part of it
+        smtp_password = "".join(smtp_password.split())
     smtp_from = source.get("SMTP_FROM", "").strip()
     if smtp_host and not (smtp_user and smtp_password):
         raise SettingsError("SMTP_HOST needs SMTP_USER and SMTP_PASSWORD")

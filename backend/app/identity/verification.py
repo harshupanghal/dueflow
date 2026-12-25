@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from sqlalchemy import update
 
-from app.delivery.mail import MailProvider
+from app.delivery.mail import Later, MailProvider, run_now
 from app.identity import accounts
 from app.identity import security as sec
 from app.identity import service as identity
@@ -33,6 +33,7 @@ def resend_verification(
     source: str,
     now: Clock = utc_now,
     mail_waits: tuple[float, ...] = (0.5, 1.0),
+    later: Later = run_now,
 ) -> None:
     email = sec.normalise_email(email)
     rate_limit.enforce(db, f"verify-resend:source:{source}", SOURCE_LIMIT, HOUR, now)
@@ -58,6 +59,5 @@ def resend_verification(
                 expires_at=moment + timedelta(hours=sec.VERIFICATION_HOURS),
             )
         )
-    identity.send_verification_mail(
-        mail, email, f"{app_origin}/verify?token={token}", waits=mail_waits
-    )
+    link = f"{app_origin}/verify?token={token}"
+    later(identity.send_verification_mail, mail, email, link, waits=mail_waits)

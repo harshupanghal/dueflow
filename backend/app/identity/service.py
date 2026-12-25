@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import delete, select
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.delivery.mail import Later, MailError, MailProvider, failure_fields, run_now
 from app.identity import accounts
 from app.identity import security as sec
 from app.identity.sessions import me_body, open_session
@@ -91,6 +91,7 @@ def signup(
     request_id: str,
     now: Clock = utc_now,
     mail_waits: tuple[float, ...] = (0.5, 1.0),
+    later: Later = run_now,
 ) -> None:
     """BR1.1: answers the same whether or not the address is already used (the caller returns 202).
 
@@ -127,9 +128,10 @@ def signup(
             ctx = WorkspaceContext(user.workspace_id, user.user_id, "owner", request_id)
             record(session, ctx, "sign-up", ref=("user", user.user_id), now=now)
     if not known:
-        send_verification_mail(mail, email, f"{app_origin}/verify?token={token}", waits=mail_waits)
+        link = f"{app_origin}/verify?token={token}"
+        later(send_verification_mail, mail, email, link, waits=mail_waits)
     elif known[0].status == "active":
-        send_account_exists_mail(mail, email, f"{app_origin}/login")
+        later(send_account_exists_mail, mail, email, f"{app_origin}/login")
 
 
 def send_account_exists_mail(mail: MailProvider, email: str, link: str) -> None:

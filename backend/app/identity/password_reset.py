@@ -7,7 +7,7 @@ from datetime import timedelta
 from sqlalchemy import delete, select, update
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.delivery.mail import Later, MailError, MailProvider, failure_fields, run_now
 from app.identity import accounts
 from app.identity import security as sec
 from app.platform import rate_limit
@@ -23,6 +23,14 @@ HOUR = 60 * 60
 ADDRESS_LIMIT, SOURCE_LIMIT = 5, 20
 
 
+def _send(mail: MailProvider, email: str, link: str) -> None:
+    try:
+        mail.send_system_mail(to=email, template="reset", variables={"link": link})
+        log_event("reset_mail_sent")
+    except MailError as exc:  # the answer must not differ, so the failure is only logged
+        log_error("reset_mail_failed", **failure_fields(exc))
+
+
 def request_reset(
     db: Database,
     mail: MailProvider,
@@ -32,6 +40,7 @@ def request_reset(
     source: str,
     request_id: str,
     now: Clock = utc_now,
+    later: Later = run_now,
 ) -> None:
     """Answers the same for every address; only an active account is sent a link."""
     email = sec.normalise_email(email)
@@ -54,13 +63,7 @@ def request_reset(
         )
         ctx = WorkspaceContext(user.workspace_id, user.user_id, user.role, request_id)
         record(session, ctx, "reset-requested", ref=("user", user.user_id), now=now)
-    try:
-        mail.send_system_mail(
-            to=email, template="reset", variables={"link": f"{app_origin}/reset?token={token}"}
-        )
-        log_event("reset_mail_sent")
-    except MailError as exc:  # the answer must not differ, so the failure is only logged
-        log_error("reset_mail_failed", **failure_fields(exc))
+    later(_send, mail, email, f"{app_origin}/reset?token={token}")
 
 
 def confirm_reset(

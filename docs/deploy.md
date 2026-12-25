@@ -99,7 +99,22 @@ with `error_kind=rejected`), so verify a domain before anyone else signs up.
 SMTP still works on a host or plan that allows it: `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`,
 `SMTP_USER=resend` (Resend's fixed username), `SMTP_PASSWORD=<API key>`, with `RESEND_API_KEY`
 unset. A personal Gmail account (`SMTP_HOST=smtp.gmail.com`, an App Password, `SMTP_FROM` unset)
-also still works but is not recommended: Gmail gives no per-message delivery visibility.
+also still works but is not recommended: Gmail gives no per-message delivery visibility. **Not on
+Render's free plan**, where Gmail's only ports are blocked. The App Password works with or without
+the spaces Google shows it with; DueFlow removes them for a Gmail host.
+
+**Which to choose on Render:**
+
+| You have | Set |
+|---|---|
+| A domain | `RESEND_API_KEY` and `SMTP_FROM` at that domain, after verifying it in Resend. Works on the free plan |
+| No domain, a paid Render plan | The Gmail settings above: paid plans allow 465 and 587 |
+| No domain, the free plan | Neither works for people other than you. Google sign-in needs no email |
+
+Sign-up, a new link, password reset and invitations answer before their email is sent (since
+2026-12-25), so a blocked mail server no longer holds the page for up to a minute. The page says a
+link is on its way, not that it arrived: a failure is only in the log. A restart while a message is
+being sent loses it, and the person asks for a new link.
 
 If a verification email is lost anyway, the person can ask for a new link from the sign-up
 confirmation screen or from the sign-in page (`POST /v1/auth/verify-email/resend`), or sign in with

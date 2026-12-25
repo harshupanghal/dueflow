@@ -331,6 +331,16 @@ ids only: names are looked up while reading (`audit/subjects.py`), so a renamed 
 name and a deleted one none. `audit/areas.py` puts every action in one part of the business; a test
 fails for an action without one. Still for Owners only.
 
+## Sign-up and system email (2026-12-25, no migration, no API change)
+
+- Sign-up, a new verification link, password reset and invitations answer first and send their
+  email afterwards. Against a mail server that never answers, sign-up went from over 45 seconds to
+  0.2 seconds. Sending an approved message to a buyer still waits for the result, on purpose.
+- The pages say a link is on its way and to check spam; they no longer say it was sent.
+- A Gmail App Password works with or without its spaces.
+- Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
+  a verified domain, or a paid plan (`docs/deploy.md` "Email").
+
 ## Interface (2026-12-25, no migration, no API change)
 
 The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:

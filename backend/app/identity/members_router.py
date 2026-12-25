@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.audit.gate import authorize
@@ -85,6 +85,7 @@ def create_invite(
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,
+    background: BackgroundTasks,
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "manage-users", now=clock)
     return members.invite(
@@ -95,6 +96,7 @@ def create_invite(
         email=body.email,
         role=body.role,
         now=clock,
+        later=background.add_task,
     )
 
 
@@ -132,10 +134,17 @@ def resend_invite(
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,
+    background: BackgroundTasks,
 ) -> Response:
     authorize(db, auth.ctx, "manage-users", now=clock)
     members.resend(
-        db, get_mail(request), auth.ctx, inviteId, app_origin=settings.app_origin, now=clock
+        db,
+        get_mail(request),
+        auth.ctx,
+        inviteId,
+        app_origin=settings.app_origin,
+        now=clock,
+        later=background.add_task,
     )
     return Response(status_code=204)
 

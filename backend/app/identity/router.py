@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.audit.gate import authorize
@@ -94,7 +94,12 @@ class AiProcessingSetting(BaseModel):
 
 @router.post("/auth/signup", status_code=202, dependencies=[OriginChecked], name="signup")
 def signup(
-    body: SignupBody, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep
+    body: SignupBody,
+    request: Request,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+    background: BackgroundTasks,
 ) -> Response:
     identity.signup(
         db,
@@ -106,6 +111,7 @@ def signup(
         source=source_of(request),
         request_id=request_id_of(request),
         now=clock,
+        later=background.add_task,
     )
     return Response(status_code=202)
 
@@ -126,7 +132,12 @@ class ResetConfirmBody(StrictModel):
     name="request_password_reset",
 )
 def request_password_reset(
-    body: ResetRequestBody, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep
+    body: ResetRequestBody,
+    request: Request,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+    background: BackgroundTasks,
 ) -> Response:
     password_reset.request_reset(
         db,
@@ -136,6 +147,7 @@ def request_password_reset(
         source=source_of(request),
         request_id=request_id_of(request),
         now=clock,
+        later=background.add_task,
     )
     return Response(status_code=202)
 
@@ -171,6 +183,7 @@ def resend_verification(
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,
+    background: BackgroundTasks,
 ) -> Response:
     verification.resend_verification(
         db,
@@ -179,6 +192,7 @@ def resend_verification(
         email=body.email,
         source=source_of(request),
         now=clock,
+        later=background.add_task,
     )
     return Response(status_code=202)
 

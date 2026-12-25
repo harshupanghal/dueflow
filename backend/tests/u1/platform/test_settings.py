@@ -40,6 +40,19 @@ def test_smtp_from_defaults_empty_and_can_be_set(tmp_path: Path) -> None:
     assert load_settings(env).smtp_from == "noreply@example.test"
 
 
+@pytest.mark.parametrize(
+    ("host", "used"),
+    [("smtp.gmail.com", "aaaabbbbccccdddd"), ("smtp.example.test", "aaaa bbbb cccc dddd")],
+)
+def test_a_gmail_app_password_works_with_or_without_its_spaces(
+    tmp_path: Path, host: str, used: str
+) -> None:
+    env = make_test_env(tmp_path)
+    env["SMTP_HOST"], env["SMTP_USER"] = host, "me@example.test"
+    env["SMTP_PASSWORD"] = "aaaa bbbb cccc dddd"  # pragma: allowlist secret
+    assert load_settings(env).smtp_password.get_secret_value() == used
+
+
 def test_hosted_database_needs_synthetic_acknowledgement(tmp_path: Path) -> None:
     env = make_test_env(tmp_path)
     env["DATABASE_URL"] = "postgresql://u:p@ep-example.neon.tech/db?sslmode=require"

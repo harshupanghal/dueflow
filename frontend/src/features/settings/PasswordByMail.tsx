@@ -23,7 +23,7 @@ export function PasswordByMail({ email }: { email: string }) {
   if (sent)
     return (
       <Alert severity="success" role="status">
-        We sent a link to {email}. Open it to set a password.
+        A link is on its way to {email}. Open it to set a password. Check your spam folder too.
       </Alert>
     )
   return (

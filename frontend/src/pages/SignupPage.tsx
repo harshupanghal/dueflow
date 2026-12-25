@@ -40,13 +40,16 @@ export default function SignupPage() {
         outcome="mail"
         hint={
           <span role="status" data-testid="signup-sent">
-            We sent a message to <strong>{email}</strong>.
+            We are sending a link to <strong>{email}</strong>. It can take a few minutes, so check
+            your spam folder too.
             <br />
-            Open the link in it, then you can <Link to="/login">sign in</Link>.
+            Open the link, then you can <Link to="/login">sign in</Link>.
           </span>
         }
       >
-        <Typography>Nothing arrived after a few minutes?</Typography>
+        <Typography>
+          Nothing arrived after a few minutes? Check the address above, or ask for a new link.
+        </Typography>
         <ResendVerification email={email} />
       </AuthLayout>
     )

@@ -38,7 +38,7 @@ export default function ResetPage() {
           <span role="status" data-testid="reset-done">
             {token
               ? 'Your password is changed. You can sign in with it now.'
-              : 'If that address has an account, we have sent a link. It works for one hour.'}
+              : 'If that address has an account, a link is on its way. It works for one hour. Check your spam folder too.'}
           </span>
         }
       >

@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.audit.recorder import record
-from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.delivery.mail import Later, MailError, MailProvider, failure_fields, run_now
 from app.identity import accounts
 from app.identity import security as sec
 from app.platform import rate_limit
@@ -86,6 +86,7 @@ def invite(
     email: str,
     role: str,
     now: Clock = utc_now,
+    later: Later = run_now,
 ) -> dict[str, Any]:
     _limit(db, ctx, now)
     email = sec.normalise_email(email)
@@ -120,7 +121,7 @@ def invite(
         session.flush()
         record(session, ctx, "user-invited", ref=("invite", row.invite_id), now=now)
         view = _invite_view(row, moment)
-    _send(mail, email, f"{app_origin}/join?token={token}")
+    later(_send, mail, email, f"{app_origin}/join?token={token}")
     return view
 
 
@@ -132,6 +133,7 @@ def resend(
     *,
     app_origin: str,
     now: Clock = utc_now,
+    later: Later = run_now,
 ) -> None:
     """A new token and a new expiry; the earlier link stops working."""
     _limit(db, ctx, now)
@@ -144,7 +146,7 @@ def resend(
         row.expires_at = now() + timedelta(days=INVITE_DAYS)
         record(session, ctx, "user-invited", ref=("invite", row.invite_id), now=now)
         email = row.email
-    _send(mail, email, f"{app_origin}/join?token={token}")
+    later(_send, mail, email, f"{app_origin}/join?token={token}")
 
 
 def _invited(session: DbSession, token: str, now: Clock) -> Invite:

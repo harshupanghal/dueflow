@@ -11,7 +11,7 @@ import json
 import os
 import re
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -64,6 +64,15 @@ def failure_fields(exc: MailError) -> dict[str, Any]:
     if exc.exception_type:
         fields["exception_type"] = exc.exception_type
     return fields
+
+
+# How a caller hands over system mail: a mail server can take a minute to answer or to fail, so a
+# route passes ``BackgroundTasks.add_task`` and the person gets their answer first.
+Later = Callable[..., None]
+
+
+def run_now(task: Callable[..., None], *args: Any, **kwargs: Any) -> None:
+    task(*args, **kwargs)
 
 
 class MailProvider(Protocol):

@@ -96,7 +96,7 @@ describe('profile', () => {
     )
     expect(screen.queryByTestId('password-current')).not.toBeInTheDocument()
     await userEvent.click(screen.getByTestId('password-mail'))
-    expect(await screen.findByText(/We sent a link to asha@a.test/)).toBeInTheDocument()
+    expect(await screen.findByText(/A link is on its way to asha@a.test/)).toBeInTheDocument()
     expect(body(calls.at(-1))).toEqual({ email: 'asha@a.test' })
   })
 })
