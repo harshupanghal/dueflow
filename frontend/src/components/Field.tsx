@@ -15,7 +15,7 @@ export function Field({ testId, id, children, ...rest }: Props) {
       slotProps={{
         htmlInput: { 'data-testid': testId },
         ...(rest.select ? { select: { native: true }, inputLabel: { shrink: true } } : {}),
-        ...(rest.type === 'file' ? { inputLabel: { shrink: true } } : {}),
+        ...(rest.type === 'file' || rest.type === 'date' ? { inputLabel: { shrink: true } } : {}),
       }}
       {...rest}
     >

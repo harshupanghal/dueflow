@@ -36,6 +36,13 @@ from app.platform.models.payments import (
     PaymentMatch,
     PaymentStatement,
 )
+from app.platform.models.procurement import (
+    ProcurementLine,
+    Purchase,
+    PurchaseOrder,
+    Quotation,
+    Vendor,
+)
 
 __all__ = [
     "CASE_STATES",
@@ -71,4 +78,9 @@ __all__ = [
     "PaymentMatch",
     "CaseAdjustment",
     "PaymentAllocation",
+    "Vendor",
+    "Purchase",
+    "Quotation",
+    "PurchaseOrder",
+    "ProcurementLine",
 ]

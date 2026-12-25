@@ -16,9 +16,9 @@ from app.payments.receivables_rules import (
     Row,
     age_bucket,
     age_days,
-    india_today,
     summarize,
 )
+from app.rules.dates import india_today
 
 
 def D(text: str) -> Decimal:  # noqa: N802 - reads like a literal

@@ -16,11 +16,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.case import service as case_service
-from app.payments.adjustment_rules import parse_amount
 from app.payments.allocation_rules import unallocated
 from app.platform.context import WorkspaceContext, new_id
 from app.platform.errors import validation_failed
 from app.platform.models import BankTransaction, Case, PaymentAllocation, PaymentMatch
+from app.rules.money import parse_amount
 
 MAX_PARTS = 20
 

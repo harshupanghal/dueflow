@@ -228,6 +228,84 @@
         "title": "ApproveBody",
         "type": "object"
       },
+      "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post": {
+        "properties": {
+          "deliveryDays": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Deliverydays",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "freight": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Freight",
+            "type": "string"
+          },
+          "quotedOn": {
+            "maxLength": 500,
+            "title": "Quotedon",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 500,
+            "title": "Reference",
+            "type": "string"
+          },
+          "validUntil": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Validuntil",
+            "type": "string"
+          },
+          "vendorName": {
+            "maxLength": 500,
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "vendorName",
+          "reference",
+          "quotedOn"
+        ],
+        "title": "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post",
+        "type": "object"
+      },
+      "Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "orderedOn": {
+            "maxLength": 500,
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 500,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "reference",
+          "orderedOn"
+        ],
+        "title": "Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post",
+        "type": "object"
+      },
       "Body_upload_documents_v1_cases__case_id__documents_post": {
         "properties": {
           "documentType": {
@@ -541,6 +619,52 @@
           "classification"
         ],
         "title": "ClassificationBody",
+        "type": "object"
+      },
+      "ComparedItem": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "issues": {
+            "items": {
+              "enum": [
+                "not-quoted-by-all",
+                "unit-differs",
+                "quantity-differs"
+              ],
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/QuotedPrice"
+            },
+            "title": "Prices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "description",
+          "issues",
+          "prices"
+        ],
+        "title": "ComparedItem",
         "type": "object"
       },
       "ConfirmValueBody": {
@@ -987,6 +1111,460 @@
           "aiProcessingEnabled"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "OrderFinding": {
+        "properties": {
+          "costDifference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costdifference"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "kind": {
+            "enum": [
+              "quote-expired",
+              "unit-differs",
+              "price-higher",
+              "price-lower",
+              "quantity-differs",
+              "tax-differs",
+              "not-quoted",
+              "not-ordered"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "orderRow": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderrow"
+          },
+          "ordered": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordered"
+          },
+          "quoteRow": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quoterow"
+          },
+          "quoted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quoted"
+          }
+        },
+        "required": [
+          "kind",
+          "item",
+          "quoted",
+          "ordered",
+          "costDifference",
+          "quoteRow",
+          "orderRow"
+        ],
+        "title": "OrderFinding",
+        "type": "object"
+      },
+      "OrderView": {
+        "properties": {
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/OrderFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "lineCount": {
+            "title": "Linecount",
+            "type": "integer"
+          },
+          "orderId": {
+            "title": "Orderid",
+            "type": "string"
+          },
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "quotationId": {
+            "title": "Quotationid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "quotationId",
+          "reference",
+          "orderedOn",
+          "fileName",
+          "lineCount",
+          "findings"
+        ],
+        "title": "OrderView",
+        "type": "object"
+      },
+      "PurchaseBody": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "PurchaseBody",
+        "type": "object"
+      },
+      "PurchaseList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PurchaseList",
+        "type": "object"
+      },
+      "PurchaseSummary": {
+        "properties": {
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "orderCount": {
+            "title": "Ordercount",
+            "type": "integer"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "quotationCount": {
+            "title": "Quotationcount",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseId",
+          "title",
+          "createdAt",
+          "quotationCount",
+          "orderCount"
+        ],
+        "title": "PurchaseSummary",
+        "type": "object"
+      },
+      "PurchaseView": {
+        "properties": {
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderView"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "quotations": {
+            "items": {
+              "$ref": "#/components/schemas/QuotationView"
+            },
+            "title": "Quotations",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseId",
+          "title",
+          "createdAt",
+          "today",
+          "quotations",
+          "items",
+          "orders"
+        ],
+        "title": "PurchaseView",
+        "type": "object"
+      },
+      "QuotationView": {
+        "properties": {
+          "deliveryDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliverydays"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "freight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freight"
+          },
+          "goods": {
+            "title": "Goods",
+            "type": "string"
+          },
+          "lowest": {
+            "title": "Lowest",
+            "type": "boolean"
+          },
+          "missingItems": {
+            "title": "Missingitems",
+            "type": "integer"
+          },
+          "quotationId": {
+            "title": "Quotationid",
+            "type": "string"
+          },
+          "quotedOn": {
+            "title": "Quotedon",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "unknowns": {
+            "items": {
+              "enum": [
+                "tax",
+                "freight"
+              ],
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validuntil"
+          },
+          "vendorId": {
+            "title": "Vendorid",
+            "type": "string"
+          },
+          "vendorName": {
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quotationId",
+          "vendorId",
+          "vendorName",
+          "reference",
+          "quotedOn",
+          "validUntil",
+          "deliveryDays",
+          "fileName",
+          "goods",
+          "tax",
+          "freight",
+          "total",
+          "unknowns",
+          "missingItems",
+          "expired",
+          "lowest"
+        ],
+        "title": "QuotationView",
+        "type": "object"
+      },
+      "QuotedPrice": {
+        "properties": {
+          "fileRow": {
+            "title": "Filerow",
+            "type": "integer"
+          },
+          "lowest": {
+            "title": "Lowest",
+            "type": "boolean"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "quotationId": {
+            "title": "Quotationid",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "taxRate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxrate"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unitPrice": {
+            "title": "Unitprice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quotationId",
+          "quantity",
+          "unit",
+          "unitPrice",
+          "taxRate",
+          "total",
+          "lowest",
+          "fileRow",
+          "source"
+        ],
+        "title": "QuotedPrice",
         "type": "object"
       },
       "ReceivableItem": {
@@ -1468,6 +2046,40 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VendorItem": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendorId": {
+            "title": "Vendorid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendorId",
+          "name"
+        ],
+        "title": "VendorItem",
+        "type": "object"
+      },
+      "VendorList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VendorItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VendorList",
         "type": "object"
       },
       "VerifyBody": {
@@ -3978,6 +4590,293 @@
           }
         },
         "summary": "Resolve Payment Match"
+      }
+    },
+    "/v1/procurement/orders/{order_id}": {
+      "delete": {
+        "operationId": "remove_purchase_order_v1_procurement_orders__order_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Purchase Order"
+      }
+    },
+    "/v1/procurement/purchases": {
+      "get": {
+        "operationId": "list_purchases_v1_procurement_purchases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Purchases"
+      },
+      "post": {
+        "operationId": "create_purchase_v1_procurement_purchases_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Purchase"
+      }
+    },
+    "/v1/procurement/purchases/{purchase_id}": {
+      "get": {
+        "operationId": "get_purchase_v1_procurement_purchases__purchase_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "purchase_id",
+            "required": true,
+            "schema": {
+              "title": "Purchase Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Purchase"
+      }
+    },
+    "/v1/procurement/purchases/{purchase_id}/quotations": {
+      "post": {
+        "operationId": "add_quotation_v1_procurement_purchases__purchase_id__quotations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "purchase_id",
+            "required": true,
+            "schema": {
+              "title": "Purchase Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Quotation"
+      }
+    },
+    "/v1/procurement/quotations/{quotation_id}": {
+      "delete": {
+        "operationId": "remove_quotation_v1_procurement_quotations__quotation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quotation_id",
+            "required": true,
+            "schema": {
+              "title": "Quotation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Quotation"
+      }
+    },
+    "/v1/procurement/quotations/{quotation_id}/orders": {
+      "post": {
+        "operationId": "check_purchase_order_v1_procurement_quotations__quotation_id__orders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quotation_id",
+            "required": true,
+            "schema": {
+              "title": "Quotation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Purchase Order"
+      }
+    },
+    "/v1/procurement/vendors": {
+      "get": {
+        "operationId": "list_vendors_v1_procurement_vendors_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Vendors"
       }
     },
     "/v1/replies/{reply_id}/classification": {

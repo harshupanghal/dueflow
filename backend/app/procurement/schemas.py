@@ -1,0 +1,99 @@
+"""Typed responses of the procurement routes (contract field names)."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class PurchaseSummary(BaseModel):
+    purchaseId: str  # noqa: N815 - contract field name
+    title: str
+    createdAt: str  # noqa: N815
+    quotationCount: int  # noqa: N815
+    orderCount: int  # noqa: N815
+
+
+class PurchaseList(BaseModel):
+    items: list[PurchaseSummary]
+
+
+class VendorItem(BaseModel):
+    vendorId: str  # noqa: N815
+    name: str
+
+
+class VendorList(BaseModel):
+    items: list[VendorItem]
+
+
+class QuotationView(BaseModel):
+    quotationId: str  # noqa: N815
+    vendorId: str  # noqa: N815
+    vendorName: str  # noqa: N815
+    reference: str
+    quotedOn: str  # noqa: N815
+    validUntil: str | None  # noqa: N815
+    deliveryDays: int | None  # noqa: N815
+    fileName: str  # noqa: N815
+    goods: str
+    tax: str | None  # null when a line does not state its rate
+    freight: str | None  # null when not stated, which is not zero
+    total: str | None  # null while tax or freight is unknown
+    unknowns: list[Literal["tax", "freight"]]
+    missingItems: int  # noqa: N815
+    expired: bool
+    lowest: bool  # lowest total among valid, like-for-like, fully stated quotations
+
+
+class QuotedPrice(BaseModel):
+    quotationId: str  # noqa: N815
+    quantity: str
+    unit: str | None
+    unitPrice: str  # noqa: N815
+    taxRate: str | None  # noqa: N815
+    total: str
+    lowest: bool
+    fileRow: int  # noqa: N815
+    source: str  # the file row as uploaded
+
+
+class ComparedItem(BaseModel):
+    item: str
+    description: str | None
+    issues: list[Literal["not-quoted-by-all", "unit-differs", "quantity-differs"]]
+    prices: list[QuotedPrice]
+
+
+class OrderFinding(BaseModel):
+    kind: Literal[
+        "quote-expired", "unit-differs", "price-higher", "price-lower",
+        "quantity-differs", "tax-differs", "not-quoted", "not-ordered",
+    ]  # fmt: skip
+    item: str | None
+    quoted: str | None
+    ordered: str | None
+    costDifference: str | None  # noqa: N815 - before tax, at the ordered quantity
+    quoteRow: int | None  # noqa: N815
+    orderRow: int | None  # noqa: N815
+
+
+class OrderView(BaseModel):
+    orderId: str  # noqa: N815
+    quotationId: str  # noqa: N815
+    reference: str
+    orderedOn: str  # noqa: N815
+    fileName: str  # noqa: N815
+    lineCount: int  # noqa: N815
+    findings: list[OrderFinding]  # empty: the order matches the quotation exactly
+
+
+class PurchaseView(BaseModel):
+    purchaseId: str  # noqa: N815
+    title: str
+    createdAt: str  # noqa: N815
+    today: str
+    quotations: list[QuotationView]
+    items: list[ComparedItem]
+    orders: list[OrderView]

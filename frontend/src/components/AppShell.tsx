@@ -12,6 +12,8 @@ import type { IconName } from './Icon'
 const ICONS: Record<string, IconName> = {
   Cases: 'cases',
   Approvals: 'approvals',
+  Payments: 'payments',
+  Procurement: 'procurement',
   Team: 'team',
   Audit: 'audit',
 }

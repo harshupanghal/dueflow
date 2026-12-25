@@ -85,6 +85,29 @@ receipt. Table `payment_allocation`; pure rule `app/payments/allocation_rules.py
 retention purge would have failed the same way: `payment_match` still pointed at the case. The credit
 now stays on its statement and becomes unmatched (`app/payments/purge.py`).
 
+## Procurement Intelligence (new module, 2026-12-25, migration `0015`)
+
+Roadmap section E module 3 / phase 2, "quotation ingestion, side-by-side comparisons, quote-to-PO
+checks". A `/procurement` page: a person names a purchase, adds one quotation per supplier (typed
+terms plus a CSV of lines) and sees them item by item; then uploads their own purchase order as a
+CSV and sees where it differs from the quotation. Seven routes under `/v1/procurement` and the tables
+`vendor`, `purchase`, `quotation`, `purchase_order`, `procurement_line`. It is the buying side and has
+no link to cases. No AI and no messages to suppliers.
+
+- **It never recommends a supplier.** "Lowest" is a fact about a price, given only among quotations
+  that have not expired and are for the same unit and quantity; a total is lowest only when, besides,
+  every item is quoted by all and tax and freight are stated. What is not stated is shown as not
+  stated, never counted as zero.
+- **Order check:** exact, no tolerance (price, quantity, tax rate, unit, items on one side only,
+  ordered after expiry). Findings are recomputed from the stored lines on every read and name the
+  file rows.
+- A CSV row that cannot be read exactly refuses the whole file and is named. Items are matched by
+  item code only (letter case and spacing ignored), so the supplier's codes must be yours.
+- Any member may add or remove; a removed quotation or order is kept with who and when.
+- Not built: PDF or image quotations, vendor history and delivery variance.
+- Shared code moved, behaviour unchanged: amount parsing to `rules/money.py`, dates to
+  `rules/dates.py`, CSV reading to `documents/csv_table.py`.
+
 ## Not built or not proven
 
 | Gap | Note |

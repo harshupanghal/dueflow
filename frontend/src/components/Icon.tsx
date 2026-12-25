@@ -5,6 +5,8 @@ import type { SvgIconProps } from '@mui/material/SvgIcon'
 const PATHS = {
   cases: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16',
   approvals: 'M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
+  payments: 'M3 6h18v12H3zM3 10h18M7 14h4',
+  procurement: 'M3 5h3l2.5 10H18l2-7H7M9.5 19.5h.01M17 19.5h.01',
   team: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3.5 19a5.5 5.5 0 0111 0M16 6a3 3 0 010 5.5M17 14a5 5 0 013.5 5',
   audit: 'M7 4h10v16H7zM10 9h4M10 13h4M10 17h2',
   file: 'M7 3h7l4 4v14H7zM14 3v4h4',

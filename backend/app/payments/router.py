@@ -14,8 +14,8 @@ from app.payments import service
 from app.payments.adjustments import record_adjustment, remove_adjustment
 from app.payments.case_view import case_payments
 from app.payments.receivables import receivables
-from app.payments.receivables_rules import india_today
 from app.platform.errors import AppError
+from app.rules.dates import india_today
 
 router = APIRouter()
 

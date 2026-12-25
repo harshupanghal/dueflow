@@ -5,9 +5,11 @@ The rule is recorded in ``docs/quality/rounding-rule.md``. Pure: no I/O, no AI, 
 
 from __future__ import annotations
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 _PAISA = Decimal("0.01")
+_PLAIN = re.compile(r"[0-9]{1,10}(\.[0-9]+)?")
 
 
 def round_money(value: Decimal) -> Decimal:
@@ -20,3 +22,12 @@ def line_total(quantity: Decimal, unit_price: Decimal) -> Decimal:
 
 def tax_amount(total: Decimal, rate_percent: Decimal) -> Decimal:
     return round_money(total * rate_percent / 100)
+
+
+def parse_amount(text: str, *, places: int = 2, allow_zero: bool = False) -> Decimal | None:
+    """An amount a person or a file states in plain digits, else ``None``: refused, never rounded."""
+    cleaned = text.strip()
+    if not _PLAIN.fullmatch(cleaned) or len(cleaned.partition(".")[2]) > places:
+        return None
+    amount = Decimal(cleaned)
+    return amount if amount > 0 or allow_zero else None

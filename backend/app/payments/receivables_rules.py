@@ -1,7 +1,7 @@
 """Receivables age and totals: pure date and money rules (fixed code, no AI, no I/O).
 
-Age is whole days since the confirmed invoice date, with "today" taken in India time (a fixed
-+05:30 offset: India has no daylight saving). It is elapsed time only, never a due date: MSMED
+Age is whole days since the confirmed invoice date, with "today" taken in India time
+(``rules.dates``). It is elapsed time only, never a due date: MSMED
 dates and interest are out of scope (requirements.md section 4). Money is exact decimals, half-up
 to 2 places (``docs/quality/rounding-rule.md``); an unknown invoice total is left out of every sum
 that needs it, never guessed.
@@ -11,21 +11,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 from decimal import Decimal
 
 from app.rules.money import round_money
 
-INDIA = timezone(timedelta(hours=5, minutes=30))
 BUCKETS = ("0-30", "31-60", "61-90", "90+")
 STATUSES = ("unpaid", "part-paid", "paid", "settled", "overpaid", "total-unknown")
 _ZERO = Decimal("0.00")
-
-
-def india_today(now: datetime) -> date:
-    if now.tzinfo is None:
-        raise ValueError("a time without a zone cannot be placed in India time")
-    return now.astimezone(INDIA).date()
 
 
 def age_days(invoice_date: date | None, today: date) -> int | None:

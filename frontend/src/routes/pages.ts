@@ -8,6 +8,8 @@ import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import PaymentStatementPage from '../pages/PaymentStatementPage'
 import PaymentsPage from '../pages/PaymentsPage'
+import PurchasePage from '../pages/PurchasePage'
+import PurchasesPage from '../pages/PurchasesPage'
 import ResetPage from '../pages/ResetPage'
 import SignupPage from '../pages/SignupPage'
 import TeamPage from '../pages/TeamPage'
@@ -53,6 +55,19 @@ if (routeRegistry.length === 0) {
     label: 'Statement',
     protected: true,
     component: PaymentStatementPage,
+  })
+  registerRoute({
+    path: '/procurement',
+    label: 'Procurement',
+    nav: true,
+    protected: true,
+    component: PurchasesPage,
+  })
+  registerRoute({
+    path: '/procurement/:purchaseId',
+    label: 'Purchase',
+    protected: true,
+    component: PurchasePage,
   })
   registerRoute({ path: '/team', label: 'Team', nav: true, protected: true, component: TeamPage })
   registerRoute({

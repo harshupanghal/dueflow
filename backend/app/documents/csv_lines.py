@@ -7,9 +7,9 @@ kept as the quoted source of the values read from it.
 
 from __future__ import annotations
 
-import csv
-import io
 from dataclasses import dataclass
+
+from app.documents.csv_table import columns_of, rows_of
 
 MIME_TYPE = "text/csv"
 MAX_ROWS = 200
@@ -31,21 +31,12 @@ class Cell:
     row: str
 
 
-def _column(title: str) -> str | None:
-    plain = "".join(ch for ch in title.lower() if ch.isalnum())
-    return next((name for name, titles in _COLUMNS.items() if plain in titles), None)
-
-
 def read(data: bytes) -> list[Cell] | None:
     """The cells of a line file, or ``None`` when ``data`` is not one."""
-    try:
-        text = data.decode("utf-8-sig")
-        rows = list(csv.reader(io.StringIO(text), strict=True))
-    except (UnicodeDecodeError, csv.Error):
+    rows = rows_of(data, MAX_ROWS)
+    if rows is None:
         return None
-    if "\0" in text or len(rows) < 2 or len(rows) > MAX_ROWS + 1:
-        return None
-    columns = [_column(title) for title in rows[0]]
+    columns = columns_of(rows[0], _COLUMNS)
     named = [c for c in columns if c]
     if "line" not in named or "quantity" not in named or len(named) != len(set(named)):
         return None

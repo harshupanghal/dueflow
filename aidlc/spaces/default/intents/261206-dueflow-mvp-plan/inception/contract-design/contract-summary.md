@@ -353,6 +353,40 @@ paths:
       parameters: [{ $ref: '#/components/parameters/TransactionId' }]
       requestBody: { content: { application/json: { schema: { type: object, required: [allocations], properties: { allocations: { type: array, items: { type: object, required: [caseId, amount], properties: { caseId: { type: string }, amount: { type: string } } } } } } } } }
       responses: { '200': { description: Split, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentTransaction' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /procurement/purchases:
+    get:
+      summary: "Purchases of this workspace, newest first, with how many quotations and orders each has (procurement added 2026-12-25)"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseList' } } } } }
+    post:
+      summary: "Start a purchase: a title under which supplier quotations are compared"
+      requestBody: { content: { application/json: { schema: { type: object, required: [title], properties: { title: { type: string } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseSummary' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /procurement/vendors:
+    get: { summary: "Vendors of this workspace by name; a vendor is created with its first quotation", responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VendorList' } } } } } }
+  /procurement/purchases/{purchaseId}:
+    get: { summary: "Quotations side by side, and every order checked against its quotation. Computed on read with exact decimals; it states facts and gaps and never recommends a vendor. A price is lowest only among valid quotations with the same unit and quantity; a total only when, besides, every item is quoted by all and tax and freight are stated.", parameters: [{ $ref: '#/components/parameters/PurchaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
+  /procurement/purchases/{purchaseId}/quotations:
+    post:
+      summary: "Add a supplier quotation: a CSV of lines (item, quantity and unit price; description, unit and tax rate when present) and typed terms. A row that cannot be read exactly refuses the whole file. Blank validUntil, deliveryDays or freight means not stated, not zero. One live quotation per vendor and at most 10 per purchase. Returns the purchase."
+      parameters: [{ $ref: '#/components/parameters/PurchaseId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, vendorName, reference, quotedOn], properties: { file: { type: string, format: binary }, vendorName: { type: string }, reference: { type: string }, quotedOn: { type: string }, validUntil: { type: string }, deliveryDays: { type: string }, freight: { type: string } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /procurement/quotations/{quotationId}:
+    delete:
+      summary: "Remove a quotation (kept with who and when, no longer compared). 409 while an order is checked against it. Returns the purchase."
+      parameters: [{ $ref: '#/components/parameters/QuotationId' }]
+      responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /procurement/quotations/{quotationId}/orders:
+    post:
+      summary: "Check the workspace's own purchase order (same CSV format) against this quotation. Exact, no tolerance; findings say what differs, never who is wrong, and are recomputed on every read. An order number is used once per workspace. Returns the purchase."
+      parameters: [{ $ref: '#/components/parameters/QuotationId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, reference, orderedOn], properties: { file: { type: string, format: binary }, reference: { type: string }, orderedOn: { type: string } } } } } }
+      responses: { '201': { description: Checked, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /procurement/orders/{orderId}:
+    delete:
+      summary: "Remove a purchase order added by mistake (kept with who and when). Returns the purchase."
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
   /payments/receivables:
     get: { summary: "What every case is owed and for how long (added 2026-12-22). Read-only; five queries whatever the number of cases. ageDays is whole days since the confirmed invoice date, today taken in India time (+05:30), given only while money is still due; it is elapsed time, never a due date (MSMED dates are out of scope). The summary always covers every case except one being deleted; status only narrows items. Sorted longest-owed first.", parameters: [{ name: status, in: query, required: false, schema: { type: string, enum: [unpaid, part-paid, paid, settled, overpaid, total-unknown] } }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Receivables' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } } }
   /cases/{caseId}/payments:
@@ -385,6 +419,9 @@ components:
     InviteId: { name: inviteId, in: path, required: true, schema: { type: string } }
     ReplyId: { name: replyId, in: path, required: true, schema: { type: string } }
     StatementId: { name: statementId, in: path, required: true, schema: { type: string } }
+    PurchaseId: { name: purchaseId, in: path, required: true, schema: { type: string } }
+    QuotationId: { name: quotationId, in: path, required: true, schema: { type: string } }
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string } }
     TransactionId: { name: transactionId, in: path, required: true, schema: { type: string } }
   requestBodies:
     Signup: { content: { application/json: { schema: { type: object, required: [email, password, workspaceName], properties: { email: { type: string, format: email }, password: { type: string }, workspaceName: { type: string } } } } } }
@@ -549,6 +586,14 @@ components:
     CasePayment: { type: object, required: [transactionId, statementId, statementName, date, amount, splitFrom, linkedBy], properties: { transactionId: { type: string }, statementId: { type: string }, statementName: { type: string }, date: { type: string, format: date }, amount: { type: string }, splitFrom: { type: string, nullable: true, description: "the whole receipt, when amount is only this case's part" }, reference: { type: string, nullable: true }, linkedBy: { type: string, enum: [reconciliation, person] } } }
     CaseAdjustment: { type: object, required: [adjustmentId, kind, amount, date, reference, note], properties: { adjustmentId: { type: string }, kind: { type: string, enum: [credit-note, tds, buyer-deduction] }, amount: { type: string }, date: { type: string, format: date }, reference: { type: string, nullable: true }, note: { type: string, nullable: true } } }
     CasePayments: { type: object, required: [caseId, status, invoiceTotal, received, adjusted, outstanding, payments, adjustments], properties: { caseId: { type: string }, status: { type: string, enum: [unpaid, part-paid, paid, settled, overpaid, total-unknown] }, invoiceTotal: { type: string, nullable: true }, received: { type: string }, adjusted: { type: string }, outstanding: { type: string, nullable: true, description: negative when overpaid }, payments: { type: array, items: { $ref: '#/components/schemas/CasePayment' } }, adjustments: { type: array, items: { $ref: '#/components/schemas/CaseAdjustment' } } } }
+    PurchaseSummary: { type: object, required: [purchaseId, title, createdAt, quotationCount, orderCount], properties: { purchaseId: { type: string }, title: { type: string }, createdAt: { type: string, format: date-time }, quotationCount: { type: integer }, orderCount: { type: integer } } }
+    PurchaseList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/PurchaseSummary' } } } }
+    VendorList: { type: object, required: [items], properties: { items: { type: array, items: { type: object, required: [vendorId, name], properties: { vendorId: { type: string }, name: { type: string } } } } } }
+    PurchaseView: { type: object, required: [purchaseId, title, createdAt, today, quotations, items, orders], properties: { purchaseId: { type: string }, title: { type: string }, createdAt: { type: string, format: date-time }, today: { type: string, format: date }, quotations: { type: array, items: { $ref: '#/components/schemas/QuotationView' } }, items: { type: array, items: { $ref: '#/components/schemas/ComparedItem' } }, orders: { type: array, items: { $ref: '#/components/schemas/OrderView' } } } }
+    QuotationView: { type: object, required: [quotationId, vendorId, vendorName, reference, quotedOn, validUntil, deliveryDays, fileName, goods, tax, freight, total, unknowns, missingItems, expired, lowest], properties: { quotationId: { type: string }, vendorId: { type: string }, vendorName: { type: string }, reference: { type: string }, quotedOn: { type: string, format: date }, validUntil: { type: string, nullable: true }, deliveryDays: { type: integer, nullable: true }, fileName: { type: string }, goods: { type: string }, tax: { type: string, nullable: true }, freight: { type: string, nullable: true }, total: { type: string, nullable: true, description: null while tax or freight is not stated }, unknowns: { type: array, items: { type: string, enum: [tax, freight] } }, missingItems: { type: integer }, expired: { type: boolean }, lowest: { type: boolean } } }
+    ComparedItem: { type: object, required: [item, description, issues, prices], properties: { item: { type: string }, description: { type: string, nullable: true }, issues: { type: array, items: { type: string, enum: [not-quoted-by-all, unit-differs, quantity-differs] } }, prices: { type: array, items: { type: object, required: [quotationId, quantity, unit, unitPrice, taxRate, total, lowest, fileRow, source], properties: { quotationId: { type: string }, quantity: { type: string }, unit: { type: string, nullable: true }, unitPrice: { type: string }, taxRate: { type: string, nullable: true }, total: { type: string }, lowest: { type: boolean }, fileRow: { type: integer }, source: { type: string } } } } } }
+    OrderView: { type: object, required: [orderId, quotationId, reference, orderedOn, fileName, lineCount, findings], properties: { orderId: { type: string }, quotationId: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date }, fileName: { type: string }, lineCount: { type: integer }, findings: { type: array, items: { $ref: '#/components/schemas/OrderFinding' } } } }
+    OrderFinding: { type: object, required: [kind, item, quoted, ordered, costDifference, quoteRow, orderRow], properties: { kind: { type: string, enum: [quote-expired, unit-differs, price-higher, price-lower, quantity-differs, tax-differs, not-quoted, not-ordered] }, item: { type: string, nullable: true }, quoted: { type: string, nullable: true }, ordered: { type: string, nullable: true }, costDifference: { type: string, nullable: true, description: before tax at the ordered quantity }, quoteRow: { type: integer, nullable: true }, orderRow: { type: integer, nullable: true } } }
     PaymentStatementDetail:
       allOf:
         - $ref: '#/components/schemas/PaymentStatement'

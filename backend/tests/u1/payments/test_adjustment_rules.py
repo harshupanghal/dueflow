@@ -7,7 +7,9 @@ from decimal import Decimal
 
 import pytest
 
-from app.payments.adjustment_rules import exceeds_total, parse_amount, parse_date
+from app.payments.adjustment_rules import exceeds_total
+from app.rules.dates import parse_date
+from app.rules.money import parse_amount
 
 TODAY = date(2026, 3, 1)
 
@@ -32,6 +34,12 @@ def test_plain_amounts_are_read_exactly(text: str, amount: str) -> None:
 )  # fmt: skip
 def test_anything_else_is_refused_not_guessed_or_rounded(text: str) -> None:
     assert parse_amount(text) is None
+
+
+def test_more_places_and_zero_only_where_they_make_sense() -> None:
+    assert parse_amount("1.0055", places=4) == Decimal("1.0055")
+    assert parse_amount("1.00555", places=4) is None
+    assert parse_amount("0", allow_zero=True) == 0
 
 
 def test_dates_are_iso_and_never_in_the_future() -> None:

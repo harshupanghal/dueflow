@@ -813,6 +813,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/procurement/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Purchase Order */
+        delete: operations["remove_purchase_order_v1_procurement_orders__order_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Purchases */
+        get: operations["list_purchases_v1_procurement_purchases_get"];
+        put?: never;
+        /** Create Purchase */
+        post: operations["create_purchase_v1_procurement_purchases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/purchases/{purchase_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Purchase */
+        get: operations["get_purchase_v1_procurement_purchases__purchase_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/purchases/{purchase_id}/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Quotation */
+        post: operations["add_quotation_v1_procurement_purchases__purchase_id__quotations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/quotations/{quotation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Quotation */
+        delete: operations["remove_quotation_v1_procurement_quotations__quotation_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/quotations/{quotation_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Purchase Order */
+        post: operations["check_purchase_order_v1_procurement_quotations__quotation_id__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vendors */
+        get: operations["list_vendors_v1_procurement_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/replies/{reply_id}/classification": {
         parameters: {
             query?: never;
@@ -953,6 +1073,47 @@ export interface components {
             /** Selectedcontactid */
             selectedContactId: string;
         };
+        /** Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post */
+        Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post: {
+            /**
+             * Deliverydays
+             * @default
+             */
+            deliveryDays: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Freight
+             * @default
+             */
+            freight: string;
+            /** Quotedon */
+            quotedOn: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Validuntil
+             * @default
+             */
+            validUntil: string;
+            /** Vendorname */
+            vendorName: string;
+        };
+        /** Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post */
+        Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Orderedon */
+            orderedOn: string;
+            /** Reference */
+            reference: string;
+        };
         /** Body_upload_documents_v1_cases__case_id__documents_post */
         Body_upload_documents_v1_cases__case_id__documents_post: {
             /**
@@ -1056,6 +1217,17 @@ export interface components {
         ClassificationBody: {
             /** Classification */
             classification: string;
+        };
+        /** ComparedItem */
+        ComparedItem: {
+            /** Description */
+            description: string | null;
+            /** Issues */
+            issues: ("not-quoted-by-all" | "unit-differs" | "quantity-differs")[];
+            /** Item */
+            item: string;
+            /** Prices */
+            prices: components["schemas"]["QuotedPrice"][];
         };
         /** ConfirmValueBody */
         ConfirmValueBody: {
@@ -1190,6 +1362,139 @@ export interface components {
             userId: string;
             /** Workspaceid */
             workspaceId: string;
+        };
+        /** OrderFinding */
+        OrderFinding: {
+            /** Costdifference */
+            costDifference: string | null;
+            /** Item */
+            item: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quote-expired" | "unit-differs" | "price-higher" | "price-lower" | "quantity-differs" | "tax-differs" | "not-quoted" | "not-ordered";
+            /** Orderrow */
+            orderRow: number | null;
+            /** Ordered */
+            ordered: string | null;
+            /** Quoterow */
+            quoteRow: number | null;
+            /** Quoted */
+            quoted: string | null;
+        };
+        /** OrderView */
+        OrderView: {
+            /** Filename */
+            fileName: string;
+            /** Findings */
+            findings: components["schemas"]["OrderFinding"][];
+            /** Linecount */
+            lineCount: number;
+            /** Orderid */
+            orderId: string;
+            /** Orderedon */
+            orderedOn: string;
+            /** Quotationid */
+            quotationId: string;
+            /** Reference */
+            reference: string;
+        };
+        /** PurchaseBody */
+        PurchaseBody: {
+            /** Title */
+            title: string;
+        };
+        /** PurchaseList */
+        PurchaseList: {
+            /** Items */
+            items: components["schemas"]["PurchaseSummary"][];
+        };
+        /** PurchaseSummary */
+        PurchaseSummary: {
+            /** Createdat */
+            createdAt: string;
+            /** Ordercount */
+            orderCount: number;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Quotationcount */
+            quotationCount: number;
+            /** Title */
+            title: string;
+        };
+        /** PurchaseView */
+        PurchaseView: {
+            /** Createdat */
+            createdAt: string;
+            /** Items */
+            items: components["schemas"]["ComparedItem"][];
+            /** Orders */
+            orders: components["schemas"]["OrderView"][];
+            /** Purchaseid */
+            purchaseId: string;
+            /** Quotations */
+            quotations: components["schemas"]["QuotationView"][];
+            /** Title */
+            title: string;
+            /** Today */
+            today: string;
+        };
+        /** QuotationView */
+        QuotationView: {
+            /** Deliverydays */
+            deliveryDays: number | null;
+            /** Expired */
+            expired: boolean;
+            /** Filename */
+            fileName: string;
+            /** Freight */
+            freight: string | null;
+            /** Goods */
+            goods: string;
+            /** Lowest */
+            lowest: boolean;
+            /** Missingitems */
+            missingItems: number;
+            /** Quotationid */
+            quotationId: string;
+            /** Quotedon */
+            quotedOn: string;
+            /** Reference */
+            reference: string;
+            /** Tax */
+            tax: string | null;
+            /** Total */
+            total: string | null;
+            /** Unknowns */
+            unknowns: ("tax" | "freight")[];
+            /** Validuntil */
+            validUntil: string | null;
+            /** Vendorid */
+            vendorId: string;
+            /** Vendorname */
+            vendorName: string;
+        };
+        /** QuotedPrice */
+        QuotedPrice: {
+            /** Filerow */
+            fileRow: number;
+            /** Lowest */
+            lowest: boolean;
+            /** Quantity */
+            quantity: string;
+            /** Quotationid */
+            quotationId: string;
+            /** Source */
+            source: string;
+            /** Taxrate */
+            taxRate: string | null;
+            /** Total */
+            total: string;
+            /** Unit */
+            unit: string | null;
+            /** Unitprice */
+            unitPrice: string;
         };
         /** ReceivableItem */
         ReceivableItem: {
@@ -1341,6 +1646,18 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VendorItem */
+        VendorItem: {
+            /** Name */
+            name: string;
+            /** Vendorid */
+            vendorId: string;
+        };
+        /** VendorList */
+        VendorList: {
+            /** Items */
+            items: components["schemas"]["VendorItem"][];
         };
         /** VerifyBody */
         VerifyBody: {
@@ -3232,6 +3549,242 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_purchase_order_v1_procurement_orders__order_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_purchases_v1_procurement_purchases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseList"];
+                };
+            };
+        };
+    };
+    create_purchase_v1_procurement_purchases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_purchase_v1_procurement_purchases__purchase_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_quotation_v1_procurement_purchases__purchase_id__quotations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_quotation_v1_procurement_quotations__quotation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_purchase_order_v1_procurement_quotations__quotation_id__orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vendors_v1_procurement_vendors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorList"];
                 };
             };
         };

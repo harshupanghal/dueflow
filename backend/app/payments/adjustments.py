@@ -13,13 +13,14 @@ from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
 from app.case import service as case_service
-from app.payments.adjustment_rules import KIND_LABELS, exceeds_total, parse_amount, parse_date
-from app.payments.receivables_rules import india_today
+from app.payments.adjustment_rules import KIND_LABELS, exceeds_total
 from app.payments.service import invoice_totals_and_dates
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.errors import conflict, not_found, validation_failed
 from app.platform.models import Case, CaseAdjustment
+from app.rules.dates import india_today, parse_date
+from app.rules.money import parse_amount
 
 REFERENCE_MAX = 100
 NOTE_MAX = 500

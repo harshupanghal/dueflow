@@ -56,4 +56,7 @@ def all_routers() -> list[APIRouter]:
     from app.payments.router import router as payments_router
 
     routers.append(payments_router)
+    from app.procurement.router import router as procurement_router
+
+    routers.append(procurement_router)
     return routers

@@ -8,11 +8,11 @@ row is kept as the quoted source of the values read from it (same idea as
 
 from __future__ import annotations
 
-import csv
-import io
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
+
+from app.documents.csv_table import columns_of, rows_of
 
 MIME_TYPE = "text/csv"
 MAX_ROWS = 500
@@ -34,11 +34,6 @@ class TxnRow:
     direction: str  # credit | debit
     reference: str | None
     raw_row: str
-
-
-def _column(title: str) -> str | None:
-    plain = "".join(ch for ch in title.lower() if ch.isalnum())
-    return next((name for name, titles in _COLUMNS.items() if plain in titles), None)
 
 
 def _amount(text: str) -> Decimal | None:
@@ -66,14 +61,10 @@ def _row_amount(record: dict[str, str]) -> tuple[Decimal, str] | None:
 
 def read(data: bytes) -> list[TxnRow] | None:
     """The transactions of a bank statement, or ``None`` when ``data`` is not one."""
-    try:
-        text = data.decode("utf-8-sig")
-        rows = list(csv.reader(io.StringIO(text), strict=True))
-    except (UnicodeDecodeError, csv.Error):
+    rows = rows_of(data, MAX_ROWS)
+    if rows is None:
         return None
-    if "\0" in text or len(rows) < 2 or len(rows) > MAX_ROWS + 1:
-        return None
-    columns = [_column(title) for title in rows[0]]
+    columns = columns_of(rows[0], _COLUMNS)
     named = [c for c in columns if c]
     has_amount = ("debit" in named or "credit" in named) or ("amount" in named and "type" in named)
     if "date" not in named or not has_amount or len(named) != len(set(named)):

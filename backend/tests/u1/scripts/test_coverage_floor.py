@@ -24,6 +24,10 @@ EXPECTED = {
     "app/payments/adjustment_rules.py",
     "app/payments/allocation_rules.py",
     "app/payments/receivables_rules.py",
+    "app/rules/money.py",
+    "app/rules/dates.py",
+    "app/procurement/compare.py",
+    "app/procurement/order_check.py",
     # U14 golden-set checks
     *(
         f"fixture_checks/{name}.py"
