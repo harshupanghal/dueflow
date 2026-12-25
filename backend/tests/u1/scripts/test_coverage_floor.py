@@ -30,6 +30,8 @@ EXPECTED = {
     "app/procurement/order_check.py",
     "app/procurement/delivery.py",
     "app/procurement/price_history.py",
+    "app/procurement/page_lines.py",
+    "app/documents/word_table.py",
     "app/fulfilment/materials.py",
     "app/fulfilment/attention.py",
     "app/inventory/capacity.py",

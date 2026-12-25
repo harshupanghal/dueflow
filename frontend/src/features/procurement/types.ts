@@ -10,6 +10,7 @@ export type Quotation = Schemas['QuotationView']
 export type ComparedItem = Schemas['ComparedItem']
 export type QuotedPrice = Schemas['QuotedPrice']
 export type Order = Schemas['OrderView']
+export type LineDraft = Schemas['LineDraft']
 export type Delivery = Schemas['DeliveryView']
 export type Vendor = Schemas['VendorItem']
 export type VendorDetail = Schemas['VendorView']
@@ -33,4 +34,4 @@ export const FINDING_LABELS: Record<OrderFinding['kind'], string> = {
 }
 
 export const PRICED_LINES_HINT =
-  'The first row names the columns: item, quantity and unit price. Description, unit and GST are read when present.'
+  'A PDF or scan is read for you to check. In a CSV the first row names the columns: item, quantity and unit price; description, unit and GST are read when present.'

@@ -104,7 +104,7 @@ no link to cases. No AI and no messages to suppliers.
 - A CSV row that cannot be read exactly refuses the whole file and is named. Items are matched by
   item code only (letter case and spacing ignored), so the supplier's codes must be yours.
 - Any member may add or remove; a removed quotation or order is kept with who and when.
-- Not built: PDF or image quotations.
+- PDF and image quotations: added later the same day, see above.
 - Shared code moved, behaviour unchanged: amount parsing to `rules/money.py`, dates to
   `rules/dates.py`, CSV reading to `documents/csv_table.py`.
 
@@ -289,6 +289,23 @@ Decision note: `docs/decisions/2026-12-25-settings-deletion-sources.md`.
 - **Data sources:** an Owner links a Google Sheet or a CSV file on the public web as the stock count
   or the work hours. Anyone there presses Refresh to read it again. Not built: reading on a
   schedule, sheets that need a sign-in, bank statements from a link, databases and ERP systems.
+
+## Supplier quotations and orders from a PDF or scan (2026-12-25, no migration)
+
+A quotation or a purchase order can be added from a PDF, PNG or JPEG as well as a CSV. The lines are
+read, shown under the document's own words, corrected by a person, and only then added, through the
+same check as a CSV. Decision: `docs/decisions/2026-12-25-quotation-pdf.md`.
+
+- **No AI.** Poppler or, for a scan, Tesseract says where each word stands
+  (`extraction/page_words.py`); fixed rules rebuild the table (`documents/word_table.py`) and read
+  the figures (`procurement/page_lines.py`). Both rule modules are on the 100% floor.
+- **A figure in doubt stays blank**, with the reason. When the document prints an amount for the
+  line, quantity times price must equal it, or the line says so.
+- **Nothing goes missing quietly:** lines inside the table that are not items, and pages without
+  lines, are listed. A scan carries a warning to check every digit.
+- The table needs titles for quantity, unit price, and item or description. Otherwise the file is
+  refused and a CSV is asked for. The PDF itself is not kept, as a CSV is not.
+- Limits: 20 pages, 5 of them scans, 200 lines. Terms (number, dates, freight) are still typed.
 
 ## One history across modules (2026-12-25, no migration)
 

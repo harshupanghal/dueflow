@@ -10,8 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.documents.upload import file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.procurement import purchases, quotations, receipts, vendors
+from app.procurement import drafts, purchases, quotations, receipts, vendors
 from app.procurement.schemas import (
+    LineDraft,
     PurchaseList,
     PurchaseSummary,
     PurchaseView,
@@ -84,6 +85,11 @@ def get_vendor(vendor_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict
 def get_purchase(purchase_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
     with db.begin() as s:
         return purchase_view(s, auth.ctx, purchase_id, today=_today(clock))
+
+
+@router.post("/procurement/line-drafts", response_model=LineDraft, name="read_line_draft")
+def read_line_draft(auth: Authed, file: Upload) -> dict[str, Any]:
+    return drafts.read_draft(file.filename or "", file_bytes(file))
 
 
 @router.post(

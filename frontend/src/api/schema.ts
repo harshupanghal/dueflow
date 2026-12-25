@@ -1263,6 +1263,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/procurement/line-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Line Draft */
+        post: operations["read_line_draft_v1_procurement_line_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/procurement/orders": {
         parameters: {
             query?: never;
@@ -2008,6 +2025,14 @@ export interface components {
              */
             file: string;
         };
+        /** Body_read_line_draft_v1_procurement_line_drafts_post */
+        Body_read_line_draft_v1_procurement_line_drafts_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_documents_v1_cases__case_id__documents_post */
         Body_upload_documents_v1_cases__case_id__documents_post: {
             /**
@@ -2369,6 +2394,27 @@ export interface components {
             /** Reference */
             reference: string | null;
         };
+        /** DraftLine */
+        DraftLine: {
+            /** Check */
+            check: string | null;
+            /** Description */
+            description: string;
+            /** Item */
+            item: string;
+            /** Page */
+            page: number;
+            /** Quantity */
+            quantity: string;
+            /** Taxrate */
+            taxRate: string;
+            /** Text */
+            text: string;
+            /** Unit */
+            unit: string;
+            /** Unitprice */
+            unitPrice: string;
+        };
         /** EditDraftBody */
         EditDraftBody: {
             /** Body */
@@ -2608,6 +2654,26 @@ export interface components {
             audiences: ("everyone" | "owners")[];
             /** Documents */
             documents: components["schemas"]["LibraryDocument"][];
+        };
+        /**
+         * LineDraft
+         * @description Lines read from a PDF or scan, for a person to check. Nothing of it is saved.
+         */
+        LineDraft: {
+            /** Emptypages */
+            emptyPages: number[];
+            /** Filename */
+            fileName: string;
+            /** Goods */
+            goods: string | null;
+            /** Lines */
+            lines: components["schemas"]["DraftLine"][];
+            /** Notread */
+            notRead: components["schemas"]["UnreadLine"][];
+            /** Pagecount */
+            pageCount: number;
+            /** Scannedpages */
+            scannedPages: number[];
         };
         /** LineMatchBody */
         LineMatchBody: {
@@ -3573,6 +3639,13 @@ export interface components {
              * @enum {string}
              */
             problem: "no-order" | "several-orders";
+        };
+        /** UnreadLine */
+        UnreadLine: {
+            /** Page */
+            page: number;
+            /** Text */
+            text: string;
         };
         /** User */
         User: {
@@ -6627,6 +6700,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_line_draft_v1_procurement_line_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_line_draft_v1_procurement_line_drafts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineDraft"];
                 };
             };
             /** @description Validation Error */

@@ -62,7 +62,7 @@ def test_missing_ocr_program_and_failed_reading(monkeypatch) -> None:
 def test_real_ocr_of_a_rendered_page(tmp_path) -> None:
     pdf = tmp_path / "po.pdf"
     pdf.write_bytes(build_pdf(PO_LINES))
-    assert "PO" in page_text.ocr_image(page_text._render_page(pdf, 1))
+    assert "PO" in page_text.ocr_image(page_text.render_page(pdf, 1))
 
 
 def test_image_and_email_content_checks() -> None:

@@ -2,8 +2,7 @@ import Stack from '@mui/material/Stack'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { Field } from '../../components/Field'
-import { LineFileForm } from '../../components/LineFileForm'
-import { PRICED_LINES_HINT } from './types'
+import { PricedLinesForm } from './PricedLinesForm'
 import type { Purchase, VendorList } from './types'
 
 interface Props {
@@ -14,17 +13,16 @@ interface Props {
 
 const VENDOR_NAMES = 'quotation-vendor-names'
 
-/** One supplier's quotation: the terms are typed, the lines come from the CSV file. Terms left
+/** One supplier's quotation: the terms are typed, the lines come from the file. Terms left
  *  blank are shown as not stated, never counted as zero. */
 export function QuotationForm({ purchaseId, onSaved, onCancel }: Props) {
   const { data: vendors } = useResource(() => api.get<VendorList>('/v1/procurement/vendors'), [])
   return (
-    <LineFileForm
+    <PricedLinesForm
       label="Add a quotation"
       path={`/v1/procurement/purchases/${purchaseId}/quotations`}
       testId="quotation"
-      fileLabel="Quotation lines (CSV)"
-      fileHint={PRICED_LINES_HINT}
+      fileLabel="Quotation (PDF, scan or CSV)"
       saveLabel="Add quotation"
       onSaved={onSaved}
       onCancel={onCancel}
@@ -72,6 +70,6 @@ export function QuotationForm({ purchaseId, onSaved, onCancel }: Props) {
           testId="quotation-delivery"
         />
       </Stack>
-    </LineFileForm>
+    </PricedLinesForm>
   )
 }

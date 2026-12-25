@@ -741,6 +741,21 @@
         "title": "Body_import_work_list_v1_signals_work_post",
         "type": "object"
       },
+      "Body_read_line_draft_v1_procurement_line_drafts_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_line_draft_v1_procurement_line_drafts_post",
+        "type": "object"
+      },
       "Body_upload_documents_v1_cases__case_id__documents_post": {
         "properties": {
           "documentType": {
@@ -1989,6 +2004,66 @@
         "title": "DispatchView",
         "type": "object"
       },
+      "DraftLine": {
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "taxRate": {
+            "title": "Taxrate",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unitPrice": {
+            "title": "Unitprice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text",
+          "item",
+          "description",
+          "unit",
+          "quantity",
+          "unitPrice",
+          "taxRate",
+          "check"
+        ],
+        "title": "DraftLine",
+        "type": "object"
+      },
       "EditDraftBody": {
         "additionalProperties": false,
         "properties": {
@@ -2716,6 +2791,69 @@
           "audiences"
         ],
         "title": "LibraryView",
+        "type": "object"
+      },
+      "LineDraft": {
+        "description": "Lines read from a PDF or scan, for a person to check. Nothing of it is saved.",
+        "properties": {
+          "emptyPages": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Emptypages",
+            "type": "array"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "goods": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goods"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DraftLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "notRead": {
+            "items": {
+              "$ref": "#/components/schemas/UnreadLine"
+            },
+            "title": "Notread",
+            "type": "array"
+          },
+          "pageCount": {
+            "title": "Pagecount",
+            "type": "integer"
+          },
+          "scannedPages": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Scannedpages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fileName",
+          "pageCount",
+          "scannedPages",
+          "emptyPages",
+          "goods",
+          "lines",
+          "notRead"
+        ],
+        "title": "LineDraft",
         "type": "object"
       },
       "LineMatchBody": {
@@ -5786,6 +5924,24 @@
           "problem"
         ],
         "title": "UnmatchedWork",
+        "type": "object"
+      },
+      "UnreadLine": {
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "UnreadLine",
         "type": "object"
       },
       "User": {
@@ -10204,6 +10360,44 @@
           }
         },
         "summary": "Resolve Payment Match"
+      }
+    },
+    "/v1/procurement/line-drafts": {
+      "post": {
+        "operationId": "read_line_draft_v1_procurement_line_drafts_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_line_draft_v1_procurement_line_drafts_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Line Draft"
       }
     },
     "/v1/procurement/orders": {

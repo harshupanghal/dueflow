@@ -178,3 +178,32 @@ class VendorPriceHistory(BaseModel):
 class VendorView(VendorItem):
     orders: list[VendorOrder]
     items: list[VendorPriceHistory]
+
+
+class DraftLine(BaseModel):
+    page: int
+    text: str  # the document's own words, which the values beside it were read from
+    item: str
+    description: str
+    unit: str
+    quantity: str  # plain digits; blank when it could not be read
+    unitPrice: str  # noqa: N815
+    taxRate: str  # noqa: N815
+    check: str | None  # what to look at, in words
+
+
+class UnreadLine(BaseModel):
+    page: int
+    text: str
+
+
+class LineDraft(BaseModel):
+    """Lines read from a PDF or scan, for a person to check. Nothing of it is saved."""
+
+    fileName: str  # noqa: N815
+    pageCount: int  # noqa: N815
+    scannedPages: list[int]  # noqa: N815 - read from a picture, where digits can be misread
+    emptyPages: list[int]  # noqa: N815 - pages where no line was found
+    goods: str | None  # what the lines come to as read; null when one is incomplete
+    lines: list[DraftLine]
+    notRead: list[UnreadLine]  # noqa: N815 - lines inside the table that are not items

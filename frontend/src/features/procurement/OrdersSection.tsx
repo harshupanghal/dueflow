@@ -5,9 +5,8 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Field } from '../../components/Field'
-import { LineFileForm } from '../../components/LineFileForm'
 import { OrderCheck } from './OrderCheck'
-import { PRICED_LINES_HINT } from './types'
+import { PricedLinesForm } from './PricedLinesForm'
 import type { Order, Purchase } from './types'
 import { SectionHeader } from '../../components/SectionHeader'
 import { SidePanel } from '../../components/SidePanel'
@@ -33,7 +32,12 @@ export function OrdersSection({ purchase, onChanged }: Props) {
           </Button>
         }
       />
-      <SidePanel open={adding} title="Check a purchase order" onClose={() => setAdding(false)}>
+      <SidePanel
+        roomy
+        open={adding}
+        title="Check a purchase order"
+        onClose={() => setAdding(false)}
+      >
         <OrderForm
           purchase={purchase}
           onCancel={() => setAdding(false)}
@@ -83,12 +87,11 @@ interface FormProps {
 function OrderForm({ purchase, onSaved, onCancel }: FormProps) {
   const [quotationId, setQuotationId] = useState(purchase.quotations[0]?.quotationId ?? '')
   return (
-    <LineFileForm
+    <PricedLinesForm
       label="Check a purchase order"
       path={`/v1/procurement/quotations/${quotationId}/orders`}
       testId="order"
-      fileLabel="Purchase order lines (CSV)"
-      fileHint={PRICED_LINES_HINT}
+      fileLabel="Purchase order (PDF, scan or CSV)"
       saveLabel="Check order"
       onSaved={onSaved}
       onCancel={onCancel}
@@ -110,6 +113,6 @@ function OrderForm({ purchase, onSaved, onCancel }: FormProps) {
         <Field label="Order number" name="reference" testId="order-reference" required />
         <Field label="Order date" name="orderedOn" type="date" testId="order-date" required />
       </Stack>
-    </LineFileForm>
+    </PricedLinesForm>
   )
 }

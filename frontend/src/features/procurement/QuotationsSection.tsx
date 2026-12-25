@@ -28,7 +28,7 @@ export function QuotationsSection({ purchase, onChanged }: Props) {
           </Button>
         }
       />
-      <SidePanel open={adding} title="Add a quotation" onClose={() => setAdding(false)}>
+      <SidePanel roomy open={adding} title="Add a quotation" onClose={() => setAdding(false)}>
         <QuotationForm
           purchaseId={purchase.purchaseId}
           onCancel={() => setAdding(false)}

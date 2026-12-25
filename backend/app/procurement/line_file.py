@@ -22,7 +22,7 @@ ITEM_COLUMNS = {
     "unit": ("unit", "uom", "units"),
 }
 QUANTITY_TITLES = ("quantity", "qty")
-_COLUMNS = {
+COLUMNS = {
     **ITEM_COLUMNS,
     "quantity": QUANTITY_TITLES,
     "unitPrice": ("unitprice", "rate", "price", "unitrate"),
@@ -97,6 +97,6 @@ def _line(record: Record) -> PricedLine:
 
 
 def read_lines(data: bytes) -> list[PricedLine]:
-    lines = [_line(record) for record in records_of(data, MAX_ROWS, _COLUMNS, _REQUIRED)]
+    lines = [_line(record) for record in records_of(data, MAX_ROWS, COLUMNS, _REQUIRED)]
     refuse_repeats([(line.key, line.row) for line in lines])
     return lines

@@ -17,12 +17,11 @@ from app.audit.recorder import record
 from app.documents.service import clean_name
 from app.documents.store import DocumentStore, StoredFile, StoreError
 from app.documents.upload import page_file
-from app.extraction.page_text import page_texts
+from app.extraction.page_text import page_texts, refused_in_words
 from app.knowledge.words import passages, terms
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, conflict, not_found, validation_failed
-from app.platform.job_types import JobFailure
 from app.platform.models import CompanyDocument, DocumentPassage
 from app.procurement.purchases import clean_text
 
@@ -57,19 +56,6 @@ def _find(session: Session, ctx: WorkspaceContext, document_id: str) -> CompanyD
     return row
 
 
-def _read_pages(data: bytes, mime_type: str) -> list[str]:
-    try:
-        return page_texts(data, mime_type, MAX_SCANS)
-    except JobFailure as exc:
-        if exc.reason == "ocr_unavailable":
-            raise AppError("server_error", "Scanned pages cannot be read right now.") from exc
-        raise validation_failed(
-            "file",
-            f"This file could not be read. A scan can have up to {MAX_SCANS} pages; a PDF saved "
-            "from a word processor can have more.",
-        ) from exc
-
-
 def add_document(
     db: Database,
     store: DocumentStore,
@@ -84,7 +70,9 @@ def add_document(
     checked = page_file(new.data)
     if checked.page_count > MAX_PAGES:
         raise validation_failed("file", f"A document can have up to {MAX_PAGES} pages.")
-    pages = [passages(page) for page in _read_pages(new.data, checked.mime_type)]
+    with refused_in_words(MAX_SCANS):
+        texts = page_texts(new.data, checked.mime_type, MAX_SCANS)
+    pages = [passages(page) for page in texts]
     if not any(pages):
         raise validation_failed("file", "No text could be read in this file.")
     document_id = new_id()
