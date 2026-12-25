@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { SessionProvider } from '../api/session'
 import { errorResponse, jsonResponse, mockApi } from '../test/mockApi'
+// Loaded here, so that the first test does not spend its time on opening every page.
+import './appPages'
 import './pages'
 import { registerRoute, routeRegistry } from './registry'
 

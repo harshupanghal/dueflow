@@ -1,10 +1,12 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App'
 import { SessionProvider } from '../../api/session'
 import type { Me } from '../../api/types'
+// Loaded here, so that the first test does not spend its time on opening every page.
+import '../../routes/appPages'
 import '../../routes/pages'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
 
@@ -41,6 +43,8 @@ const sheet = {
   lastDetail: null,
 }
 const none = { 'GET /v1/sources': () => jsonResponse({ sources: [] }) }
+const fill = (testId: string, value: string) =>
+  fireEvent.change(screen.getByTestId(testId), { target: { value } })
 const body = (call?: { init: RequestInit }) => JSON.parse(String(call?.init.body))
 
 async function open(path: string, routes: Parameters<typeof mockApi>[0], who: Me = me) {
@@ -62,7 +66,7 @@ describe('profile', () => {
       'PATCH /v1/me': () => jsonResponse({ ...me, name: 'Asha Rao' }),
     })
     expect(screen.getByTestId('profile-name-save')).toBeDisabled()
-    await userEvent.type(screen.getByTestId('profile-name'), ' Asha Rao ')
+    fill('profile-name', ' Asha Rao ')
     await userEvent.click(screen.getByTestId('profile-name-save'))
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
     expect(body(calls.at(-1))).toEqual({ name: 'Asha Rao' })
@@ -72,8 +76,8 @@ describe('profile', () => {
   it('changes the password, and keeps what was typed when it is refused', async () => {
     let answer = () => errorResponse(422, 'validation_failed', 'Your current password is wrong.')
     const { calls } = await open('/settings', { 'POST /v1/me/password': () => answer() })
-    await userEvent.type(screen.getByTestId('password-current'), 'old')
-    await userEvent.type(screen.getByTestId('password-new'), 'a much longer one')
+    fill('password-current', 'old')
+    fill('password-new', 'a much longer one')
     await userEvent.click(screen.getByTestId('password-save'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Your current password is wrong.')
     expect(screen.getByTestId('password-new')).toHaveValue('a much longer one')
@@ -105,10 +109,9 @@ describe('deleting a workspace', () => {
     })
     await userEvent.click(screen.getByTestId('workspace-delete'))
     const confirm = await screen.findByTestId('workspace-delete-confirm')
-    await userEvent.type(screen.getByTestId('workspace-delete-name'), 'first')
+    fill('workspace-delete-name', 'first')
     expect(confirm).toBeDisabled()
-    await userEvent.clear(screen.getByTestId('workspace-delete-name'))
-    await userEvent.type(screen.getByTestId('workspace-delete-name'), 'First')
+    fill('workspace-delete-name', 'First')
     await userEvent.click(confirm)
     const row = await screen.findByTestId('workspace-closed')
     expect(row).toHaveTextContent('Erased for good on 1 January 2027.')
@@ -147,8 +150,9 @@ describe('data sources', () => {
     const { calls } = await open('/settings?part=sources', { 'POST /v1/sources': () => answer() })
     expect(await screen.findByTestId('no-sources')).toBeInTheDocument()
     await userEvent.click(screen.getByTestId('source-add'))
-    await userEvent.type(await screen.findByTestId('source-name'), 'Store room')
-    await userEvent.type(screen.getByTestId('source-url'), 'https://docs.google.com/x')
+    await screen.findByTestId('source-name')
+    fill('source-name', 'Store room')
+    fill('source-url', 'https://docs.google.com/x')
     await userEvent.click(screen.getByTestId('source-save'))
     expect(await screen.findByText('The link asks for a sign-in.')).toBeInTheDocument()
     answer = () => jsonResponse({ sources: [sheet] }, 201)
