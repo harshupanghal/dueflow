@@ -779,6 +779,162 @@
         "title": "DeleteBody",
         "type": "object"
       },
+      "DeliveredItem": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "ordered": {
+            "title": "Ordered",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "item",
+          "unit",
+          "ordered",
+          "received",
+          "outstanding"
+        ],
+        "title": "DeliveredItem",
+        "type": "object"
+      },
+      "DeliveryCounts": {
+        "description": "Orders by delivery outcome: counts only, never a score.",
+        "properties": {
+          "due": {
+            "title": "Due",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "no-date": {
+            "title": "No-Date",
+            "type": "integer"
+          },
+          "on-time": {
+            "title": "On-Time",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on-time",
+          "late",
+          "overdue",
+          "due",
+          "no-date"
+        ],
+        "title": "DeliveryCounts",
+        "type": "object"
+      },
+      "DeliveryView": {
+        "properties": {
+          "completedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedon"
+          },
+          "daysLate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dayslate"
+          },
+          "expectedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedon"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveredItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptView"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "part-received",
+              "received"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "on-time",
+              "late",
+              "overdue",
+              "due",
+              "no-date"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "timing",
+          "expectedOn",
+          "completedOn",
+          "daysLate",
+          "items",
+          "receipts"
+        ],
+        "title": "DeliveryView",
+        "type": "object"
+      },
       "EditDraftBody": {
         "additionalProperties": false,
         "properties": {
@@ -1210,6 +1366,9 @@
       },
       "OrderView": {
         "properties": {
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryView"
+          },
           "fileName": {
             "title": "Filename",
             "type": "string"
@@ -1249,7 +1408,8 @@
           "orderedOn",
           "fileName",
           "lineCount",
-          "findings"
+          "findings",
+          "delivery"
         ],
         "title": "OrderView",
         "type": "object"
@@ -1567,6 +1727,98 @@
         "title": "QuotedPrice",
         "type": "object"
       },
+      "ReceiptBody": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceivedLine"
+            },
+            "maxItems": 200,
+            "title": "Lines",
+            "type": "array"
+          },
+          "receivedOn": {
+            "maxLength": 40,
+            "title": "Receivedon",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "receivedOn",
+          "lines"
+        ],
+        "title": "ReceiptBody",
+        "type": "object"
+      },
+      "ReceiptLine": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "title": "ReceiptLine",
+        "type": "object"
+      },
+      "ReceiptView": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "receiptId": {
+            "title": "Receiptid",
+            "type": "string"
+          },
+          "receivedOn": {
+            "title": "Receivedon",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "receiptId",
+          "receivedOn",
+          "reference",
+          "lines"
+        ],
+        "title": "ReceiptView",
+        "type": "object"
+      },
       "ReceivableItem": {
         "properties": {
           "adjusted": {
@@ -1768,6 +2020,27 @@
           "counts"
         ],
         "title": "ReceivablesSummary",
+        "type": "object"
+      },
+      "ReceivedLine": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "maxLength": 60,
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "maxLength": 40,
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "title": "ReceivedLine",
         "type": "object"
       },
       "RejectBody": {
@@ -2050,9 +2323,20 @@
       },
       "VendorItem": {
         "properties": {
+          "deliveries": {
+            "$ref": "#/components/schemas/DeliveryCounts"
+          },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "orderCount": {
+            "title": "Ordercount",
+            "type": "integer"
+          },
+          "quotationCount": {
+            "title": "Quotationcount",
+            "type": "integer"
           },
           "vendorId": {
             "title": "Vendorid",
@@ -2061,7 +2345,10 @@
         },
         "required": [
           "vendorId",
-          "name"
+          "name",
+          "quotationCount",
+          "orderCount",
+          "deliveries"
         ],
         "title": "VendorItem",
         "type": "object"
@@ -2080,6 +2367,245 @@
           "items"
         ],
         "title": "VendorList",
+        "type": "object"
+      },
+      "VendorOrder": {
+        "properties": {
+          "completedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedon"
+          },
+          "daysLate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dayslate"
+          },
+          "differences": {
+            "title": "Differences",
+            "type": "integer"
+          },
+          "expectedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedon"
+          },
+          "orderId": {
+            "title": "Orderid",
+            "type": "string"
+          },
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "purchaseTitle": {
+            "title": "Purchasetitle",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "part-received",
+              "received"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "on-time",
+              "late",
+              "overdue",
+              "due",
+              "no-date"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "purchaseId",
+          "purchaseTitle",
+          "reference",
+          "orderedOn",
+          "status",
+          "timing",
+          "expectedOn",
+          "completedOn",
+          "daysLate",
+          "differences"
+        ],
+        "title": "VendorOrder",
+        "type": "object"
+      },
+      "VendorPrice": {
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "changePercent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changepercent"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "quotationId": {
+            "title": "Quotationid",
+            "type": "string"
+          },
+          "quotedOn": {
+            "title": "Quotedon",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unitPrice": {
+            "title": "Unitprice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quotationId",
+          "purchaseId",
+          "reference",
+          "quotedOn",
+          "quantity",
+          "unit",
+          "unitPrice",
+          "change",
+          "changePercent"
+        ],
+        "title": "VendorPrice",
+        "type": "object"
+      },
+      "VendorPriceHistory": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/VendorPrice"
+            },
+            "title": "Prices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "prices"
+        ],
+        "title": "VendorPriceHistory",
+        "type": "object"
+      },
+      "VendorView": {
+        "properties": {
+          "deliveries": {
+            "$ref": "#/components/schemas/DeliveryCounts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VendorPriceHistory"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "orderCount": {
+            "title": "Ordercount",
+            "type": "integer"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/VendorOrder"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "quotationCount": {
+            "title": "Quotationcount",
+            "type": "integer"
+          },
+          "vendorId": {
+            "title": "Vendorid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendorId",
+          "name",
+          "quotationCount",
+          "orderCount",
+          "deliveries",
+          "orders",
+          "items"
+        ],
+        "title": "VendorView",
         "type": "object"
       },
       "VerifyBody": {
@@ -4631,6 +5157,55 @@
         "summary": "Remove Purchase Order"
       }
     },
+    "/v1/procurement/orders/{order_id}/receipts": {
+      "post": {
+        "operationId": "record_receipt_v1_procurement_orders__order_id__receipts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Receipt"
+      }
+    },
     "/v1/procurement/purchases": {
       "get": {
         "operationId": "list_purchases_v1_procurement_purchases_get",
@@ -4861,6 +5436,45 @@
         "summary": "Check Purchase Order"
       }
     },
+    "/v1/procurement/receipts/{receipt_id}": {
+      "delete": {
+        "operationId": "remove_receipt_v1_procurement_receipts__receipt_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Receipt"
+      }
+    },
     "/v1/procurement/vendors": {
       "get": {
         "operationId": "list_vendors_v1_procurement_vendors_get",
@@ -4877,6 +5491,45 @@
           }
         },
         "summary": "List Vendors"
+      }
+    },
+    "/v1/procurement/vendors/{vendor_id}": {
+      "get": {
+        "operationId": "get_vendor_v1_procurement_vendors__vendor_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vendor_id",
+            "required": true,
+            "schema": {
+              "title": "Vendor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Vendor"
       }
     },
     "/v1/replies/{reply_id}/classification": {

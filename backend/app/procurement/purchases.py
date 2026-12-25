@@ -67,11 +67,6 @@ def list_purchases(session: Session, ctx: WorkspaceContext) -> list[dict[str, An
     ]
 
 
-def list_vendors(session: Session, ctx: WorkspaceContext) -> list[dict[str, str]]:
-    vendors = scoped(session, ctx, Vendor, "vendor_id").list(order_by=func.lower(Vendor.name))
-    return [{"vendorId": v.vendor_id, "name": v.name} for v in vendors]
-
-
 def vendor_named(session: Session, ctx: WorkspaceContext, name: str, now: Clock) -> str:
     """The id of the vendor with this name (letter case does not matter), created when new."""
     name = clean_text(name, "vendorName", 160)

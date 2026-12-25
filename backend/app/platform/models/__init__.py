@@ -37,6 +37,8 @@ from app.platform.models.payments import (
     PaymentStatement,
 )
 from app.platform.models.procurement import (
+    OrderReceipt,
+    OrderReceiptLine,
     ProcurementLine,
     Purchase,
     PurchaseOrder,
@@ -83,4 +85,6 @@ __all__ = [
     "Quotation",
     "PurchaseOrder",
     "ProcurementLine",
+    "OrderReceipt",
+    "OrderReceiptLine",
 ]

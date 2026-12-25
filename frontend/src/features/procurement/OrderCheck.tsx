@@ -8,17 +8,20 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { StatusChip } from '../../components/StatusChip'
+import { DeliverySection } from './DeliverySection'
+import { signed } from './signed'
 import { FINDING_LABELS } from './types'
-import type { Order, OrderFinding, Quotation } from './types'
+import type { Order, OrderFinding, Purchase, Quotation } from './types'
 
 interface Props {
   order: Order
   quotation: Quotation | undefined
   onRemove: () => void
+  onChanged: (purchase: Purchase) => void
 }
 
 /** One order against its quotation: what differs, both values, and the file rows they came from. */
-export function OrderCheck({ order, quotation, onRemove }: Props) {
+export function OrderCheck({ order, quotation, onRemove, onChanged }: Props) {
   const count = order.findings.length
   return (
     <article aria-label={`Order ${order.reference}`} data-testid="order-check">
@@ -42,6 +45,7 @@ export function OrderCheck({ order, quotation, onRemove }: Props) {
         Placed {order.orderedOn} on {quotation?.vendorName}, {quotation?.reference}
       </Typography>
       {count > 0 && <Findings findings={order.findings} />}
+      <DeliverySection order={order} onChanged={onChanged} />
     </article>
   )
 }
@@ -98,9 +102,4 @@ function Side({ finding, value, row }: SideProps) {
       )}
     </>
   )
-}
-
-function signed(difference: string | null): string {
-  if (difference === null) return '—'
-  return difference.startsWith('-') ? difference : `+${difference}`
 }

@@ -830,6 +830,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/procurement/orders/{order_id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Receipt */
+        post: operations["record_receipt_v1_procurement_orders__order_id__receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/procurement/purchases": {
         parameters: {
             query?: never;
@@ -916,6 +933,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/procurement/receipts/{receipt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Receipt */
+        delete: operations["remove_receipt_v1_procurement_receipts__receipt_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/procurement/vendors": {
         parameters: {
             query?: never;
@@ -925,6 +959,23 @@ export interface paths {
         };
         /** List Vendors */
         get: operations["list_vendors_v1_procurement_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/vendors/{vendor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Vendor */
+        get: operations["get_vendor_v1_procurement_vendors__vendor_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1259,6 +1310,58 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DeliveredItem */
+        DeliveredItem: {
+            /** Item */
+            item: string;
+            /** Ordered */
+            ordered: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Received */
+            received: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /**
+         * DeliveryCounts
+         * @description Orders by delivery outcome: counts only, never a score.
+         */
+        DeliveryCounts: {
+            /** Due */
+            due: number;
+            /** Late */
+            late: number;
+            /** No-Date */
+            "no-date": number;
+            /** On-Time */
+            "on-time": number;
+            /** Overdue */
+            overdue: number;
+        };
+        /** DeliveryView */
+        DeliveryView: {
+            /** Completedon */
+            completedOn: string | null;
+            /** Dayslate */
+            daysLate: number | null;
+            /** Expectedon */
+            expectedOn: string | null;
+            /** Items */
+            items: components["schemas"]["DeliveredItem"][];
+            /** Receipts */
+            receipts: components["schemas"]["ReceiptView"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "part-received" | "received";
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "on-time" | "late" | "overdue" | "due" | "no-date";
+        };
         /** EditDraftBody */
         EditDraftBody: {
             /** Body */
@@ -1385,6 +1488,7 @@ export interface components {
         };
         /** OrderView */
         OrderView: {
+            delivery: components["schemas"]["DeliveryView"];
             /** Filename */
             fileName: string;
             /** Findings */
@@ -1496,6 +1600,33 @@ export interface components {
             /** Unitprice */
             unitPrice: string;
         };
+        /** ReceiptBody */
+        ReceiptBody: {
+            /** Lines */
+            lines: components["schemas"]["ReceivedLine"][];
+            /** Receivedon */
+            receivedOn: string;
+            /** Reference */
+            reference?: string | null;
+        };
+        /** ReceiptLine */
+        ReceiptLine: {
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
+        };
+        /** ReceiptView */
+        ReceiptView: {
+            /** Lines */
+            lines: components["schemas"]["ReceiptLine"][];
+            /** Receiptid */
+            receiptId: string;
+            /** Receivedon */
+            receivedOn: string;
+            /** Reference */
+            reference: string | null;
+        };
         /** ReceivableItem */
         ReceivableItem: {
             /** Adjusted */
@@ -1556,6 +1687,13 @@ export interface components {
             received: string;
             /** Unagedoutstanding */
             unagedOutstanding: string;
+        };
+        /** ReceivedLine */
+        ReceivedLine: {
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
         };
         /** RejectBody */
         RejectBody: {
@@ -1649,8 +1787,13 @@ export interface components {
         };
         /** VendorItem */
         VendorItem: {
+            deliveries: components["schemas"]["DeliveryCounts"];
             /** Name */
             name: string;
+            /** Ordercount */
+            orderCount: number;
+            /** Quotationcount */
+            quotationCount: number;
             /** Vendorid */
             vendorId: string;
         };
@@ -1658,6 +1801,81 @@ export interface components {
         VendorList: {
             /** Items */
             items: components["schemas"]["VendorItem"][];
+        };
+        /** VendorOrder */
+        VendorOrder: {
+            /** Completedon */
+            completedOn: string | null;
+            /** Dayslate */
+            daysLate: number | null;
+            /** Differences */
+            differences: number;
+            /** Expectedon */
+            expectedOn: string | null;
+            /** Orderid */
+            orderId: string;
+            /** Orderedon */
+            orderedOn: string;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Purchasetitle */
+            purchaseTitle: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "part-received" | "received";
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "on-time" | "late" | "overdue" | "due" | "no-date";
+        };
+        /** VendorPrice */
+        VendorPrice: {
+            /** Change */
+            change: string | null;
+            /** Changepercent */
+            changePercent: string | null;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Quantity */
+            quantity: string;
+            /** Quotationid */
+            quotationId: string;
+            /** Quotedon */
+            quotedOn: string;
+            /** Reference */
+            reference: string;
+            /** Unit */
+            unit: string | null;
+            /** Unitprice */
+            unitPrice: string;
+        };
+        /** VendorPriceHistory */
+        VendorPriceHistory: {
+            /** Item */
+            item: string;
+            /** Prices */
+            prices: components["schemas"]["VendorPrice"][];
+        };
+        /** VendorView */
+        VendorView: {
+            deliveries: components["schemas"]["DeliveryCounts"];
+            /** Items */
+            items: components["schemas"]["VendorPriceHistory"][];
+            /** Name */
+            name: string;
+            /** Ordercount */
+            orderCount: number;
+            /** Orders */
+            orders: components["schemas"]["VendorOrder"][];
+            /** Quotationcount */
+            quotationCount: number;
+            /** Vendorid */
+            vendorId: string;
         };
         /** VerifyBody */
         VerifyBody: {
@@ -3584,6 +3802,41 @@ export interface operations {
             };
         };
     };
+    record_receipt_v1_procurement_orders__order_id__receipts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_purchases_v1_procurement_purchases_get: {
         parameters: {
             query?: never;
@@ -3769,6 +4022,37 @@ export interface operations {
             };
         };
     };
+    remove_receipt_v1_procurement_receipts__receipt_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_vendors_v1_procurement_vendors_get: {
         parameters: {
             query?: never;
@@ -3785,6 +4069,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorList"];
+                };
+            };
+        };
+    };
+    get_vendor_v1_procurement_vendors__vendor_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

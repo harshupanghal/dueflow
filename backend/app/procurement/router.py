@@ -11,8 +11,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.documents.pdf_check import MAX_BYTES
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.errors import AppError
-from app.procurement import purchases, quotations
-from app.procurement.schemas import PurchaseList, PurchaseSummary, PurchaseView, VendorList
+from app.procurement import purchases, quotations, receipts, vendors
+from app.procurement.schemas import (
+    PurchaseList,
+    PurchaseSummary,
+    PurchaseView,
+    VendorList,
+    VendorView,
+)
 from app.procurement.view import purchase_view
 from app.rules.dates import india_today
 
@@ -25,6 +31,19 @@ Upload = Annotated[UploadFile, File()]
 class PurchaseBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(max_length=500)
+
+
+class ReceivedLine(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    item: str = Field(max_length=60)
+    quantity: str = Field(max_length=40)  # plain digits, at most 3 decimal places
+
+
+class ReceiptBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    receivedOn: str = Field(max_length=40)  # noqa: N815 - from the order date up to today
+    reference: str | None = Field(default=None, max_length=500)  # the service allows 60
+    lines: list[ReceivedLine] = Field(max_length=200)
 
 
 def _bytes(file: UploadFile) -> bytes:
@@ -56,9 +75,15 @@ def create_purchase(body: PurchaseBody, auth: Authed, db: DbDep, clock: ClockDep
 
 
 @router.get("/procurement/vendors", response_model=VendorList, name="list_vendors")
-def list_vendors(auth: Authed, db: DbDep) -> dict[str, Any]:
+def list_vendors(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
     with db.begin() as s:
-        return {"items": purchases.list_vendors(s, auth.ctx)}
+        return {"items": vendors.list_vendors(s, auth.ctx, today=_today(clock))}
+
+
+@router.get("/procurement/vendors/{vendor_id}", response_model=VendorView, name="get_vendor")
+def get_vendor(vendor_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
+    with db.begin() as s:
+        return vendors.vendor_view(s, auth.ctx, vendor_id, today=_today(clock))
 
 
 @router.get(
@@ -139,4 +164,30 @@ def remove_purchase_order(
 ) -> dict[str, Any]:
     with db.begin() as s:
         purchase_id = quotations.remove_order(s, auth.ctx, order_id, now=clock)
+        return purchase_view(s, auth.ctx, purchase_id, today=_today(clock))
+
+
+@router.post(
+    "/procurement/orders/{order_id}/receipts",
+    status_code=201,
+    response_model=PurchaseView,
+    name="record_receipt",
+)
+def record_receipt(
+    order_id: str, body: ReceiptBody, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    with db.begin() as s:
+        purchase_id = receipts.record_receipt(
+            s, auth.ctx, order_id, received_on=body.receivedOn, reference=body.reference,
+            quantities=[(line.item, line.quantity) for line in body.lines], now=clock,
+        )  # fmt: skip
+        return purchase_view(s, auth.ctx, purchase_id, today=_today(clock))
+
+
+@router.delete(
+    "/procurement/receipts/{receipt_id}", response_model=PurchaseView, name="remove_receipt"
+)
+def remove_receipt(receipt_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
+    with db.begin() as s:
+        purchase_id = receipts.remove_receipt(s, auth.ctx, receipt_id, now=clock)
         return purchase_view(s, auth.ctx, purchase_id, today=_today(clock))

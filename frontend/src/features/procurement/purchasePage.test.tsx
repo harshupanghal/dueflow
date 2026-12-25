@@ -5,11 +5,19 @@ import { SessionProvider } from '../../api/session'
 import PurchasePage from '../../pages/PurchasePage'
 import PurchasesPage from '../../pages/PurchasesPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
-import type { Order, Purchase, Quotation, QuotedPrice } from './types'
+import type { Delivery, Order, Purchase, Quotation, QuotedPrice, Vendor } from './types'
 
 afterEach(() => vi.unstubAllGlobals())
 
 const ME = { userId: 'u1', email: 'o@a.test', role: 'owner', workspaceId: 'w1', csrfToken: 'c' }
+
+const VENDOR: Vendor = {
+  vendorId: 'v1',
+  name: 'Alpha',
+  quotationCount: 1,
+  orderCount: 0,
+  deliveries: { 'on-time': 0, late: 0, overdue: 0, due: 0, 'no-date': 0 },
+}
 
 const quotation = (id: string, vendorName: string, over: Partial<Quotation> = {}): Quotation => ({
   quotationId: id,
@@ -65,6 +73,29 @@ const PURCHASE: Purchase = {
   orders: [],
 }
 
+const DELIVERY: Delivery = {
+  status: 'part-received',
+  timing: 'overdue',
+  expectedOn: '2026-01-17',
+  completedOn: null,
+  daysLate: 1,
+  items: [
+    { item: 'MS-10', unit: 'kg', ordered: '10', received: '4', outstanding: '6' },
+    { item: 'BOLT', unit: null, ordered: '5', received: '7', outstanding: '-2' },
+  ],
+  receipts: [
+    {
+      receiptId: 'r1',
+      receivedOn: '2026-01-15',
+      reference: 'GRN-1',
+      lines: [
+        { item: 'MS-10', quantity: '4' },
+        { item: 'BOLT', quantity: '7' },
+      ],
+    },
+  ],
+}
+
 const ORDER: Order = {
   orderId: 'o1',
   quotationId: 'a',
@@ -72,6 +103,7 @@ const ORDER: Order = {
   orderedOn: '2026-01-10',
   fileName: 'po.csv',
   lineCount: 2,
+  delivery: DELIVERY,
   findings: [
     {
       kind: 'price-higher',
@@ -97,8 +129,7 @@ const ORDER: Order = {
 function open(path: string, handlers: Parameters<typeof mockApi>[0]) {
   const mock = mockApi({
     'GET /v1/me': () => jsonResponse(ME),
-    'GET /v1/procurement/vendors': () =>
-      jsonResponse({ items: [{ vendorId: 'v1', name: 'Alpha' }] }),
+    'GET /v1/procurement/vendors': () => jsonResponse({ items: [VENDOR] }),
     ...handlers,
   })
   render(
@@ -256,5 +287,67 @@ describe('purchase orders', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove order' }))
     await waitFor(() => expect(screen.queryByTestId('order-check')).not.toBeInTheDocument())
     expect(screen.getByTestId('orders-empty')).toBeInTheDocument()
+  })
+})
+
+describe('deliveries', () => {
+  it('shows what arrived, what is still to come and how late it is', async () => {
+    open('/procurement/p1', load({ ...PURCHASE, orders: [ORDER] }))
+    const delivery = await screen.findByTestId('order-delivery')
+    expect(delivery).toHaveTextContent('Overdue by 1 day')
+    expect(delivery).toHaveTextContent('Expected by 2026-01-17')
+    expect(screen.getByTestId('delivery-outstanding')).toHaveTextContent(
+      /^Still to come: MS-10 6 kg$/,
+    )
+    expect(screen.getByTestId('receipt')).toHaveTextContent('2026-01-15 (GRN-1): MS-10 4, BOLT 7')
+  })
+
+  it.each([
+    [{ status: 'received', timing: 'late', daysLate: 3 }, 'Delivered 3 days late'],
+    [{ status: 'received', timing: 'on-time', daysLate: 0 }, 'Delivered on time'],
+    [{ status: 'received', timing: 'on-time', daysLate: -1 }, 'Delivered 1 day early'],
+    [{ status: 'received', timing: 'no-date', daysLate: null }, 'Delivered'],
+    [{ status: 'waiting', timing: 'due', daysLate: null }, 'Not delivered yet'],
+    [{ status: 'part-received', timing: 'due', daysLate: null }, 'Part delivered'],
+  ] as const)('says %o as "%s"', async (timing, label) => {
+    const order = { ...ORDER, delivery: { ...DELIVERY, ...timing, expectedOn: null } }
+    open('/procurement/p1', load({ ...PURCHASE, orders: [order] }))
+    expect(await screen.findByText(label)).toBeInTheDocument()
+    expect(screen.getByText(/nothing is called late/)).toBeInTheDocument()
+  })
+
+  it('sends only the items that arrived, with nothing filled in', async () => {
+    const done = { ...ORDER, delivery: { ...DELIVERY, status: 'received', timing: 'due' } } as Order
+    const { calls } = open('/procurement/p1', {
+      ...load({ ...PURCHASE, orders: [ORDER] }),
+      'POST /v1/procurement/orders/o1/receipts': () =>
+        jsonResponse({ ...PURCHASE, orders: [done] }, 201),
+    })
+    fireEvent.click(await screen.findByTestId('receipt-add'))
+    expect(screen.getByTestId('receipt-quantity-MS-10')).toHaveValue('')
+    type('receipt-date', '2026-01-18')
+    expect(screen.getByTestId('receipt-save')).toBeDisabled()
+    type('receipt-quantity-MS-10', '6')
+    fireEvent.click(screen.getByTestId('receipt-save'))
+    await waitFor(() => expect(screen.queryByTestId('receipt-form')).not.toBeInTheDocument())
+    const post = calls.find((c) => c.method === 'POST')
+    expect(JSON.parse(String(post?.init.body))).toEqual({
+      receivedOn: '2026-01-18',
+      reference: null,
+      lines: [{ item: 'MS-10', quantity: '6' }],
+    })
+  })
+
+  it('removes a delivery after a confirmation', async () => {
+    const empty = { ...ORDER, delivery: { ...DELIVERY, status: 'waiting', receipts: [] } } as Order
+    open('/procurement/p1', {
+      ...load({ ...PURCHASE, orders: [ORDER] }),
+      'DELETE /v1/procurement/receipts/r1': () => jsonResponse({ ...PURCHASE, orders: [empty] }),
+    })
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove the delivery of 2026-01-15' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Remove delivery' }))
+    await waitFor(() => expect(screen.queryByTestId('receipt')).not.toBeInTheDocument())
   })
 })

@@ -43,6 +43,7 @@ describe('route registry', () => {
       '/payments',
       '/payments/:statementId',
       '/procurement',
+      '/procurement/vendors/:vendorId',
       '/procurement/:purchaseId',
       '/team',
       '/audit-log',

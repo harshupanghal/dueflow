@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PurchaseSummary(BaseModel):
@@ -19,9 +19,23 @@ class PurchaseList(BaseModel):
     items: list[PurchaseSummary]
 
 
+class DeliveryCounts(BaseModel):
+    """Orders by delivery outcome: counts only, never a score."""
+
+    model_config = ConfigDict(populate_by_name=True)
+    on_time: int = Field(alias="on-time")
+    late: int
+    overdue: int
+    due: int
+    no_date: int = Field(alias="no-date")
+
+
 class VendorItem(BaseModel):
     vendorId: str  # noqa: N815
     name: str
+    quotationCount: int  # noqa: N815
+    orderCount: int  # noqa: N815
+    deliveries: DeliveryCounts
 
 
 class VendorList(BaseModel):
@@ -79,6 +93,36 @@ class OrderFinding(BaseModel):
     orderRow: int | None  # noqa: N815
 
 
+class ReceiptLine(BaseModel):
+    item: str
+    quantity: str
+
+
+class ReceiptView(BaseModel):
+    receiptId: str  # noqa: N815
+    receivedOn: str  # noqa: N815
+    reference: str | None
+    lines: list[ReceiptLine]
+
+
+class DeliveredItem(BaseModel):
+    item: str
+    unit: str | None
+    ordered: str
+    received: str
+    outstanding: str  # negative when more came than was ordered
+
+
+class DeliveryView(BaseModel):
+    status: Literal["waiting", "part-received", "received"]
+    timing: Literal["on-time", "late", "overdue", "due", "no-date"]
+    expectedOn: str | None  # noqa: N815 - order date plus the days quoted
+    completedOn: str | None  # noqa: N815
+    daysLate: int | None  # noqa: N815 - negative when early
+    items: list[DeliveredItem]
+    receipts: list[ReceiptView]
+
+
 class OrderView(BaseModel):
     orderId: str  # noqa: N815
     quotationId: str  # noqa: N815
@@ -87,6 +131,7 @@ class OrderView(BaseModel):
     fileName: str  # noqa: N815
     lineCount: int  # noqa: N815
     findings: list[OrderFinding]  # empty: the order matches the quotation exactly
+    delivery: DeliveryView
 
 
 class PurchaseView(BaseModel):
@@ -97,3 +142,39 @@ class PurchaseView(BaseModel):
     quotations: list[QuotationView]
     items: list[ComparedItem]
     orders: list[OrderView]
+
+
+class VendorOrder(BaseModel):
+    orderId: str  # noqa: N815
+    purchaseId: str  # noqa: N815
+    purchaseTitle: str  # noqa: N815
+    reference: str
+    orderedOn: str  # noqa: N815
+    status: Literal["waiting", "part-received", "received"]
+    timing: Literal["on-time", "late", "overdue", "due", "no-date"]
+    expectedOn: str | None  # noqa: N815
+    completedOn: str | None  # noqa: N815
+    daysLate: int | None  # noqa: N815
+    differences: int  # from the quotation it was placed on
+
+
+class VendorPrice(BaseModel):
+    quotationId: str  # noqa: N815
+    purchaseId: str  # noqa: N815
+    reference: str
+    quotedOn: str  # noqa: N815
+    quantity: str
+    unit: str | None
+    unitPrice: str  # noqa: N815
+    change: str | None  # against the previous quotation in the same unit
+    changePercent: str | None  # noqa: N815
+
+
+class VendorPriceHistory(BaseModel):
+    item: str
+    prices: list[VendorPrice]  # newest first
+
+
+class VendorView(VendorItem):
+    orders: list[VendorOrder]
+    items: list[VendorPriceHistory]

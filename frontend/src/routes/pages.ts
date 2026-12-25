@@ -13,6 +13,7 @@ import PurchasesPage from '../pages/PurchasesPage'
 import ResetPage from '../pages/ResetPage'
 import SignupPage from '../pages/SignupPage'
 import TeamPage from '../pages/TeamPage'
+import VendorPage from '../pages/VendorPage'
 import VerifyPage from '../pages/VerifyPage'
 import { registerRoute, routeRegistry } from './registry'
 
@@ -62,6 +63,12 @@ if (routeRegistry.length === 0) {
     nav: true,
     protected: true,
     component: PurchasesPage,
+  })
+  registerRoute({
+    path: '/procurement/vendors/:vendorId',
+    label: 'Supplier',
+    protected: true,
+    component: VendorPage,
   })
   registerRoute({
     path: '/procurement/:purchaseId',

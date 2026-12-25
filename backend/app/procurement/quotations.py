@@ -21,7 +21,7 @@ from app.documents.service import clean_name
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.errors import conflict, not_found, validation_failed
-from app.platform.models import ProcurementLine, Purchase, PurchaseOrder, Quotation
+from app.platform.models import OrderReceipt, ProcurementLine, Purchase, PurchaseOrder, Quotation
 from app.procurement.line_file import LineFileError, PricedLine, read_lines
 from app.procurement.purchases import clean_text, vendor_named
 from app.rules.dates import india_today, parse_date
@@ -215,6 +215,10 @@ def remove_order(
     order = scoped(session, ctx, PurchaseOrder, "order_id").get(order_id, for_update=True)
     if order is None or order.removed_at is not None:
         raise not_found("The purchase order")
+    if scoped(session, ctx, OrderReceipt, "receipt_id").list(
+        OrderReceipt.order_id == order_id, OrderReceipt.removed_at.is_(None), limit=1
+    ):
+        raise conflict("has_receipt", "Deliveries are recorded on it. Remove those first.")
     order.removed_by = ctx.user_id
     order.removed_at = now()
     record(session, ctx, "order-removed", ref=("purchase_order", order_id), now=now)

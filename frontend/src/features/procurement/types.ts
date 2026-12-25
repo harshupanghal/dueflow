@@ -10,6 +10,9 @@ export type Quotation = Schemas['QuotationView']
 export type ComparedItem = Schemas['ComparedItem']
 export type QuotedPrice = Schemas['QuotedPrice']
 export type Order = Schemas['OrderView']
+export type Delivery = Schemas['DeliveryView']
+export type Vendor = Schemas['VendorItem']
+export type VendorDetail = Schemas['VendorView']
 export type OrderFinding = Schemas['OrderFinding']
 
 export const ISSUE_LABELS: Record<ComparedItem['issues'][number], string> = {

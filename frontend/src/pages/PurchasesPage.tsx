@@ -4,6 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 import { Panel } from '../components/Panel'
 import { NewPurchaseForm } from '../features/procurement/NewPurchaseForm'
 import { PurchasesTable } from '../features/procurement/PurchasesTable'
+import { VendorsPanel } from '../features/procurement/VendorsPanel'
 
 export default function PurchasesPage() {
   const navigate = useNavigate()
@@ -20,6 +21,7 @@ export default function PurchasesPage() {
         <Panel>
           <PurchasesTable />
         </Panel>
+        <VendorsPanel />
       </Stack>
     </>
   )

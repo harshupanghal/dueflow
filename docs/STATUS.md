@@ -104,9 +104,19 @@ no link to cases. No AI and no messages to suppliers.
 - A CSV row that cannot be read exactly refuses the whole file and is named. Items are matched by
   item code only (letter case and spacing ignored), so the supplier's codes must be yours.
 - Any member may add or remove; a removed quotation or order is kept with who and when.
-- Not built: PDF or image quotations, vendor history and delivery variance.
+- Not built: PDF or image quotations.
 - Shared code moved, behaviour unchanged: amount parsing to `rules/money.py`, dates to
   `rules/dates.py`, CSV reading to `documents/csv_table.py`.
+
+**Vendor history and delivery variance (2026-12-25, migration `0016`).** On an order a person records
+each delivery (date, challan or GRN number, quantity per item; part deliveries add up). The order is
+complete on the day its last item reached the ordered quantity, and late when that is after the
+expected date: order date plus the calendar days the supplier quoted. Without quoted days nothing is
+called late. `/procurement/vendors/{id}` lists the supplier's orders with their delivery outcome and
+how its quoted price for each item moved; the Procurement page counts orders by outcome. Facts and
+counts only, no score or prediction. Tables `order_receipt`, `order_receipt_line`; pure rules
+`app/procurement/delivery.py` and `price_history.py` on the 100% floor. A removed quotation leaves the
+price history, so a revised quotation replaces the earlier price there.
 
 ## Not built or not proven
 

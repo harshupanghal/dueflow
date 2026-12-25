@@ -107,6 +107,38 @@ class PurchaseOrder(Base):
     )  # fmt: skip
 
 
+class OrderReceipt(Base):
+    """Goods that arrived against an order, as a person recorded them; an order may have several."""
+
+    __tablename__ = "order_receipt"
+    receipt_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
+    order_id: Mapped[str] = mapped_column(ForeignKey("purchase_order.order_id"))
+    received_on: Mapped[date] = mapped_column(Date)
+    reference: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    added_by: Mapped[str] = mapped_column(ForeignKey("app_user.user_id"))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    removed_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.user_id"), nullable=True)
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            "(removed_at is null) = (removed_by is null)", name="ck_receipt_removed_by_person"
+        ),
+        Index("ix_receipt_workspace_order", "workspace_id", "order_id"),
+    )
+
+
+class OrderReceiptLine(Base):
+    __tablename__ = "order_receipt_line"
+    receipt_id: Mapped[str] = mapped_column(
+        ForeignKey("order_receipt.receipt_id"), primary_key=True
+    )
+    line_id: Mapped[str] = mapped_column(ForeignKey("procurement_line.line_id"), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(15, 3))
+    __table_args__ = (CheckConstraint("quantity > 0", name="ck_receipt_quantity"),)
+
+
 class ProcurementLine(Base):
     __tablename__ = "procurement_line"
     line_id: Mapped[str] = mapped_column(String(36), primary_key=True)

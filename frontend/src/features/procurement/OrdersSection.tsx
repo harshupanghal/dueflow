@@ -53,6 +53,7 @@ export function OrdersSection({ purchase, onChanged }: Props) {
             order={order}
             quotation={quotationOf(order)}
             onRemove={() => setRemoving(order)}
+            onChanged={onChanged}
           />
         ))}
       </Stack>
