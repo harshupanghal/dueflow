@@ -3,6 +3,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router-dom'
 import { ink } from '../../theme/tokens'
+import { ON_INK, PAGE } from './layout'
 
 const SAFEGUARDS = [
   ['Nothing is sent on its own', 'Every message waits for the Owner’s approval.'],
@@ -18,45 +19,60 @@ export function Safeguards() {
   return (
     <Box
       component="section"
+      id="safeguards"
       aria-labelledby="safeguards-heading"
-      sx={{ bgcolor: ink.background, color: ink.text, px: 4, py: { xs: 12, md: 20 } }}
+      sx={{ bgcolor: ink.background, color: ink.text, py: { xs: 20, md: 28 } }}
     >
-      <Box sx={{ maxWidth: 1080, mx: 'auto' }}>
-        <Typography id="safeguards-heading" variant="h4" component="h2">
-          Careful with money and with your name
-        </Typography>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-            columnGap: 12,
-            rowGap: 8,
-            mt: 10,
-          }}
-        >
+      <Box
+        sx={{
+          ...PAGE,
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 7fr)' },
+          columnGap: 24,
+          rowGap: 12,
+        }}
+      >
+        <div>
+          <Typography
+            id="safeguards-heading"
+            variant="h4"
+            component="h2"
+            sx={{ fontSize: { xs: '1.75rem', md: '2.5rem' }, lineHeight: 1.12 }}
+          >
+            Careful with money and with your name
+          </Typography>
+          <Button
+            component={Link}
+            to="/signup"
+            size="large"
+            variant="contained"
+            sx={{ mt: 10, ...ON_INK }}
+          >
+            Create your workspace
+          </Button>
+        </div>
+        <Box component="dl" sx={{ m: 0 }}>
           {SAFEGUARDS.map(([title, text]) => (
-            <Box key={title}>
-              <Typography variant="h6" component="h3">
+            <Box
+              key={title}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '240px minmax(0, 1fr)' },
+                columnGap: 6,
+                rowGap: 1,
+                py: 5,
+                borderTop: `1px solid ${ink.hover}`,
+              }}
+            >
+              <Box component="dt" sx={{ fontWeight: 600 }}>
                 {title}
-              </Typography>
-              <Typography sx={{ color: ink.muted, mt: 1, maxWidth: '44ch' }}>{text}</Typography>
+              </Box>
+              <Box component="dd" sx={{ m: 0, color: ink.muted }}>
+                {text}
+              </Box>
             </Box>
           ))}
         </Box>
-        <Button
-          component={Link}
-          to="/signup"
-          size="large"
-          variant="contained"
-          sx={{
-            mt: 12,
-            bgcolor: ink.text,
-            color: ink.background,
-            '&:hover': { bgcolor: ink.muted },
-          }}
-        >
-          Create your workspace
-        </Button>
       </Box>
     </Box>
   )

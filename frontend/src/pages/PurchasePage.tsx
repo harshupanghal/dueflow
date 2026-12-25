@@ -17,7 +17,7 @@ export default function PurchasePage() {
         {purchase && (
           <>
             <PageHeader title={purchase.title} />
-            <>
+            <div>
               <Panel>
                 <QuotationsSection purchase={purchase} onChanged={setPurchase} />
               </Panel>
@@ -26,7 +26,7 @@ export default function PurchasePage() {
                   <OrdersSection purchase={purchase} onChanged={setPurchase} />
                 </Panel>
               )}
-            </>
+            </div>
           </>
         )}
       </DataRegion>

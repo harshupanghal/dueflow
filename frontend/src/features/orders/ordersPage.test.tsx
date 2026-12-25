@@ -212,12 +212,13 @@ describe('order page', () => {
     const reasons = within(await screen.findByTestId('order-reasons')).getAllByRole('listitem')
     expect(reasons.map((r) => r.textContent)).toEqual([
       'Not fully dispatched, 1 day past the promised date',
-      'ROD is short by 10, counting stock and linked supplier orders',
+      'ROD is short by 10',
     ])
+    expect(screen.getByText(/counted after stock and linked supplier orders/)).toBeInTheDocument()
     const [undated, stock] = screen.getAllByTestId('order-unknown')
     expect(undated).toHaveTextContent('no expected date')
     expect(stock).toHaveTextContent('both may be counting the same stock')
-    expect(screen.getByTestId('order-assignee')).toHaveTextContent('nobody yet')
+    expect(screen.getByTestId('order-assignee')).toHaveTextContent('Nobody yet')
     expect(screen.getByRole('link', { name: 'INV-9' })).toHaveAttribute('href', '/cases/c1')
     const [extra, waiting] = screen.getAllByTestId('order-line')
     expect(extra).toHaveTextContent('0 (2 extra sent)')

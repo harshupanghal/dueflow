@@ -46,6 +46,14 @@ export const MATCH_CHIP_KIND: Record<
   split: 'success',
 }
 
+export const MATCH_LABELS: Record<PaymentMatchStatus, string> = {
+  matched: 'Matched',
+  'amount-mismatch': 'Amount differs',
+  unmatched: 'No case yet',
+  ambiguous: 'Several cases fit',
+  split: 'Split',
+}
+
 export interface PaymentTransaction {
   transactionId: string
   lineRef: string

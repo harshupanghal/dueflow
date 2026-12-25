@@ -6,11 +6,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { money } from '../../components/money'
 import { QuietButton } from '../../components/QuietButton'
+import { Detail } from '../../components/RowLink'
 import { StatusChip } from '../../components/StatusChip'
 import { CasePicker } from './CasePicker'
 import { SplitForm } from './SplitForm'
 import { SplitShares } from './SplitShares'
-import { MATCH_CHIP_KIND } from './types'
+import { MATCH_CHIP_KIND, MATCH_LABELS } from './types'
 import type { PaymentTransaction, SplitPart } from './types'
 
 interface Props {
@@ -35,14 +36,25 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
   return (
     <>
       <TableRow data-testid="transaction-row" hover sx={{ '& > td': { verticalAlign: 'middle' } }}>
-        <TableCell>{txn.date}</TableCell>
-        <TableCell align="right">{money(txn.amount)}</TableCell>
-        <TableCell sx={{ textTransform: 'capitalize' }}>{txn.direction}</TableCell>
-        <TableCell>{txn.reference ?? '—'}</TableCell>
-        <TableCell>
-          <StatusChip kind={MATCH_CHIP_KIND[txn.match.status]} label={txn.match.status} />
+        <TableCell sx={{ overflowWrap: 'anywhere' }}>
+          <strong>{txn.reference ?? 'No reference'}</strong>
         </TableCell>
-        <TableCell>
+        <TableCell data-label="Date" sx={{ whiteSpace: 'nowrap' }}>
+          {txn.date}
+        </TableCell>
+        <TableCell data-label="Amount" align="right" sx={{ whiteSpace: 'nowrap', fontWeight: 500 }}>
+          {money(txn.amount)}
+          <Detail>{txn.direction === 'credit' ? 'received' : 'paid out'}</Detail>
+        </TableCell>
+        <TableCell data-label="Match">
+          {resolvable && (
+            <StatusChip
+              kind={MATCH_CHIP_KIND[txn.match.status]}
+              label={MATCH_LABELS[txn.match.status]}
+            />
+          )}
+        </TableCell>
+        <TableCell sx={{ gridColumn: '1 / -1' }}>
           {resolvable && (
             <Stack spacing={1}>
               {shares.length > 0 && <SplitShares match={txn.match} />}
@@ -61,7 +73,11 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
                   ))}
                 </Stack>
               )}
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: 'center', ml: txn.match.caseId ? 0 : -2.5 }}
+              >
                 {txn.match.caseId && <Link to={`/cases/${txn.match.caseId}`}>Open case</Link>}
                 <Button
                   size="small"
@@ -100,7 +116,7 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
       </TableRow>
       {open === 'split' && (
         <TableRow>
-          <TableCell colSpan={6}>
+          <TableCell colSpan={5}>
             <SplitForm
               start={shares.length > 0 ? shares : candidates(txn)}
               busy={busy}

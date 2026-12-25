@@ -11,12 +11,11 @@ const KINDS: Record<string, ChipKind> = {
 }
 
 /** A case state in words, as the backend names it. */
-export function StateChip({ state }: { state: string }) {
+export function stateName(state: string): string {
   const words = state.replace(/-/g, ' ')
-  return (
-    <StatusChip
-      kind={KINDS[state] ?? 'neutral'}
-      label={words.charAt(0).toUpperCase() + words.slice(1)}
-    />
-  )
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export function StateChip({ state }: { state: string }) {
+  return <StatusChip kind={KINDS[state] ?? 'neutral'} label={stateName(state)} />
 }

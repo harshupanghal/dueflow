@@ -72,7 +72,7 @@ describe('payment statement page', () => {
     expect(await screen.findByText('C-000001')).toBeInTheDocument()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'C-000001' }))
-    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'))
+    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('Matched'))
     expect(screen.getByRole('button', { name: 'Clear match' })).toBeInTheDocument()
   })
 
@@ -110,7 +110,7 @@ describe('payment statement page', () => {
     await user.click(await screen.findByTestId('resolve-toggle-t1'))
     await user.type(screen.getByTestId('case-picker-search'), 'INV-900')
     await user.click(await screen.findByText('C-000009'))
-    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('matched'))
+    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('Matched'))
   })
 
   it('clears an existing match', async () => {
@@ -142,7 +142,7 @@ describe('payment statement page', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Clear match' }))
     await waitFor(() =>
-      expect(screen.getByTestId('transaction-row')).toHaveTextContent('unmatched'),
+      expect(screen.getByTestId('transaction-row')).toHaveTextContent('No case yet'),
     )
   })
 

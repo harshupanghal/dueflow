@@ -1,7 +1,7 @@
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorLine } from '../components/Field'
+import { TableSkeleton } from '../components/TableSkeleton'
 import { PageHeader } from '../components/PageHeader'
 import { PageTabs } from '../components/PageTabs'
 import { PaymentStatementsTable } from '../features/payments/PaymentStatementsTable'
@@ -34,7 +34,7 @@ export default function PaymentsPage() {
                   }}
                 />
                 <ErrorLine message={error} />
-                {loading && <Typography role="status">Loading…</Typography>}
+                {loading && <TableSkeleton />}
                 {!loading && !error && items.length === 0 && (
                   <EmptyState
                     icon="file"

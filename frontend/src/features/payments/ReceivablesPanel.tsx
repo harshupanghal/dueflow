@@ -1,25 +1,15 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import ToggleButton from '@mui/material/ToggleButton'
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Receivables } from '../../api/types'
 import { useResource } from '../../api/useResource'
-import { count } from '../../components/count'
-import { money } from '../../components/money'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
-import { PAYMENT_STATUS, PaymentStatusChip } from '../../components/PaymentStatusChip'
+import { PAYMENT_STATUS } from '../../components/PaymentStatusChip'
 import type { PaymentStatus } from '../../components/PaymentStatusChip'
+import { ViewFilter } from '../../components/ViewFilter'
 import { ReceivablesSummary } from './ReceivablesSummary'
+import { ReceivablesTable } from './ReceivablesTable'
 
 const FILTERS: PaymentStatus[] = [
   'unpaid',
@@ -42,29 +32,31 @@ export function ReceivablesPanel({ refresh = 0 }: { refresh?: number }) {
   const content = data && (
     <>
       <ReceivablesSummary summary={data.summary} />
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={status}
-        onChange={(_, value: PaymentStatus | '' | null) => setStatus(value ?? '')}
-        aria-label="Show cases by payment status"
-        sx={{ mt: 10, flexWrap: 'wrap', gap: 1 }}
-      >
-        <ToggleButton value="">All ({totalCount(data)})</ToggleButton>
-        {FILTERS.filter((s) => s === status || data.summary.counts[s]).map((s) => (
-          <ToggleButton key={s} value={s} data-testid={`receivables-filter-${s}`}>
-            {PAYMENT_STATUS[s].label} ({data.summary.counts[s]})
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      {data.items.length === 0 ? (
+      <Box sx={{ mt: 9 }}>
+        <ReceivablesTable
+          items={data.items}
+          filter={
+            <ViewFilter
+              label="Show cases by payment status"
+              testId="receivables-filter"
+              total={totalCount(data)}
+              value={status}
+              onChange={(id) => setStatus(id as PaymentStatus | '')}
+              options={FILTERS.filter((s) => s === status || data.summary.counts[s]).map((s) => ({
+                id: s,
+                label: PAYMENT_STATUS[s].label,
+                count: data.summary.counts[s] ?? 0,
+              }))}
+            />
+          }
+        />
+      </Box>
+      {data.items.length === 0 && (
         <EmptyState
           icon="file"
           testId="receivables-empty"
           title={status ? 'No case has this payment status.' : 'No cases yet.'}
         />
-      ) : (
-        <ReceivablesTable items={data.items} />
       )}
     </>
   )
@@ -80,62 +72,4 @@ export function ReceivablesPanel({ refresh = 0 }: { refresh?: number }) {
 
 function totalCount(data: Receivables): number {
   return Object.values(data.summary.counts).reduce((a, b) => a + b, 0)
-}
-
-function ReceivablesTable({ items }: { items: Receivables['items'] }) {
-  return (
-    <TableContainer sx={{ mt: 4, overflowX: 'auto' }}>
-      <Table
-        size="small"
-        data-testid="receivables-table"
-        sx={{ '& td, & th': { whiteSpace: 'nowrap' } }}
-      >
-        <TableHead>
-          <TableRow>
-            <TableCell>Case</TableCell>
-            <TableCell>Invoice</TableCell>
-            <TableCell>Status</TableCell>
-            <TableCell align="right">Outstanding</TableCell>
-            <TableCell align="right">Invoice total</TableCell>
-            <TableCell align="right">Received</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((i) => (
-            <TableRow key={i.caseId} hover data-testid="receivable-row">
-              <TableCell>
-                <Link to={`/cases/${i.caseId}`}>{i.caseNumber}</Link>
-                <Detail>{i.buyerName}</Detail>
-              </TableCell>
-              <TableCell>
-                {i.invoiceNumber ?? '—'}
-                {i.invoiceDate && <Detail>{i.invoiceDate}</Detail>}
-              </TableCell>
-              <TableCell>
-                <PaymentStatusChip status={i.status} />
-              </TableCell>
-              <TableCell align="right">
-                {i.outstanding ? money(i.outstanding) : '—'}
-                {i.ageDays !== null && <Detail>{count(i.ageDays, 'day')} since invoice</Detail>}
-              </TableCell>
-              <TableCell align="right">{i.invoiceTotal ? money(i.invoiceTotal) : '—'}</TableCell>
-              <TableCell align="right">
-                {money(i.received)}
-                {i.adjusted !== '0.00' && <Detail>and {money(i.adjusted)} deducted</Detail>}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  )
-}
-
-/** The second, quieter line of a cell. */
-function Detail({ children }: { children: ReactNode }) {
-  return (
-    <Typography variant="body2" color="textSecondary">
-      {children}
-    </Typography>
-  )
 }

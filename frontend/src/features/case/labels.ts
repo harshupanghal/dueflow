@@ -40,6 +40,16 @@ export function labelFor(fieldKey: string): string {
   return [documentLabel(role), ...rest.map((part) => FIELDS[part] ?? part)].join(' ')
 }
 
+/** The name of a field shown under its document's own heading. */
+export function fieldLabel(fieldKey: string): string {
+  const name = fieldKey
+    .split('.')
+    .slice(1)
+    .map((part) => FIELDS[part] ?? part)
+    .join(' ')
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 const RULES: Record<string, string> = {
   PO_INVOICE_REFERENCE: 'PO reference matches',
   DATE_PO_VALIDITY: 'Invoice dated within PO validity',

@@ -1,20 +1,72 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import Typography from '@mui/material/Typography'
-import { Link } from 'react-router-dom'
+import Box from '@mui/material/Box'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
-import { OrderStateChip } from './OrderStateChip'
-import type { OrderList, OrderSummary } from './types'
 import { reasonText } from '../../components/orderReasons'
+import { Records } from '../../components/Records'
+import { Detail, RowLink } from '../../components/RowLink'
+import { StatusIcon } from '../../components/StatusChip'
+import type { Column, View } from '../../components/useRows'
+import type { OrderList, OrderSummary } from './types'
+import { STATES } from './words'
 
-const NOWRAP = { whiteSpace: 'nowrap' } as const
+type Kind = OrderSummary['reasons'][number]['kind']
+
+const held = (label: string, id: string, ...kinds: Kind[]): View<OrderSummary> => ({
+  id,
+  label,
+  match: (o) => o.reasons.some((r) => kinds.includes(r.kind)),
+})
+
+/** What a person asks this list: which promises are late, and what each part of the shop holds up. */
+const VIEWS: View<OrderSummary>[] = [
+  held('Past the promised date', 'late', 'dispatch-overdue', 'delivery-unconfirmed'),
+  held('Material short', 'material', 'material-short'),
+  held('Supplier late', 'supplier', 'supply-overdue', 'supply-late'),
+  held('Steps behind', 'steps', 'milestone-overdue', 'milestone-after-due'),
+  held('No machine hours', 'capacity', 'capacity-short'),
+  { id: 'unknown', label: 'No promised date', match: (o) => o.state === 'unknown' },
+  { id: 'nobody', label: 'Nobody responsible', match: (o) => !o.deliveredOn && !o.assignee },
+]
+
+const COLUMNS: Column<OrderSummary>[] = [
+  {
+    id: 'order',
+    header: 'Order',
+    width: '22%',
+    sortBy: (o) => o.reference,
+    cell: (o) => (
+      <RowLink to={`/orders/${o.salesOrderId}`} detail={o.buyerName}>
+        {o.reference}
+      </RowLink>
+    ),
+  },
+  { id: 'why', header: 'How it stands', width: '38%', cell: (o) => <Standing order={o} /> },
+  {
+    id: 'due',
+    header: 'Promised by',
+    sortBy: (o) => o.dueOn,
+    cell: (o) => <Box sx={{ whiteSpace: 'nowrap' }}>{o.dueOn ?? 'Not recorded'}</Box>,
+  },
+  {
+    id: 'sent',
+    header: 'Items sent',
+    right: true,
+    cell: (o) => `${o.itemsDispatched} of ${o.itemCount}`,
+  },
+  {
+    id: 'who',
+    header: 'Responsible',
+    width: '18%',
+    sortBy: (o) => o.assignee?.email ?? null,
+    cell: (o) => (
+      <Box sx={{ overflowWrap: 'anywhere', color: o.assignee ? undefined : 'text.secondary' }}>
+        {o.assignee?.email ?? 'Nobody yet'}
+      </Box>
+    ),
+  },
+]
 
 /** Every customer order in the order the backend gives: what needs attention first. */
 export function OrdersTable() {
@@ -33,62 +85,37 @@ export function OrdersTable() {
         />
       }
     >
-      <TableContainer>
-        <Table size="small" aria-label="Customer orders">
-          <TableHead>
-            <TableRow>
-              <TableCell>Order</TableCell>
-              <TableCell>Buyer</TableCell>
-              <TableCell sx={NOWRAP}>Promised by</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell sx={{ minWidth: 200 }}>Why</TableCell>
-              <TableCell>Responsible</TableCell>
-              <TableCell align="right" sx={NOWRAP}>
-                Items sent
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data?.items.map((o) => (
-              <TableRow key={o.salesOrderId} hover data-testid="order-row">
-                <TableCell sx={NOWRAP}>
-                  <Link to={`/orders/${o.salesOrderId}`}>{o.reference}</Link>
-                </TableCell>
-                <TableCell sx={NOWRAP}>{o.buyerName}</TableCell>
-                <TableCell sx={NOWRAP}>{o.dueOn ?? 'Not recorded'}</TableCell>
-                <TableCell>
-                  <OrderStateChip state={o.state} />
-                </TableCell>
-                <TableCell>
-                  <Why order={o} />
-                </TableCell>
-                <TableCell sx={{ overflowWrap: 'anywhere', minWidth: 120 }}>
-                  {o.assignee?.email ?? 'Nobody yet'}
-                </TableCell>
-                <TableCell align="right">
-                  {o.itemsDispatched} of {o.itemCount}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <Records
+        label="Customer orders"
+        rows={data?.items ?? []}
+        columns={COLUMNS}
+        rowKey={(o) => o.salesOrderId}
+        rowTestId="order-row"
+        search={{
+          hint: 'Order, buyer or person',
+          text: (o) => `${o.reference} ${o.buyerName} ${o.assignee?.email ?? ''}`,
+        }}
+        views={VIEWS}
+      />
     </DataRegion>
   )
 }
 
-function Why({ order }: { order: OrderSummary }) {
+/** The state as an icon, then the first reason. The other reasons are on the order's page. */
+function Standing({ order }: { order: OrderSummary }) {
+  const [kind, label] = STATES[order.state]
   const [first, ...rest] = order.reasons
-  if (order.deliveredOn) return <>Completed on {order.deliveredOn}</>
-  if (!first) return <>—</>
   return (
-    <>
-      {reasonText(first)}
-      {rest.length > 0 && (
-        <Typography variant="body2" color="textSecondary">
-          and {rest.length} more
-        </Typography>
-      )}
-    </>
+    <Box sx={{ display: 'flex', gap: 2 }}>
+      <StatusIcon kind={kind} label={first ? label : ''} />
+      <div>
+        {order.deliveredOn
+          ? `Completed on ${order.deliveredOn}`
+          : first
+            ? reasonText(first)
+            : label}
+        {rest.length > 0 && <Detail>and {rest.length} more</Detail>}
+      </div>
+    </Box>
   )
 }

@@ -1,15 +1,56 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
+import { Records } from '../../components/Records'
+import { RowLink } from '../../components/RowLink'
+import type { Column, View } from '../../components/useRows'
 import type { PurchaseList } from './types'
+
+type Purchase = PurchaseList['items'][number]
+
+const VIEWS: View<Purchase>[] = [
+  { id: 'no-quotation', label: 'No quotation yet', match: (p) => p.quotationCount === 0 },
+  {
+    id: 'no-order',
+    label: 'Quoted, not ordered',
+    match: (p) => p.quotationCount > 0 && p.orderCount === 0,
+  },
+  { id: 'ordered', label: 'Ordered', match: (p) => p.orderCount > 0 },
+]
+
+const none = (n: number) => (n === 0 ? 'None' : n)
+
+const COLUMNS: Column<Purchase>[] = [
+  {
+    id: 'purchase',
+    header: 'Purchase',
+    width: '46%',
+    sortBy: (p) => p.title,
+    cell: (p) => <RowLink to={`/procurement/${p.purchaseId}`}>{p.title}</RowLink>,
+  },
+  {
+    id: 'quotations',
+    header: 'Quotations',
+    right: true,
+    sortBy: (p) => p.quotationCount,
+    cell: (p) => none(p.quotationCount),
+  },
+  {
+    id: 'orders',
+    header: 'Orders checked',
+    right: true,
+    sortBy: (p) => p.orderCount,
+    cell: (p) => none(p.orderCount),
+  },
+  {
+    id: 'started',
+    header: 'Started',
+    right: true,
+    sortBy: (p) => p.createdAt,
+    cell: (p) => new Date(p.createdAt).toLocaleDateString(),
+  },
+]
 
 export function PurchasesTable() {
   const { state, data, error, reload } = useResource(
@@ -30,30 +71,15 @@ export function PurchasesTable() {
         />
       }
     >
-      <TableContainer>
-        <Table size="small" aria-label="Purchases">
-          <TableHead>
-            <TableRow>
-              <TableCell>Purchase</TableCell>
-              <TableCell>Started</TableCell>
-              <TableCell align="right">Quotations</TableCell>
-              <TableCell align="right">Orders checked</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data?.items.map((p) => (
-              <TableRow key={p.purchaseId} hover data-testid="purchase-row">
-                <TableCell>
-                  <Link to={`/procurement/${p.purchaseId}`}>{p.title}</Link>
-                </TableCell>
-                <TableCell>{new Date(p.createdAt).toLocaleDateString()}</TableCell>
-                <TableCell align="right">{p.quotationCount}</TableCell>
-                <TableCell align="right">{p.orderCount}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <Records
+        label="Purchases"
+        rows={data?.items ?? []}
+        columns={COLUMNS}
+        rowKey={(p) => p.purchaseId}
+        rowTestId="purchase-row"
+        search={{ hint: 'What is bought', text: (p) => p.title }}
+        views={VIEWS}
+      />
     </DataRegion>
   )
 }

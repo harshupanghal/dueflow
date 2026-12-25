@@ -30,7 +30,7 @@ export function ValueGroups({ items, ...row }: Props) {
             '& + &': { mt: 10 },
           }}
         >
-          <Typography variant="subtitle1" component="h3" sx={{ pt: { lg: 4 } }}>
+          <Typography variant="subtitle1" component="h3" sx={{ pt: { lg: 3.5 } }}>
             {documentLabel(role)}
           </Typography>
           <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>

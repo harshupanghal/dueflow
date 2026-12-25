@@ -1,6 +1,9 @@
 // How every MUI part looks, in one place, so screens never restyle controls themselves.
 import type { Components, Theme } from '@mui/material/styles'
-import { focusRing, fontWeights, neutrals, primary } from './tokens'
+import { breakpoints, focusRing, fontWeights, neutrals, primary } from './tokens'
+
+const phone = `@media (max-width: ${breakpoints.sm - 0.05}px)`
+const wide = `@media (min-width: ${breakpoints.md}px)`
 
 const float = '0 12px 32px rgba(16, 38, 48, 0.18)'
 
@@ -8,6 +11,7 @@ export const components: Components<Theme> = {
   MuiCssBaseline: {
     styleOverrides: {
       '::selection': { background: '#CBDCFA', color: neutrals.textPrimary },
+      strong: { fontWeight: fontWeights.medium },
       html: { scrollbarColor: `${neutrals.border} transparent` },
       body: {
         background: neutrals.paper,
@@ -16,6 +20,11 @@ export const components: Components<Theme> = {
       },
       a: { color: primary.main, textUnderlineOffset: 3 },
       'h1, h2, h3': { textWrap: 'balance' },
+      // A file is chosen with the button inside; the frame around it stays quiet.
+      '.MuiOutlinedInput-root:has(input[type="file"]) fieldset': {
+        borderColor: neutrals.hairline,
+      },
+      'input[type="file"].MuiInputBase-input': { height: 'auto', padding: '5px 6px' },
       'input[type="file"]::file-selector-button': {
         font: 'inherit',
         fontWeight: fontWeights.medium,
@@ -69,6 +78,7 @@ export const components: Components<Theme> = {
       root: {
         borderRadius: 8,
         background: neutrals.paper,
+        '& input::placeholder': { color: neutrals.textSecondary, opacity: 1 },
         '& .MuiOutlinedInput-input.MuiInputBase-inputSizeSmall': { paddingBlock: 7.5 },
         '& .MuiOutlinedInput-notchedOutline': {
           top: 0,
@@ -103,7 +113,12 @@ export const components: Components<Theme> = {
   MuiDialog: { styleOverrides: { paper: { borderRadius: 14, boxShadow: float, minWidth: 320 } } },
   MuiDialogActions: { styleOverrides: { root: { padding: '8px 24px 20px' } } },
   MuiAlert: { styleOverrides: { root: { borderRadius: 10, alignItems: 'center' } } },
-  MuiChip: { styleOverrides: { root: { borderRadius: 999 } } },
+  MuiChip: {
+    styleOverrides: {
+      root: { borderRadius: 6, height: 24, fontWeight: fontWeights.medium, fontSize: '0.8125rem' },
+      icon: { color: 'inherit', fontSize: 15, marginLeft: 7, marginRight: -4 },
+    },
+  },
   MuiTabs: {
     styleOverrides: {
       root: { minHeight: 44 },
@@ -124,20 +139,74 @@ export const components: Components<Theme> = {
   },
   MuiTableCell: {
     styleOverrides: {
-      root: { borderColor: neutrals.hairline, padding: '14px 12px', verticalAlign: 'top' },
+      root: {
+        borderColor: neutrals.hairline,
+        padding: '11px 12px',
+        fontSize: '0.875rem',
+        lineHeight: 1.45,
+        verticalAlign: 'top',
+      },
       head: {
         color: neutrals.textSecondary,
         fontWeight: fontWeights.medium,
         fontSize: '0.8125rem',
         lineHeight: 1.4,
-        paddingBlock: 8,
+        paddingBlock: 9,
         verticalAlign: 'bottom',
+        background: neutrals.paper,
       },
     },
   },
+  MuiTableSortLabel: {
+    styleOverrides: { root: { '&:hover, &.Mui-active': { color: neutrals.textPrimary } } },
+  },
   // The first column starts on the page's own left edge; a hovered row reaches just past it.
-  MuiTableContainer: { styleOverrides: { root: { width: 'auto', marginInline: -12 } } },
+  MuiTableContainer: {
+    styleOverrides: {
+      root: {
+        width: 'auto',
+        marginInline: -12,
+        '&.rows': {
+          '& tbody tr': { position: 'relative' },
+          '& tbody td': { verticalAlign: 'middle' },
+          // The first cell's link covers the row; any other link stays reachable above it.
+          '& td:not(:first-of-type) :is(a, button)': { position: 'relative', zIndex: 1 },
+          [wide]: {
+            overflow: 'visible',
+            '& thead th': { position: 'sticky', top: 0, zIndex: 2 },
+          },
+          [phone]: {
+            '& thead': {
+              position: 'absolute',
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+              clipPath: 'inset(50%)',
+            },
+            '& table, & tbody': { display: 'block' },
+            '& tbody tr': {
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: '8px 16px',
+              padding: '14px 12px',
+              borderBottom: `1px solid ${neutrals.hairline}`,
+            },
+            '& tbody td': { display: 'block', border: 0, padding: 0, textAlign: 'left' },
+            '& tbody td:first-of-type': { gridColumn: '1 / -1' },
+            '& tbody td:empty, & tbody td.wide-only': { display: 'none' },
+            '& tbody td[data-label]:not(:first-of-type)::before': {
+              content: 'attr(data-label)',
+              display: 'block',
+              fontSize: '0.8125rem',
+              color: neutrals.textSecondary,
+            },
+          },
+        },
+      },
+    },
+  },
   MuiTableRow: {
     styleOverrides: { root: { '&.MuiTableRow-hover:hover': { background: neutrals.background } } },
   },
+  MuiSkeleton: { defaultProps: { animation: 'wave' } },
 }

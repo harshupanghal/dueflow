@@ -1,19 +1,13 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { count } from '../../components/count'
 import { DataRegion } from '../../components/DataRegion'
+import { CaseChecksTable } from './CaseChecksTable'
 import { DocumentChoice } from './DocumentChoice'
 import { PeriodForm } from './PeriodForm'
-import type { CaseChecks, CaseReadiness } from './types'
+import type { CaseChecks } from './types'
 
 /** Cases with a missing document or details that do not agree, and the pack for the accountant. */
 export function CaseChecksPanel() {
@@ -47,23 +41,7 @@ export function CaseChecksPanel() {
               onChanged={(saved) => setChanged({ query, checks: saved })}
             />
             <Summary checks={checks} />
-            {checks.cases.length > 0 && (
-              <TableContainer>
-                <Table size="small" aria-label="Case documents">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Case</TableCell>
-                      <TableCell>What to look at</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {checks.cases.map((c) => (
-                      <CaseRow key={c.caseId} item={c} />
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
+            {checks.cases.length > 0 && <CaseChecksTable cases={checks.cases} />}
           </>
         )}
       </DataRegion>
@@ -74,46 +52,10 @@ export function CaseChecksPanel() {
 function Summary({ checks }: { checks: CaseChecks }) {
   const found = checks.cases.filter((c) => c.findings.length + c.openExceptions > 0).length
   return (
-    <Typography data-testid="case-checks-summary" sx={{ mt: 8, mb: 3, fontWeight: 600 }}>
+    <Typography data-testid="case-checks-summary" sx={{ mt: 9, mb: 4 }} variant="h6" component="h2">
       {count(checks.caseCount, 'case')}, {found} with something to look at.
       {checks.undatedCount > 0 &&
         ` ${checks.undatedCount} without a known invoice date, kept in every period.`}
     </Typography>
-  )
-}
-
-function CaseRow({ item }: { item: CaseReadiness }) {
-  return (
-    <TableRow data-testid="case-check" sx={{ verticalAlign: 'top' }}>
-      <TableCell sx={{ minWidth: { xs: 130, sm: 260 } }}>
-        <Link to={`/cases/${item.caseId}`}>{item.caseNumber}</Link>
-        <Typography variant="body2" color="textSecondary">
-          {item.buyerName}
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
-          {item.invoiceNumber && `Invoice ${item.invoiceNumber}, `}
-          {item.invoiceDate ?? 'date not known'}
-        </Typography>
-      </TableCell>
-      <TableCell>
-        {item.findings.map((f) => (
-          <Typography key={f.text} variant="body2">
-            {f.otherCaseId ? <Link to={`/cases/${f.otherCaseId}`}>{f.text}</Link> : f.text}
-            {f.unconfirmed && ' (read by AI, not confirmed)'}
-          </Typography>
-        ))}
-        {item.openExceptions > 0 && (
-          <Typography variant="body2">
-            <Link to={`/cases/${item.caseId}`}>{count(item.openExceptions, 'open exception')}</Link>{' '}
-            from the invoice checks
-          </Typography>
-        )}
-        {item.unread.length > 0 && (
-          <Typography variant="body2" color="textSecondary">
-            Not read, so not compared: {item.unread.join(', ')}
-          </Typography>
-        )}
-      </TableCell>
-    </TableRow>
   )
 }

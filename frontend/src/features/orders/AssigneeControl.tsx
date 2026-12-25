@@ -34,14 +34,12 @@ export function AssigneeControl({ order, onChanged }: SectionProps) {
 
   return (
     <>
-      <Stack
-        direction="row"
-        spacing={2}
-        useFlexGap
-        sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 2 }}
-      >
-        <Typography data-testid="order-assignee">
-          Responsible: {order.assignee?.email ?? 'nobody yet'}
+      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        <Typography
+          data-testid="order-assignee"
+          sx={{ fontWeight: 'inherit', overflowWrap: 'anywhere' }}
+        >
+          {order.assignee?.email ?? 'Nobody yet'}
         </Typography>
         {me && order.assignee?.userId !== me.userId && (
           <Button size="small" disabled={busy} onClick={() => void assign(me.userId)}>
@@ -70,7 +68,7 @@ function PersonSelect(props: { disabled: boolean; onChosen: (userId: string) => 
   return (
     <Field
       select
-      label="Person"
+      label="Person responsible"
       testId="order-assignee-choice"
       sx={{ maxWidth: 320 }}
       disabled={props.disabled || !data}

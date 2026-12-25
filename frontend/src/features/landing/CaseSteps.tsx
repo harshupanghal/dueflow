@@ -23,45 +23,27 @@ const STEPS = [
 /** A real sequence, so it is numbered. */
 export function CaseSteps() {
   return (
-    <Box
-      component="section"
-      aria-labelledby="steps-heading"
-      sx={{ maxWidth: 1080, mx: 'auto', px: 4, py: { xs: 12, md: 20 } }}
-    >
-      <Typography id="steps-heading" variant="h4" component="h2" sx={{ maxWidth: 640 }}>
-        From a stuck invoice to a question your buyer can answer
-      </Typography>
-      <Box component="ol" sx={{ listStyle: 'none', p: 0, mt: 10, mb: 0 }}>
-        {STEPS.map(([title, text], i) => (
-          <Box
-            component="li"
-            key={title}
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '48px 1fr', md: '72px 280px 1fr' },
-              columnGap: 4,
-              rowGap: 1,
-              py: 6,
-              borderTop: 1,
-              borderColor: 'divider',
-              alignItems: 'baseline',
-            }}
+    <Box component="ol" sx={{ listStyle: 'none', p: 0, mt: 10, mb: 0 }}>
+      {STEPS.map(([title, text], i) => (
+        <Box component="li" key={title} sx={{ display: 'flex', gap: 5, pb: 8 }}>
+          <Typography
+            component="span"
+            color="primary"
+            aria-hidden="true"
+            sx={{ fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.4, width: 16 }}
           >
-            <Typography variant="h4" component="span" color="primary" aria-hidden="true">
-              {i + 1}
-            </Typography>
+            {i + 1}
+          </Typography>
+          <div>
             <Typography variant="h6" component="h3">
               {title}
             </Typography>
-            <Typography
-              color="textSecondary"
-              sx={{ gridColumn: { xs: 2, md: 3 }, maxWidth: '58ch' }}
-            >
+            <Typography color="textSecondary" sx={{ maxWidth: '52ch', mt: 1 }}>
               {text}
             </Typography>
-          </Box>
-        ))}
-      </Box>
+          </div>
+        </Box>
+      ))}
     </Box>
   )
 }

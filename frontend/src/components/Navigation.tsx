@@ -36,12 +36,26 @@ const GROUPS: { name?: string; labels: string[] }[] = [
 const link = {
   justifyContent: 'flex-start',
   width: '100%',
-  minHeight: 36,
+  minHeight: 34,
   px: 3,
   color: 'text.secondary',
   '&:hover': { bgcolor: neutrals.subtle, color: 'text.primary' },
+  '& .here, &.active .elsewhere': { display: 'none' },
+  '&.active .here': { display: 'block' },
   '&.active': { bgcolor: neutrals.subtle, color: 'primary.main', fontWeight: 600 },
 } as const
+
+const NAV_ICON = { '&&': { fontSize: 20 } }
+
+/** Filled for the page a person is on, outlined for the others. */
+function PageIcon({ name }: { name: IconName }) {
+  return (
+    <>
+      <Icon name={name} className="elsewhere" sx={NAV_ICON} />
+      <Icon name={name} weight="fill" className="here" sx={NAV_ICON} />
+    </>
+  )
+}
 
 export function Navigation({ pages, onChosen }: { pages: NavPage[]; onChosen?: () => void }) {
   const known = GROUPS.flatMap((g) => g.labels)
@@ -72,7 +86,7 @@ export function Navigation({ pages, onChosen }: { pages: NavPage[]; onChosen?: (
                 component={NavLink}
                 to={p.path}
                 onClick={onChosen}
-                startIcon={ICONS[p.label] && <Icon name={ICONS[p.label]} />}
+                startIcon={ICONS[p.label] && <PageIcon name={ICONS[p.label]} />}
                 data-testid={`nav-${p.label.toLowerCase()}`}
                 sx={link}
               >

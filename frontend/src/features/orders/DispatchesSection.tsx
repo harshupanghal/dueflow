@@ -1,5 +1,5 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
@@ -9,6 +9,7 @@ import { DispatchRow } from './DispatchRow'
 import { LinesTable } from './LinesTable'
 import type { Dispatch, SalesOrder, SectionProps } from './types'
 import { SectionHeader } from '../../components/SectionHeader'
+import { SidePanel } from '../../components/SidePanel'
 
 /** The items of the order, and every dispatch recorded against them with its proof of delivery. */
 export function DispatchesSection({ order, onChanged }: SectionProps) {
@@ -23,14 +24,12 @@ export function DispatchesSection({ order, onChanged }: SectionProps) {
         hint="What was ordered, sent and recorded as delivered."
         title="Items and dispatches"
         action={
-          !adding && (
-            <Button variant="outlined" data-testid="dispatch-add" onClick={() => setAdding(true)}>
-              Record a dispatch
-            </Button>
-          )
+          <Button variant="outlined" data-testid="dispatch-add" onClick={() => setAdding(true)}>
+            Record a dispatch
+          </Button>
         }
       />
-      {adding && (
+      <SidePanel open={adding} title="Record a dispatch" onClose={() => setAdding(false)}>
         <QuantitiesForm
           label="Record a dispatch"
           testId="dispatch"
@@ -52,11 +51,16 @@ export function DispatchesSection({ order, onChanged }: SectionProps) {
           }}
           onCancel={() => setAdding(false)}
         />
-      )}
+      </SidePanel>
       <LinesTable lines={order.lines} fileName={order.fileName} />
-      <Stack spacing={2} sx={{ mt: 4 }}>
+      <Typography variant="subtitle1" component="h3" sx={{ mt: 10, mb: 2 }}>
+        Dispatches
+      </Typography>
+      <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
         {order.dispatches.length === 0 && (
-          <Typography color="textSecondary">Nothing dispatched yet.</Typography>
+          <Typography component="li" color="textSecondary">
+            Nothing dispatched yet.
+          </Typography>
         )}
         {order.dispatches.map((d) => (
           <DispatchRow
@@ -67,7 +71,7 @@ export function DispatchesSection({ order, onChanged }: SectionProps) {
             onRemove={() => setRemoving(d)}
           />
         ))}
-      </Stack>
+      </Box>
       <ConfirmDialog
         open={removing !== null}
         title="Remove this dispatch?"

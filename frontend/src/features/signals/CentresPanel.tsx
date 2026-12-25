@@ -1,19 +1,54 @@
-import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { useState } from 'react'
+import { count } from '../../components/count'
+import { Records } from '../../components/Records'
+import { RowLink } from '../../components/RowLink'
+import { SidePanel } from '../../components/SidePanel'
 import { StatusChip } from '../../components/StatusChip'
-import { HoursControl } from './HoursControl'
+import type { Column } from '../../components/useRows'
+import { CentreDetail } from './CentreDetail'
 import { ImportSection } from './ImportSection'
-import { OrderLink } from './OrderLink'
 import type { Centre, SignalsProps } from './types'
+import { hoursLine } from './words'
 
-/** Each work centre: the hours promised by each date against the hours it works until then. */
+const isShort = (o: Centre['orders'][number]) => Boolean(o.short && o.short !== '0')
+
+/** Each work centre in one line: how much it works and the first promise its hours miss. The
+ *  orders behind it open beside the list. */
 export function CentresPanel({ signals, onChanged }: SignalsProps) {
+  const [name, setName] = useState('')
+  const [open, setOpen] = useState(false)
+  const opened = signals.centres.find((c) => c.name === name)
+  const columns: Column<Centre>[] = [
+    {
+      id: 'centre',
+      header: 'Work centre',
+      width: '34%',
+      cell: (c) => (
+        <RowLink
+          testId="centre-open"
+          detail={hoursLine(c) ?? 'Nobody has said how many hours it works'}
+          onOpen={() => {
+            setName(c.name)
+            setOpen(true)
+          }}
+        >
+          {c.name}
+        </RowLink>
+      ),
+    },
+    { id: 'fits', header: 'Promised dates', cell: (c) => <Fits centre={c} /> },
+    {
+      id: 'first',
+      header: 'First date it misses',
+      cell: (c) => {
+        const first = c.orders.find(isShort)
+        return first && `${first.dueOn}, short ${first.short} hours`
+      },
+    },
+    { id: 'orders', header: 'Orders', right: true, cell: (c) => c.orders.length },
+  ]
   return (
     <ImportSection
       kind="work"
@@ -29,65 +64,32 @@ export function CentresPanel({ signals, onChanged }: SignalsProps) {
           Import the hours still to work on each order to see whether the promised dates fit.
         </Typography>
       ) : (
-        <Stack spacing={6}>
-          {signals.centres.map((c) => (
-            <CentreBlock key={c.name} centre={c} onChanged={onChanged} />
-          ))}
-        </Stack>
+        <Records
+          label="Work centres"
+          rows={signals.centres}
+          columns={columns}
+          rowKey={(c) => c.name}
+          rowTestId="work-centre"
+          search={{ hint: 'Work centre', text: (c) => c.name }}
+        />
       )}
+      <SidePanel roomy open={open} title={name} onClose={() => setOpen(false)}>
+        {opened && <CentreDetail centre={opened} onChanged={onChanged} />}
+      </SidePanel>
     </ImportSection>
   )
 }
 
-function CentreBlock({ centre, onChanged }: { centre: Centre } & Pick<SignalsProps, 'onChanged'>) {
+function Fits({ centre }: { centre: Centre }) {
+  if (!centre.hoursPerDay) return <StatusChip kind="neutral" label="Not judged" />
+  const late = centre.orders.filter(isShort).length
   return (
-    <div data-testid="work-centre">
-      <Typography variant="subtitle1" component="h3">
-        {centre.name}
-      </Typography>
-      <HoursControl centre={centre} onChanged={onChanged} />
-      {centre.orders.length > 0 && (
-        <TableContainer>
-          <Table size="small" aria-label={`Work at ${centre.name}`}>
-            <TableHead>
-              <TableRow sx={{ '& th': { whiteSpace: 'nowrap' } }}>
-                <TableCell>Order</TableCell>
-                <TableCell>Promised by</TableCell>
-                <TableCell align="right">Hours short</TableCell>
-                <TableCell align="right">Its hours</TableCell>
-                <TableCell align="right">All work by then</TableCell>
-                <TableCell align="right">Hours available</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {centre.orders.map((o) => (
-                <TableRow key={o.salesOrderId} data-testid="centre-order">
-                  <TableCell sx={{ minWidth: 130 }}>
-                    <OrderLink order={o} />
-                  </TableCell>
-                  <TableCell sx={{ whiteSpace: 'nowrap' }}>{o.dueOn}</TableCell>
-                  <TableCell align="right">
-                    {o.short && o.short !== '0' ? (
-                      <StatusChip kind="danger" label={o.short} />
-                    ) : (
-                      (o.short ?? 'Not known')
-                    )}
-                  </TableCell>
-                  <TableCell align="right">{o.hours}</TableCell>
-                  <TableCell align="right">{o.promisedHours}</TableCell>
-                  <TableCell align="right">{o.availableHours ?? 'Not known'}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+    <Box component="span">
+      {late > 0 ? (
+        <StatusChip kind="danger" label={`${count(late, 'order')} short of hours`} />
+      ) : (
+        <StatusChip kind="success" label="Hours fit" />
       )}
-      {centre.undatedHours !== '0' && (
-        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
-          {centre.undatedHours} more hours are for orders without a promised date, so they are not
-          counted above.
-        </Typography>
-      )}
-    </div>
+    </Box>
   )
 }

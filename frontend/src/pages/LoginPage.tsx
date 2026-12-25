@@ -44,7 +44,7 @@ export default function LoginPage() {
           Sign in
         </Typography>
         <Typography color="textSecondary" sx={{ mb: 3 }}>
-          Pick up your invoice cases where you left them.
+          See what is waiting and pick up where you left it.
         </Typography>
         <Field
           label="Email"

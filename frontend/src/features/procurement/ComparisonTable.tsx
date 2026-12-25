@@ -27,7 +27,17 @@ export function ComparisonTable({ purchase, onRemove }: Props) {
         size="small"
         aria-label="Quotations compared"
         data-testid="comparison-table"
-        sx={{ '& td, & th': { verticalAlign: 'top' }, '& tbody th': { minWidth: 180 } }}
+        sx={{
+          '& td, & th': { verticalAlign: 'top' },
+          '& tbody th': { minWidth: 180 },
+          // The item stays in view while the suppliers scroll past it.
+          '& :is(thead, tbody, tfoot) tr > :first-of-type': {
+            position: 'sticky',
+            left: 0,
+            zIndex: 1,
+            bgcolor: 'background.paper',
+          },
+        }}
       >
         <TableHead>
           <TableRow>
@@ -89,12 +99,13 @@ function Price({ price }: { price: QuotedPrice | undefined }) {
       <Typography component="div">
         {price.lowest && <StatusChip kind="success" label="Lowest" />} {money(price.unitPrice)}
       </Typography>
-      <Typography variant="body2" color="textSecondary">
-        {price.quantity} {price.unit ?? '(unit not stated)'} = {money(price.total)}
-      </Typography>
-      <Typography variant="body2" color="textSecondary" title={price.source}>
-        {price.taxRate === null ? 'GST not stated' : `GST ${price.taxRate}%`}, file row{' '}
-        {price.fileRow}
+      <Typography
+        variant="body2"
+        color="textSecondary"
+        title={`File row ${price.fileRow}: ${price.source}`}
+      >
+        {price.quantity} {price.unit ?? '(unit not stated)'} = {money(price.total)},{' '}
+        {price.taxRate === null ? 'GST not stated' : `GST ${price.taxRate}%`}
       </Typography>
     </>
   )

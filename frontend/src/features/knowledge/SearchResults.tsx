@@ -14,7 +14,7 @@ export function SearchResults({ answer }: { answer: SearchAnswer }) {
   return (
     <Box sx={{ mt: 4 }}>
       {nothing && (
-        <Typography data-testid="nothing-found" sx={{ mb: 1 }}>
+        <Typography variant="subtitle1" data-testid="nothing-found" sx={{ mb: 1 }}>
           No approved document or past resolution covers this.
         </Typography>
       )}

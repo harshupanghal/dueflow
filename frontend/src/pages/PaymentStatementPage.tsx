@@ -1,6 +1,6 @@
-import Typography from '@mui/material/Typography'
 import { useParams } from 'react-router-dom'
 import { ErrorLine } from '../components/Field'
+import { TableSkeleton } from '../components/TableSkeleton'
 import { PageHeader } from '../components/PageHeader'
 import { PaymentStatementDetail } from '../features/payments/PaymentStatementDetail'
 import { usePaymentStatement } from '../features/payments/usePaymentStatement'
@@ -15,7 +15,7 @@ export default function PaymentStatementPage() {
     <>
       <BackLink to="/payments">All statements</BackLink>
       <ErrorLine message={error} />
-      {loading && <Typography role="status">Loading…</Typography>}
+      {loading && <TableSkeleton />}
       {detail && (
         <>
           <PageHeader title={detail.originalName} description={`${detail.rowCount} rows`} />

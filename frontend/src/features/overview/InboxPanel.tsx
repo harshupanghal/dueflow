@@ -1,17 +1,15 @@
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
-import { money } from '../../components/money'
 import { count } from '../../components/count'
 import { DataRegion } from '../../components/DataRegion'
+import { EmptyState } from '../../components/EmptyState'
+import { money } from '../../components/money'
 import { reasonText } from '../../components/orderReasons'
 import { standingLabel } from '../../components/recordWords'
+import { Entry, InboxGroup } from './InboxGroup'
 import type { Inbox } from './types'
-
-const SHOWN = 5
 
 /** Everything that waits for a person, by the page where it is dealt with. */
 export function InboxPanel() {
@@ -27,23 +25,33 @@ export function InboxPanel() {
 
 function Groups({ inbox }: { inbox: Inbox }) {
   const { orders, cases, receipts, purchases, records } = inbox
-  if (![orders, cases, receipts, purchases, records].some((list) => list.length > 0))
-    return <Typography data-testid="inbox-clear">Nothing recorded is waiting for you.</Typography>
-  return (
-    <>
-      <Group title="Customer orders" page="/orders">
+  const selling = orders.length + cases.length > 0
+  const around = purchases.length + records.length + receipts.length > 0
+  if (!selling && !around)
+    return (
+      <EmptyState
+        icon="success"
+        testId="inbox-clear"
+        title="Nothing recorded is waiting for you."
+        hint="Late orders, open cases, overdue deliveries and records about to end appear here."
+      />
+    )
+  const left = (
+    <Column>
+      <InboxGroup title="Customer orders" icon="orders" page="/orders">
         {orders.map((o) => (
           <Entry
             key={o.salesOrderId}
             to={`/orders/${o.salesOrderId}`}
             name={o.reference}
             who={o.buyerName}
+            more={o.reasons.length - 1}
           >
-            {o.reasons.map(reasonText).join('. ')}
+            {o.reasons[0] && reasonText(o.reasons[0])}
           </Entry>
         ))}
-      </Group>
-      <Group title="Invoice cases" page="/cases">
+      </InboxGroup>
+      <InboxGroup title="Invoice cases" icon="cases" page="/cases">
         {cases.map((c) => (
           <Entry key={c.caseId} to={`/cases/${c.caseId}`} name={c.caseNumber} who={c.buyerName}>
             {[
@@ -55,8 +63,12 @@ function Groups({ inbox }: { inbox: Inbox }) {
               .join('. ')}
           </Entry>
         ))}
-      </Group>
-      <Group title="Supplier orders" page="/procurement">
+      </InboxGroup>
+    </Column>
+  )
+  const right = (
+    <Column>
+      <InboxGroup title="Supplier orders" icon="procurement" page="/procurement">
         {purchases.map((p) => (
           <Entry
             key={p.orderId}
@@ -67,77 +79,41 @@ function Groups({ inbox }: { inbox: Inbox }) {
             Delivery is {count(p.daysLate, 'day')} overdue
           </Entry>
         ))}
-      </Group>
-      <Group title="Records" page="/records">
+      </InboxGroup>
+      <InboxGroup title="Records" icon="records" page="/records">
         {records.map((r) => (
           <Entry key={r.requiredId} to="/records" name={r.name} who={r.vendorName}>
             {standingLabel(r).label}
           </Entry>
         ))}
-      </Group>
-      <Group title="Bank receipts" page="/payments">
+      </InboxGroup>
+      <InboxGroup title="Bank receipts" icon="payments" page="/payments">
         {receipts.map((r) => (
           <Entry key={r.statementId} to={`/payments/${r.statementId}`} name={r.fileName}>
             {count(r.count, 'receipt')} without an invoice, {money(r.amount)} in all
           </Entry>
         ))}
-      </Group>
-    </>
+      </InboxGroup>
+    </Column>
   )
-}
-
-/** One page's items: the first few, and a way to the rest. Nothing waiting shows nothing. */
-function Group({ title, page, children }: { title: string; page: string; children: ReactNode[] }) {
-  if (children.length === 0) return null
   return (
     <Box
-      component="section"
-      aria-label={title}
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '200px minmax(0, 1fr)' },
-        columnGap: 8,
-        rowGap: 3,
-        '& + &': { mt: 8, pt: 8, borderTop: 1, borderColor: 'divider' },
+        columnGap: 16,
+        rowGap: 10,
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          lg: selling && around ? 'minmax(0, 7fr) minmax(0, 5fr)' : 'minmax(0, 1fr)',
+        },
       }}
     >
-      <Typography variant="subtitle1" component="h2">
-        {title}{' '}
-        <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>
-          {children.length}
-        </Box>
-      </Typography>
-      <div>
-        <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 4 }}>
-          {children.slice(0, SHOWN)}
-        </Box>
-        {children.length > SHOWN && (
-          <Typography variant="body2" sx={{ mt: 4 }}>
-            <Link to={page}>All {children.length}</Link>
-          </Typography>
-        )}
-      </div>
+      {selling && left}
+      {around && right}
     </Box>
   )
 }
 
-interface EntryProps {
-  to: string
-  name: string
-  who?: string | null
-  children: ReactNode
-}
-
-function Entry({ to, name, who, children }: EntryProps) {
-  return (
-    <Box component="li" data-testid="inbox-entry" sx={{ overflowWrap: 'anywhere' }}>
-      <Typography>
-        <Link to={to}>{name}</Link>
-        {who && `, ${who}`}
-      </Typography>
-      <Typography variant="body2" color="textSecondary">
-        {children}
-      </Typography>
-    </Box>
-  )
+function Column({ children }: { children: ReactNode }) {
+  return <Box sx={{ display: 'grid', gap: 10, alignContent: 'start' }}>{children}</Box>
 }

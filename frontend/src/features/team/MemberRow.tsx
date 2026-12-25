@@ -1,8 +1,8 @@
 import Button from '@mui/material/Button'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
-import { Field } from '../../components/Field'
 import { Initials } from '../../components/Initials'
+import { QuietSelect } from '../../components/QuietSelect'
 import { ROLE_NAMES } from './types'
 import type { Member } from './types'
 
@@ -22,30 +22,14 @@ export function MemberRow({ member, busy, onRole, onRemove }: Props) {
     >
       <Initials of={member.email} />
       <ListItemText primary={member.email} />
-      <Field
-        select
-        label=""
-        slotProps={{
-          // the accessible name still says whose role this is
-          htmlInput: {
-            'data-testid': `role-${member.email}`,
-            'aria-label': `Role of ${member.email}`,
-          },
-          select: { native: true },
-          inputLabel: { shrink: true },
-        }}
+      <QuietSelect
+        label={`Role of ${member.email}`}
         testId={`role-${member.email}`}
         value={member.role}
         disabled={busy}
-        sx={{ width: 240 }}
-        onChange={(e) => onRole(e.target.value)}
-      >
-        {Object.entries(ROLE_NAMES).map(([value, name]) => (
-          <option key={value} value={value}>
-            {name}
-          </option>
-        ))}
-      </Field>
+        onChange={onRole}
+        options={Object.entries(ROLE_NAMES).map(([value, label]) => ({ value, label }))}
+      />
       <Button color="error" disabled={busy} onClick={onRemove}>
         Remove
       </Button>

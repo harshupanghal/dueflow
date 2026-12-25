@@ -108,15 +108,18 @@ describe('records page', () => {
     open()
     const [report, licence] = await screen.findAllByTestId('record-item')
     expect(screen.getByTestId('records-summary')).toHaveTextContent('2 records, 2 to look at.')
-    expect(report).toHaveTextContent('Test reportof SteelcoNo copy')
-    expect(report).toHaveTextContent('Reminder 1 day before it ends')
-    expect(licence).toHaveTextContent('Ends in 20 days')
-    expect(within(licence).getByTestId('record-copy')).toHaveTextContent(
-      'licence.pdf, number FL-12, valid until 2026-02-10',
-    )
+    expect(report).toHaveTextContent('Test reportSteelcoNo copy')
+    expect(report).toHaveTextContent('1 day before it ends')
+    expect(licence).toHaveTextContent('Factory licenceYour companyEnds in 20 days')
     expect(within(licence).getByRole('link', { name: 'licence.pdf' })).toHaveAttribute(
       'href',
       '/v1/compliance/copies/c1/file',
+    )
+    fireEvent.click(within(licence).getByTestId('record-open'))
+    const detail = screen.getByRole('dialog', { name: 'Factory licence' })
+    expect(detail).toHaveTextContent('Reminder 30 days before it ends')
+    expect(within(detail).getByTestId('record-copy')).toHaveTextContent(
+      'licence.pdf, number FL-12, valid until 2026-02-10',
     )
   })
 
@@ -144,7 +147,9 @@ describe('records page', () => {
       'DELETE /v1/compliance/copies/c1': () =>
         jsonResponse({ ...LIST, records: [{ ...LICENCE, status: 'missing', copies: [] }] }),
     })
-    fireEvent.click(await screen.findByTestId('copy-remove'))
+    const licence = (await screen.findAllByTestId('record-item'))[1]
+    fireEvent.click(within(licence).getByTestId('record-open'))
+    fireEvent.click(screen.getByTestId('copy-remove'))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('licence.pdf will be deleted and cannot be brought back.')
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
@@ -159,11 +164,12 @@ describe('records page', () => {
     expect(screen.getByTestId('case-checks-summary')).toHaveTextContent(
       '3 cases, 1 with something to look at. 1 without a known invoice date',
     )
-    expect(first).toHaveTextContent('No invoice in the case')
+    expect(first).toHaveTextContent('INV-12026-01-05Invoice')
     expect(first).toHaveTextContent('also on case C-0002 (read by AI, not confirmed)')
     expect(first).toHaveTextContent('1 open exception from the invoice checks')
     expect(second).toHaveTextContent('Not read, so not compared: date of the invoice')
     expect(second).toHaveTextContent('date not known')
+    expect(second).toHaveTextContent('Nothing missing')
   })
 
   it('uses the chosen period for the list and for the pack', async () => {

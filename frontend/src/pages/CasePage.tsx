@@ -1,10 +1,10 @@
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
 import type { CaseSummary } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
+import { TableSkeleton } from '../components/TableSkeleton'
 import { StateChip } from '../components/StateChip'
 import { CaseTabs } from '../features/case/CaseTabs'
 import { LifecyclePanel } from '../features/case/LifecyclePanel'
@@ -37,19 +37,17 @@ export default function CasePage() {
       </Alert>
     )
   }
-  if (!caseData) return <p role="status">Loading the case…</p>
+  if (!caseData) return <TableSkeleton />
 
   return (
     <>
       <BackLink to="/cases">All cases</BackLink>
       <PageHeader
-        title={
-          <>
-            Case {caseData.caseNumber}{' '}
-            <Box component="span" data-testid="case-state" sx={{ verticalAlign: 'middle', ml: 2 }}>
-              <StateChip state={caseData.state} />
-            </Box>
-          </>
+        title={`Case ${caseData.caseNumber}`}
+        status={
+          <span data-testid="case-state">
+            <StateChip state={caseData.state} />
+          </span>
         }
         description={`PO ${caseData.poReference}${
           caseData.invoiceNumber ? `, invoice ${caseData.invoiceNumber}` : ''

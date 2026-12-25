@@ -1,120 +1,134 @@
-import Button from '@mui/material/Button'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { money } from '../../components/money'
 import { count } from '../../components/count'
+import { EmptyState } from '../../components/EmptyState'
+import { Figures } from '../../components/Figures'
+import { money } from '../../components/money'
+import { Records } from '../../components/Records'
+import { Detail, RowLink } from '../../components/RowLink'
+import { SidePanel } from '../../components/SidePanel'
+import type { Column, View } from '../../components/useRows'
+import { CustomerInvoices } from './CustomerInvoices'
 import type { Customer, Patterns } from './types'
+
+const VIEWS: View<Customer>[] = [
+  { id: 'owing', label: 'Owes money', match: (c) => Number(c.outstanding) > 0 },
+  { id: 'exceptions', label: 'Had exceptions', match: (c) => c.withExceptions > 0 },
+  { id: 'unknown', label: 'Total not confirmed', match: (c) => c.unknownTotals > 0 },
+]
 
 /** Who the money comes from, who still owes it and how each customer pays. */
 export function CustomersPanel({ patterns }: { patterns: Patterns }) {
   const { cash, customers, minHistory } = patterns
+  const [opened, setOpened] = useState<Customer | null>(null)
+  const [open, setOpen] = useState(false)
+  if (customers.length === 0)
+    return (
+      <EmptyState
+        icon="team"
+        testId="customers-none"
+        title="No invoice case yet."
+        hint="Figures appear once a case has a confirmed invoice total."
+      />
+    )
+  const columns: Column<Customer>[] = [
+    {
+      id: 'customer',
+      header: 'Customer',
+      width: '28%',
+      sortBy: (c) => c.name,
+      cell: (c) => (
+        <RowLink
+          ariaLabel={`Show invoices of ${c.name}`}
+          detail={
+            c.unknownTotals > 0
+              ? `${count(c.unknownTotals, 'case')} without a confirmed total`
+              : count(c.invoices.length, 'case')
+          }
+          onOpen={() => {
+            setOpened(c)
+            setOpen(true)
+          }}
+        >
+          {c.name}
+        </RowLink>
+      ),
+    },
+    {
+      id: 'invoiced',
+      header: 'Invoiced',
+      right: true,
+      sortBy: (c) => Number(c.invoiced),
+      cell: (c) => <Money amount={c.invoiced} share={c.invoicedShare} />,
+    },
+    {
+      id: 'outstanding',
+      header: 'Outstanding',
+      right: true,
+      sortBy: (c) => Number(c.outstanding),
+      cell: (c) => <Money amount={c.outstanding} share={c.outstandingShare} />,
+    },
+    {
+      id: 'days',
+      header: 'Usual time to pay',
+      sortBy: (c) => (c.typicalDaysToPay === null ? null : Number(c.typicalDaysToPay)),
+      cell: (c) => (
+        <>
+          {c.typicalDaysToPay === null ? 'Too little history' : `${c.typicalDaysToPay} days`}
+          <Detail>{count(c.paidCount, 'paid invoice')}</Detail>
+        </>
+      ),
+    },
+    {
+      id: 'exceptions',
+      header: 'Invoices with exceptions',
+      sortBy: (c) => (c.checked === 0 ? null : c.withExceptions / c.checked),
+      cell: (c) =>
+        c.checked === 0 ? 'None checked' : `${c.withExceptions} of ${c.checked} checked`,
+    },
+  ]
   return (
     <section aria-label="Customers and cash">
-      {customers.length === 0 ? (
-        <Typography data-testid="customers-none">
-          No invoice case yet. Figures appear once a case has a confirmed invoice total.
-        </Typography>
-      ) : (
-        <>
-          <Typography data-testid="cash-line" sx={{ mb: 2 }}>
-            {money(cash.outstanding)} is outstanding,{' '}
-            {money(cash.outstandingByAge['90+'] ?? '0.00')} of it for more than 90 days.{' '}
-            <Link to="/payments">See what is owed</Link>
-          </Typography>
-          <Typography variant="body2" color="textSecondary" sx={{ mb: 3, maxWidth: '75ch' }}>
-            From every case and bank statement in DueFlow, confirmed invoice totals only. The usual
-            time to pay is the middle one of all fully paid invoices, shown from {minHistory} on.
-          </Typography>
-          <TableContainer>
-            <Table size="small" aria-label="Customers and cash">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Customer</TableCell>
-                  <TableCell align="right">Invoiced</TableCell>
-                  <TableCell align="right">Outstanding</TableCell>
-                  <TableCell>Usual time to pay</TableCell>
-                  <TableCell>Invoices with exceptions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {customers.map((c) => (
-                  <CustomerRows key={c.buyerId} customer={c} />
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </>
-      )}
+      <Figures
+        figures={[
+          { label: 'Outstanding', value: money(cash.outstanding) },
+          { label: 'Over 90 days', value: money(cash.outstandingByAge['90+'] ?? '0.00') },
+          { label: 'Received', value: money(cash.received) },
+        ]}
+      />
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 3, mb: 8, maxWidth: '75ch' }}>
+        From every case and bank statement in DueFlow, confirmed invoice totals only. The usual time
+        to pay is the middle one of all fully paid invoices, shown from {minHistory} on.{' '}
+        <Link to="/payments">See what is owed</Link>
+      </Typography>
+      <Records
+        label="Customers and cash"
+        rows={customers}
+        columns={columns}
+        rowKey={(c) => c.buyerId}
+        rowTestId="customer"
+        search={{ hint: 'Customer', text: (c) => c.name }}
+        views={VIEWS}
+      />
+      <SidePanel
+        roomy
+        open={open}
+        title={opened?.name ?? ''}
+        hint={opened && count(opened.invoices.length, 'invoice case')}
+        onClose={() => setOpen(false)}
+      >
+        {opened && <CustomerInvoices customer={opened} />}
+      </SidePanel>
     </section>
   )
 }
 
 function Money({ amount, share }: { amount: string; share: string | null }) {
   return (
-    <TableCell align="right">
-      {money(amount)}
-      <Typography variant="body2" color="textSecondary">
-        {share !== null && `${share}% of all`}
-      </Typography>
-    </TableCell>
-  )
-}
-
-function CustomerRows({ customer: c }: { customer: Customer }) {
-  const [open, setOpen] = useState(false)
-  return (
     <>
-      <TableRow data-testid="customer" sx={{ verticalAlign: 'top' }}>
-        <TableCell sx={{ minWidth: 150 }}>
-          {c.name}
-          <Typography variant="body2" color="textSecondary">
-            {c.unknownTotals > 0 && `${count(c.unknownTotals, 'case')} without a confirmed total`}
-          </Typography>
-          <Button
-            size="small"
-            aria-expanded={open}
-            aria-label={`${open ? 'Hide' : 'Show'} invoices of ${c.name}`}
-            onClick={() => setOpen(!open)}
-            sx={{ px: 0 }}
-          >
-            {open ? 'Hide' : 'Show'} {count(c.invoices.length, 'case')}
-          </Button>
-        </TableCell>
-        <Money amount={c.invoiced} share={c.invoicedShare} />
-        <Money amount={c.outstanding} share={c.outstandingShare} />
-        <TableCell sx={{ minWidth: 140 }}>
-          {c.typicalDaysToPay === null ? 'Too little history' : `${c.typicalDaysToPay} days`}
-          <Typography variant="body2" color="textSecondary">
-            {count(c.paidCount, 'paid invoice')}
-          </Typography>
-        </TableCell>
-        <TableCell sx={{ minWidth: 120 }}>
-          {c.checked === 0 ? 'None checked' : `${c.withExceptions} of ${c.checked} checked`}
-        </TableCell>
-      </TableRow>
-      {open && c.invoices.map((i) => <InvoiceRow key={i.caseId} invoice={i} />)}
+      {money(amount)}
+      {share !== null && <Detail>{share}% of all</Detail>}
     </>
-  )
-}
-
-function InvoiceRow({ invoice: i }: { invoice: Customer['invoices'][number] }) {
-  return (
-    <TableRow data-testid="customer-invoice" sx={{ bgcolor: 'background.default' }}>
-      <TableCell>
-        <Link to={`/cases/${i.caseId}`}>{i.caseNumber}</Link>
-        {i.invoiceNumber && `, ${i.invoiceNumber}`}
-      </TableCell>
-      <TableCell align="right">{money(i.total ?? 'not confirmed')}</TableCell>
-      <TableCell align="right">{money(i.outstanding ?? 'not known')}</TableCell>
-      <TableCell>{i.daysToPay === null ? '' : `paid after ${count(i.daysToPay, 'day')}`}</TableCell>
-      <TableCell>{i.exceptions > 0 && count(i.exceptions, 'exception')}</TableCell>
-    </TableRow>
   )
 }

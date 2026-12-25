@@ -268,7 +268,20 @@ The app was hard to read: every part sat in its own card, long pages held everyt
 - **The AI processing switch moved** from Cases to the Team page.
 - **Fixed:** helper text was meant to be grey but showed at full strength on every page.
 
-Limits: it follows the approved colours and typeface, but the page layouts differ from the approved mockups. Wide tables still scroll sideways on a phone. Light theme only.
+### Second pass on the same day: data-heavy pages, icons and the landing page
+
+Pages with a lot of data were still hard to read. What changed:
+
+- **One kind of list everywhere** (`components/Records.tsx` and `DataTable.tsx`). A row is one record on one or two lines, with only the columns needed to choose. The whole row opens the record, or a side panel with the detail.
+- **Finding a row:** lists of more than 8 rows get search, named parts with counts ("Material short 36"), sorting by column and pages of 20 (10 or 25 in a few places). These work in the browser on what the backend sent; no figure is calculated there.
+- **Bars** (`components/StackBar.tsx`) show how a figure divides. The figures stand beside them or are read out.
+- **On a phone** a row becomes a short stack of labelled facts. Four tables still scroll sideways: the quotation comparison (the item stays in view), a supplier order's differences, and a case's receipts and adjustments.
+- **Forms** for an order's dispatches and material, quotations, supplier orders and stock imports open in the side panel.
+- **Landing page:** the product's own lists behind four questions, marked "Sample data"; how a stuck invoice is worked; every module; the safeguards. It makes no claims about customers or results.
+- **Icons** come from `@phosphor-icons/react` 2 (MIT), through `components/Icon.tsx` only.
+  *Need:* the old set was drawn by hand, one path at a time, and looked uneven. *Trade-off:* one more dependency, and each icon carries the shapes of all six weights; icons are imported one by one, so only those used are shipped. *Alternatives:* Lucide and Tabler, which have no matching filled style for the current page and status marks.
+
+Limits: it follows the approved colours and typeface, but the page layouts differ from the approved mockups. Light theme only.
 
 ## Not built or not proven
 

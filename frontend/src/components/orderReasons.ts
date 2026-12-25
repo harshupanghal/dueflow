@@ -19,7 +19,7 @@ export function reasonText({ kind, subject, days: count, quantity }: Reason): st
     'delivery-unconfirmed': `Dispatched, but no delivery is recorded ${days(count)} past the promised date`,
     'milestone-overdue': `${step(subject)}: planned date passed ${days(count)} ago`,
     'milestone-after-due': `${step(subject)}: planned ${days(count)} after the promised date`,
-    'material-short': `${subject} is short by ${quantity}, counting stock and linked supplier orders`,
+    'material-short': `${subject} is short by ${quantity}`,
     'supply-overdue': `Supplier order ${subject} is ${days(count)} overdue`,
     'supply-late': `Supplier order ${subject} is expected ${days(count)} after the material is needed`,
     'capacity-short': `${subject} lacks ${quantity} hours for all the work promised by this date`,

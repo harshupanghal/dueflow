@@ -51,6 +51,15 @@ export const readOnlyByScreenReader = {
   whiteSpace: 'nowrap',
 } as const
 
+/** Bars that show how a figure divides. The words and figures stand beside them. */
+export const series = {
+  held: '#1D4ED8',
+  coming: '#5B8BEA',
+  short: '#C9382E',
+  /** Older money is darker. */
+  ages: ['#5B8BEA', '#3A66D0', '#23479F', '#122A63'],
+} as const
+
 export const focusRing = primary.main
 
 export const fontFamily = [

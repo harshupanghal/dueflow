@@ -39,10 +39,16 @@ export function SuppliesSection({ order, onChanged }: SectionProps) {
           direction="row"
           spacing={2}
           useFlexGap
-          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+          sx={{
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            py: 3,
+            borderTop: 1,
+            borderColor: 'divider',
+          }}
           data-testid="supply-row"
         >
-          <Typography>
+          <Typography sx={{ flexGrow: 1 }}>
             <Link to={`/procurement/${s.purchaseId}`}>{s.reference}</Link>, {s.vendorName},{' '}
             {s.expectedOn ? `expected ${s.expectedOn}` : 'no expected date'}
           </Typography>
@@ -61,7 +67,7 @@ export function SuppliesSection({ order, onChanged }: SectionProps) {
           select
           label="Link a supplier order"
           testId="supply-choice"
-          sx={{ maxWidth: 420, mt: 3 }}
+          sx={{ maxWidth: 420, mt: 6 }}
           disabled={busy}
           value=""
           onChange={(e) => void link([...linked, e.target.value])}

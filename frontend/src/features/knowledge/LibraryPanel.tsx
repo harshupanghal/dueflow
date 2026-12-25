@@ -1,10 +1,10 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { DataRegion } from '../../components/DataRegion'
+import { EmptyState } from '../../components/EmptyState'
 import { DocumentForm } from './DocumentForm'
 import { DocumentItem } from './DocumentItem'
 import type { Library } from './types'
@@ -38,10 +38,12 @@ export function LibraryPanel() {
       />
       <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
         {library?.documents.length === 0 && (
-          <Typography data-testid="library-empty" sx={{ maxWidth: '75ch' }}>
-            Add the policies and procedures people ask about. Search quotes a document once an Owner
-            approved it.
-          </Typography>
+          <EmptyState
+            icon="knowledge"
+            testId="library-empty"
+            title="No documents yet."
+            hint="Add the policies and procedures people ask about. Search quotes a document once an Owner approved it."
+          />
         )}
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
           {library?.documents.map((d) => (

@@ -7,6 +7,7 @@ import { ComparisonTable } from './ComparisonTable'
 import { QuotationForm } from './QuotationForm'
 import type { Purchase, Quotation } from './types'
 import { SectionHeader } from '../../components/SectionHeader'
+import { SidePanel } from '../../components/SidePanel'
 
 interface Props {
   purchase: Purchase
@@ -22,14 +23,12 @@ export function QuotationsSection({ purchase, onChanged }: Props) {
         id="quotations-title"
         title="Quotations"
         action={
-          !adding && (
-            <Button variant="outlined" data-testid="quotation-add" onClick={() => setAdding(true)}>
-              Add a quotation
-            </Button>
-          )
+          <Button variant="outlined" data-testid="quotation-add" onClick={() => setAdding(true)}>
+            Add a quotation
+          </Button>
         }
       />
-      {adding && (
+      <SidePanel open={adding} title="Add a quotation" onClose={() => setAdding(false)}>
         <QuotationForm
           purchaseId={purchase.purchaseId}
           onCancel={() => setAdding(false)}
@@ -38,11 +37,11 @@ export function QuotationsSection({ purchase, onChanged }: Props) {
             onChanged(changed)
           }}
         />
-      )}
+      </SidePanel>
       {purchase.quotations.length > 0 && (
         <ComparisonTable purchase={purchase} onRemove={setRemoving} />
       )}
-      {purchase.quotations.length === 0 && !adding && (
+      {purchase.quotations.length === 0 && (
         <EmptyState
           icon="file"
           title="No quotations yet."

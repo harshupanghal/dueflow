@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine, Field } from '../../components/Field'
 import { SearchResults } from './SearchResults'
 import type { SearchAnswer } from './types'
@@ -41,7 +42,7 @@ export function SearchPanel() {
             variant="contained"
             disabled={busy || !question.trim()}
             data-testid="knowledge-search"
-            sx={{ mt: { sm: 1 }, flexShrink: 0 }}
+            sx={{ mt: { sm: '30px !important' }, flexShrink: 0 }}
           >
             {busy ? 'Searching…' : 'Search'}
           </Button>
@@ -49,6 +50,13 @@ export function SearchPanel() {
         <ErrorLine message={error} />
       </form>
       <div aria-live="polite">{answer && <SearchResults answer={answer} />}</div>
+      {!answer && !error && (
+        <EmptyState
+          icon="search"
+          title="Ask with the words of the document."
+          hint="The answer is always a quotation: the page of an approved document, or how an earlier case was resolved."
+        />
+      )}
     </section>
   )
 }

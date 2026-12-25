@@ -12,6 +12,7 @@ import { SectionHeader } from '../../components/SectionHeader'
 import { SidePanel } from '../../components/SidePanel'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorLine } from '../../components/Field'
+import { TableSkeleton } from '../../components/TableSkeleton'
 import { InviteForm } from './InviteForm'
 import { MemberRow } from './MemberRow'
 import { ROLE_NAMES } from './types'
@@ -33,7 +34,7 @@ export function TeamPanel() {
   useEffect(load, [load])
 
   if (refused) return <ErrorLine message={refused} />
-  if (!team) return <p role="status">Loading the team…</p>
+  if (!team) return <TableSkeleton />
 
   async function change(task: () => Promise<unknown>) {
     await run(task)

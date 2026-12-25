@@ -7,12 +7,7 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 import type { Centre, Signals, SignalsProps } from './types'
-
-const WEEKS: Record<number, string> = {
-  5: 'Monday to Friday',
-  6: 'Monday to Saturday',
-  7: 'every day',
-}
+import { hoursLine, WEEKS } from './words'
 
 interface Props extends Pick<SignalsProps, 'onChanged'> {
   centre: Centre
@@ -32,12 +27,12 @@ export function HoursControl({ centre, onChanged }: Props) {
         }}
       />
     )
-  const days = centre.daysPerWeek ?? 0
+  const line = hoursLine(centre)
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       <Typography variant="body2" color="textSecondary">
-        {centre.hoursPerDay
-          ? `Works ${centre.hoursPerDay} hours a day, ${WEEKS[days] ?? `${days} days a week`}. Holidays are not known.`
+        {line
+          ? `${line}. Holidays are not known.`
           : 'Nobody has said how many hours it works, so nothing is called short.'}
       </Typography>
       <Button

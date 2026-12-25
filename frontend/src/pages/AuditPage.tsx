@@ -1,9 +1,9 @@
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import { useSession } from '../api/session'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorLine } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
+import { TableSkeleton } from '../components/TableSkeleton'
 import { AuditTable } from '../features/audit/AuditTable'
 import { useAuditLog } from '../features/audit/useAuditLog'
 
@@ -17,14 +17,18 @@ export default function AuditPage() {
         description="Who did what, and when. Entries cannot be edited."
       />
       <ErrorLine message={error} />
-      {loading && <Typography role="status">Loading…</Typography>}
+      {loading && <TableSkeleton />}
       {!loading && !error && items.length === 0 && (
         <EmptyState icon="audit" title="Nothing recorded yet." />
       )}
       {items.length > 0 && (
         <AuditTable items={items} myUserId={me?.userId ?? ''} caseNumbers={caseNumbers} />
       )}
-      {nextCursor && <Button onClick={loadMore}>Show older entries</Button>}
+      {nextCursor && (
+        <Button variant="outlined" onClick={loadMore} sx={{ mt: 5 }}>
+          Show older entries
+        </Button>
+      )}
     </>
   )
 }

@@ -6,6 +6,7 @@ import { LineFileForm } from '../../components/LineFileForm'
 import type { ImportInfo, Signals } from './types'
 import { ago } from './words'
 import { SectionHeader } from '../../components/SectionHeader'
+import { SidePanel } from '../../components/SidePanel'
 
 interface Props {
   kind: 'stock' | 'work'
@@ -36,18 +37,12 @@ export function ImportSection(props: Props) {
         id={`${kind}-title`}
         title={title}
         action={
-          !importing && (
-            <Button
-              variant="outlined"
-              data-testid={`${kind}-add`}
-              onClick={() => setImporting(true)}
-            >
-              {imported ? `Import a newer ${list}` : `Import a ${list}`}
-            </Button>
-          )
+          <Button variant="outlined" data-testid={`${kind}-add`} onClick={() => setImporting(true)}>
+            {imported ? `Import a newer ${list}` : `Import a ${list}`}
+          </Button>
         }
       />
-      {importing && (
+      <SidePanel open={importing} title={`Import a ${list}`} onClose={() => setImporting(false)}>
         <LineFileForm<Signals>
           label={`Import a ${list}`}
           path={`/v1/signals/${kind}`}
@@ -63,7 +58,7 @@ export function ImportSection(props: Props) {
         >
           <Field label={props.dateLabel} name="asOf" type="date" testId={`${kind}-date`} required />
         </LineFileForm>
-      )}
+      </SidePanel>
       {props.children}
     </section>
   )

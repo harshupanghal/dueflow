@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useRef, useState } from 'react'
 import type { ValueItem } from '../../api/types'
 import { StatusChip } from '../../components/StatusChip'
-import { labelFor } from './labels'
+import { fieldLabel, labelFor } from './labels'
 
 export type SaveAction = 'confirm' | 'correct' | 'enter'
 
@@ -35,7 +35,7 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
       component="li"
       data-testid={`value-row-${key}`}
       sx={{
-        py: 4,
+        py: 3,
         borderTop: 1,
         borderColor: 'divider',
         display: 'flex',
@@ -44,18 +44,18 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
         gap: 3,
       }}
     >
-      <Box sx={{ flex: '1 1 280px', minWidth: 0 }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
-          <Typography variant="subtitle2">{labelFor(key)}</Typography>
-          <span data-testid="value-status">
-            <StatusChip
-              kind={confirmed ? 'success' : unresolved ? 'danger' : 'warning'}
-              label={status}
-            />
-          </span>
-        </Stack>
+      <Typography
+        variant="body2"
+        color="textSecondary"
+        sx={{ width: { xs: '100%', md: 200 }, overflowWrap: 'anywhere' }}
+      >
+        {fieldLabel(key)}
+      </Typography>
+      <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
         {confirmed ? (
-          <Typography data-testid={`value-current-${key}`}>Value: {item.currentValue}</Typography>
+          <Typography data-testid={`value-current-${key}`} sx={{ fontWeight: 500 }}>
+            {item.currentValue}
+          </Typography>
         ) : unresolved ? (
           <Typography data-testid={`value-unresolved-${key}`}>
             Unresolved: we could not read this reliably. Enter it from the document.
@@ -77,6 +77,12 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
           </Typography>
         )}
       </Box>
+      <span data-testid="value-status">
+        <StatusChip
+          kind={confirmed ? 'success' : unresolved ? 'danger' : 'warning'}
+          label={status}
+        />
+      </span>
       {canEdit && (
         <Stack
           direction="row"

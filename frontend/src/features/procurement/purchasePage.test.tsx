@@ -209,7 +209,7 @@ describe('the comparison', () => {
     attach('quotation-file')
     fireEvent.submit(screen.getByTestId('quotation-form'))
     expect(await screen.findByTestId('comparison-table')).toBeInTheDocument()
-    expect(screen.queryByTestId('quotation-form')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByTestId('quotation-form')).not.toBeInTheDocument())
     const body = calls.find((c) => c.method === 'POST')?.init.body as FormData
     expect(Object.fromEntries([...body].filter(([name]) => name !== 'file'))).toEqual({
       vendorName: 'Alpha',

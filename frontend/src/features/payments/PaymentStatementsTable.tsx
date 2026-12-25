@@ -1,61 +1,59 @@
-import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import { Link } from 'react-router-dom'
+import Box from '@mui/material/Box'
+import { count } from '../../components/count'
+import { Records } from '../../components/Records'
+import { RowLink } from '../../components/RowLink'
 import { StatusChip } from '../../components/StatusChip'
-import { MATCH_CHIP_KIND } from './types'
-import type { PaymentStatement } from './types'
+import type { Column } from '../../components/useRows'
+import { MATCH_CHIP_KIND, MATCH_LABELS } from './types'
+import type { PaymentMatchStatus, PaymentStatement } from './types'
 
-const COUNT_CHIPS: { key: keyof PaymentStatement['counts']; label: string }[] = [
-  { key: 'matched', label: 'Matched' },
-  { key: 'amount-mismatch', label: 'Amount differs' },
-  { key: 'unmatched', label: 'Unmatched' },
-  { key: 'ambiguous', label: 'Ambiguous' },
-  { key: 'split', label: 'Split' },
+const STATUSES = Object.keys(MATCH_LABELS) as PaymentMatchStatus[]
+
+const COLUMNS: Column<PaymentStatement>[] = [
+  {
+    id: 'file',
+    header: 'File',
+    width: '34%',
+    sortBy: (s) => s.originalName,
+    cell: (s) => (
+      <RowLink to={`/payments/${s.statementId}`} detail={count(s.rowCount, 'row')}>
+        {s.originalName}
+      </RowLink>
+    ),
+  },
+  {
+    id: 'match',
+    header: 'Reconciliation',
+    cell: (s) => (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+        {STATUSES.filter((status) => s.counts[status] > 0).map((status) => (
+          <StatusChip
+            key={status}
+            kind={MATCH_CHIP_KIND[status]}
+            label={`${MATCH_LABELS[status]}: ${s.counts[status]}`}
+          />
+        ))}
+      </Box>
+    ),
+  },
+  {
+    id: 'uploaded',
+    header: 'Uploaded',
+    right: true,
+    sortBy: (s) => s.uploadedAt,
+    cell: (s) => new Date(s.uploadedAt).toLocaleString(),
+  },
 ]
 
-interface Props {
-  items: PaymentStatement[]
-}
-
-export function PaymentStatementsTable({ items }: Props) {
+export function PaymentStatementsTable({ items }: { items: PaymentStatement[] }) {
   return (
-    <TableContainer>
-      <Table size="small" aria-label="Bank statements">
-        <TableHead>
-          <TableRow>
-            {['File', 'Uploaded', 'Rows', 'Reconciliation'].map((name) => (
-              <TableCell key={name}>{name}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item) => (
-            <TableRow key={item.statementId} data-testid="statement-row" hover>
-              <TableCell>
-                <Link to={`/payments/${item.statementId}`}>{item.originalName}</Link>
-              </TableCell>
-              <TableCell>{new Date(item.uploadedAt).toLocaleString()}</TableCell>
-              <TableCell>{item.rowCount}</TableCell>
-              <TableCell>
-                <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }}>
-                  {COUNT_CHIPS.filter(({ key }) => item.counts[key] > 0).map(({ key, label }) => (
-                    <StatusChip
-                      key={key}
-                      kind={MATCH_CHIP_KIND[key]}
-                      label={`${label}: ${item.counts[key]}`}
-                    />
-                  ))}
-                </Stack>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <Records
+      label="Bank statements"
+      rows={items}
+      columns={COLUMNS}
+      rowKey={(s) => s.statementId}
+      rowTestId="statement-row"
+      search={{ hint: 'File name', text: (s) => s.originalName }}
+    />
   )
 }

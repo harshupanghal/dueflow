@@ -1,29 +1,30 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import List from '@mui/material/List'
-import ListItemButton from '@mui/material/ListItemButton'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { Buyer } from '../../api/types'
+import type { Buyer, CaseSummary } from '../../api/types'
 import { useCaseList } from '../../api/useCaseList'
+import { DataTable } from '../../components/DataTable'
 import { EmptyState } from '../../components/EmptyState'
-import { ErrorLine, Field } from '../../components/Field'
-import { Icon } from '../../components/Icon'
-import { StateChip } from '../../components/StateChip'
+import { ErrorLine } from '../../components/Field'
+import { QuietSelect } from '../../components/QuietSelect'
+import { RowLink } from '../../components/RowLink'
+import { SearchField } from '../../components/SearchField'
+import { StateChip, stateName } from '../../components/StateChip'
+import { TableSkeleton } from '../../components/TableSkeleton'
+import type { Column } from '../../components/useRows'
 
-const STATES = [
-  'new',
-  'documents-ready',
-  'values-review',
-  'ready-for-checks',
-  'checks-complete',
-  'awaiting-approval',
-  'sent',
-  'accepted',
-  'closed',
-]
+/** Every state a case can be in, with what a person does next there. */
+const NEXT_STEPS: Record<string, string> = {
+  new: 'Add the documents',
+  'documents-ready': 'Read the values, or type them',
+  'values-review': 'Confirm the values',
+  'ready-for-checks': 'Run the checks',
+  'checks-complete': 'Write to the buyer',
+  'awaiting-approval': 'The Owner approves the message',
+  sent: 'Wait for the buyer’s answer',
+  accepted: 'Close the case',
+  closed: 'Nothing',
+}
 
 export function CaseList({ buyers }: { buyers: Buyer[] }) {
   const [q, setQ] = useState('')
@@ -32,109 +33,81 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
   const filters = useMemo(() => ({ q, state, buyerId }), [q, state, buyerId])
   const { cases, error, hasMore, loadMore } = useCaseList(filters)
   const filtered = Boolean(q.trim() || state || buyerId)
+  const columns: Column<CaseSummary>[] = [
+    {
+      id: 'case',
+      header: 'Case',
+      width: '26%',
+      cell: (c) => (
+        <RowLink
+          to={`/cases/${c.caseId}`}
+          detail={buyers.find((b) => b.buyerId === c.buyerId)?.name}
+        >
+          {c.caseNumber}
+        </RowLink>
+      ),
+    },
+    { id: 'state', header: 'State', width: '20%', cell: (c) => <StateChip state={c.state} /> },
+    { id: 'next', header: 'Next step', width: '24%', cell: (c) => NEXT_STEPS[c.state] },
+    { id: 'po', header: 'Purchase order', cell: (c) => c.poReference },
+    { id: 'invoice', header: 'Invoice', cell: (c) => c.invoiceNumber || null },
+  ]
 
   return (
     <section aria-label="Case list">
-      <Stack direction="row" spacing={3} useFlexGap sx={{ flexWrap: 'wrap' }}>
-        <Field
-          label="Search"
-          placeholder="Case, PO or invoice number"
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 4 }}>
+        <SearchField
+          hint="Case, PO or invoice number"
           testId="case-search"
           value={q}
-          sx={{ flex: '2 1 240px' }}
-          slotProps={{ htmlInput: { maxLength: 100, 'data-testid': 'case-search' } }}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={setQ}
         />
-        <Field
-          select
+        <QuietSelect
           label="State"
           testId="case-filter-state"
           value={state}
-          sx={{ flex: '1 1 150px' }}
-          onChange={(e) => setState(e.target.value)}
-        >
-          <option value="">Any state</option>
-          {STATES.map((s) => (
-            <option key={s} value={s}>
-              {s.replace(/-/g, ' ')}
-            </option>
-          ))}
-        </Field>
-        <Field
-          select
+          onChange={setState}
+          any="Any state"
+          options={Object.keys(NEXT_STEPS).map((s) => ({ value: s, label: stateName(s) }))}
+        />
+        <QuietSelect
           label="Buyer"
           testId="case-filter-buyer"
           value={buyerId}
-          sx={{ flex: '1 1 150px' }}
-          onChange={(e) => setBuyerId(e.target.value)}
-        >
-          <option value="">Any buyer</option>
-          {buyers.map((b) => (
-            <option key={b.buyerId} value={b.buyerId}>
-              {b.name}
-            </option>
-          ))}
-        </Field>
-      </Stack>
+          onChange={setBuyerId}
+          any="Any buyer"
+          options={buyers.map((b) => ({ value: b.buyerId, label: b.name }))}
+        />
+      </Box>
       <ErrorLine message={error} />
+      {cases === null && !error && <TableSkeleton />}
       {cases?.length === 0 && (
-        <Box sx={{ mt: 4 }}>
-          <EmptyState
-            icon="cases"
-            testId="cases-empty"
-            title={
-              filtered
-                ? 'No cases match.'
-                : 'No cases yet. Add a buyer, then create your first case.'
-            }
-          />
-        </Box>
+        <EmptyState
+          icon="cases"
+          testId="cases-empty"
+          title={filtered ? 'No cases match.' : 'No cases yet.'}
+          hint={
+            filtered
+              ? 'Try fewer words, or another state or buyer.'
+              : 'Add a buyer, then create your first case.'
+          }
+        />
       )}
-      <List disablePadding sx={{ mt: 5 }}>
-        {(cases ?? []).map((c) => (
-          <ListItemButton
-            key={c.caseId}
-            component={Link}
-            to={`/cases/${c.caseId}`}
-            data-testid={`case-item-${c.caseNumber}`}
-            divider
-            sx={{ gap: 3, py: 4, px: 3, mx: -3, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
-          >
-            <Box
-              sx={{
-                flexGrow: 1,
-                minWidth: 0,
-                display: 'grid',
-                columnGap: 4,
-                alignItems: 'center',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  md: 'minmax(0, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.6fr)',
-                },
-              }}
-            >
-              <Typography variant="subtitle1" component="span" noWrap>
-                {c.caseNumber}
-              </Typography>
-              <Typography variant="body2" component="span" noWrap>
-                {buyers.find((b) => b.buyerId === c.buyerId)?.name}
-              </Typography>
-              <Typography variant="body2" component="span" color="textSecondary" noWrap>
-                PO {c.poReference}
-                {c.invoiceNumber && ` · Invoice ${c.invoiceNumber}`}
-              </Typography>
-            </Box>
-            <Box sx={{ width: { md: 170 }, flexShrink: 0 }}>
-              <StateChip state={c.state} />
-            </Box>
-            <Icon name="next" fontSize="small" sx={{ color: 'text.secondary' }} />
-          </ListItemButton>
-        ))}
-      </List>
+      {cases !== null && cases.length > 0 && (
+        <DataTable
+          label="Cases"
+          rows={cases}
+          columns={columns}
+          rowKey={(c) => c.caseId}
+          rowTestId={(c) => `case-item-${c.caseNumber}`}
+        />
+      )}
       {hasMore && (
-        <Button data-testid="cases-more" onClick={() => void loadMore()}>
-          Load more
-        </Button>
+        <Box sx={{ mt: 5, textAlign: 'center' }}>
+          <Button variant="outlined" data-testid="cases-more" onClick={() => void loadMore()}>
+            Load more
+          </Button>
+        </Box>
       )}
     </section>
   )

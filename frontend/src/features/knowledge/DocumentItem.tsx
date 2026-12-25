@@ -9,6 +9,7 @@ import { useCan } from '../../api/useCan'
 import { QuietButton } from '../../components/QuietButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { count } from '../../components/count'
+import { Icon } from '../../components/Icon'
 import { StatusChip } from '../../components/StatusChip'
 import type { Library, LibraryDocument } from './types'
 import { AUDIENCES, KINDS, STATES } from './words'
@@ -42,6 +43,7 @@ export function DocumentItem({ document: d, allowedActions, onChanged }: Props) 
         overflowWrap: 'anywhere',
       }}
     >
+      <Icon name="file" sx={{ color: 'text.secondary', alignSelf: 'flex-start', mt: 0.5 }} />
       <Box sx={{ flex: '1 1 320px', minWidth: 0 }}>
         <Stack
           direction="row"

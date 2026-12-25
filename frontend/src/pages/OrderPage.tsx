@@ -6,6 +6,7 @@ import { PageTabs } from '../components/PageTabs'
 import { AttentionSection } from '../features/orders/AttentionSection'
 import { DispatchesSection } from '../features/orders/DispatchesSection'
 import { MaterialsSection } from '../features/orders/MaterialsSection'
+import { OrderStateChip } from '../features/orders/OrderStateChip'
 import { PlanSection } from '../features/orders/PlanSection'
 import { RemoveOrder } from '../features/orders/RemoveOrder'
 import { SuppliesSection } from '../features/orders/SuppliesSection'
@@ -25,11 +26,12 @@ export default function OrderPage() {
           <>
             <PageHeader
               title={`Order ${order.reference}`}
+              status={<OrderStateChip state={order.state} />}
               description={`${order.buyerName}, ordered ${order.orderedOn}`}
               actions={<RemoveOrder order={order} onRemoved={() => navigate('/orders')} />}
             />
             <AttentionSection {...part} />
-            <Box sx={{ mt: 10 }}>
+            <Box sx={{ mt: 12 }}>
               <PageTabs
                 label="Parts of the order"
                 tabs={[

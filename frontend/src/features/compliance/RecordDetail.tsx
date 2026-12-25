@@ -1,17 +1,16 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
-import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
-import { QuietButton } from '../../components/QuietButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { count } from '../../components/count'
+import { QuietButton } from '../../components/QuietButton'
+import { standingLabel } from '../../components/recordWords'
 import { StatusChip } from '../../components/StatusChip'
 import { CopyForm } from './CopyForm'
 import type { RecordCopy, RecordList, RequiredRecord } from './types'
-import { count } from '../../components/count'
-import { standingLabel } from '../../components/recordWords'
 import { validity } from './words'
 
 interface Props {
@@ -20,52 +19,49 @@ interface Props {
 }
 
 /** One required record: whether it is in force, its copies, and what a person can do with it. */
-export function RecordItem({ record, onChanged }: Props) {
+export function RecordDetail({ record, onChanged }: Props) {
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<RecordCopy | 'record' | null>(null)
   const endless = record.status === 'valid' && record.on === null
   const copy = removing !== 'record' ? removing : null
 
   return (
-    <Box
-      component="li"
-      data-testid="record-item"
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 3,
-        py: 4,
-        borderTop: 1,
-        borderColor: 'divider',
-      }}
-    >
-      <Box sx={{ flex: '1 1 360px', minWidth: 0 }}>
-        <Stack
-          direction="row"
-          spacing={2}
-          useFlexGap
-          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-        >
-          <Typography component="h3" sx={{ fontWeight: 600 }}>
-            {record.name}
-          </Typography>
-          {record.vendorName && (
-            <Typography color="textSecondary">of {record.vendorName}</Typography>
-          )}
-          <StatusChip {...standingLabel(record)} />
-        </Stack>
-        {!endless && (
-          <Typography variant="body2" color="textSecondary">
-            Reminder {count(record.remindDays, 'day')} before it ends
-          </Typography>
-        )}
+    <div data-testid="record-detail">
+      <StatusChip {...standingLabel(record)} />
+      {!endless && (
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
+          Reminder {count(record.remindDays, 'day')} before it ends
+        </Typography>
+      )}
+      <Typography variant="subtitle1" component="h3" sx={{ mt: 7, mb: 1 }}>
+        Copies
+      </Typography>
+      {record.copies.length === 0 && (
+        <Typography variant="body2" color="textSecondary">
+          No copy yet. Add the file and the dates written on it.
+        </Typography>
+      )}
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
         {record.copies.map((c) => (
-          <Typography key={c.copyId} variant="body2" data-testid="record-copy" sx={{ mt: 1 }}>
-            <Link href={`/v1/compliance/copies/${c.copyId}/file`} download>
-              {c.fileName}
-            </Link>
-            {c.number && `, number ${c.number}`}, {validity(c)}{' '}
+          <Box
+            component="li"
+            key={c.copyId}
+            data-testid="record-copy"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 3,
+              py: 3,
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+              <Link href={`/v1/compliance/copies/${c.copyId}/file`} download>
+                {c.fileName}
+              </Link>
+              {c.number && `, number ${c.number}`}, {validity(c)}
+            </Typography>
             <QuietButton
               aria-label={`Remove ${c.fileName}`}
               data-testid="copy-remove"
@@ -73,11 +69,11 @@ export function RecordItem({ record, onChanged }: Props) {
             >
               Remove
             </QuietButton>
-          </Typography>
+          </Box>
         ))}
       </Box>
       {adding ? (
-        <Box sx={{ width: '100%' }}>
+        <Box sx={{ mt: 5 }}>
           <CopyForm
             record={record}
             onSaved={(records) => {
@@ -88,25 +84,25 @@ export function RecordItem({ record, onChanged }: Props) {
           />
         </Box>
       ) : (
-        <Stack direction="row" spacing={2}>
-          <Button
-            size="small"
-            variant="outlined"
-            aria-label={`Add a copy of ${record.name}`}
-            data-testid="copy-add"
-            onClick={() => setAdding(true)}
-          >
-            {record.copies.length ? 'Add a newer copy' : 'Add a copy'}
-          </Button>
-          <QuietButton
-            aria-label={`Take ${record.name} off the list`}
-            data-testid="record-remove"
-            onClick={() => setRemoving('record')}
-          >
-            Take off the list
-          </QuietButton>
-        </Stack>
+        <Button
+          variant="contained"
+          aria-label={`Add a copy of ${record.name}`}
+          data-testid="copy-add"
+          onClick={() => setAdding(true)}
+          sx={{ mt: 5 }}
+        >
+          {record.copies.length ? 'Add a newer copy' : 'Add a copy'}
+        </Button>
       )}
+      <Box sx={{ mt: 10, ml: -2 }}>
+        <QuietButton
+          aria-label={`Take ${record.name} off the list`}
+          data-testid="record-remove"
+          onClick={() => setRemoving('record')}
+        >
+          Take this record off the list
+        </QuietButton>
+      </Box>
       <ConfirmDialog
         open={removing !== null}
         title={copy ? 'Remove this copy?' : 'Take this record off the list?'}
@@ -122,6 +118,6 @@ export function RecordItem({ record, onChanged }: Props) {
         }}
         onClose={() => setRemoving(null)}
       />
-    </Box>
+    </div>
   )
 }

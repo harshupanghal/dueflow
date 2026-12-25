@@ -1,4 +1,3 @@
-import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -7,6 +6,7 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
+import { QuietButton } from '../../components/QuietButton'
 import { StatusChip } from '../../components/StatusChip'
 import { DeliverySection } from './DeliverySection'
 import { signed } from './signed'
@@ -37,9 +37,9 @@ export function OrderCheck({ order, quotation, onRemove, onChanged }: Props) {
             label={count === 1 ? '1 difference' : `${count} differences`}
           />
         )}
-        <Button size="small" aria-label={`Remove order ${order.reference}`} onClick={onRemove}>
+        <QuietButton aria-label={`Remove order ${order.reference}`} onClick={onRemove}>
           Remove
-        </Button>
+        </QuietButton>
       </Stack>
       <Typography variant="body2" color="textSecondary">
         Placed {order.orderedOn} on {quotation?.vendorName}, {quotation?.reference}

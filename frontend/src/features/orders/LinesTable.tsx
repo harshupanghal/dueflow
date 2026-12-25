@@ -1,49 +1,62 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
+import { DataTable } from '../../components/DataTable'
+import { Detail } from '../../components/RowLink'
+import { StackBar } from '../../components/StackBar'
+import type { Column } from '../../components/useRows'
+import { neutrals, series } from '../../theme/tokens'
 import type { SalesOrder } from './types'
+
+type Line = SalesOrder['lines'][number]
+
+const isExtra = (outstanding: string) => outstanding.startsWith('-')
+
+const COLUMNS: Column<Line>[] = [
+  {
+    id: 'item',
+    header: 'Item',
+    width: '28%',
+    cell: (l) => (
+      <>
+        <strong>{l.unit ? `${l.item} (${l.unit})` : l.item}</strong>
+        {l.description && <Detail>{l.description}</Detail>}
+      </>
+    ),
+  },
+  {
+    id: 'progress',
+    header: 'Sent so far',
+    width: '20%',
+    hide: 'phone',
+    cell: (l) => (
+      <StackBar
+        parts={[
+          { label: 'Dispatched', value: l.dispatched, color: series.held },
+          { label: 'Still to send', value: l.outstanding, color: neutrals.hairline },
+        ]}
+      />
+    ),
+  },
+  { id: 'ordered', header: 'Ordered', right: true, cell: (l) => l.ordered },
+  { id: 'dispatched', header: 'Dispatched', right: true, cell: (l) => l.dispatched },
+  { id: 'delivered', header: 'Delivered', right: true, cell: (l) => l.delivered },
+  {
+    id: 'left',
+    header: 'Still to send',
+    right: true,
+    cell: (l) =>
+      isExtra(l.outstanding) ? `0 (${l.outstanding.slice(1)} extra sent)` : l.outstanding,
+  },
+]
 
 /** Each item ordered, what was sent, what is recorded as delivered and what is still to send. */
 export function LinesTable({ lines, fileName }: Pick<SalesOrder, 'lines' | 'fileName'>) {
   return (
-    <TableContainer>
-      <Table size="small" aria-label="Items ordered">
-        <TableHead>
-          <TableRow>
-            <TableCell>Item</TableCell>
-            <TableCell>Description</TableCell>
-            <TableCell>Unit</TableCell>
-            <TableCell align="right">Ordered</TableCell>
-            <TableCell align="right">Dispatched</TableCell>
-            <TableCell align="right">Delivered</TableCell>
-            <TableCell align="right">Still to send</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {lines.map((l) => (
-            <TableRow
-              key={l.item}
-              title={`${fileName}, row ${l.fileRow}: ${l.source}`}
-              data-testid="order-line"
-            >
-              <TableCell>{l.item}</TableCell>
-              <TableCell>{l.description ?? '—'}</TableCell>
-              <TableCell>{l.unit ?? '—'}</TableCell>
-              <TableCell align="right">{l.ordered}</TableCell>
-              <TableCell align="right">{l.dispatched}</TableCell>
-              <TableCell align="right">{l.delivered}</TableCell>
-              <TableCell align="right">{stillToSend(l.outstanding)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <DataTable
+      label="Items ordered"
+      rows={lines}
+      columns={COLUMNS}
+      rowKey={(l) => l.item}
+      rowTestId="order-line"
+      rowTitle={(l) => `${fileName}, row ${l.fileRow}: ${l.source}`}
+    />
   )
-}
-
-function stillToSend(outstanding: string): string {
-  return outstanding.startsWith('-') ? `0 (${outstanding.slice(1)} extra sent)` : outstanding
 }

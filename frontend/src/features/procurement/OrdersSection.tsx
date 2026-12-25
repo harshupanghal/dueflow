@@ -10,6 +10,7 @@ import { OrderCheck } from './OrderCheck'
 import { PRICED_LINES_HINT } from './types'
 import type { Order, Purchase } from './types'
 import { SectionHeader } from '../../components/SectionHeader'
+import { SidePanel } from '../../components/SidePanel'
 
 interface Props {
   purchase: Purchase
@@ -27,14 +28,12 @@ export function OrdersSection({ purchase, onChanged }: Props) {
         id="orders-title"
         title="Purchase orders"
         action={
-          !adding && (
-            <Button variant="outlined" data-testid="order-add" onClick={() => setAdding(true)}>
-              Check a purchase order
-            </Button>
-          )
+          <Button variant="outlined" data-testid="order-add" onClick={() => setAdding(true)}>
+            Check a purchase order
+          </Button>
         }
       />
-      {adding && (
+      <SidePanel open={adding} title="Check a purchase order" onClose={() => setAdding(false)}>
         <OrderForm
           purchase={purchase}
           onCancel={() => setAdding(false)}
@@ -43,8 +42,8 @@ export function OrdersSection({ purchase, onChanged }: Props) {
             onChanged(changed)
           }}
         />
-      )}
-      {purchase.orders.length === 0 && !adding && (
+      </SidePanel>
+      {purchase.orders.length === 0 && (
         <Typography color="textSecondary" data-testid="orders-empty">
           Add the order you placed to see where it differs from the supplier's quotation.
         </Typography>

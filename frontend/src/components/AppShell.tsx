@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
@@ -10,10 +10,11 @@ import type { ReactNode } from 'react'
 import { useSession } from '../api/session'
 import { Brand } from './Brand'
 import { Icon } from './Icon'
+import { Initials } from './Initials'
 import { Navigation } from './Navigation'
 import type { NavPage } from './Navigation'
 
-const RAIL = 232
+const RAIL = 240
 
 /** Navigation beside the page on a wide screen, behind a menu button on a narrow one. */
 export function AppShell({ pages, children }: { pages: NavPage[]; children: ReactNode }) {
@@ -33,6 +34,8 @@ export function AppShell({ pages, children }: { pages: NavPage[]; children: Reac
             position: 'sticky',
             top: 0,
             height: '100vh',
+            borderRight: 1,
+            borderColor: 'divider',
           }}
         >
           <Rail pages={pages} />
@@ -72,9 +75,9 @@ export function AppShell({ pages, children }: { pages: NavPage[]; children: Reac
       )}
       <Box
         component="main"
-        sx={{ flexGrow: 1, minWidth: 0, px: { xs: 4, sm: 6, lg: 12 }, py: { xs: 6, md: 10 } }}
+        sx={{ flexGrow: 1, minWidth: 0, px: { xs: 4, sm: 6, lg: 11 }, py: { xs: 6, md: 9 } }}
       >
-        <Box sx={{ maxWidth: 1160, mx: 'auto' }}>{children}</Box>
+        <Box sx={{ maxWidth: 1320, mx: 'auto' }}>{children}</Box>
       </Box>
     </Box>
   )
@@ -99,23 +102,31 @@ function Rail({ pages, onChosen }: { pages: NavPage[]; onChosen?: () => void }) 
         <Brand onLight />
       </Box>
       <Navigation pages={pages} onChosen={onChosen} />
-      <Box sx={{ mt: 'auto', px: 3 }}>
-        <Typography variant="body2" noWrap title={me.email}>
-          {me.email}
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="caption" color="textSecondary" sx={{ textTransform: 'capitalize' }}>
+      <Box sx={{ mt: 'auto', pl: 2, display: 'flex', alignItems: 'center', gap: 2.5 }}>
+        <Initials of={me.email} />
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="body2" noWrap title={me.email}>
+            {me.email}
+          </Typography>
+          <Typography
+            variant="caption"
+            component="p"
+            color="textSecondary"
+            sx={{ textTransform: 'capitalize' }}
+          >
             {me.role.replace(/-/g, ' ')}
           </Typography>
-          <Button
+        </Box>
+        <Tooltip title="Sign out">
+          <IconButton
             size="small"
+            aria-label="Sign out"
             data-testid="sign-out"
             onClick={() => void signOut()}
-            sx={{ mr: -3, color: 'text.secondary' }}
           >
-            Sign out
-          </Button>
-        </Box>
+            <Icon name="leave" sx={{ fontSize: 20 }} />
+          </IconButton>
+        </Tooltip>
       </Box>
     </Box>
   )

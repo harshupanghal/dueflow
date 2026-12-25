@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { DeliveryChip } from '../../components/DeliveryChip'
+import { QuietButton } from '../../components/QuietButton'
 import { ReceiptForm } from './ReceiptForm'
 import type { Delivery, Order, Purchase } from './types'
 
@@ -56,13 +57,12 @@ export function DeliverySection({ order, onChanged }: Props) {
             {receipt.reference && ` (${receipt.reference})`}:{' '}
             {receipt.lines.map((line) => `${line.item} ${line.quantity}`).join(', ')}
           </Typography>
-          <Button
-            size="small"
+          <QuietButton
             aria-label={`Remove the delivery of ${receipt.receivedOn}`}
             onClick={() => setRemoving(receipt)}
           >
             Remove
-          </Button>
+          </QuietButton>
         </Stack>
       ))}
       {adding && (

@@ -8,6 +8,7 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { QuietButton } from '../../components/QuietButton'
 import { ErrorLine, Field } from '../../components/Field'
+import { Icon } from '../../components/Icon'
 import type { Dispatch, SalesOrder } from './types'
 
 interface Props {
@@ -38,13 +39,22 @@ export function DispatchRow({ dispatch: d, path, onChanged, onRemove }: Props) {
   }
 
   return (
-    <Box data-testid="dispatch-row">
-      <Typography>
+    <Box
+      component="li"
+      data-testid="dispatch-row"
+      sx={{ py: 3.5, borderTop: 1, borderColor: 'divider' }}
+    >
+      <Typography sx={{ fontWeight: 500 }}>
         Sent {d.dispatchedOn}
         {d.reference && ` (${d.reference})`}:{' '}
         {d.lines.map((l) => `${l.item} ${l.quantity}`).join(', ')}
       </Typography>
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        <Icon
+          name={d.deliveredOn ? 'success' : 'neutral'}
+          weight={d.deliveredOn ? 'fill' : 'bold'}
+          sx={{ fontSize: 18, color: d.deliveredOn ? 'success.main' : 'text.secondary' }}
+        />
         <Typography variant="body2" color="textSecondary">
           {d.deliveredOn
             ? `Delivered ${d.deliveredOn}${d.proofReference ? `, proof ${d.proofReference}` : ', no proof number recorded'}`

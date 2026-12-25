@@ -81,7 +81,10 @@ describe('route registry', () => {
       'GET /v1/buyers': () => jsonResponse({ items: [] }),
     })
     renderAt('/cases')
-    expect(await screen.findByTestId('cases-empty')).toBeInTheDocument()
+    // The page's code loads on first use, which takes longer when every suite runs at once.
+    expect(
+      await screen.findByTestId('cases-empty', undefined, { timeout: 5000 }),
+    ).toBeInTheDocument()
     expect(screen.getByTestId('nav-cases')).toBeInTheDocument()
     expect(screen.getByTestId('sign-out')).toBeInTheDocument()
   })
