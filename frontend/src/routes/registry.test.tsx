@@ -48,6 +48,7 @@ describe('route registry', () => {
       '/procurement',
       '/procurement/vendors/:vendorId',
       '/procurement/:purchaseId',
+      '/records',
       '/team',
       '/audit-log',
     ])

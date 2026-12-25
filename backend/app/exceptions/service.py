@@ -7,6 +7,7 @@ statement is dropped and the field is listed under ``unknowns`` instead.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
@@ -140,6 +141,29 @@ def latest_run(session: Session, ctx: WorkspaceContext, case_id: str) -> CheckRu
         .limit(1)
     )
     return session.execute(stmt).scalar_one_or_none()
+
+
+def latest_exceptions(session: Session, ctx: WorkspaceContext) -> dict[str, list[CaseException]]:
+    """Exceptions of each case's last check run, by case id; an earlier run's no longer count."""
+    last_runs = (
+        select(CheckRun.check_run_id)
+        .distinct(CheckRun.case_id)
+        .where(CheckRun.workspace_id == ctx.workspace_id)
+        .order_by(CheckRun.case_id, CheckRun.ran_at.desc(), CheckRun.check_run_id.desc())
+    )
+    rows = session.execute(
+        select(CaseException)
+        .join(CheckResult, CheckResult.check_result_id == CaseException.check_result_id)
+        .where(
+            CaseException.workspace_id == ctx.workspace_id,
+            CheckResult.check_run_id.in_(last_runs),
+        )
+        .order_by(CaseException.created_at, CaseException.exception_id)
+    ).scalars()
+    found: dict[str, list[CaseException]] = defaultdict(list)
+    for exception in rows:
+        found[exception.case_id].append(exception)
+    return found
 
 
 def resolution_view(exc: CaseException) -> dict[str, Any]:

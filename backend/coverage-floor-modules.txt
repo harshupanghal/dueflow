@@ -21,6 +21,8 @@ app/fulfilment/materials.py
 app/fulfilment/attention.py
 app/inventory/capacity.py
 app/inventory/matching.py
+app/compliance/expiry.py
+app/compliance/case_checks.py
 # U14 golden-set checks (the pure modules of backend/fixture_checks/)
 fixture_checks/money.py
 fixture_checks/dates.py

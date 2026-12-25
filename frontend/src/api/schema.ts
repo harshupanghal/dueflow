@@ -573,6 +573,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/compliance/case-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose Case Documents */
+        put: operations["choose_case_documents_v1_compliance_case_documents_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Case Documents */
+        get: operations["check_case_documents_v1_compliance_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/copies/{copy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Record Copy */
+        delete: operations["remove_record_copy_v1_compliance_copies__copy_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/copies/{copy_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Record Copy */
+        get: operations["download_record_copy_v1_compliance_copies__copy_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Exception Pack */
+        get: operations["download_exception_pack_v1_compliance_pack_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Required Records */
+        get: operations["list_required_records_v1_compliance_records_get"];
+        put?: never;
+        /** Require Record */
+        post: operations["require_record_v1_compliance_records_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/records/{required_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop Requiring Record */
+        delete: operations["stop_requiring_record_v1_compliance_records__required_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/compliance/records/{required_id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Record Copy */
+        post: operations["add_record_copy_v1_compliance_records__required_id__copies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/documents/{document_id}": {
         parameters: {
             query?: never;
@@ -1419,6 +1556,34 @@ export interface components {
             /** Vendorname */
             vendorName: string;
         };
+        /** Body_add_record_copy_v1_compliance_records__required_id__copies_post */
+        Body_add_record_copy_v1_compliance_records__required_id__copies_post: {
+            /**
+             * Expireson
+             * @default
+             */
+            expiresOn: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Noexpiry
+             * @default false
+             */
+            noExpiry: boolean;
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+            /**
+             * Validfrom
+             * @default
+             */
+            validFrom: string;
+        };
         /** Body_add_sales_order_v1_orders_post */
         Body_add_sales_order_v1_orders_post: {
             /** Buyerid */
@@ -1535,6 +1700,11 @@ export interface components {
             /** Poreference */
             poReference: string;
         };
+        /** CaseDocumentsBody */
+        CaseDocumentsBody: {
+            /** Documents */
+            documents: ("po" | "invoice" | "delivery-evidence" | "buyer-receipt")[];
+        };
         /** CasePayment */
         CasePayment: {
             /** Amount */
@@ -1578,6 +1748,42 @@ export interface components {
              * @enum {string}
              */
             status: "unpaid" | "part-paid" | "paid" | "settled" | "overpaid" | "total-unknown";
+        };
+        /** CaseReadiness */
+        CaseReadiness: {
+            /** Buyername */
+            buyerName: string;
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Findings */
+            findings: components["schemas"]["FindingView"][];
+            /** Invoicedate */
+            invoiceDate: string | null;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** Openexceptions */
+            openExceptions: number;
+            /** Unread */
+            unread: string[];
+        };
+        /** CasesView */
+        CasesView: {
+            /** Casecount */
+            caseCount: number;
+            /** Cases */
+            cases: components["schemas"]["CaseReadiness"][];
+            /** Chosen */
+            chosen: boolean;
+            /** Periodfrom */
+            periodFrom: string | null;
+            /** Periodto */
+            periodTo: string | null;
+            /** Requireddocuments */
+            requiredDocuments: ("po" | "invoice" | "delivery-evidence" | "buyer-receipt")[];
+            /** Undatedcount */
+            undatedCount: number;
         };
         /** CentreOrder */
         CentreOrder: {
@@ -1629,6 +1835,23 @@ export interface components {
             email: string;
             /** Name */
             name: string;
+        };
+        /** CopyView */
+        CopyView: {
+            /** Addedat */
+            addedAt: string;
+            /** Copyid */
+            copyId: string;
+            /** Expireson */
+            expiresOn: string | null;
+            /** Filename */
+            fileName: string;
+            /** Noexpiry */
+            noExpiry: boolean;
+            /** Number */
+            number: string | null;
+            /** Validfrom */
+            validFrom: string | null;
         };
         /** CreateDraftBody */
         CreateDraftBody: {
@@ -1759,6 +1982,20 @@ export interface components {
             resolvedBy?: string | null;
             /** Status */
             status: string;
+        };
+        /** FindingView */
+        FindingView: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missing-document" | "reference-differs" | "date-order" | "invoice-number-reused" | "same-file";
+            /** Othercaseid */
+            otherCaseId: string | null;
+            /** Text */
+            text: string;
+            /** Unconfirmed */
+            unconfirmed: boolean;
         };
         /** GoogleBody */
         GoogleBody: {
@@ -2266,6 +2503,50 @@ export interface components {
             item: string;
             /** Quantity */
             quantity: string;
+        };
+        /** RecordBody */
+        RecordBody: {
+            /** Name */
+            name: string;
+            /**
+             * Reminddays
+             * @default 30
+             */
+            remindDays: number;
+            /**
+             * Vendorname
+             * @default
+             */
+            vendorName: string;
+        };
+        /** RecordView */
+        RecordView: {
+            /** Copies */
+            copies: components["schemas"]["CopyView"][];
+            /** Days */
+            days: number | null;
+            /** Name */
+            name: string;
+            /** On */
+            on: string | null;
+            /** Reminddays */
+            remindDays: number;
+            /** Requiredid */
+            requiredId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "expired" | "not-started" | "unknown" | "expiring" | "valid";
+            /** Vendorname */
+            vendorName: string | null;
+        };
+        /** RecordsView */
+        RecordsView: {
+            /** Records */
+            records: components["schemas"]["RecordView"][];
+            /** Today */
+            today: string;
         };
         /** RejectBody */
         RejectBody: {
@@ -4002,6 +4283,282 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_case_documents_v1_compliance_case_documents_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseDocumentsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_case_documents_v1_compliance_cases_get: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_record_copy_v1_compliance_copies__copy_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                copy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_record_copy_v1_compliance_copies__copy_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                copy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_exception_pack_v1_compliance_pack_get: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_required_records_v1_compliance_records_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsView"];
+                };
+            };
+        };
+    };
+    require_record_v1_compliance_records_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_requiring_record_v1_compliance_records__required_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                required_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_record_copy_v1_compliance_records__required_id__copies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                required_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_record_copy_v1_compliance_records__required_id__copies_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordsView"];
                 };
             };
             /** @description Validation Error */

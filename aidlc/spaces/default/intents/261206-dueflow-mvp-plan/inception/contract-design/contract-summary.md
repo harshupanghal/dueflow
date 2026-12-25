@@ -477,6 +477,50 @@ paths:
       summary: "Say how many hours a day and days a week (from Monday) a work centre works; null hours take the statement back. Without it the centre is never called short."
       requestBody: { content: { application/json: { schema: { type: object, required: [centre], properties: { centre: { type: string }, hoursPerDay: { type: string, nullable: true }, daysPerWeek: { type: integer, minimum: 1, maximum: 7, default: 6 } } } } } }
       responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SignalsView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /compliance/records:
+    get:
+      summary: "Records the workspace said it must hold (compliance document readiness added 2026-12-25), its own or a supplier's, with their copies and where each stands today in India time: missing, expired, not-started, unknown (no end date recorded), expiring (within the record's own reminder days) or valid. A renewal that follows without a gap extends the cover. DueFlow states no legal requirement."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RecordsView' } } } } }
+    post:
+      summary: "Name a record to follow; an empty vendorName means the workspace itself"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string }, vendorName: { type: string }, remindDays: { type: integer, minimum: 1, maximum: 365, default: 30 } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/RecordsView' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /compliance/records/{requiredId}:
+    delete:
+      summary: "Stop following a record; its copies are removed and their files deleted (rows kept with who and when)"
+      parameters: [{ name: requiredId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/RecordsView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /compliance/records/{requiredId}/copies:
+    post:
+      summary: "Add a copy: a PDF, PNG or JPEG and the number and dates a person read on it. Dates may be left out; noExpiry says that it does not end."
+      parameters: [{ name: requiredId, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary }, number: { type: string }, validFrom: { type: string }, expiresOn: { type: string }, noExpiry: { type: boolean } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/RecordsView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /compliance/copies/{copyId}:
+    delete:
+      summary: "Remove a copy; its file is deleted"
+      parameters: [{ name: copyId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/RecordsView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /compliance/copies/{copyId}/file:
+    get:
+      summary: "Download a copy; the reading is audited"
+      parameters: [{ name: copyId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: The file }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /compliance/cases:
+    get:
+      summary: "Cases with a missing document, references or dates that do not agree, an invoice number or file also used on another case, or open exceptions of the last check run. from and to limit by invoice date; a case without a known one is always kept. unconfirmed marks a finding that rests on a value AI read and nobody confirmed; unread lists what could not be compared."
+      parameters: [{ name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CasesView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /compliance/case-documents:
+    put:
+      summary: "Choose which documents every case should hold (po, invoice, delivery-evidence, buyer-receipt); until someone chooses, all four are looked for"
+      requestBody: { content: { application/json: { schema: { type: object, required: [documents], properties: { documents: { type: array, items: { type: string } } } } } } }
+      responses: { '204': { description: Saved }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /compliance/pack:
+    get:
+      summary: "Exception pack of a period for an accountant: a ZIP of CSV lists (cases, findings, records, files) and the originals of cases with something to look at, up to 100 MB; what is left out is named. Amounts only when a person confirmed them. No tax or legal conclusion. The download and each original in it are audited."
+      parameters: [{ name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
+      responses: { '200': { description: ZIP file }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /procurement/orders:
     get:
       summary: "Every purchase order with its vendor and how its delivery stands, newest first"

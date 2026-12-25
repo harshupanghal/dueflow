@@ -375,6 +375,44 @@
         "title": "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post",
         "type": "object"
       },
+      "Body_add_record_copy_v1_compliance_records__required_id__copies_post": {
+        "properties": {
+          "expiresOn": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Expireson",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "noExpiry": {
+            "default": false,
+            "title": "Noexpiry",
+            "type": "boolean"
+          },
+          "number": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Number",
+            "type": "string"
+          },
+          "validFrom": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Validfrom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_record_copy_v1_compliance_records__required_id__copies_post",
+        "type": "object"
+      },
       "Body_add_sales_order_v1_orders_post": {
         "properties": {
           "buyerId": {
@@ -662,6 +700,30 @@
         "title": "CaseBody",
         "type": "object"
       },
+      "CaseDocumentsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "items": {
+              "enum": [
+                "po",
+                "invoice",
+                "delivery-evidence",
+                "buyer-receipt"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Documents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "title": "CaseDocumentsBody",
+        "type": "object"
+      },
       "CasePayment": {
         "properties": {
           "amount": {
@@ -802,6 +864,143 @@
           "adjustments"
         ],
         "title": "CasePayments",
+        "type": "object"
+      },
+      "CaseReadiness": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingView"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "invoiceDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicedate"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "openExceptions": {
+            "title": "Openexceptions",
+            "type": "integer"
+          },
+          "unread": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unread",
+            "type": "array"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "buyerName",
+          "invoiceNumber",
+          "invoiceDate",
+          "findings",
+          "openExceptions",
+          "unread"
+        ],
+        "title": "CaseReadiness",
+        "type": "object"
+      },
+      "CasesView": {
+        "properties": {
+          "caseCount": {
+            "title": "Casecount",
+            "type": "integer"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseReadiness"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "chosen": {
+            "title": "Chosen",
+            "type": "boolean"
+          },
+          "periodFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodfrom"
+          },
+          "periodTo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodto"
+          },
+          "requiredDocuments": {
+            "items": {
+              "enum": [
+                "po",
+                "invoice",
+                "delivery-evidence",
+                "buyer-receipt"
+              ],
+              "type": "string"
+            },
+            "title": "Requireddocuments",
+            "type": "array"
+          },
+          "undatedCount": {
+            "title": "Undatedcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requiredDocuments",
+          "chosen",
+          "periodFrom",
+          "periodTo",
+          "caseCount",
+          "undatedCount",
+          "cases"
+        ],
+        "title": "CasesView",
         "type": "object"
       },
       "CentreOrder": {
@@ -987,6 +1186,70 @@
           "email"
         ],
         "title": "ContactBody",
+        "type": "object"
+      },
+      "CopyView": {
+        "properties": {
+          "addedAt": {
+            "title": "Addedat",
+            "type": "string"
+          },
+          "copyId": {
+            "title": "Copyid",
+            "type": "string"
+          },
+          "expiresOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expireson"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "noExpiry": {
+            "title": "Noexpiry",
+            "type": "boolean"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "validFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validfrom"
+          }
+        },
+        "required": [
+          "copyId",
+          "fileName",
+          "number",
+          "validFrom",
+          "expiresOn",
+          "noExpiry",
+          "addedAt"
+        ],
+        "title": "CopyView",
         "type": "object"
       },
       "CreateDraftBody": {
@@ -1449,6 +1712,48 @@
           "status"
         ],
         "title": "ExceptionStatus",
+        "type": "object"
+      },
+      "FindingView": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "missing-document",
+              "reference-differs",
+              "date-order",
+              "invoice-number-reused",
+              "same-file"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "otherCaseId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Othercaseid"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unconfirmed": {
+            "title": "Unconfirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "otherCaseId",
+          "unconfirmed"
+        ],
+        "title": "FindingView",
         "type": "object"
       },
       "GoogleBody": {
@@ -3096,6 +3401,135 @@
           "quantity"
         ],
         "title": "ReceivedLine",
+        "type": "object"
+      },
+      "RecordBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 500,
+            "title": "Name",
+            "type": "string"
+          },
+          "remindDays": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Reminddays",
+            "type": "integer"
+          },
+          "vendorName": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "RecordBody",
+        "type": "object"
+      },
+      "RecordView": {
+        "properties": {
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/CopyView"
+            },
+            "title": "Copies",
+            "type": "array"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "remindDays": {
+            "title": "Reminddays",
+            "type": "integer"
+          },
+          "requiredId": {
+            "title": "Requiredid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "expired",
+              "not-started",
+              "unknown",
+              "expiring",
+              "valid"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "vendorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendorname"
+          }
+        },
+        "required": [
+          "requiredId",
+          "name",
+          "vendorName",
+          "remindDays",
+          "status",
+          "on",
+          "days",
+          "copies"
+        ],
+        "title": "RecordView",
+        "type": "object"
+      },
+      "RecordsView": {
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordView"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "records"
+        ],
+        "title": "RecordsView",
         "type": "object"
       },
       "RejectBody": {
@@ -6181,6 +6615,357 @@
           }
         },
         "summary": "Put Value"
+      }
+    },
+    "/v1/compliance/case-documents": {
+      "put": {
+        "operationId": "choose_case_documents_v1_compliance_case_documents_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseDocumentsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Case Documents"
+      }
+    },
+    "/v1/compliance/cases": {
+      "get": {
+        "operationId": "check_case_documents_v1_compliance_cases_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Case Documents"
+      }
+    },
+    "/v1/compliance/copies/{copy_id}": {
+      "delete": {
+        "operationId": "remove_record_copy_v1_compliance_copies__copy_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "copy_id",
+            "required": true,
+            "schema": {
+              "title": "Copy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Record Copy"
+      }
+    },
+    "/v1/compliance/copies/{copy_id}/file": {
+      "get": {
+        "operationId": "download_record_copy_v1_compliance_copies__copy_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "copy_id",
+            "required": true,
+            "schema": {
+              "title": "Copy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Record Copy"
+      }
+    },
+    "/v1/compliance/pack": {
+      "get": {
+        "operationId": "download_exception_pack_v1_compliance_pack_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Exception Pack"
+      }
+    },
+    "/v1/compliance/records": {
+      "get": {
+        "operationId": "list_required_records_v1_compliance_records_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Required Records"
+      },
+      "post": {
+        "operationId": "require_record_v1_compliance_records_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Require Record"
+      }
+    },
+    "/v1/compliance/records/{required_id}": {
+      "delete": {
+        "operationId": "stop_requiring_record_v1_compliance_records__required_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "required_id",
+            "required": true,
+            "schema": {
+              "title": "Required Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Requiring Record"
+      }
+    },
+    "/v1/compliance/records/{required_id}/copies": {
+      "post": {
+        "operationId": "add_record_copy_v1_compliance_records__required_id__copies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "required_id",
+            "required": true,
+            "schema": {
+              "title": "Required Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_record_copy_v1_compliance_records__required_id__copies_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Record Copy"
       }
     },
     "/v1/documents/{document_id}": {

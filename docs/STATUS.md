@@ -180,6 +180,30 @@ covered: public holidays and overtime, the order of steps between work centres, 
 (only bought material is followed), negative stock (the file is refused), and removing an import (a
 newer one replaces it).
 
+## Compliance document readiness (2026-12-25, migration `0019`)
+
+"Which required records are missing, inconsistent or expiring?" The **Records** page (`/records`) and
+package `app/compliance`. New tables: `required_record`, `record_copy`, `case_document_choice`. No AI
+and no tax or legal conclusion: a person says what is required.
+
+- **Company and supplier records** (licences, certificates): each has copies with the number and dates
+  a person typed from the file. Standing: no copy, expired, not valid yet, end date not recorded, ends
+  soon (each record's own reminder days) or valid. A renewal counts only when it follows without a gap.
+  The reminder is shown on the page; nothing is sent.
+- **Case documents**: which of the four documents a case lacks (the workspace chooses which are
+  needed), a PO or invoice number that differs between the case and its documents, dates in an
+  impossible order, an invoice number on two cases (not across April-to-March years) and one file on two
+  cases. A value AI read and nobody confirmed is compared but marked; what was not read is listed.
+- **Exception pack**: a ZIP for a period of invoice dates with `cases.csv`, `findings.csv`,
+  `records.csv`, `files.csv` and the originals of cases with something to look at (up to 100 MB; what
+  is left out is named). Amounts appear only when a person confirmed them.
+- Removing a copy or a record **deletes its files** (the row stays, with who and when).
+  `documents.service.sweep_orphans` knows the files of live copies.
+
+Rules: `app/compliance/expiry.py` and `case_checks.py`, on the 100% floor. Not covered: reading dates
+from the file, changing a record's name or reminder days (take it off and add it again), records of a
+buyer, Tally or other accounting formats, and reminders by email.
+
 ## Not built or not proven
 
 | Gap | Note |

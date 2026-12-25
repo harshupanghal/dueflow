@@ -10,6 +10,7 @@ const PATHS = {
   stock: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   payments: 'M3 6h18v12H3zM3 10h18M7 14h4',
   procurement: 'M3 5h3l2.5 10H18l2-7H7M9.5 19.5h.01M17 19.5h.01',
+  records: 'M3 6h6l2 2h10v11H3zM9 13.5l2 2 4-4',
   team: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3.5 19a5.5 5.5 0 0111 0M16 6a3 3 0 010 5.5M17 14a5 5 0 013.5 5',
   audit: 'M7 4h10v16H7zM10 9h4M10 13h4M10 17h2',
   file: 'M7 3h7l4 4v14H7zM14 3v4h4',

@@ -79,6 +79,13 @@ AUDIT_ACTIONS = frozenset(
         "stock-imported",
         "work-imported",
         "work-hours-set",
+        "record-required",
+        "record-requirement-removed",
+        "record-copy-added",
+        "record-copy-removed",
+        "record-copy-viewed",
+        "case-documents-chosen",
+        "pack-downloaded",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})
@@ -113,6 +120,8 @@ REF_TYPES = frozenset(
         "material_list",
         "stock_list",
         "work_list",
+        "required_record",
+        "record_copy",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

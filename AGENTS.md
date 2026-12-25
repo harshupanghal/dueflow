@@ -12,9 +12,9 @@ DueFlow reads supplier invoice packs (PO, invoice, delivery challan, GRN, emails
 
 ```
 backend/                 Python 3.12 API and worker (FastAPI, SQLAlchemy, Alembic, PostgreSQL)
-  app/                   application code, one folder per domain (approval, audit, case, delivery,
-                         documents, exceptions, extraction, fulfilment, identity, inventory, payments,
-                         platform, procurement, rules, signals, values)
+  app/                   application code, one folder per domain (approval, audit, case, compliance,
+                         delivery, documents, exceptions, extraction, fulfilment, identity,
+                         inventory, payments, platform, procurement, rules, signals, values)
   app/migrations/        Alembic migrations (script_location in backend/alembic.ini)
   fixture_checks/        validators for the golden-set fixtures (never imported by app/)
   evals/                 NFR4/FR14.3 evaluation harness over the golden packs (never imported by

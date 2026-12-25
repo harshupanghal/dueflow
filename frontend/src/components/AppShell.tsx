@@ -16,6 +16,7 @@ const ICONS: Record<string, IconName> = {
   Approvals: 'approvals',
   Payments: 'payments',
   Procurement: 'procurement',
+  Records: 'records',
   Team: 'team',
   Audit: 'audit',
 }

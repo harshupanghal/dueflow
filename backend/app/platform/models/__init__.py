@@ -15,6 +15,7 @@ from app.platform.models.checks import (
     ExplanationStatement,
     RuleSet,
 )
+from app.platform.models.compliance import CaseDocumentChoice, RecordCopy, RequiredRecord
 from app.platform.models.extraction import (
     ConfirmedValue,
     ExtractedValue,
@@ -111,4 +112,7 @@ __all__ = [
     "WorkCentre",
     "WorkList",
     "WorkRow",
+    "CaseDocumentChoice",
+    "RecordCopy",
+    "RequiredRecord",
 ]

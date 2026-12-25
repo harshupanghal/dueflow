@@ -13,7 +13,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -25,7 +25,7 @@ from app.documents.store import DocumentStore, StoredFile, StoreError
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, validation_failed
-from app.platform.models import Document
+from app.platform.models import Document, RecordCopy
 
 DOCUMENT_TYPES = ("po", "invoice", "delivery-evidence", "buyer-receipt", "buyer-email", "other")
 ORPHAN_GRACE = timedelta(minutes=30)
@@ -193,13 +193,20 @@ def download(
 def sweep_orphans(
     db: Database, store: DocumentStore, *, now: Clock = utc_now, grace: timedelta = ORPHAN_GRACE
 ) -> int:
-    """Delete stored files that no document row points to and that are older than ``grace`` (BR2.6)."""
+    """Delete stored files that no document or live record copy points to and that are older than ``grace`` (BR2.6)."""
     cutoff: datetime = now() - grace
     old = [(key, at) for key, at in store.entries() if at < cutoff]
     if not old:
         return 0
     with db.begin() as session:
-        known = set(session.execute(select(Document.storage_key)).scalars())
+        known = set(
+            session.execute(
+                union_all(
+                    select(Document.storage_key),
+                    select(RecordCopy.storage_key).where(RecordCopy.removed_at.is_(None)),
+                )
+            ).scalars()
+        )
     removed = 0
     for key, _ in old:
         if key not in known:

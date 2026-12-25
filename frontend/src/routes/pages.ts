@@ -12,6 +12,7 @@ import PaymentStatementPage from '../pages/PaymentStatementPage'
 import PaymentsPage from '../pages/PaymentsPage'
 import PurchasePage from '../pages/PurchasePage'
 import PurchasesPage from '../pages/PurchasesPage'
+import RecordsPage from '../pages/RecordsPage'
 import ResetPage from '../pages/ResetPage'
 import SignupPage from '../pages/SignupPage'
 import StockPage from '../pages/StockPage'
@@ -98,6 +99,13 @@ if (routeRegistry.length === 0) {
     label: 'Purchase',
     protected: true,
     component: PurchasePage,
+  })
+  registerRoute({
+    path: '/records',
+    label: 'Records',
+    nav: true,
+    protected: true,
+    component: RecordsPage,
   })
   registerRoute({ path: '/team', label: 'Team', nav: true, protected: true, component: TeamPage })
   registerRoute({
