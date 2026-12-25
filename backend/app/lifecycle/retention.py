@@ -12,6 +12,7 @@ from app.documents import purge as documents_purge
 from app.documents.store import DocumentStore
 from app.exceptions import purge as exceptions_purge
 from app.extraction import purge as extraction_purge
+from app.payments import purge as payments_purge
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database
 from app.platform.logging import log_event
@@ -29,6 +30,7 @@ _PURGE_ORDER = (
     values_purge,
     extraction_purge,
     documents_purge,
+    payments_purge,
 )
 
 

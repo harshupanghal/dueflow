@@ -57,6 +57,8 @@ AUDIT_ACTIONS = frozenset(
         "state-changed",
         "payment-statement-ingested",
         "payment-match-resolved",
+        "adjustment-recorded",
+        "adjustment-removed",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})
@@ -80,6 +82,7 @@ REF_TYPES = frozenset(
         "session",
         "payment_statement",
         "payment_match",
+        "adjustment",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

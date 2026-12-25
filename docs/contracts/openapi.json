@@ -51,6 +51,57 @@
         "title": "ActionBody",
         "type": "object"
       },
+      "AdjustmentBody": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "maxLength": 40,
+            "title": "Amount",
+            "type": "string"
+          },
+          "date": {
+            "maxLength": 40,
+            "title": "Date",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 40,
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "date"
+        ],
+        "title": "AdjustmentBody",
+        "type": "object"
+      },
       "AiProcessingBody": {
         "additionalProperties": false,
         "properties": {
@@ -224,6 +275,63 @@
         "title": "BuyerEmailBody",
         "type": "object"
       },
+      "CaseAdjustment": {
+        "properties": {
+          "adjustmentId": {
+            "title": "Adjustmentid",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "credit-note",
+              "tds",
+              "buyer-deduction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "adjustmentId",
+          "kind",
+          "amount",
+          "date",
+          "reference",
+          "note"
+        ],
+        "title": "CaseAdjustment",
+        "type": "object"
+      },
       "CaseBody": {
         "additionalProperties": false,
         "properties": {
@@ -313,6 +421,17 @@
       },
       "CasePayments": {
         "properties": {
+          "adjusted": {
+            "title": "Adjusted",
+            "type": "string"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/CaseAdjustment"
+            },
+            "title": "Adjustments",
+            "type": "array"
+          },
           "caseId": {
             "title": "Caseid",
             "type": "string"
@@ -355,6 +474,7 @@
               "unpaid",
               "part-paid",
               "paid",
+              "settled",
               "overpaid",
               "total-unknown"
             ],
@@ -367,8 +487,10 @@
           "status",
           "invoiceTotal",
           "received",
+          "adjusted",
           "outstanding",
-          "payments"
+          "payments",
+          "adjustments"
         ],
         "title": "CasePayments",
         "type": "object"
@@ -836,6 +958,10 @@
       },
       "ReceivableItem": {
         "properties": {
+          "adjusted": {
+            "title": "Adjusted",
+            "type": "string"
+          },
           "ageBucket": {
             "anyOf": [
               {
@@ -929,6 +1055,7 @@
               "unpaid",
               "part-paid",
               "paid",
+              "settled",
               "overpaid",
               "total-unknown"
             ],
@@ -944,6 +1071,7 @@
           "invoiceDate",
           "invoiceTotal",
           "received",
+          "adjusted",
           "outstanding",
           "status",
           "ageDays",
@@ -979,6 +1107,10 @@
       },
       "ReceivablesSummary": {
         "properties": {
+          "adjusted": {
+            "title": "Adjusted",
+            "type": "string"
+          },
           "counts": {
             "additionalProperties": {
               "type": "integer"
@@ -1017,6 +1149,7 @@
         "required": [
           "invoiced",
           "received",
+          "adjusted",
           "outstanding",
           "overpaid",
           "unagedOutstanding",
@@ -2267,6 +2400,103 @@
           }
         },
         "summary": "Case Action"
+      }
+    },
+    "/v1/cases/{case_id}/adjustments": {
+      "post": {
+        "operationId": "record_case_adjustment_v1_cases__case_id__adjustments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePayments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Case Adjustment"
+      }
+    },
+    "/v1/cases/{case_id}/adjustments/{adjustment_id}": {
+      "delete": {
+        "operationId": "remove_case_adjustment_v1_cases__case_id__adjustments__adjustment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "adjustment_id",
+            "required": true,
+            "schema": {
+              "title": "Adjustment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePayments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Case Adjustment"
       }
     },
     "/v1/cases/{case_id}/buyer-email": {

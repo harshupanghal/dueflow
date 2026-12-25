@@ -1,6 +1,6 @@
 # Project status and changes since the AI-DLC documents
 
-Last updated 2026-12-22. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
+Last updated 2026-12-25. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
 where they differ from this file, this file and the code describe what exists.
 
 ## What works
@@ -57,6 +57,24 @@ invoice date is counted but not aged, and said so. Pure rules in
 queries whatever the number of cases; no paging yet (fine at pilot scale). It lives on the
 Payments page, not the cases list, because `case` importing `payments` would close a package
 cycle (payments -> documents -> case).
+
+**Credit notes, TDS and buyer deductions (2026-12-25, migration `0013`).** Roadmap phase 1, "credit
+notes/deductions". A person records on the Payments tab why the bank received less than the invoice
+(`POST /v1/cases/{id}/adjustments`, `DELETE .../adjustments/{adjustmentId}`): type, amount, date,
+optional reference and note. Outstanding is now invoice total minus received minus these, on the
+case and in Receivables. An invoice cleared partly or wholly this way has the new status `settled`,
+never `paid`. DueFlow computes no tax and proposes nothing; input is refused, never rounded.
+Together they cannot pass a confirmed invoice total, the same entry twice is refused, and a removed
+entry is kept with who removed it. Any member may do it in any case state (like linking a bank
+credit); it never moves the case and sends nothing. Audited (`adjustment-recorded`,
+`adjustment-removed`) and in the case history (timeline kind `adjustment`). Pure rules in
+`app/payments/adjustment_rules.py`, on the 100% coverage floor. Not covered: one bank credit
+allocated across several invoices, and a statement line still reads `amount-mismatch` when a
+deduction explains the difference (the case shows it as settled).
+
+**Fixed with it:** deleting a case that had a linked bank credit failed (500), and the 90-day
+retention purge would have failed the same way: `payment_match` still pointed at the case. The credit
+now stays on its statement and becomes unmatched (`app/payments/purge.py`).
 
 ## Not built or not proven
 

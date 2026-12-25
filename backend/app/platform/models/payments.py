@@ -85,3 +85,31 @@ class PaymentMatch(Base):
         ),
         Index("ix_match_workspace_case", "workspace_id", "case_id"),
     )
+
+
+class CaseAdjustment(Base):
+    """A credit note, TDS or buyer deduction a person recorded: reduces what the case is owed."""
+
+    __tablename__ = "case_adjustment"
+    adjustment_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
+    case_id: Mapped[str] = mapped_column(ForeignKey("case.case_id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    adjusted_on: Mapped[date] = mapped_column(Date)
+    reference: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    recorded_by: Mapped[str] = mapped_column(ForeignKey("app_user.user_id"))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    removed_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.user_id"), nullable=True)
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            _in("kind", ("credit-note", "tds", "buyer-deduction")), name="ck_adjustment_kind"
+        ),
+        CheckConstraint("amount > 0", name="ck_adjustment_amount"),
+        CheckConstraint(
+            "(removed_at is null) = (removed_by is null)", name="ck_adjustment_removed_by_person"
+        ),
+        Index("ix_adjustment_workspace_case", "workspace_id", "case_id"),
+    )

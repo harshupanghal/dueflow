@@ -16,11 +16,12 @@ const data: Receivables = {
   summary: {
     invoiced: '1750.00',
     received: '650.00',
+    adjusted: '0.00',
     outstanding: '1100.00',
     overpaid: '0.00',
     unagedOutstanding: '0.00',
     outstandingByAge: { '0-30': '500.00', '31-60': '600.00', '61-90': '0.00', '90+': '0.00' },
-    counts: { unpaid: 1, 'part-paid': 1, paid: 1, overpaid: 0, 'total-unknown': 0 },
+    counts: { unpaid: 1, 'part-paid': 1, paid: 1, settled: 0, overpaid: 0, 'total-unknown': 0 },
   },
   items: [
     {
@@ -30,7 +31,8 @@ const data: Receivables = {
       invoiceNumber: 'INV-1',
       invoiceDate: '2026-01-15',
       invoiceTotal: '1000.00',
-      received: '400.00',
+      received: '380.00',
+      adjusted: '20.00',
       outstanding: '600.00',
       status: 'part-paid',
       ageDays: 45,
@@ -63,6 +65,8 @@ describe('receivables panel', () => {
     expect(row).toHaveTextContent('Sharma Distributors')
     expect(row).toHaveTextContent('Part paid')
     expect(row).toHaveTextContent('45')
+    expect(within(row).getByText('20.00')).toBeInTheDocument()
+    expect(screen.getByTestId('receivables-adjusted')).toHaveTextContent('0.00')
     expect(within(row).getByRole('link', { name: 'C-0001' })).toHaveAttribute('href', '/cases/c1')
   })
 

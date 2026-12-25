@@ -125,6 +125,7 @@ class TimelineEvent(Base):
                     "reply",
                     "classification",
                     "exception",
+                    "adjustment",
                 ),
             ),
             name="ck_timeline_type",

@@ -31,11 +31,12 @@ export function ReceivablesSummary({ summary }: { summary: Receivables['summary'
         sx={{
           display: 'grid',
           gap: 4,
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' },
+          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(5, minmax(0, 1fr))' },
         }}
       >
         <Figure label="Outstanding" value={summary.outstanding} testId="receivables-outstanding" />
         <Figure label="Received" value={summary.received} testId="receivables-received" />
+        <Figure label="Deductions" value={summary.adjusted} testId="receivables-adjusted" />
         <Figure label="Invoiced" value={summary.invoiced} testId="receivables-invoiced" />
         <Figure label="Overpaid" value={summary.overpaid} testId="receivables-overpaid" />
       </Box>

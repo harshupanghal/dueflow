@@ -1,7 +1,7 @@
 """Receivables: what each case is owed and how long it has been owed, for the whole workspace.
 
-Read-only. Three queries whatever the number of cases (cases with buyers, their confirmed invoice
-totals and dates, and the sum of bank credits linked to each), then the pure rules in
+Read-only. Four queries whatever the number of cases (cases with buyers, their confirmed invoice
+totals and dates, the sum of bank credits linked to each, and the sum of its adjustments), then the pure rules in
 ``case_status`` and ``receivables_rules``. The summary always covers every case; ``status`` only
 narrows the listed items. A case being deleted is left out.
 """
@@ -26,7 +26,7 @@ from app.payments.receivables_rules import (
 from app.payments.service import invoice_totals_and_dates
 from app.platform.context import WorkspaceContext
 from app.platform.errors import validation_failed
-from app.platform.models import BankTransaction, Buyer, Case, PaymentMatch
+from app.platform.models import BankTransaction, Buyer, Case, CaseAdjustment, PaymentMatch
 
 
 def _money(value: Decimal | None) -> str | None:
@@ -47,6 +47,18 @@ def _received_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, Deci
     return {case_id: total for case_id, total in rows if case_id is not None}
 
 
+def _adjusted_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, Decimal]:
+    rows = session.execute(
+        select(CaseAdjustment.case_id, func.sum(CaseAdjustment.amount))
+        .where(
+            CaseAdjustment.workspace_id == ctx.workspace_id,
+            CaseAdjustment.removed_at.is_(None),
+        )
+        .group_by(CaseAdjustment.case_id)
+    ).all()
+    return {case_id: total for case_id, total in rows}
+
+
 def receivables(
     session: Session, ctx: WorkspaceContext, *, today: date, status: str | None = None
 ) -> dict[str, Any]:
@@ -59,11 +71,15 @@ def receivables(
     ).all()
     totals, dates = invoice_totals_and_dates(session, ctx, [c.case_id for c, _ in cases])
     received = _received_by_case(session, ctx)
+    adjusted = _adjusted_by_case(session, ctx)
     rows: list[Row] = []
     items: list[dict[str, Any]] = []
     for case, buyer_name in cases:
         got = received.get(case.case_id)
-        summary = payment_status(totals.get(case.case_id), [got] if got else [])
+        less = adjusted.get(case.case_id)
+        summary = payment_status(
+            totals.get(case.case_id), [got] if got else [], [less] if less else []
+        )
         days = age_days(dates.get(case.case_id), today)
         owed = summary.outstanding is not None and summary.outstanding > 0
         rows.append(
@@ -71,6 +87,7 @@ def receivables(
                 summary.status,
                 totals.get(case.case_id),
                 summary.received,
+                summary.adjusted,
                 summary.outstanding,
                 days,
             )
@@ -84,6 +101,7 @@ def receivables(
                 "invoiceDate": d.isoformat() if (d := dates.get(case.case_id)) else None,
                 "invoiceTotal": _money(totals.get(case.case_id)),
                 "received": _money(summary.received),
+                "adjusted": _money(summary.adjusted),
                 "outstanding": _money(summary.outstanding),
                 "status": summary.status,
                 # Age matters only while something is still due.
@@ -100,6 +118,7 @@ def receivables(
         "summary": {
             "invoiced": _money(total.invoiced),
             "received": _money(total.received),
+            "adjusted": _money(total.adjusted),
             "outstanding": _money(total.outstanding),
             "overpaid": _money(total.overpaid),
             "unagedOutstanding": _money(total.unaged_outstanding),

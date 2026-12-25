@@ -18,7 +18,7 @@ function view(payments: CasePayments | (() => Response)) {
   render(
     <MemoryRouter>
       <SessionProvider>
-        <PaymentsPanel caseData={caseData} />
+        <PaymentsPanel caseData={caseData} onChanged={() => undefined} />
       </SessionProvider>
     </MemoryRouter>,
   )
@@ -30,8 +30,10 @@ const base: CasePayments = {
   status: 'unpaid',
   invoiceTotal: '1180.00',
   received: '0.00',
+  adjusted: '0.00',
   outstanding: '1180.00',
   payments: [],
+  adjustments: [],
 }
 
 describe('case payments panel', () => {

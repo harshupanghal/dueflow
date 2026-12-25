@@ -1,7 +1,8 @@
-"""What the bank says about one case: every credit linked to it and its payment status.
+"""What one case is owed: the bank credits linked to it, its adjustments and its payment status.
 
 Read-only. A credit is linked to a case by reconciliation or by a person resolving it on the
-Payments page (``PaymentMatch.case_id``); this view never links or unlinks anything.
+Payments page (``PaymentMatch.case_id``); this view never links or unlinks anything. Adjustments are
+recorded in ``adjustments``.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.payments.adjustments import active_adjustments
 from app.payments.case_status import payment_status
 from app.payments.service import invoice_totals_and_dates
 from app.platform.context import WorkspaceContext
@@ -33,12 +35,16 @@ def case_payments(session: Session, ctx: WorkspaceContext, case_id: str) -> dict
     ).all()
     totals, _ = invoice_totals_and_dates(session, ctx, [case_id])
     total = totals.get(case_id)
-    summary = payment_status(total, [txn.amount for txn, _, _ in rows])
+    adjustments = active_adjustments(session, ctx, case_id)
+    summary = payment_status(
+        total, [txn.amount for txn, _, _ in rows], [a.amount for a in adjustments]
+    )
     return {
         "caseId": case_id,
         "status": summary.status,
         "invoiceTotal": f"{total:.2f}" if total is not None else None,
         "received": f"{summary.received:.2f}",
+        "adjusted": f"{summary.adjusted:.2f}",
         "outstanding": f"{summary.outstanding:.2f}" if summary.outstanding is not None else None,
         "payments": [
             {
@@ -51,5 +57,16 @@ def case_payments(session: Session, ctx: WorkspaceContext, case_id: str) -> dict
                 "linkedBy": "person" if match.resolved_at else "reconciliation",
             }
             for txn, match, statement in rows
+        ],
+        "adjustments": [
+            {
+                "adjustmentId": a.adjustment_id,
+                "kind": a.kind,
+                "amount": f"{a.amount:.2f}",
+                "date": a.adjusted_on.isoformat(),
+                "reference": a.reference,
+                "note": a.note,
+            }
+            for a in adjustments
         ],
     }

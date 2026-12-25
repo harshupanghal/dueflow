@@ -18,7 +18,14 @@ import { PAYMENT_STATUS, PaymentStatusChip } from '../../components/PaymentStatu
 import type { PaymentStatus } from '../../components/PaymentStatusChip'
 import { ReceivablesSummary } from './ReceivablesSummary'
 
-const FILTERS: PaymentStatus[] = ['unpaid', 'part-paid', 'overpaid', 'paid', 'total-unknown']
+const FILTERS: PaymentStatus[] = [
+  'unpaid',
+  'part-paid',
+  'overpaid',
+  'paid',
+  'settled',
+  'total-unknown',
+]
 
 /** What every case is owed and for how long, longest-owed first. Age is days since the invoice
  *  date (elapsed time, not a due date), shown only while money is still due. `refresh` changes
@@ -89,10 +96,11 @@ function ReceivablesTable({ items }: { items: Receivables['items'] }) {
             <TableCell>Buyer</TableCell>
             <TableCell>Invoice</TableCell>
             <TableCell>Status</TableCell>
-            <TableCell align="right">Invoice total</TableCell>
-            <TableCell align="right">Received</TableCell>
             <TableCell align="right">Outstanding</TableCell>
             <TableCell align="right">Days since invoice</TableCell>
+            <TableCell align="right">Invoice total</TableCell>
+            <TableCell align="right">Received</TableCell>
+            <TableCell align="right">Deductions</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -113,10 +121,11 @@ function ReceivablesTable({ items }: { items: Receivables['items'] }) {
               <TableCell>
                 <PaymentStatusChip status={i.status} />
               </TableCell>
-              <TableCell align="right">{i.invoiceTotal ?? '—'}</TableCell>
-              <TableCell align="right">{i.received}</TableCell>
               <TableCell align="right">{i.outstanding ?? '—'}</TableCell>
               <TableCell align="right">{i.ageDays ?? '—'}</TableCell>
+              <TableCell align="right">{i.invoiceTotal ?? '—'}</TableCell>
+              <TableCell align="right">{i.received}</TableCell>
+              <TableCell align="right">{i.adjusted}</TableCell>
             </TableRow>
           ))}
         </TableBody>

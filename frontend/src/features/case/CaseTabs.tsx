@@ -35,7 +35,7 @@ export function CaseTabs({ caseData, onChanged }: Props) {
     <ChecksPanel key="checks" caseData={caseData} onChanged={onChanged} />,
     <ApprovalPanel key="message" caseData={caseData} onChanged={onChanged} />,
     <RepliesPanel key="replies" caseData={caseData} onChanged={onChanged} />,
-    <PaymentsPanel key="payments" caseData={caseData} />,
+    <PaymentsPanel key="payments" caseData={caseData} onChanged={onChanged} />,
     <HistoryPanel key="history" events={caseData.timeline ?? []} />,
   ]
   return (

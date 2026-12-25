@@ -35,8 +35,10 @@ def test_a_case_with_no_payments_is_unpaid(env) -> None:
         "status": "unpaid",
         "invoiceTotal": "1180.00",
         "received": "0.00",
+        "adjusted": "0.00",
         "outstanding": "1180.00",
         "payments": [],
+        "adjustments": [],
     }
 
 

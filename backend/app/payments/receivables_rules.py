@@ -18,7 +18,7 @@ from app.rules.money import round_money
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 BUCKETS = ("0-30", "31-60", "61-90", "90+")
-STATUSES = ("unpaid", "part-paid", "paid", "overpaid", "total-unknown")
+STATUSES = ("unpaid", "part-paid", "paid", "settled", "overpaid", "total-unknown")
 _ZERO = Decimal("0.00")
 
 
@@ -49,6 +49,7 @@ class Row:
     status: str
     invoice_total: Decimal | None
     received: Decimal
+    adjusted: Decimal  # credit notes, TDS and deductions
     outstanding: Decimal | None  # negative when overpaid
     age_days: int | None
 
@@ -57,6 +58,7 @@ class Row:
 class Summary:
     invoiced: Decimal
     received: Decimal
+    adjusted: Decimal
     outstanding: Decimal  # still due: unpaid and part-paid cases only
     overpaid: Decimal
     unaged_outstanding: Decimal  # still due on a case with no confirmed invoice date
@@ -65,12 +67,13 @@ class Summary:
 
 
 def summarize(rows: Sequence[Row]) -> Summary:
-    invoiced = received = outstanding = overpaid = unaged = _ZERO
+    invoiced = received = adjusted = outstanding = overpaid = unaged = _ZERO
     by_age = dict.fromkeys(BUCKETS, _ZERO)
     counts = dict.fromkeys(STATUSES, 0)
     for r in rows:
         counts[r.status] += 1
         received += r.received
+        adjusted += r.adjusted
         if r.invoice_total is not None:
             invoiced += r.invoice_total
         if r.outstanding is None:
@@ -87,6 +90,7 @@ def summarize(rows: Sequence[Row]) -> Summary:
     return Summary(
         invoiced=round_money(invoiced),
         received=round_money(received),
+        adjusted=round_money(adjusted),
         outstanding=round_money(outstanding),
         overpaid=round_money(overpaid),
         unaged_outstanding=round_money(unaged),

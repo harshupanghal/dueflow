@@ -67,11 +67,14 @@ def test_bucket_names_are_in_order() -> None:
     assert BUCKETS == ("0-30", "31-60", "61-90", "90+")
 
 
-def row(status: str, total: str | None, received: str, outstanding: str | None, days=None) -> Row:
+def row(
+    status: str, total: str | None, received: str, outstanding: str | None, days=None, adj="0.00"
+) -> Row:
     return Row(
         status=status,
         invoice_total=D(total) if total else None,
         received=D(received),
+        adjusted=D(adj),
         outstanding=D(outstanding) if outstanding is not None else None,
         age_days=days,
     )
@@ -95,6 +98,7 @@ def test_summary_adds_up_only_what_is_known() -> None:
         "unpaid": 1,
         "part-paid": 1,
         "paid": 1,
+        "settled": 0,
         "overpaid": 1,
         "total-unknown": 1,
     }
@@ -123,3 +127,16 @@ def test_an_empty_workspace_sums_to_zero() -> None:
         D("0.00"),
     )
     assert set(summary.counts.values()) == {0}
+
+
+def test_adjustments_explain_the_gap_between_invoiced_and_received() -> None:
+    s = summarize(
+        [
+            row("settled", "1000.00", "900.00", "0.00", days=20, adj="100.00"),
+            row("part-paid", "500.00", "200.00", "250.00", days=20, adj="50.00"),
+            row("overpaid", "100.00", "100.00", "-10.00", days=20, adj="10.00"),
+        ]
+    )
+    assert s.adjusted == D("160.00")
+    assert s.counts["settled"] == 1
+    assert s.invoiced - s.received - s.adjusted == s.outstanding - s.overpaid

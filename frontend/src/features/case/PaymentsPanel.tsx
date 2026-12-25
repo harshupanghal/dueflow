@@ -14,11 +14,18 @@ import { useResource } from '../../api/useResource'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
 import { PaymentStatusChip } from '../../components/PaymentStatusChip'
+import { AdjustmentsSection } from './AdjustmentsSection'
 import { outstandingText } from './paymentLabels'
 
-/** What the bank says about this case: credits linked to it and how much is still due. The
- *  backend computes every figure; this panel only shows them. */
-export function PaymentsPanel({ caseData }: { caseData: CaseSummary }) {
+interface Props {
+  caseData: CaseSummary
+  /** Called after an adjustment changes, so the case history is read again. */
+  onChanged: () => void
+}
+
+/** What this case is owed: bank credits linked to it, credit notes and deductions, and how much is
+ *  still due. The backend computes every figure; this panel only shows them. */
+export function PaymentsPanel({ caseData, onChanged }: Props) {
   const { state, data, error, reload } = useResource(
     () => api.get<CasePayments>(`/v1/cases/${caseData.caseId}/payments`),
     [caseData.caseId, caseData.contentVersion],
@@ -29,7 +36,19 @@ export function PaymentsPanel({ caseData }: { caseData: CaseSummary }) {
         Payments
       </Typography>
       <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
-        {data && <PaymentsSummary payments={data} />}
+        {data && (
+          <>
+            <PaymentsSummary payments={data} />
+            <AdjustmentsSection
+              caseId={caseData.caseId}
+              adjustments={data.adjustments}
+              onChanged={() => {
+                reload()
+                onChanged()
+              }}
+            />
+          </>
+        )}
       </DataRegion>
     </section>
   )
@@ -49,6 +68,11 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
         <Typography variant="body2" data-testid="payment-received">
           Received {payments.received}
         </Typography>
+        {payments.adjustments.length > 0 && (
+          <Typography variant="body2" data-testid="payment-adjusted">
+            Credit notes and deductions {payments.adjusted}
+          </Typography>
+        )}
         {outstanding && (
           <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="payment-outstanding">
             {outstanding}

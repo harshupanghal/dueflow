@@ -313,6 +313,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Case Adjustment */
+        post: operations["record_case_adjustment_v1_cases__case_id__adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/adjustments/{adjustment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Case Adjustment */
+        delete: operations["remove_case_adjustment_v1_cases__case_id__adjustments__adjustment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/buyer-email": {
         parameters: {
             query?: never;
@@ -850,6 +884,19 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** AdjustmentBody */
+        AdjustmentBody: {
+            /** Amount */
+            amount: string;
+            /** Date */
+            date: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note?: string | null;
+            /** Reference */
+            reference?: string | null;
+        };
         /** AiProcessingBody */
         AiProcessingBody: {
             /** Consentnoticeversion */
@@ -910,6 +957,24 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** CaseAdjustment */
+        CaseAdjustment: {
+            /** Adjustmentid */
+            adjustmentId: string;
+            /** Amount */
+            amount: string;
+            /** Date */
+            date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "credit-note" | "tds" | "buyer-deduction";
+            /** Note */
+            note: string | null;
+            /** Reference */
+            reference: string | null;
+        };
         /** CaseBody */
         CaseBody: {
             /** Buyerid */
@@ -941,6 +1006,10 @@ export interface components {
         };
         /** CasePayments */
         CasePayments: {
+            /** Adjusted */
+            adjusted: string;
+            /** Adjustments */
+            adjustments: components["schemas"]["CaseAdjustment"][];
             /** Caseid */
             caseId: string;
             /** Invoicetotal */
@@ -955,7 +1024,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "unpaid" | "part-paid" | "paid" | "overpaid" | "total-unknown";
+            status: "unpaid" | "part-paid" | "paid" | "settled" | "overpaid" | "total-unknown";
         };
         /** ClassificationBody */
         ClassificationBody: {
@@ -1098,6 +1167,8 @@ export interface components {
         };
         /** ReceivableItem */
         ReceivableItem: {
+            /** Adjusted */
+            adjusted: string;
             /** Agebucket */
             ageBucket: ("0-30" | "31-60" | "61-90" | "90+") | null;
             /** Agedays */
@@ -1122,7 +1193,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "unpaid" | "part-paid" | "paid" | "overpaid" | "total-unknown";
+            status: "unpaid" | "part-paid" | "paid" | "settled" | "overpaid" | "total-unknown";
         };
         /** Receivables */
         Receivables: {
@@ -1134,6 +1205,8 @@ export interface components {
         };
         /** ReceivablesSummary */
         ReceivablesSummary: {
+            /** Adjusted */
+            adjusted: string;
             /** Counts */
             counts: {
                 [key: string]: number;
@@ -1926,6 +1999,73 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_case_adjustment_v1_cases__case_id__adjustments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePayments"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_case_adjustment_v1_cases__case_id__adjustments__adjustment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                adjustment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePayments"];
                 };
             };
             /** @description Validation Error */

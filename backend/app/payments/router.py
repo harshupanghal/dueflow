@@ -1,5 +1,5 @@
-"""Payment routes: upload a bank statement, inspect and resolve its reconciliation, and see what
-the bank says about one case."""
+"""Payment routes: upload a bank statement, inspect and resolve its reconciliation, see what
+one case is owed, and record its credit notes and deductions."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.documents.pdf_check import MAX_BYTES
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.payments import service
+from app.payments.adjustments import record_adjustment, remove_adjustment
 from app.payments.case_view import case_payments
 from app.payments.receivables import receivables
 from app.payments.receivables_rules import india_today
@@ -23,7 +24,7 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-PaymentStatus = Literal["unpaid", "part-paid", "paid", "overpaid", "total-unknown"]
+PaymentStatus = Literal["unpaid", "part-paid", "paid", "settled", "overpaid", "total-unknown"]
 
 
 class CasePayment(BaseModel):
@@ -36,13 +37,24 @@ class CasePayment(BaseModel):
     linkedBy: Literal["reconciliation", "person"]  # noqa: N815
 
 
+class CaseAdjustment(BaseModel):
+    adjustmentId: str  # noqa: N815
+    kind: Literal["credit-note", "tds", "buyer-deduction"]
+    amount: str
+    date: str
+    reference: str | None
+    note: str | None
+
+
 class CasePayments(BaseModel):
     caseId: str  # noqa: N815
     status: PaymentStatus
     invoiceTotal: str | None  # noqa: N815
     received: str
+    adjusted: str
     outstanding: str | None
     payments: list[CasePayment]
+    adjustments: list[CaseAdjustment]
 
 
 class ReceivableItem(BaseModel):
@@ -53,6 +65,7 @@ class ReceivableItem(BaseModel):
     invoiceDate: str | None  # noqa: N815
     invoiceTotal: str | None  # noqa: N815
     received: str
+    adjusted: str
     outstanding: str | None
     status: PaymentStatus
     ageDays: int | None  # noqa: N815 - days since the invoice date, only while money is due
@@ -62,6 +75,7 @@ class ReceivableItem(BaseModel):
 class ReceivablesSummary(BaseModel):
     invoiced: str
     received: str
+    adjusted: str
     outstanding: str
     overpaid: str
     unagedOutstanding: str  # noqa: N815
@@ -73,6 +87,14 @@ class Receivables(BaseModel):
     today: str
     summary: ReceivablesSummary
     items: list[ReceivableItem]
+
+
+class AdjustmentBody(StrictModel):
+    kind: str = Field(max_length=40)  # credit-note | tds | buyer-deduction
+    amount: str = Field(max_length=40)  # plain digits, at most 2 decimal places
+    date: str = Field(max_length=40)  # YYYY-MM-DD, not in the future
+    reference: str | None = Field(default=None, max_length=500)  # the service allows 100
+    note: str | None = Field(default=None, max_length=1000)  # the service allows 500
 
 
 class ResolveMatchBody(StrictModel):
@@ -111,6 +133,36 @@ def resolve_match(
 @router.get("/cases/{case_id}/payments", response_model=CasePayments, name="get_case_payments")
 def get_case_payments(case_id: str, auth: Authed, db: DbDep) -> dict[str, Any]:
     with db.begin() as s:
+        return case_payments(s, auth.ctx, case_id)
+
+
+@router.post(
+    "/cases/{case_id}/adjustments",
+    status_code=201,
+    response_model=CasePayments,
+    name="record_case_adjustment",
+)
+def post_adjustment(
+    case_id: str, body: AdjustmentBody, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    with db.begin() as s:
+        record_adjustment(
+            s, auth.ctx, case_id, kind=body.kind, amount=body.amount, adjusted_on=body.date,
+            reference=body.reference, note=body.note, now=clock,
+        )  # fmt: skip
+        return case_payments(s, auth.ctx, case_id)
+
+
+@router.delete(
+    "/cases/{case_id}/adjustments/{adjustment_id}",
+    response_model=CasePayments,
+    name="remove_case_adjustment",
+)
+def delete_adjustment(
+    case_id: str, adjustment_id: str, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    with db.begin() as s:
+        remove_adjustment(s, auth.ctx, case_id, adjustment_id, now=clock)
         return case_payments(s, auth.ctx, case_id)
 
 

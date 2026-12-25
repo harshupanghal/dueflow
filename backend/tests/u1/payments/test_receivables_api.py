@@ -98,6 +98,7 @@ def test_every_case_with_what_it_is_owed_oldest_first(env) -> None:
         "unpaid": 1,
         "part-paid": 1,
         "paid": 1,
+        "settled": 0,
         "overpaid": 0,
         "total-unknown": 1,
     }

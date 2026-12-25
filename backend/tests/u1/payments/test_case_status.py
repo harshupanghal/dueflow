@@ -65,3 +65,51 @@ def test_unknown_total_with_nothing_received() -> None:
 def test_received_amounts_must_be_positive(bad: Decimal) -> None:
     with pytest.raises(ValueError):
         payment_status(D("100.00"), [bad])
+
+
+# Credit notes, TDS and deductions (roadmap phase 1): they reduce what is due, but are not money
+# received, and an invoice they helped to clear is "settled", never "paid".
+
+
+def test_an_adjustment_reduces_what_is_due_without_counting_as_received() -> None:
+    s = payment_status(D("1180.00"), [D("1000.00")], [D("100.00")])
+    assert (s.status, s.received, s.adjusted, s.outstanding) == (
+        "part-paid",
+        D("1000.00"),
+        D("100.00"),
+        D("80.00"),
+    )
+
+
+def test_payment_plus_adjustments_that_cover_the_total_is_settled() -> None:
+    s = payment_status(D("1180.00"), [D("1100.00")], [D("20.00"), D("60.00")])
+    assert (s.status, s.adjusted, s.outstanding) == ("settled", D("80.00"), D("0.00"))
+
+
+def test_a_full_credit_note_is_settled_not_paid() -> None:
+    assert payment_status(D("1180.00"), [], [D("1180.00")]).status == "settled"
+
+
+def test_an_adjustment_alone_leaves_the_case_unpaid() -> None:
+    s = payment_status(D("1180.00"), [], [D("180.00")])
+    assert (s.status, s.outstanding) == ("unpaid", D("1000.00"))
+
+
+def test_full_payment_and_a_later_credit_note_is_overpaid() -> None:
+    s = payment_status(D("1180.00"), [D("1180.00")], [D("80.00")])
+    assert (s.status, s.outstanding) == ("overpaid", D("-80.00"))
+
+
+def test_one_paisa_short_after_adjustments_is_not_settled() -> None:
+    assert payment_status(D("1180.00"), [D("1100.00")], [D("79.99")]).status == "part-paid"
+
+
+def test_adjustments_on_an_unknown_total_are_shown_not_applied() -> None:
+    s = payment_status(None, [], [D("50.00")])
+    assert (s.status, s.adjusted, s.outstanding) == ("total-unknown", D("50.00"), None)
+
+
+@pytest.mark.parametrize("bad", [D("0"), D("-1.00")])
+def test_adjustments_must_be_positive(bad: Decimal) -> None:
+    with pytest.raises(ValueError):
+        payment_status(D("100.00"), [], [bad])
