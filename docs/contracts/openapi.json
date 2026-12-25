@@ -228,6 +228,101 @@
         "title": "ApproveBody",
         "type": "object"
       },
+      "Assignee": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "email"
+        ],
+        "title": "Assignee",
+        "type": "object"
+      },
+      "AssigneeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "title": "AssigneeBody",
+        "type": "object"
+      },
+      "AttentionReason": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "kind": {
+            "enum": [
+              "dispatch-overdue",
+              "delivery-unconfirmed",
+              "milestone-overdue",
+              "milestone-after-due",
+              "material-short",
+              "supply-overdue",
+              "supply-late"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "days",
+          "quantity"
+        ],
+        "title": "AttentionReason",
+        "type": "object"
+      },
       "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post": {
         "properties": {
           "deliveryDays": {
@@ -279,6 +374,45 @@
         "title": "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post",
         "type": "object"
       },
+      "Body_add_sales_order_v1_orders_post": {
+        "properties": {
+          "buyerId": {
+            "maxLength": 500,
+            "title": "Buyerid",
+            "type": "string"
+          },
+          "dueOn": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Dueon",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "orderedOn": {
+            "maxLength": 500,
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 500,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "buyerId",
+          "reference",
+          "orderedOn"
+        ],
+        "title": "Body_add_sales_order_v1_orders_post",
+        "type": "object"
+      },
       "Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post": {
         "properties": {
           "file": {
@@ -304,6 +438,27 @@
           "orderedOn"
         ],
         "title": "Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post",
+        "type": "object"
+      },
+      "Body_import_materials_v1_orders__sales_order_id__materials_post": {
+        "properties": {
+          "asOf": {
+            "maxLength": 500,
+            "title": "Asof",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "asOf"
+        ],
+        "title": "Body_import_materials_v1_orders__sales_order_id__materials_post",
         "type": "object"
       },
       "Body_upload_documents_v1_cases__case_id__documents_post": {
@@ -819,6 +974,37 @@
         "title": "DeliveredItem",
         "type": "object"
       },
+      "DeliveryBody": {
+        "additionalProperties": false,
+        "properties": {
+          "deliveredOn": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveredon"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "title": "DeliveryBody",
+        "type": "object"
+      },
       "DeliveryCounts": {
         "description": "Orders by delivery outcome: counts only, never a score.",
         "properties": {
@@ -933,6 +1119,122 @@
           "receipts"
         ],
         "title": "DeliveryView",
+        "type": "object"
+      },
+      "DispatchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "dispatchedOn": {
+            "maxLength": 40,
+            "title": "Dispatchedon",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SentLine"
+            },
+            "maxItems": 200,
+            "title": "Lines",
+            "type": "array"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "dispatchedOn",
+          "lines"
+        ],
+        "title": "DispatchBody",
+        "type": "object"
+      },
+      "DispatchLine": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "title": "DispatchLine",
+        "type": "object"
+      },
+      "DispatchView": {
+        "properties": {
+          "deliveredOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveredon"
+          },
+          "dispatchId": {
+            "title": "Dispatchid",
+            "type": "string"
+          },
+          "dispatchedOn": {
+            "title": "Dispatchedon",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "proofReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proofreference"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "dispatchId",
+          "dispatchedOn",
+          "reference",
+          "deliveredOn",
+          "proofReference",
+          "lines"
+        ],
+        "title": "DispatchView",
         "type": "object"
       },
       "EditDraftBody": {
@@ -1135,6 +1437,41 @@
         "title": "InviteBody",
         "type": "object"
       },
+      "InvoiceCase": {
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "invoiceNumber",
+          "state"
+        ],
+        "title": "InvoiceCase",
+        "type": "object"
+      },
       "Joined": {
         "properties": {
           "email": {
@@ -1225,6 +1562,121 @@
         "title": "LoginBody",
         "type": "object"
       },
+      "MaterialView": {
+        "properties": {
+          "arrived": {
+            "title": "Arrived",
+            "type": "string"
+          },
+          "available": {
+            "title": "Available",
+            "type": "string"
+          },
+          "coming": {
+            "title": "Coming",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fileRow": {
+            "title": "Filerow",
+            "type": "integer"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "string"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "coming",
+              "short"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "item",
+          "description",
+          "unit",
+          "needed",
+          "available",
+          "arrived",
+          "coming",
+          "short",
+          "status",
+          "fileRow"
+        ],
+        "title": "MaterialView",
+        "type": "object"
+      },
+      "MaterialsView": {
+        "properties": {
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "settledOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settledon"
+          }
+        },
+        "required": [
+          "asOf",
+          "settledOn",
+          "fileName",
+          "items"
+        ],
+        "title": "MaterialsView",
+        "type": "object"
+      },
       "Me": {
         "properties": {
           "aiProcessingEnabled": {
@@ -1267,6 +1719,48 @@
           "aiProcessingEnabled"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "MilestoneView": {
+        "properties": {
+          "doneOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doneon"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "kind": {
+            "enum": [
+              "material-ready",
+              "production-done",
+              "inspection-done"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "dueOn",
+          "doneOn"
+        ],
+        "title": "MilestoneView",
         "type": "object"
       },
       "OrderFinding": {
@@ -1412,6 +1906,186 @@
           "delivery"
         ],
         "title": "OrderView",
+        "type": "object"
+      },
+      "PlacedOrderList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedOrderView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlacedOrderList",
+        "type": "object"
+      },
+      "PlacedOrderView": {
+        "properties": {
+          "completedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedon"
+          },
+          "daysLate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dayslate"
+          },
+          "expectedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedon"
+          },
+          "orderId": {
+            "title": "Orderid",
+            "type": "string"
+          },
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "part-received",
+              "received"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "on-time",
+              "late",
+              "overdue",
+              "due",
+              "no-date"
+            ],
+            "title": "Timing",
+            "type": "string"
+          },
+          "vendorName": {
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "purchaseId",
+          "vendorName",
+          "reference",
+          "orderedOn",
+          "status",
+          "timing",
+          "expectedOn",
+          "completedOn",
+          "daysLate"
+        ],
+        "title": "PlacedOrderView",
+        "type": "object"
+      },
+      "PlanBody": {
+        "additionalProperties": false,
+        "properties": {
+          "dueOn": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedStep"
+            },
+            "maxItems": 3,
+            "title": "Milestones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "milestones"
+        ],
+        "title": "PlanBody",
+        "type": "object"
+      },
+      "PlannedStep": {
+        "additionalProperties": false,
+        "properties": {
+          "doneOn": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doneon"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "kind": {
+            "enum": [
+              "material-ready",
+              "production-done",
+              "inspection-done"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PlannedStep",
         "type": "object"
       },
       "PurchaseBody": {
@@ -2189,6 +2863,405 @@
         "title": "RoleBody",
         "type": "object"
       },
+      "SalesOrderLine": {
+        "properties": {
+          "delivered": {
+            "title": "Delivered",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "dispatched": {
+            "title": "Dispatched",
+            "type": "string"
+          },
+          "fileRow": {
+            "title": "Filerow",
+            "type": "integer"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "ordered": {
+            "title": "Ordered",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "item",
+          "description",
+          "unit",
+          "ordered",
+          "dispatched",
+          "delivered",
+          "outstanding",
+          "fileRow",
+          "source"
+        ],
+        "title": "SalesOrderLine",
+        "type": "object"
+      },
+      "SalesOrderList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "items"
+        ],
+        "title": "SalesOrderList",
+        "type": "object"
+      },
+      "SalesOrderSummary": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Assignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyerId": {
+            "title": "Buyerid",
+            "type": "string"
+          },
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "deliveredOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveredon"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "itemCount": {
+            "title": "Itemcount",
+            "type": "integer"
+          },
+          "itemsDispatched": {
+            "title": "Itemsdispatched",
+            "type": "integer"
+          },
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "attention",
+              "unknown",
+              "clear",
+              "delivered"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unknowns": {
+            "items": {
+              "enum": [
+                "due-date",
+                "assignee",
+                "supply-date"
+              ],
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "buyerId",
+          "buyerName",
+          "reference",
+          "orderedOn",
+          "dueOn",
+          "assignee",
+          "itemCount",
+          "itemsDispatched",
+          "deliveredOn",
+          "state",
+          "reasons",
+          "unknowns"
+        ],
+        "title": "SalesOrderSummary",
+        "type": "object"
+      },
+      "SalesOrderView": {
+        "properties": {
+          "allowedActions": {
+            "items": {
+              "const": "assign-others",
+              "type": "string"
+            },
+            "title": "Allowedactions",
+            "type": "array"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Assignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyerId": {
+            "title": "Buyerid",
+            "type": "string"
+          },
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "deliveredOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveredon"
+          },
+          "dispatches": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchView"
+            },
+            "title": "Dispatches",
+            "type": "array"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "itemCount": {
+            "title": "Itemcount",
+            "type": "integer"
+          },
+          "itemsDispatched": {
+            "title": "Itemsdispatched",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SalesOrderLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaterialsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneView"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "attention",
+              "unknown",
+              "clear",
+              "delivered"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "supplies": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedOrderView"
+            },
+            "title": "Supplies",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          },
+          "unknowns": {
+            "items": {
+              "enum": [
+                "due-date",
+                "assignee",
+                "supply-date"
+              ],
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "buyerId",
+          "buyerName",
+          "reference",
+          "orderedOn",
+          "dueOn",
+          "assignee",
+          "itemCount",
+          "itemsDispatched",
+          "deliveredOn",
+          "state",
+          "reasons",
+          "unknowns",
+          "today",
+          "fileName",
+          "lines",
+          "milestones",
+          "dispatches",
+          "materials",
+          "supplies",
+          "cases",
+          "allowedActions"
+        ],
+        "title": "SalesOrderView",
+        "type": "object"
+      },
+      "SentLine": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "maxLength": 60,
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "maxLength": 40,
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "title": "SentLine",
+        "type": "object"
+      },
       "SignupBody": {
         "additionalProperties": false,
         "properties": {
@@ -2232,6 +3305,24 @@
           "allocations"
         ],
         "title": "SplitBody",
+        "type": "object"
+      },
+      "SuppliesBody": {
+        "additionalProperties": false,
+        "properties": {
+          "orderIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Orderids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orderIds"
+        ],
+        "title": "SuppliesBody",
         "type": "object"
       },
       "User": {
@@ -4870,6 +5961,480 @@
         "summary": "Me"
       }
     },
+    "/v1/orders": {
+      "get": {
+        "operationId": "list_sales_orders_v1_orders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sales Orders"
+      },
+      "post": {
+        "operationId": "add_sales_order_v1_orders_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_sales_order_v1_orders_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Sales Order"
+      }
+    },
+    "/v1/orders/{sales_order_id}": {
+      "delete": {
+        "operationId": "remove_sales_order_v1_orders__sales_order_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Sales Order"
+      },
+      "get": {
+        "operationId": "get_sales_order_v1_orders__sales_order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sales Order"
+      }
+    },
+    "/v1/orders/{sales_order_id}/assignee": {
+      "put": {
+        "operationId": "assign_sales_order_v1_orders__sales_order_id__assignee_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssigneeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign Sales Order"
+      }
+    },
+    "/v1/orders/{sales_order_id}/dispatches": {
+      "post": {
+        "operationId": "record_dispatch_v1_orders__sales_order_id__dispatches_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Dispatch"
+      }
+    },
+    "/v1/orders/{sales_order_id}/dispatches/{dispatch_id}": {
+      "delete": {
+        "operationId": "remove_dispatch_v1_orders__sales_order_id__dispatches__dispatch_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dispatch_id",
+            "required": true,
+            "schema": {
+              "title": "Dispatch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Dispatch"
+      }
+    },
+    "/v1/orders/{sales_order_id}/dispatches/{dispatch_id}/delivery": {
+      "put": {
+        "operationId": "record_dispatch_delivery_v1_orders__sales_order_id__dispatches__dispatch_id__delivery_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dispatch_id",
+            "required": true,
+            "schema": {
+              "title": "Dispatch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Dispatch Delivery"
+      }
+    },
+    "/v1/orders/{sales_order_id}/materials": {
+      "post": {
+        "operationId": "import_materials_v1_orders__sales_order_id__materials_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_materials_v1_orders__sales_order_id__materials_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Materials"
+      }
+    },
+    "/v1/orders/{sales_order_id}/plan": {
+      "put": {
+        "operationId": "plan_sales_order_v1_orders__sales_order_id__plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Sales Order"
+      }
+    },
+    "/v1/orders/{sales_order_id}/supplies": {
+      "put": {
+        "operationId": "link_supplies_v1_orders__sales_order_id__supplies_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sales_order_id",
+            "required": true,
+            "schema": {
+              "title": "Sales Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppliesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Supplies"
+      }
+    },
     "/v1/payments/receivables": {
       "get": {
         "operationId": "get_receivables_v1_payments_receivables_get",
@@ -5116,6 +6681,24 @@
           }
         },
         "summary": "Resolve Payment Match"
+      }
+    },
+    "/v1/procurement/orders": {
+      "get": {
+        "operationId": "list_purchase_orders_v1_procurement_orders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrderList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Purchase Orders"
       }
     },
     "/v1/procurement/orders/{order_id}": {

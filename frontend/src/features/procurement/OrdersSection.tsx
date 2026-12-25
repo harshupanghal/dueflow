@@ -5,8 +5,9 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Field } from '../../components/Field'
-import { LineFileForm } from './LineFileForm'
+import { LineFileForm } from '../../components/LineFileForm'
 import { OrderCheck } from './OrderCheck'
+import { PRICED_LINES_HINT } from './types'
 import type { Order, Purchase } from './types'
 
 interface Props {
@@ -86,6 +87,7 @@ function OrderForm({ purchase, onSaved, onCancel }: FormProps) {
       path={`/v1/procurement/quotations/${quotationId}/orders`}
       testId="order"
       fileLabel="Purchase order lines (CSV)"
+      fileHint={PRICED_LINES_HINT}
       saveLabel="Check order"
       onSaved={onSaved}
       onCancel={onCancel}

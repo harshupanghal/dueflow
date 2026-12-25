@@ -1,0 +1,79 @@
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { useState } from 'react'
+import { api } from '../../api/client'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { QuantitiesForm } from '../../components/QuantitiesForm'
+import { DispatchRow } from './DispatchRow'
+import { LinesTable } from './LinesTable'
+import type { Dispatch, SalesOrder, SectionProps } from './types'
+
+/** The items of the order, and every dispatch recorded against them with its proof of delivery. */
+export function DispatchesSection({ order, onChanged }: SectionProps) {
+  const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState<Dispatch | null>(null)
+  const path = `/v1/orders/${order.salesOrderId}/dispatches`
+  return (
+    <section aria-labelledby="dispatches-title">
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
+        <Typography id="dispatches-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
+          Items and dispatches
+        </Typography>
+        {!adding && (
+          <Button variant="outlined" data-testid="dispatch-add" onClick={() => setAdding(true)}>
+            Record a dispatch
+          </Button>
+        )}
+      </Stack>
+      {adding && (
+        <QuantitiesForm
+          label="Record a dispatch"
+          testId="dispatch"
+          dayLabel="Dispatched on"
+          referenceLabel="Challan or e-way bill no. (optional)"
+          verb="sent"
+          saveLabel="Save dispatch"
+          items={order.lines.map((l) => ({
+            item: l.item,
+            unit: l.unit,
+            hint: `Ordered ${l.ordered}, sent so far ${l.dispatched}`,
+          }))}
+          save={({ day, reference, lines }) =>
+            api.post<SalesOrder>(path, { dispatchedOn: day, reference, lines })
+          }
+          onSaved={(changed) => {
+            setAdding(false)
+            onChanged(changed)
+          }}
+          onCancel={() => setAdding(false)}
+        />
+      )}
+      <LinesTable lines={order.lines} fileName={order.fileName} />
+      <Stack spacing={2} sx={{ mt: 4 }}>
+        {order.dispatches.length === 0 && (
+          <Typography color="text.secondary">Nothing dispatched yet.</Typography>
+        )}
+        {order.dispatches.map((d) => (
+          <DispatchRow
+            key={d.dispatchId}
+            dispatch={d}
+            path={path}
+            onChanged={onChanged}
+            onRemove={() => setRemoving(d)}
+          />
+        ))}
+      </Stack>
+      <ConfirmDialog
+        open={removing !== null}
+        title="Remove this dispatch?"
+        effect={`What was sent on ${removing?.dispatchedOn ?? ''} will no longer count towards the order.`}
+        confirmLabel="Remove dispatch"
+        onConfirm={async () => {
+          if (removing) onChanged(await api.del<SalesOrder>(`${path}/${removing.dispatchId}`))
+        }}
+        onClose={() => setRemoving(null)}
+      />
+    </section>
+  )
+}

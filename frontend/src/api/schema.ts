@@ -727,6 +727,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sales Orders */
+        get: operations["list_sales_orders_v1_orders_get"];
+        put?: never;
+        /** Add Sales Order */
+        post: operations["add_sales_order_v1_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sales Order */
+        get: operations["get_sales_order_v1_orders__sales_order_id__get"];
+        put?: never;
+        post?: never;
+        /** Remove Sales Order */
+        delete: operations["remove_sales_order_v1_orders__sales_order_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/assignee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign Sales Order */
+        put: operations["assign_sales_order_v1_orders__sales_order_id__assignee_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/dispatches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Dispatch */
+        post: operations["record_dispatch_v1_orders__sales_order_id__dispatches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/dispatches/{dispatch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Dispatch */
+        delete: operations["remove_dispatch_v1_orders__sales_order_id__dispatches__dispatch_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/dispatches/{dispatch_id}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record Dispatch Delivery */
+        put: operations["record_dispatch_delivery_v1_orders__sales_order_id__dispatches__dispatch_id__delivery_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Materials */
+        post: operations["import_materials_v1_orders__sales_order_id__materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Plan Sales Order */
+        put: operations["plan_sales_order_v1_orders__sales_order_id__plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{sales_order_id}/supplies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link Supplies */
+        put: operations["link_supplies_v1_orders__sales_order_id__supplies_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/receivables": {
         parameters: {
             query?: never;
@@ -806,6 +961,23 @@ export interface paths {
         get?: never;
         /** Resolve Payment Match */
         put: operations["resolve_payment_match_v1_payments_transactions__transaction_id__match_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/procurement/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Purchase Orders */
+        get: operations["list_purchase_orders_v1_procurement_orders_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1124,6 +1296,32 @@ export interface components {
             /** Selectedcontactid */
             selectedContactId: string;
         };
+        /** Assignee */
+        Assignee: {
+            /** Email */
+            email: string;
+            /** Userid */
+            userId: string;
+        };
+        /** AssigneeBody */
+        AssigneeBody: {
+            /** Userid */
+            userId?: string | null;
+        };
+        /** AttentionReason */
+        AttentionReason: {
+            /** Days */
+            days: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "dispatch-overdue" | "delivery-unconfirmed" | "milestone-overdue" | "milestone-after-due" | "material-short" | "supply-overdue" | "supply-late";
+            /** Quantity */
+            quantity: string | null;
+            /** Subject */
+            subject: string | null;
+        };
         /** Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post */
         Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post: {
             /**
@@ -1153,6 +1351,25 @@ export interface components {
             /** Vendorname */
             vendorName: string;
         };
+        /** Body_add_sales_order_v1_orders_post */
+        Body_add_sales_order_v1_orders_post: {
+            /** Buyerid */
+            buyerId: string;
+            /**
+             * Dueon
+             * @default
+             */
+            dueOn: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Orderedon */
+            orderedOn: string;
+            /** Reference */
+            reference: string;
+        };
         /** Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post */
         Body_check_purchase_order_v1_procurement_quotations__quotation_id__orders_post: {
             /**
@@ -1164,6 +1381,16 @@ export interface components {
             orderedOn: string;
             /** Reference */
             reference: string;
+        };
+        /** Body_import_materials_v1_orders__sales_order_id__materials_post */
+        Body_import_materials_v1_orders__sales_order_id__materials_post: {
+            /** Asof */
+            asOf: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_upload_documents_v1_cases__case_id__documents_post */
         Body_upload_documents_v1_cases__case_id__documents_post: {
@@ -1323,6 +1550,13 @@ export interface components {
             /** Unit */
             unit: string | null;
         };
+        /** DeliveryBody */
+        DeliveryBody: {
+            /** Deliveredon */
+            deliveredOn?: string | null;
+            /** Reference */
+            reference?: string | null;
+        };
         /**
          * DeliveryCounts
          * @description Orders by delivery outcome: counts only, never a score.
@@ -1361,6 +1595,37 @@ export interface components {
              * @enum {string}
              */
             timing: "on-time" | "late" | "overdue" | "due" | "no-date";
+        };
+        /** DispatchBody */
+        DispatchBody: {
+            /** Dispatchedon */
+            dispatchedOn: string;
+            /** Lines */
+            lines: components["schemas"]["SentLine"][];
+            /** Reference */
+            reference?: string | null;
+        };
+        /** DispatchLine */
+        DispatchLine: {
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
+        };
+        /** DispatchView */
+        DispatchView: {
+            /** Deliveredon */
+            deliveredOn: string | null;
+            /** Dispatchid */
+            dispatchId: string;
+            /** Dispatchedon */
+            dispatchedOn: string;
+            /** Lines */
+            lines: components["schemas"]["DispatchLine"][];
+            /** Proofreference */
+            proofReference: string | null;
+            /** Reference */
+            reference: string | null;
         };
         /** EditDraftBody */
         EditDraftBody: {
@@ -1423,6 +1688,17 @@ export interface components {
              */
             role: "accounts-executive" | "owner";
         };
+        /** InvoiceCase */
+        InvoiceCase: {
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** State */
+            state: string;
+        };
         /** Joined */
         Joined: {
             /** Email */
@@ -1451,6 +1727,43 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MaterialView */
+        MaterialView: {
+            /** Arrived */
+            arrived: string;
+            /** Available */
+            available: string;
+            /** Coming */
+            coming: string;
+            /** Description */
+            description: string | null;
+            /** Filerow */
+            fileRow: number;
+            /** Item */
+            item: string;
+            /** Needed */
+            needed: string;
+            /** Short */
+            short: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "coming" | "short";
+            /** Unit */
+            unit: string | null;
+        };
+        /** MaterialsView */
+        MaterialsView: {
+            /** Asof */
+            asOf: string;
+            /** Filename */
+            fileName: string;
+            /** Items */
+            items: components["schemas"]["MaterialView"][];
+            /** Settledon */
+            settledOn: string | null;
+        };
         /** Me */
         Me: {
             /** Aiprocessingenabled */
@@ -1465,6 +1778,18 @@ export interface components {
             userId: string;
             /** Workspaceid */
             workspaceId: string;
+        };
+        /** MilestoneView */
+        MilestoneView: {
+            /** Doneon */
+            doneOn: string | null;
+            /** Dueon */
+            dueOn: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "material-ready" | "production-done" | "inspection-done";
         };
         /** OrderFinding */
         OrderFinding: {
@@ -1503,6 +1828,59 @@ export interface components {
             quotationId: string;
             /** Reference */
             reference: string;
+        };
+        /** PlacedOrderList */
+        PlacedOrderList: {
+            /** Items */
+            items: components["schemas"]["PlacedOrderView"][];
+        };
+        /** PlacedOrderView */
+        PlacedOrderView: {
+            /** Completedon */
+            completedOn: string | null;
+            /** Dayslate */
+            daysLate: number | null;
+            /** Expectedon */
+            expectedOn: string | null;
+            /** Orderid */
+            orderId: string;
+            /** Orderedon */
+            orderedOn: string;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "part-received" | "received";
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "on-time" | "late" | "overdue" | "due" | "no-date";
+            /** Vendorname */
+            vendorName: string;
+        };
+        /** PlanBody */
+        PlanBody: {
+            /** Dueon */
+            dueOn?: string | null;
+            /** Milestones */
+            milestones: components["schemas"]["PlannedStep"][];
+        };
+        /** PlannedStep */
+        PlannedStep: {
+            /** Doneon */
+            doneOn?: string | null;
+            /** Dueon */
+            dueOn?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "material-ready" | "production-done" | "inspection-done";
         };
         /** PurchaseBody */
         PurchaseBody: {
@@ -1742,6 +2120,120 @@ export interface components {
              */
             role: "accounts-executive" | "owner";
         };
+        /** SalesOrderLine */
+        SalesOrderLine: {
+            /** Delivered */
+            delivered: string;
+            /** Description */
+            description: string | null;
+            /** Dispatched */
+            dispatched: string;
+            /** Filerow */
+            fileRow: number;
+            /** Item */
+            item: string;
+            /** Ordered */
+            ordered: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** SalesOrderList */
+        SalesOrderList: {
+            /** Items */
+            items: components["schemas"]["SalesOrderSummary"][];
+            /** Today */
+            today: string;
+        };
+        /** SalesOrderSummary */
+        SalesOrderSummary: {
+            assignee: components["schemas"]["Assignee"] | null;
+            /** Buyerid */
+            buyerId: string;
+            /** Buyername */
+            buyerName: string;
+            /** Deliveredon */
+            deliveredOn: string | null;
+            /** Dueon */
+            dueOn: string | null;
+            /** Itemcount */
+            itemCount: number;
+            /** Itemsdispatched */
+            itemsDispatched: number;
+            /** Orderedon */
+            orderedOn: string;
+            /** Reasons */
+            reasons: components["schemas"]["AttentionReason"][];
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "attention" | "unknown" | "clear" | "delivered";
+            /** Unknowns */
+            unknowns: ("due-date" | "assignee" | "supply-date")[];
+        };
+        /** SalesOrderView */
+        SalesOrderView: {
+            /** Allowedactions */
+            allowedActions: "assign-others"[];
+            assignee: components["schemas"]["Assignee"] | null;
+            /** Buyerid */
+            buyerId: string;
+            /** Buyername */
+            buyerName: string;
+            /** Cases */
+            cases: components["schemas"]["InvoiceCase"][];
+            /** Deliveredon */
+            deliveredOn: string | null;
+            /** Dispatches */
+            dispatches: components["schemas"]["DispatchView"][];
+            /** Dueon */
+            dueOn: string | null;
+            /** Filename */
+            fileName: string;
+            /** Itemcount */
+            itemCount: number;
+            /** Itemsdispatched */
+            itemsDispatched: number;
+            /** Lines */
+            lines: components["schemas"]["SalesOrderLine"][];
+            materials: components["schemas"]["MaterialsView"] | null;
+            /** Milestones */
+            milestones: components["schemas"]["MilestoneView"][];
+            /** Orderedon */
+            orderedOn: string;
+            /** Reasons */
+            reasons: components["schemas"]["AttentionReason"][];
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "attention" | "unknown" | "clear" | "delivered";
+            /** Supplies */
+            supplies: components["schemas"]["PlacedOrderView"][];
+            /** Today */
+            today: string;
+            /** Unknowns */
+            unknowns: ("due-date" | "assignee" | "supply-date")[];
+        };
+        /** SentLine */
+        SentLine: {
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
+        };
         /** SignupBody */
         SignupBody: {
             /** Email */
@@ -1755,6 +2247,11 @@ export interface components {
         SplitBody: {
             /** Allocations */
             allocations: components["schemas"]["AllocationPart"][];
+        };
+        /** SuppliesBody */
+        SuppliesBody: {
+            /** Orderids */
+            orderIds: string[];
         };
         /** User */
         User: {
@@ -3576,6 +4073,362 @@ export interface operations {
             };
         };
     };
+    list_sales_orders_v1_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderList"];
+                };
+            };
+        };
+    };
+    add_sales_order_v1_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_sales_order_v1_orders_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sales_order_v1_orders__sales_order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_sales_order_v1_orders__sales_order_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_sales_order_v1_orders__sales_order_id__assignee_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssigneeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_dispatch_v1_orders__sales_order_id__dispatches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_dispatch_v1_orders__sales_order_id__dispatches__dispatch_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+                dispatch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_dispatch_delivery_v1_orders__sales_order_id__dispatches__dispatch_id__delivery_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+                dispatch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_materials_v1_orders__sales_order_id__materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_materials_v1_orders__sales_order_id__materials_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_sales_order_v1_orders__sales_order_id__plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_supplies_v1_orders__sales_order_id__supplies_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sales_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuppliesBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_receivables_v1_payments_receivables_get: {
         parameters: {
             query?: {
@@ -3767,6 +4620,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_purchase_orders_v1_procurement_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacedOrderList"];
                 };
             };
         };

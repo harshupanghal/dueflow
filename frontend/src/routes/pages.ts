@@ -6,6 +6,8 @@ import CasesPage from '../pages/CasesPage'
 import JoinPage from '../pages/JoinPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
+import OrderPage from '../pages/OrderPage'
+import OrdersPage from '../pages/OrdersPage'
 import PaymentStatementPage from '../pages/PaymentStatementPage'
 import PaymentsPage from '../pages/PaymentsPage'
 import PurchasePage from '../pages/PurchasePage'
@@ -36,6 +38,19 @@ if (routeRegistry.length === 0) {
     label: 'Case',
     protected: true,
     component: CasePage,
+  })
+  registerRoute({
+    path: '/orders',
+    label: 'Orders',
+    nav: true,
+    protected: true,
+    component: OrdersPage,
+  })
+  registerRoute({
+    path: '/orders/:salesOrderId',
+    label: 'Order',
+    protected: true,
+    component: OrderPage,
   })
   registerRoute({
     path: '/approvals',

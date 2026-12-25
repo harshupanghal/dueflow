@@ -2,7 +2,8 @@ import Stack from '@mui/material/Stack'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { Field } from '../../components/Field'
-import { LineFileForm } from './LineFileForm'
+import { LineFileForm } from '../../components/LineFileForm'
+import { PRICED_LINES_HINT } from './types'
 import type { Purchase, VendorList } from './types'
 
 interface Props {
@@ -23,6 +24,7 @@ export function QuotationForm({ purchaseId, onSaved, onCancel }: Props) {
       path={`/v1/procurement/purchases/${purchaseId}/quotations`}
       testId="quotation"
       fileLabel="Quotation lines (CSV)"
+      fileHint={PRICED_LINES_HINT}
       saveLabel="Add quotation"
       onSaved={onSaved}
       onCancel={onCancel}

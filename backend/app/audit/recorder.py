@@ -67,6 +67,15 @@ AUDIT_ACTIONS = frozenset(
         "order-removed",
         "receipt-recorded",
         "receipt-removed",
+        "sales-order-added",
+        "sales-order-removed",
+        "sales-order-planned",
+        "sales-order-assigned",
+        "dispatch-recorded",
+        "dispatch-delivered",
+        "dispatch-removed",
+        "materials-imported",
+        "supplies-linked",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})
@@ -96,6 +105,9 @@ REF_TYPES = frozenset(
         "quotation",
         "purchase_order",
         "order_receipt",
+        "sales_order",
+        "order_dispatch",
+        "material_list",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

@@ -31,9 +31,9 @@ from app.platform.models import (
 from app.procurement.delivery import Delivery, Received, delivery_of
 from app.procurement.line_file import PricedLine, item_key
 from app.procurement.purchases import clean_text
+from app.procurement.quantities import typed_quantities
 from app.procurement.stored import plain
 from app.rules.dates import india_today, parse_date
-from app.rules.quantity import QuantityError, parse_quantity
 
 
 @dataclass(frozen=True)
@@ -130,28 +130,6 @@ def delivery_view(
     }
 
 
-def _received_lines(
-    order_lines: Sequence[ProcurementLine], quantities: Sequence[tuple[str, str]]
-) -> dict[str, tuple[str, Decimal]]:
-    """The order line and quantity received, by item key."""
-    line_ids = {item_key(line.code): line.line_id for line in order_lines}
-    received: dict[str, tuple[str, Decimal]] = {}
-    for item, text in quantities:
-        key = item_key(item)
-        if key not in line_ids or key in received:
-            raise validation_failed("lines", "Name each received item once, as on the order.")
-        try:
-            quantity = parse_quantity(text.strip()).value
-        except QuantityError:
-            quantity = Decimal(0)
-        if quantity <= 0:
-            raise validation_failed("lines", f"Enter the quantity of {item} in digits above zero.")
-        received[key] = (line_ids[key], quantity)
-    if not received:
-        raise validation_failed("lines", "Enter the quantity received of at least one item.")
-    return received
-
-
 def _purchase_of(session: Session, ctx: WorkspaceContext, order: PurchaseOrder) -> str:
     quotation = scoped(session, ctx, Quotation, "quotation_id").require(order.quotation_id)
     return quotation.purchase_id
@@ -177,7 +155,7 @@ def record_receipt(
     order_lines = scoped(session, ctx, ProcurementLine, "line_id").list(
         ProcurementLine.order_id == order_id
     )
-    received = _received_lines(order_lines, quantities)
+    received = typed_quantities({line.code: line.line_id for line in order_lines}, quantities)
     typed = {key: quantity for key, (_, quantity) in received.items()}
     if any(
         (r.received_on, r.reference, r.quantities) == (day, ref_text, typed)

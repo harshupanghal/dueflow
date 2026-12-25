@@ -1,8 +1,8 @@
-import { StatusChip } from '../../components/StatusChip'
-import type { ChipKind } from '../../theme/tokens'
-import type { Delivery } from './types'
+import type { components } from '../api/schema'
+import { StatusChip } from './StatusChip'
+import type { ChipKind } from '../theme/tokens'
 
-type Timing = Pick<Delivery, 'status' | 'timing' | 'daysLate'>
+type Timing = Pick<components['schemas']['DeliveryView'], 'status' | 'timing' | 'daysLate'>
 
 const days = (count: number) => (count === 1 ? '1 day' : `${count} days`)
 

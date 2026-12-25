@@ -400,6 +400,68 @@ paths:
       summary: "Remove a delivery recorded by mistake (kept with who and when). Returns the purchase."
       parameters: [{ $ref: '#/components/parameters/ReceiptId' }]
       responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/PurchaseView' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+  /orders:
+    get:
+      summary: "Customer orders with what needs attention first, longest late first (order fulfilment added 2026-12-25). Every reason is a fact true today with its days or quantity; there is no risk score. state unknown means no promised date was recorded."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderList' } } } } }
+    post:
+      summary: "Add a customer order: a CSV of lines (item and quantity; description and unit when present), the buyer, its order number and dates. A blank dueOn means not stated. An order number is used once per buyer."
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, buyerId, reference, orderedOn], properties: { file: { type: string, format: binary }, buyerId: { type: string }, reference: { type: string }, orderedOn: { type: string }, dueOn: { type: string } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /orders/{salesOrderId}:
+    get:
+      summary: "One customer order: lines with what was dispatched and delivered, planned steps, material readiness, the purchase orders it waits for, and invoice cases with the same buyer and order number"
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      summary: "Remove an order added by mistake (kept with who and when)"
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      responses: { '204': { description: Removed }, '404': { $ref: '#/components/responses/NotFound' } }
+  /orders/{salesOrderId}/plan:
+    put:
+      summary: "Replace the promised date and the planned steps. Planned dates are on or after the order date; done dates are up to today in India time."
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [milestones], properties: { dueOn: { type: string, nullable: true }, milestones: { type: array, items: { type: object, required: [kind], properties: { kind: { type: string }, dueOn: { type: string, nullable: true }, doneOn: { type: string, nullable: true } } } } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /orders/{salesOrderId}/assignee:
+    put:
+      summary: "Say who is responsible for the order; null clears it. Any member may take it or clear it; naming someone else needs manage-users. The person must be an active member of the workspace, and every member can see their email on the order."
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { userId: { type: string, nullable: true } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /orders/{salesOrderId}/dispatches:
+    post:
+      summary: "Record goods sent to the buyer; an order may have several dispatches. Quantities are typed, more than was ordered is accepted and shown."
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [dispatchedOn, lines], properties: { dispatchedOn: { type: string }, reference: { type: string, nullable: true }, lines: { type: array, items: { type: object, required: [item, quantity], properties: { item: { type: string }, quantity: { type: string } } } } } } } } }
+      responses: { '201': { description: Recorded, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /orders/{salesOrderId}/dispatches/{dispatchId}:
+    delete:
+      summary: "Remove a dispatch recorded by mistake (kept with who and when)"
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }, { $ref: '#/components/parameters/DispatchId' }]
+      responses: { '200': { description: Removed, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+  /orders/{salesOrderId}/dispatches/{dispatchId}/delivery:
+    put:
+      summary: "Record when a dispatch reached the buyer and the proof seen; a null date takes it back. Without it a dispatch is never called delivered."
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }, { $ref: '#/components/parameters/DispatchId' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { deliveredOn: { type: string, nullable: true }, reference: { type: string, nullable: true } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /orders/{salesOrderId}/materials:
+    post:
+      summary: "Import a material list: a CSV of item, needed and available, and the date it was true. The latest import counts. Goods linked purchase orders received after that date are added; what they still owe is coming; the rest is short. Once a person records the material as ready on or after that date (settledOn), the list raises no reason."
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, asOf], properties: { file: { type: string, format: binary }, asOf: { type: string } } } } } }
+      responses: { '201': { description: Imported, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /orders/{salesOrderId}/supplies:
+    put:
+      summary: "Replace the purchase orders this order waits for (up to 20)"
+      parameters: [{ $ref: '#/components/parameters/SalesOrderId' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [orderIds], properties: { orderIds: { type: array, items: { type: string } } } } } } }
+      responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SalesOrderView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /procurement/orders:
+    get:
+      summary: "Every purchase order with its vendor and how its delivery stands, newest first"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PlacedOrderList' } } } } }
   /payments/receivables:
     get: { summary: "What every case is owed and for how long (added 2026-12-22). Read-only; five queries whatever the number of cases. ageDays is whole days since the confirmed invoice date, today taken in India time (+05:30), given only while money is still due; it is elapsed time, never a due date (MSMED dates are out of scope). The summary always covers every case except one being deleted; status only narrows items. Sorted longest-owed first.", parameters: [{ name: status, in: query, required: false, schema: { type: string, enum: [unpaid, part-paid, paid, settled, overpaid, total-unknown] } }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Receivables' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } } }
   /cases/{caseId}/payments:
@@ -437,6 +499,8 @@ components:
     OrderId: { name: orderId, in: path, required: true, schema: { type: string } }
     VendorId: { name: vendorId, in: path, required: true, schema: { type: string } }
     ReceiptId: { name: receiptId, in: path, required: true, schema: { type: string } }
+    SalesOrderId: { name: salesOrderId, in: path, required: true, schema: { type: string } }
+    DispatchId: { name: dispatchId, in: path, required: true, schema: { type: string } }
     TransactionId: { name: transactionId, in: path, required: true, schema: { type: string } }
   requestBodies:
     Signup: { content: { application/json: { schema: { type: object, required: [email, password, workspaceName], properties: { email: { type: string, format: email }, password: { type: string }, workspaceName: { type: string } } } } } }
@@ -614,6 +678,13 @@ components:
     ComparedItem: { type: object, required: [item, description, issues, prices], properties: { item: { type: string }, description: { type: string, nullable: true }, issues: { type: array, items: { type: string, enum: [not-quoted-by-all, unit-differs, quantity-differs] } }, prices: { type: array, items: { type: object, required: [quotationId, quantity, unit, unitPrice, taxRate, total, lowest, fileRow, source], properties: { quotationId: { type: string }, quantity: { type: string }, unit: { type: string, nullable: true }, unitPrice: { type: string }, taxRate: { type: string, nullable: true }, total: { type: string }, lowest: { type: boolean }, fileRow: { type: integer }, source: { type: string } } } } } }
     OrderView: { type: object, required: [orderId, quotationId, reference, orderedOn, fileName, lineCount, findings, delivery], properties: { delivery: { $ref: '#/components/schemas/DeliveryView' }, orderId: { type: string }, quotationId: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date }, fileName: { type: string }, lineCount: { type: integer }, findings: { type: array, items: { $ref: '#/components/schemas/OrderFinding' } } } }
     OrderFinding: { type: object, required: [kind, item, quoted, ordered, costDifference, quoteRow, orderRow], properties: { kind: { type: string, enum: [quote-expired, unit-differs, price-higher, price-lower, quantity-differs, tax-differs, not-quoted, not-ordered] }, item: { type: string, nullable: true }, quoted: { type: string, nullable: true }, ordered: { type: string, nullable: true }, costDifference: { type: string, nullable: true, description: before tax at the ordered quantity }, quoteRow: { type: integer, nullable: true }, orderRow: { type: integer, nullable: true } } }
+    SalesOrderList: { type: object, required: [today, items], properties: { today: { type: string, format: date }, items: { type: array, items: { $ref: '#/components/schemas/SalesOrderSummary' } } } }
+    AttentionReason: { type: object, required: [kind, subject, days, quantity], properties: { kind: { type: string, enum: [dispatch-overdue, delivery-unconfirmed, milestone-overdue, milestone-after-due, material-short, supply-overdue, supply-late] }, subject: { type: string, nullable: true }, days: { type: integer, nullable: true }, quantity: { type: string, nullable: true } } }
+    SalesOrderSummary: { type: object, required: [salesOrderId, buyerId, buyerName, reference, orderedOn, dueOn, assignee, itemCount, itemsDispatched, deliveredOn, state, reasons, unknowns], properties: { salesOrderId: { type: string }, buyerId: { type: string }, buyerName: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date }, dueOn: { type: string, nullable: true }, assignee: { type: object, nullable: true, properties: { userId: { type: string }, email: { type: string } } }, itemCount: { type: integer }, itemsDispatched: { type: integer }, deliveredOn: { type: string, nullable: true }, state: { type: string, enum: [attention, unknown, clear, delivered] }, reasons: { type: array, items: { $ref: '#/components/schemas/AttentionReason' } }, unknowns: { type: array, items: { type: string, enum: [due-date, assignee, supply-date] } } } }
+    SalesOrderView: { allOf: [{ $ref: '#/components/schemas/SalesOrderSummary' }, { type: object, required: [today, fileName, lines, milestones, dispatches, materials, supplies, cases, allowedActions], properties: { today: { type: string, format: date }, fileName: { type: string }, lines: { type: array, items: { type: object, required: [item, description, unit, ordered, dispatched, delivered, outstanding, fileRow, source], properties: { item: { type: string }, description: { type: string, nullable: true }, unit: { type: string, nullable: true }, ordered: { type: string }, dispatched: { type: string }, delivered: { type: string }, outstanding: { type: string }, fileRow: { type: integer }, source: { type: string } } } }, milestones: { type: array, items: { type: object, required: [kind, dueOn, doneOn], properties: { kind: { type: string, enum: [material-ready, production-done, inspection-done] }, dueOn: { type: string, nullable: true }, doneOn: { type: string, nullable: true } } } }, dispatches: { type: array, items: { type: object, required: [dispatchId, dispatchedOn, reference, deliveredOn, proofReference, lines], properties: { dispatchId: { type: string }, dispatchedOn: { type: string, format: date }, reference: { type: string, nullable: true }, deliveredOn: { type: string, nullable: true }, proofReference: { type: string, nullable: true }, lines: { type: array, items: { type: object, required: [item, quantity], properties: { item: { type: string }, quantity: { type: string } } } } } } }, materials: { $ref: '#/components/schemas/MaterialsView' }, supplies: { type: array, items: { $ref: '#/components/schemas/PlacedOrderView' } }, cases: { type: array, items: { type: object, required: [caseId, caseNumber, invoiceNumber, state], properties: { caseId: { type: string }, caseNumber: { type: string }, invoiceNumber: { type: string, nullable: true }, state: { type: string } } } }, allowedActions: { type: array, items: { type: string, enum: [assign-others] } } } }] }
+    MaterialsView: { type: object, nullable: true, required: [asOf, settledOn, fileName, items], properties: { asOf: { type: string, format: date }, settledOn: { type: string, nullable: true }, fileName: { type: string }, items: { type: array, items: { type: object, required: [item, description, unit, needed, available, arrived, coming, short, status, fileRow], properties: { item: { type: string }, description: { type: string, nullable: true }, unit: { type: string, nullable: true }, needed: { type: string }, available: { type: string }, arrived: { type: string }, coming: { type: string }, short: { type: string }, status: { type: string, enum: [ready, coming, short] }, fileRow: { type: integer } } } } } }
+    PlacedOrderList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/PlacedOrderView' } } } }
+    PlacedOrderView: { type: object, required: [orderId, purchaseId, vendorName, reference, orderedOn, status, timing, expectedOn, completedOn, daysLate], properties: { orderId: { type: string }, purchaseId: { type: string }, vendorName: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date }, status: { type: string, enum: [waiting, part-received, received] }, timing: { type: string, enum: [on-time, late, overdue, due, no-date] }, expectedOn: { type: string, nullable: true }, completedOn: { type: string, nullable: true }, daysLate: { type: integer, nullable: true } } }
     PaymentStatementDetail:
       allOf:
         - $ref: '#/components/schemas/PaymentStatement'

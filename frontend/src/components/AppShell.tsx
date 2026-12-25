@@ -11,6 +11,7 @@ import type { IconName } from './Icon'
 
 const ICONS: Record<string, IconName> = {
   Cases: 'cases',
+  Orders: 'orders',
   Approvals: 'approvals',
   Payments: 'payments',
   Procurement: 'procurement',
@@ -20,6 +21,7 @@ const ICONS: Record<string, IconName> = {
 
 const link = {
   justifyContent: 'flex-start',
+  flexShrink: 0, // on a narrow screen the row scrolls instead of overlapping
   color: ink.muted,
   '&:hover': { bgcolor: ink.hover, color: ink.text },
   '&.active': { bgcolor: ink.hover, color: ink.text },

@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { DeliveryChip } from './DeliveryChip'
+import { DeliveryChip } from '../../components/DeliveryChip'
 import { ReceiptForm } from './ReceiptForm'
 import type { Delivery, Order, Purchase } from './types'
 

@@ -6,7 +6,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.procurement.line_file import MAX_ROWS, LineFileError, read_lines
+from app.documents.csv_table import LineFileError
+from app.procurement.line_file import MAX_ROWS, read_lines
 
 
 def csv(*rows: str) -> bytes:

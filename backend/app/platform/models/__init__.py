@@ -21,6 +21,16 @@ from app.platform.models.extraction import (
     ExtractionRun,
     ValueChange,
 )
+from app.platform.models.fulfilment import (
+    MaterialLine,
+    MaterialList,
+    OrderDispatch,
+    OrderDispatchLine,
+    OrderMilestone,
+    OrderSupply,
+    SalesOrder,
+    SalesOrderLine,
+)
 from app.platform.models.identity import (
     AppUser,
     AuditEntry,
@@ -87,4 +97,12 @@ __all__ = [
     "ProcurementLine",
     "OrderReceipt",
     "OrderReceiptLine",
+    "MaterialLine",
+    "MaterialList",
+    "OrderDispatch",
+    "OrderDispatchLine",
+    "OrderMilestone",
+    "OrderSupply",
+    "SalesOrder",
+    "SalesOrderLine",
 ]

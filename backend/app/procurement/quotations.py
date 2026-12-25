@@ -17,12 +17,13 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
+from app.documents.csv_table import LineFileError
 from app.documents.service import clean_name
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.errors import conflict, not_found, validation_failed
 from app.platform.models import OrderReceipt, ProcurementLine, Purchase, PurchaseOrder, Quotation
-from app.procurement.line_file import LineFileError, PricedLine, read_lines
+from app.procurement.line_file import PricedLine, read_lines
 from app.procurement.purchases import clean_text, vendor_named
 from app.rules.dates import india_today, parse_date
 from app.rules.money import parse_amount

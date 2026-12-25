@@ -118,6 +118,38 @@ counts only, no score or prediction. Tables `order_receipt`, `order_receipt_line
 `app/procurement/delivery.py` and `price_history.py` on the 100% floor. A removed quotation leaves the
 price history, so a revised quotation replaces the earlier price there.
 
+## Order & Fulfilment Intelligence (new module, 2026-12-25, migration `0017`)
+
+The fourth module of the product roadmap: "Which customer orders are at risk and why?" On `/orders` a
+person adds a customer order (buyer, order number, dates and a CSV of items and quantities). DueFlow
+follows it until the last item is recorded as delivered. New tables: `sales_order`,
+`sales_order_line`, `order_milestone`, `order_dispatch`, `order_dispatch_line`, `material_list`,
+`material_line`, `order_supply`. Package `app/fulfilment` may import `app/procurement`, never the
+reverse. No AI, and nothing is sent to anyone.
+
+- **Reasons, not a score.** An order needs attention only for facts true today, each with its days or
+  quantity: past the promised date and not fully dispatched; dispatched but delivery not recorded
+  after that date; a planned step overdue or planned after the promise; material short; a linked
+  supplier order overdue or expected after the material is needed. The list shows the longest past
+  its promise first. Nothing is predicted.
+- **Unknown stays unknown.** Without a promised date an order is "No promised date", never late or
+  fine. A dispatch counts as delivered only once a person records the date it arrived, with an
+  optional proof number.
+- **Material readiness.** The latest imported list (needed, available, and the day it was counted) is
+  added to what linked supplier orders received after that day and still owe. Quantities are only
+  added when item code and unit are the same. Once a person records the material as ready on or after
+  that day, the older list and the supplier orders raise no more reasons.
+- **Someone is responsible.** Any member can take or clear an order; naming someone else needs
+  `manage-users` (the Owner). A person removed from the workspace no longer counts.
+- Invoice cases with the same buyer and order number are linked from the order. They are matched when
+  the page is read; nothing is stored between the two.
+
+Removed orders and dispatches are kept with who removed them, and every change is audited. The rules
+are in `app/fulfilment/attention.py` and `materials.py`, on the 100% coverage floor. Not covered:
+production planning, machine data, documents attached as proof (only their number), one purchase order
+shared out between several customer orders (each order counts the whole of it), paging, notifications,
+and creating an order from an invoice case or its PO.
+
 ## Not built or not proven
 
 | Gap | Note |

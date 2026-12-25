@@ -31,3 +31,6 @@ export const FINDING_LABELS: Record<OrderFinding['kind'], string> = {
   'not-quoted': 'Ordered but not quoted',
   'not-ordered': 'Quoted but not ordered',
 }
+
+export const PRICED_LINES_HINT =
+  'The first row names the columns: item, quantity and unit price. Description, unit and GST are read when present.'

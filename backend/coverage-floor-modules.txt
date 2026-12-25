@@ -17,6 +17,8 @@ app/procurement/compare.py
 app/procurement/order_check.py
 app/procurement/delivery.py
 app/procurement/price_history.py
+app/fulfilment/materials.py
+app/fulfilment/attention.py
 # U14 golden-set checks (the pure modules of backend/fixture_checks/)
 fixture_checks/money.py
 fixture_checks/dates.py
