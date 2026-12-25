@@ -73,25 +73,27 @@ export function WorkspaceMenu({ onChosen }: { onChosen?: () => void }) {
         onClose={() => setAnchor(null)}
         slotProps={{ paper: { sx: { width: 280 } } }}
       >
-        {workspaces.map((w) => {
-          const here = w.workspaceId === me.workspaceId
-          return (
-            <MenuItem
-              key={w.workspaceId}
-              selected={here}
-              onClick={() =>
-                here ? setAnchor(null) : void go('switch', { workspaceId: w.workspaceId })
-              }
-            >
-              <ListItemText
-                primary={w.name}
-                secondary={roleName(w.role)}
-                slotProps={{ primary: { noWrap: true } }}
-              />
-              {here && <Icon name="check" weight="bold" sx={{ fontSize: 18 }} />}
-            </MenuItem>
-          )
-        })}
+        {workspaces
+          .filter((w) => !w.erasedAt)
+          .map((w) => {
+            const here = w.workspaceId === me.workspaceId
+            return (
+              <MenuItem
+                key={w.workspaceId}
+                selected={here}
+                onClick={() =>
+                  here ? setAnchor(null) : void go('switch', { workspaceId: w.workspaceId })
+                }
+              >
+                <ListItemText
+                  primary={w.name}
+                  secondary={roleName(w.role)}
+                  slotProps={{ primary: { noWrap: true } }}
+                />
+                {here && <Icon name="check" weight="bold" sx={{ fontSize: 18 }} />}
+              </MenuItem>
+            )
+          })}
         {invitations.map((i) => (
           <MenuItem key={i.inviteId} onClick={() => void go('join', { inviteId: i.inviteId })}>
             <ListItemText

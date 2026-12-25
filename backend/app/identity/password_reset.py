@@ -97,6 +97,9 @@ def confirm_reset(
             .values(used_at=moment)
         )
         session.execute(delete(Session).where(Session.user_id.in_(mine)))
+        for member in active:
+            if "password" not in member.sign_in_methods:  # until now only Google
+                member.sign_in_methods = [*member.sign_in_methods, "password"]
         for member in active:  # each workspace's log says that the password changed
             ctx = WorkspaceContext(member.workspace_id, member.user_id, member.role, request_id)
             record(session, ctx, "reset-completed", ref=("user", member.user_id), now=now)

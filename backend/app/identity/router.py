@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -12,7 +13,15 @@ from app.identity import ai_setting as ai
 from app.identity import password_reset, verification
 from app.identity import security as sec
 from app.identity import service as identity
-from app.identity.deps import Authed, ClockDep, DbDep, OriginChecked, SettingsDep, source_of
+from app.identity.deps import (
+    Authed,
+    AuthedAnywhere,
+    ClockDep,
+    DbDep,
+    OriginChecked,
+    SettingsDep,
+    source_of,
+)
 from app.identity.sessions import set_session_cookie
 from app.platform.deps import get_mail
 from app.platform.pipeline import request_id_of
@@ -48,6 +57,8 @@ class WorkspaceChoice(BaseModel):
     workspaceId: str  # noqa: N815
     name: str
     role: str
+    erasedAt: datetime | None = None  # noqa: N815 - set while it is being deleted
+    mayRestore: bool = False  # noqa: N815
 
 
 class Invitation(BaseModel):
@@ -61,11 +72,15 @@ class Invitation(BaseModel):
 class Me(BaseModel):
     userId: str  # noqa: N815
     email: str
+    name: str | None = None
+    signInMethods: list[str] = []  # noqa: N815
     role: str
     workspaceId: str  # noqa: N815
     workspaceName: str = ""  # noqa: N815
     workspaces: list[WorkspaceChoice] = []
     invitations: list[Invitation] = []
+    erasedAt: datetime | None = None  # noqa: N815 - this workspace is being deleted
+    allowedActions: list[str] = []  # noqa: N815
     aiProcessingEnabled: bool  # noqa: N815
     csrfToken: str | None = None  # noqa: N815
 
@@ -200,7 +215,7 @@ def login(
 
 
 @router.post("/auth/logout", status_code=204, name="logout")
-def logout(auth: Authed, db: DbDep) -> Response:
+def logout(auth: AuthedAnywhere, db: DbDep) -> Response:
     identity.logout(db, auth.raw_session)
     response = Response(status_code=204)
     response.delete_cookie(sec.SESSION_COOKIE, path="/")
@@ -208,7 +223,7 @@ def logout(auth: Authed, db: DbDep) -> Response:
 
 
 @router.get("/me", response_model=Me, name="me")
-def get_me(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
+def get_me(auth: AuthedAnywhere, db: DbDep, clock: ClockDep) -> dict[str, Any]:
     return identity.me(db, auth, now=clock)
 
 

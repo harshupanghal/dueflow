@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box'
+import ButtonBase from '@mui/material/ButtonBase'
 import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
@@ -7,6 +8,7 @@ import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useSession } from '../api/session'
 import { Brand } from './Brand'
 import { Icon } from './Icon'
@@ -112,12 +114,19 @@ function Rail({ pages, onChosen }: { pages: NavPage[]; onChosen?: () => void }) 
       <WorkspaceMenu onChosen={onChosen} />
       <Navigation pages={pages} onChosen={onChosen} />
       <Box sx={{ mt: 'auto', pl: 2, display: 'flex', alignItems: 'center', gap: 2.5 }}>
-        <Initials of={me.email} />
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="body2" noWrap title={me.email}>
-            {me.email}
+        <ButtonBase
+          component={Link}
+          to="/settings"
+          onClick={onChosen}
+          aria-label="Your profile"
+          title={me.email}
+          sx={{ flexGrow: 1, minWidth: 0, gap: 2.5, justifyContent: 'flex-start', borderRadius: 2 }}
+        >
+          <Initials of={me.name ?? me.email} />
+          <Typography variant="body2" component="span" noWrap>
+            {me.name ?? me.email}
           </Typography>
-        </Box>
+        </ButtonBase>
         <Tooltip title="Sign out">
           <IconButton
             size="small"

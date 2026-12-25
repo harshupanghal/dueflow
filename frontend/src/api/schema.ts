@@ -1001,6 +1001,24 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Update Profile */
+        patch: operations["update_profile_v1_me_patch"];
+        trace?: never;
+    };
+    "/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Password */
+        post: operations["change_password_v1_me_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -1518,6 +1536,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_v1_sources_get"];
+        put?: never;
+        /** Add Source */
+        post: operations["add_source_v1_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Source */
+        delete: operations["remove_source_v1_sources__source_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sources/{source_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Source */
+        post: operations["read_source_v1_sources__source_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users": {
         parameters: {
             query?: never;
@@ -1551,6 +1621,24 @@ export interface paths {
         head?: never;
         /** Change Role */
         patch: operations["change_role_v1_users__userId__patch"];
+        trace?: never;
+    };
+    "/v1/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Workspace */
+        delete: operations["delete_workspace_v1_workspace_delete"];
+        options?: never;
+        head?: never;
+        /** Rename Workspace */
+        patch: operations["rename_workspace_v1_workspace_patch"];
         trace?: never;
     };
     "/v1/workspace/ai-processing": {
@@ -1599,6 +1687,23 @@ export interface paths {
         put?: never;
         /** Join Workspace */
         post: operations["join_workspace_v1_workspaces_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Workspace */
+        post: operations["restore_workspace_v1_workspaces_restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2123,6 +2228,11 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DeleteWorkspaceBody */
+        DeleteWorkspaceBody: {
+            /** Confirmname */
+            confirmName: string;
+        };
         /** DeliveredItem */
         DeliveredItem: {
             /** Item */
@@ -2545,17 +2655,31 @@ export interface components {
         Me: {
             /** Aiprocessingenabled */
             aiProcessingEnabled: boolean;
+            /**
+             * Allowedactions
+             * @default []
+             */
+            allowedActions: string[];
             /** Csrftoken */
             csrfToken?: string | null;
             /** Email */
             email: string;
+            /** Erasedat */
+            erasedAt?: string | null;
             /**
              * Invitations
              * @default []
              */
             invitations: components["schemas"]["Invitation"][];
+            /** Name */
+            name?: string | null;
             /** Role */
             role: string;
+            /**
+             * Signinmethods
+             * @default []
+             */
+            signInMethods: string[];
             /** Userid */
             userId: string;
             /** Workspaceid */
@@ -2693,6 +2817,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PasswordBody */
+        PasswordBody: {
+            /** Currentpassword */
+            currentPassword: string;
+            /** Newpassword */
+            newPassword: string;
+        };
         /** PatternsView */
         PatternsView: {
             cash: components["schemas"]["ReceivablesSummary"];
@@ -2793,6 +2924,11 @@ export interface components {
             unitPrice: string;
             /** Vendorname */
             vendorName: string;
+        };
+        /** ProfileBody */
+        ProfileBody: {
+            /** Name */
+            name: string;
         };
         /** PurchaseBody */
         PurchaseBody: {
@@ -3127,6 +3263,11 @@ export interface components {
             /** Caseid */
             caseId?: string | null;
         };
+        /** RestoreBody */
+        RestoreBody: {
+            /** Workspaceid */
+            workspaceId: string;
+        };
         /** RoleBody */
         RoleBody: {
             /**
@@ -3304,6 +3445,46 @@ export interface components {
             password: string;
             /** Workspacename */
             workspaceName: string;
+        };
+        /** Source */
+        Source: {
+            /** Host */
+            host: string;
+            /** Kind */
+            kind: string;
+            /** Lastdetail */
+            lastDetail?: string | null;
+            /**
+             * Lastoutcome
+             * @enum {string}
+             */
+            lastOutcome: "imported" | "unchanged" | "failed";
+            /**
+             * Lastreadat
+             * Format: date-time
+             */
+            lastReadAt: string;
+            /** Name */
+            name: string;
+            /** Sourceid */
+            sourceId: string;
+        };
+        /** SourceBody */
+        SourceBody: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stock" | "work";
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+        };
+        /** SourcesView */
+        SourcesView: {
+            /** Sources */
+            sources: components["schemas"]["Source"][];
         };
         /** SplitBody */
         SplitBody: {
@@ -3556,8 +3737,20 @@ export interface components {
             /** Undatedhours */
             undatedHours: string;
         };
+        /** WorkspaceBody */
+        WorkspaceBody: {
+            /** Name */
+            name: string;
+        };
         /** WorkspaceChoice */
         WorkspaceChoice: {
+            /** Erasedat */
+            erasedAt?: string | null;
+            /**
+             * Mayrestore
+             * @default false
+             */
+            mayRestore: boolean;
             /** Name */
             name: string;
             /** Role */
@@ -5787,6 +5980,70 @@ export interface operations {
             };
         };
     };
+    update_profile_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_v1_me_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sales_orders_v1_orders_get: {
         parameters: {
             query?: never;
@@ -6847,6 +7104,121 @@ export interface operations {
             };
         };
     };
+    list_sources_v1_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesView"];
+                };
+            };
+        };
+    };
+    add_source_v1_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_source_v1_sources__source_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_source_v1_sources__source_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_users_v1_users_get: {
         parameters: {
             query?: never;
@@ -6918,6 +7290,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workspace_v1_workspace_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteWorkspaceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_workspace_v1_workspace_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
                 };
             };
             /** @description Validation Error */
@@ -7027,6 +7465,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["JoinBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_workspace_v1_workspaces_restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreBody"];
             };
         };
         responses: {

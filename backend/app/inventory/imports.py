@@ -1,6 +1,6 @@
 """Import a stock count or a work list, set a work centre's hours, and read the latest of each.
 
-Everything is uploaded or typed by a person; nothing is read from a machine or another system.
+Everything is uploaded or typed by a person, or read from a sheet a person linked (``app/sources``).
 The last import counts, whatever its date, so a wrong file is corrected by importing the right one.
 """
 
@@ -67,7 +67,7 @@ def _save(
     rows: Callable[[str], Iterable[Any]],
     action: str,
     now: Clock,
-) -> None:
+) -> str:
     day = parse_date(as_of, india_today(now()))
     if day is None:
         raise validation_failed("asOf", "Enter a date up to today.")
@@ -84,6 +84,7 @@ def _save(
     session.add_all(rows(source.list_id))
     session.flush()
     record(session, ctx, action, ref=(kind.__tablename__, source.list_id), now=now)
+    return source.list_id
 
 
 def import_stock(
@@ -94,7 +95,7 @@ def import_stock(
     data: bytes,
     as_of: str,
     now: Clock = utc_now,
-) -> None:
+) -> str:
     lines = _read(read_stock, data)
 
     def rows(list_id: str) -> Iterable[StockRow]:
@@ -112,7 +113,7 @@ def import_stock(
             for line in lines
         )
 
-    _save(session, ctx, StockList, filename=filename, as_of=as_of, rows=rows,
+    return _save(session, ctx, StockList, filename=filename, as_of=as_of, rows=rows,
           action="stock-imported", now=now)  # fmt: skip
 
 
@@ -124,7 +125,7 @@ def import_work(
     data: bytes,
     as_of: str,
     now: Clock = utc_now,
-) -> None:
+) -> str:
     lines = _read(read_work, data)
 
     def rows(list_id: str) -> Iterable[WorkRow]:
@@ -141,7 +142,7 @@ def import_work(
             for line in lines
         )
 
-    _save(session, ctx, WorkList, filename=filename, as_of=as_of, rows=rows,
+    return _save(session, ctx, WorkList, filename=filename, as_of=as_of, rows=rows,
           action="work-imported", now=now)  # fmt: skip
 
 

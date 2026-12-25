@@ -8,7 +8,7 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.identity import workspaces
-from app.identity.deps import Authed, ClockDep, DbDep, SettingsDep
+from app.identity.deps import AuthedAnywhere, ClockDep, DbDep, SettingsDep
 from app.identity.router import Me
 from app.identity.sessions import set_session_cookie
 
@@ -35,7 +35,7 @@ class NewWorkspaceBody(StrictModel):
 def switch_workspace(
     body: SwitchBody,
     response: Response,
-    auth: Authed,
+    auth: AuthedAnywhere,
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,
@@ -50,7 +50,7 @@ def switch_workspace(
 def join_workspace(
     body: JoinBody,
     response: Response,
-    auth: Authed,
+    auth: AuthedAnywhere,
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,
@@ -65,7 +65,7 @@ def join_workspace(
 def create_workspace(
     body: NewWorkspaceBody,
     response: Response,
-    auth: Authed,
+    auth: AuthedAnywhere,
     db: DbDep,
     settings: SettingsDep,
     clock: ClockDep,

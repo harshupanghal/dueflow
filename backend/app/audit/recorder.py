@@ -90,6 +90,13 @@ AUDIT_ACTIONS = frozenset(
         "knowledge-document-viewed",
         "case-documents-chosen",
         "pack-downloaded",
+        "sign-in-changed",
+        "workspace-renamed",
+        "workspace-closed",
+        "workspace-restored",
+        "source-added",
+        "source-read",
+        "source-removed",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})
@@ -127,6 +134,7 @@ REF_TYPES = frozenset(
         "required_record",
         "record_copy",
         "company_document",
+        "data_source",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

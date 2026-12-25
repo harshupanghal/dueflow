@@ -27,11 +27,15 @@ def me_body(
     body: dict[str, Any] = {
         "userId": user.user_id,
         "email": user.email,
+        "name": user.display_name,
+        "signInMethods": list(user.sign_in_methods),
         "role": user.role,
         "workspaceId": user.workspace_id,
         "workspaceName": workspace.name,
         "workspaces": accounts.workspace_views(session, user.email),
         "invitations": accounts.invitation_views(session, user.email, now()),
+        "erasedAt": accounts.erased_at(workspace.closed_at),
+        "allowedActions": accounts.allowed_to(user),
         "aiProcessingEnabled": workspace.ai_processing_enabled,
     }
     if csrf is not None:

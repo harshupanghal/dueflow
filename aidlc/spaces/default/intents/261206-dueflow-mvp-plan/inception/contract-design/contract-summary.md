@@ -117,6 +117,15 @@ paths:
       responses: { '204': { description: Password changed }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /me:
     get: { summary: The signed-in user, role and workspace, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } } }
+    patch:
+      summary: "Set the person's own name, in all their workspaces. An empty name takes it back"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 80 } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /me/password:
+    post:
+      summary: "Change the password with the current one. Every other session of the address ends. An address that only signs in with Google gets 409 no_password and sets one through the mailed link"
+      requestBody: { content: { application/json: { schema: { type: object, required: [currentPassword, newPassword], properties: { currentPassword: { type: string }, newPassword: { type: string } } } } } }
+      responses: { '204': { description: Password changed }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /workspaces:
     post:
       summary: "Create another workspace for the signed-in address, as its Owner, and go into it (several workspaces added 2026-12-25)"
@@ -132,6 +141,20 @@ paths:
       summary: "Take an open invitation of the signed-in address and go into that workspace"
       requestBody: { content: { application/json: { schema: { type: object, required: [inviteId], properties: { inviteId: { type: string } } } } } }
       responses: { '200': { description: Joined, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /workspaces/restore:
+    post:
+      summary: "Owner of that workspace only. Take back its deletion within the 7 days and go into it (settings added 2026-12-25)"
+      requestBody: { content: { application/json: { schema: { type: object, required: [workspaceId], properties: { workspaceId: { type: string } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /workspace:
+    patch:
+      summary: "Owner only. Rename the workspace"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 120 } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+    delete:
+      summary: "Owner only, with the exact name of the workspace. It closes for everyone at once: its sessions end, invitations to it cannot be taken, and every other route of it answers 403 with details.reason workspace_closed. After 7 days its files and every row of it are erased. The answer is a session in another workspace of the address, or in this one when there is none"
+      requestBody: { content: { application/json: { schema: { type: object, required: [confirmName], properties: { confirmName: { type: string } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /workspace/ai-processing:
     get: { summary: Current AI processing setting and consent record, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AiProcessingSetting' } } } } } }
     put:
@@ -542,6 +565,24 @@ paths:
       summary: "Exception pack of a period for an accountant: a ZIP of CSV lists (cases, findings, records, files) and the originals of cases with something to look at, up to 100 MB; what is left out is named. Amounts only when a person confirmed them. No tax or legal conclusion. The download and each original in it are audited."
       parameters: [{ name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
       responses: { '200': { description: ZIP file }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /sources:
+    get:
+      summary: "Linked sheets of the workspace and how their last reading went. The link itself is never sent back, only its host"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } } }
+    post:
+      summary: "Owner only. Link a Google Sheet or a CSV file on the public web, over https, as the stock count or the work list. It is read at once and kept only when it can be imported"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name, kind, url], properties: { name: { type: string, maxLength: 80 }, kind: { type: string, enum: [stock, work] }, url: { type: string, maxLength: 2000 } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /sources/{sourceId}:
+    delete:
+      summary: "Owner only. Remove the link; what was imported from it stays"
+      parameters: [{ name: sourceId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /sources/{sourceId}/read:
+    post:
+      summary: "Read the sheet again. Unchanged rows are not imported again, so an old count does not look new. A failed reading is said in lastDetail and changes nothing else"
+      parameters: [{ name: sourceId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -652,8 +693,10 @@ components:
     Me:
       type: object
       required: [userId, email, role, workspaceId, aiProcessingEnabled]
-      properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string }, workspaceName: { type: string }, workspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceChoice' } }, invitations: { type: array, items: { $ref: '#/components/schemas/Invitation' } } }
-    WorkspaceChoice: { type: object, required: [workspaceId, name, role], properties: { workspaceId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
+      properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string }, workspaceName: { type: string }, name: { type: string, nullable: true }, signInMethods: { type: array, items: { type: string, enum: [password, google] } }, erasedAt: { type: string, format: date-time, nullable: true }, allowedActions: { type: array, items: { type: string, enum: [manage-workspace, manage-sources] } }, workspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceChoice' } }, invitations: { type: array, items: { $ref: '#/components/schemas/Invitation' } } }
+    WorkspaceChoice: { type: object, required: [workspaceId, name, role], properties: { workspaceId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' }, erasedAt: { type: string, format: date-time, nullable: true }, mayRestore: { type: boolean } } }
+    SourcesView: { type: object, required: [sources], properties: { sources: { type: array, items: { $ref: '#/components/schemas/Source' } } } }
+    Source: { type: object, required: [sourceId, name, kind, host, lastReadAt, lastOutcome], properties: { sourceId: { type: string }, name: { type: string }, kind: { type: string, enum: [stock, work] }, host: { type: string }, lastReadAt: { type: string, format: date-time }, lastOutcome: { type: string, enum: [imported, unchanged, failed] }, lastDetail: { type: string, nullable: true } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

@@ -159,6 +159,7 @@ def _invited(session: DbSession, token: str, now: Clock) -> Invite:
         or invite.status != "pending"
         or invite.expires_at <= now()
         or _taken(session, invite.workspace_id, invite.email)
+        or accounts.is_closed(session, invite.workspace_id)
     ):
         raise validation_failed("token", "This invitation is not valid or has expired.")
     return invite

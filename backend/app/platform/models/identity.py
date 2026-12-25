@@ -37,6 +37,8 @@ class Workspace(Base):
     ai_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Needed by Step 12: a per-workspace case number sequence without a race (plan Assumptions).
+    # Set while its Owner is deleting it: closed to everyone, erased 7 days later (lifecycle/erase.py).
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     next_case_seq: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     __table_args__ = (
         CheckConstraint(
@@ -63,6 +65,7 @@ class AppUser(Base):
         DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    display_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     __table_args__ = (
         CheckConstraint(_in("role", ("accounts-executive", "owner")), name="ck_user_role"),

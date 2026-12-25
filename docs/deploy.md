@@ -131,20 +131,22 @@ mail still leaves only after an Owner approves it. Seeded and fixture buyer cont
 ## Google sign-in
 
 1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** of type
-   **Web application**. Under **Authorized JavaScript origins** add your `APP_ORIGIN` (for example
-   `https://dueflow.onrender.com`) and, for local work, `http://localhost:5173`. No redirect URI is
-   needed: Google's sign-in script returns the identity token to the page, which sends it to
-   `POST /v1/auth/google`.
+   **Web application**. Under **Authorized JavaScript origins** add your `APP_ORIGIN` (the address
+   Render shows for your service, such as `https://<your-service>.onrender.com`) and, for local
+   work, `http://localhost:5173`. No redirect URI is needed: Google's sign-in script returns the
+   identity token to the page, which sends it to `POST /v1/auth/google`.
 2. Set the client ID twice in Render, with the same value: `GOOGLE_CLIENT_ID` (the API checks every
    token was issued for it) and `VITE_GOOGLE_CLIENT_ID` (built into the web app; Render passes it
-   to the Docker build). Then redeploy so the web app is rebuilt. The client secret is not used.
+   to the Docker build). Render does not ask for values that were
+   added to `render.yaml` after the service was created: enter both by hand under Environment.
+   Then redeploy so the web app is rebuilt. The client secret is not used.
 3. Locally, put `GOOGLE_CLIENT_ID=<id>` in `backend/.env` and run `bash scripts/demo.sh`, which
    passes it to both the API and the web app. Add `http://localhost:5173` and `http://localhost` as
    authorized JavaScript origins of the same client.
 
 With either value empty there is no Google button (or the API answers 404). A Google address that
 matches an existing account signs into it, verifying it if it was not yet verified; a new address
-gets a new workspace only from the sign-up page, where the workspace name is filled in first.
+is asked for the workspace name on the next screen, or offered the invitations waiting for it.
 
 ## Moving off synthetic data
 

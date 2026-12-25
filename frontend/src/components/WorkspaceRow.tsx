@@ -12,7 +12,8 @@ interface Props {
   action?: string
   busy: boolean
   testId: string
-  onChoose: () => void
+  /** Left out for a workspace that cannot be opened. */
+  onChoose?: () => void
 }
 
 /** One workspace to go into. */
@@ -20,7 +21,7 @@ export function WorkspaceRow({ name, detail, action, busy, testId, onChoose }: P
   return (
     <ButtonBase
       onClick={onChoose}
-      disabled={busy}
+      disabled={busy || !onChoose}
       data-testid={testId}
       sx={{
         width: '100%',
@@ -49,7 +50,13 @@ export function WorkspaceRow({ name, detail, action, busy, testId, onChoose }: P
           {action}
         </Typography>
       ) : (
-        <Icon name="forward" className="go" sx={{ fontSize: 18, transition: 'transform 200ms' }} />
+        onChoose && (
+          <Icon
+            name="forward"
+            className="go"
+            sx={{ fontSize: 18, transition: 'transform 200ms' }}
+          />
+        )
       )}
     </ButtonBase>
   )

@@ -50,6 +50,8 @@ export function AuthLayout({ title, hint, outcome, children, other }: Props) {
           py: { xs: 5, sm: 8 },
           '& form': { display: 'grid', gap: 3 },
           '& form p': { mb: 0 },
+          // A link of two words never breaks in the middle; a long address may.
+          '& a': { whiteSpace: 'nowrap' },
         }}
       >
         <Box
@@ -60,7 +62,7 @@ export function AuthLayout({ title, hint, outcome, children, other }: Props) {
         >
           <Brand onLight />
         </Box>
-        <Box sx={{ width: '100%', maxWidth: 400, mx: 'auto', my: 'auto', py: 10 }}>
+        <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto', my: 'auto', py: 10 }}>
           {outcome && (
             <Icon
               name={OUTCOMES[outcome][0]}
@@ -76,7 +78,11 @@ export function AuthLayout({ title, hint, outcome, children, other }: Props) {
             {title}
           </Typography>
           {hint && (
-            <Typography component="div" color="textSecondary" sx={{ mt: 2 }}>
+            <Typography
+              component="div"
+              color="textSecondary"
+              sx={{ mt: 2, overflowWrap: 'anywhere', textWrap: 'pretty' }}
+            >
               {hint}
             </Typography>
           )}

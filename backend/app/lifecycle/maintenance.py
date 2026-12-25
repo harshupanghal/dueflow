@@ -1,4 +1,4 @@
-"""Periodic work, one workspace at a time: retention, and sends that never reported back."""
+"""Periodic work, one workspace at a time: deleted workspaces, retention, and sends that never reported back."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app.case import service as case_service
 from app.delivery import attempts
 from app.documents.store import DocumentStore
-from app.lifecycle import retention
+from app.lifecycle import erase, retention
 from app.platform.context import Clock, system_context, utc_now
 from app.platform.db import Database
 from app.platform.errors import AppError
@@ -18,8 +18,13 @@ PENDING_LIMIT_MINUTES = 10
 
 
 def run_maintenance(db: Database, store: DocumentStore, *, now: Clock = utc_now) -> None:
+    erase.erase_due(db, store, now=now)
     with db.begin() as session:
-        workspaces = list(session.execute(select(Workspace.workspace_id)).scalars())
+        workspaces = list(
+            session.execute(
+                select(Workspace.workspace_id).where(Workspace.closed_at.is_(None))
+            ).scalars()
+        )
     for workspace_id in workspaces:
         ctx = system_context(workspace_id)
         with db.begin() as session:

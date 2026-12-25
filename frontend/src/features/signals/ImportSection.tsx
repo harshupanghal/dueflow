@@ -1,6 +1,8 @@
 import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Field } from '../../components/Field'
 import { LineFileForm } from '../../components/LineFileForm'
 import type { ImportInfo, Signals } from './types'
@@ -58,6 +60,10 @@ export function ImportSection(props: Props) {
         >
           <Field label={props.dateLabel} name="asOf" type="date" testId={`${kind}-date`} required />
         </LineFileForm>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 6 }}>
+          Kept in a Google Sheet? <Link to="/settings?part=sources">Link it under Settings</Link>{' '}
+          and press Refresh instead.
+        </Typography>
       </SidePanel>
       {props.children}
     </section>

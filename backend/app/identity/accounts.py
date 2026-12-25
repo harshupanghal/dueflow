@@ -7,17 +7,20 @@ only ever changed here, for all of them, under ``lock``.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DbSession
 
 from app.identity import security as sec
-from app.platform.context import new_id
+from app.platform.authz import is_allowed
+from app.platform.context import WorkspaceContext, new_id
 from app.platform.errors import validation_failed
 from app.platform.invite_models import Invite
 from app.platform.models import AppUser, VerificationToken, Workspace
+
+ERASED_AFTER = timedelta(days=7)
 
 
 def lock(session: DbSession, email: str) -> None:
@@ -26,12 +29,19 @@ def lock(session: DbSession, email: str) -> None:
 
 
 def memberships(session: DbSession, email: str, *statuses: str) -> list[AppUser]:
-    """The address's memberships in the given states, the last used first."""
+    """The address's memberships in the given states, the last used first; one in a workspace that
+    is being deleted comes after all others."""
     return list(
         session.execute(
             select(AppUser)
+            .join(Workspace, Workspace.workspace_id == AppUser.workspace_id)
             .where(AppUser.email == email, AppUser.status.in_(statuses))
-            .order_by(AppUser.last_used_at.desc().nulls_last(), AppUser.created_at, AppUser.user_id)
+            .order_by(
+                Workspace.closed_at.is_not(None),
+                AppUser.last_used_at.desc().nulls_last(),
+                AppUser.created_at,
+                AppUser.user_id,
+            )
         ).scalars()
     )
 
@@ -48,6 +58,10 @@ def set_password(session: DbSession, email: str, password_hash: str) -> None:
     session.execute(
         update(AppUser).where(AppUser.email == email).values(password_hash=password_hash)
     )
+
+
+def set_display_name(session: DbSession, email: str, name: str | None) -> None:
+    session.execute(update(AppUser).where(AppUser.email == email).values(display_name=name))
 
 
 def prove_address(session: DbSession, email: str, password_hash: str, moment: datetime) -> None:
@@ -97,6 +111,11 @@ def add_member(
     user.status = "active" if verified else "unverified"
     user.email_verified_at = moment if verified else None
     user.sign_in_methods, user.password_hash = methods, password_hash
+    user.display_name = session.execute(
+        select(AppUser.display_name)
+        .where(AppUser.email == email, AppUser.display_name.is_not(None))
+        .limit(1)
+    ).scalar_one_or_none()
     session.flush()
     return user
 
@@ -132,12 +151,33 @@ def take_invite(
     )
 
 
+def is_closed(session: DbSession, workspace_id: str) -> bool:
+    workspace = session.get(Workspace, workspace_id)
+    return workspace is None or workspace.closed_at is not None
+
+
+def erased_at(closed_at: datetime | None) -> datetime | None:
+    """When everything in a workspace that is being deleted goes for good."""
+    return None if closed_at is None else closed_at + ERASED_AFTER
+
+
+def allowed_to(user: AppUser) -> list[str]:
+    """What the person may do with the workspace itself."""
+    ctx = WorkspaceContext(user.workspace_id, user.user_id, user.role, "")
+    return [a for a in ("manage-workspace", "manage-sources") if is_allowed(ctx, a)]
+
+
 def open_invites(session: DbSession, email: str, moment: datetime) -> list[tuple[Invite, str]]:
     """Invitations the address can still take, each with its workspace's name."""
     rows = session.execute(
         select(Invite, Workspace.name)
         .join(Workspace, Workspace.workspace_id == Invite.workspace_id)
-        .where(Invite.email == email, Invite.status == "pending", Invite.expires_at > moment)
+        .where(
+            Invite.email == email,
+            Invite.status == "pending",
+            Invite.expires_at > moment,
+            Workspace.closed_at.is_(None),
+        )
         .order_by(Invite.created_at, Invite.invite_id)
     )
     return [(invite, name) for invite, name in rows]
@@ -151,6 +191,7 @@ def open_invite(session: DbSession, email: str, invite_id: str, moment: datetime
         or invite.email != email
         or invite.status != "pending"
         or invite.expires_at <= moment
+        or is_closed(session, invite.workspace_id)
     ):
         raise validation_failed("inviteId", "This invitation is not valid or has expired.")
     return invite
@@ -165,17 +206,19 @@ def invitation_views(session: DbSession, email: str, moment: datetime) -> list[d
 
 def workspace_views(session: DbSession, email: str) -> list[dict[str, Any]]:
     users = memberships(session, email, "active")
-    names = dict(
-        session.execute(
-            select(Workspace.workspace_id, Workspace.name).where(
-                Workspace.workspace_id.in_([u.workspace_id for u in users])
-            )
-        )
-        .tuples()
-        .all()
-    )
+    found = session.execute(
+        select(Workspace).where(Workspace.workspace_id.in_([u.workspace_id for u in users]))
+    ).scalars()
+    places = {w.workspace_id: w for w in found}
     return [
-        {"workspaceId": u.workspace_id, "name": names[u.workspace_id], "role": u.role}
+        {
+            "workspaceId": u.workspace_id,
+            "name": places[u.workspace_id].name,
+            "role": u.role,
+            "erasedAt": erased_at(places[u.workspace_id].closed_at),
+            "mayRestore": places[u.workspace_id].closed_at is not None
+            and "manage-workspace" in allowed_to(u),
+        }
         for u in users
     ]
 

@@ -37,6 +37,7 @@ class AuthContext:
     email: str
     csrf_token: str
     raw_session: str
+    closed: bool = False  # the workspace is being deleted
 
 
 def validate_signup(email: str, password: str, workspace_name: str) -> tuple[str, str]:
@@ -253,7 +254,8 @@ def load_session(
         if (moment - row.last_seen_at).total_seconds() >= sec.SESSION_TOUCH_SECONDS:
             row.last_seen_at = moment
         ctx = WorkspaceContext(user.workspace_id, user.user_id, user.role, request_id)
-        return AuthContext(ctx, user.email, sec.csrf_for(session_secret, raw), raw)
+        closed = accounts.is_closed(session, user.workspace_id)
+        return AuthContext(ctx, user.email, sec.csrf_for(session_secret, raw), raw, closed)
 
 
 def logout(db: Database, raw: str) -> None:

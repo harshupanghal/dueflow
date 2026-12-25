@@ -1518,6 +1518,21 @@
         "title": "DeleteBody",
         "type": "object"
       },
+      "DeleteWorkspaceBody": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmName": {
+            "maxLength": 200,
+            "title": "Confirmname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmName"
+        ],
+        "title": "DeleteWorkspaceBody",
+        "type": "object"
+      },
       "DeliveredItem": {
         "properties": {
           "item": {
@@ -2839,6 +2854,14 @@
             "title": "Aiprocessingenabled",
             "type": "boolean"
           },
+          "allowedActions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowedactions",
+            "type": "array"
+          },
           "csrfToken": {
             "anyOf": [
               {
@@ -2854,6 +2877,18 @@
             "title": "Email",
             "type": "string"
           },
+          "erasedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasedat"
+          },
           "invitations": {
             "default": [],
             "items": {
@@ -2862,9 +2897,28 @@
             "title": "Invitations",
             "type": "array"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
           "role": {
             "title": "Role",
             "type": "string"
+          },
+          "signInMethods": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Signinmethods",
+            "type": "array"
           },
           "userId": {
             "title": "Userid",
@@ -3304,6 +3358,27 @@
         "title": "PassageFound",
         "type": "object"
       },
+      "PasswordBody": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {
+            "maxLength": 128,
+            "title": "Currentpassword",
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 128,
+            "title": "Newpassword",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "title": "PasswordBody",
+        "type": "object"
+      },
       "PatternsView": {
         "properties": {
           "cash": {
@@ -3629,6 +3704,21 @@
           "unitPrice"
         ],
         "title": "PricedOrderRef",
+        "type": "object"
+      },
+      "ProfileBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProfileBody",
         "type": "object"
       },
       "PurchaseBody": {
@@ -4684,6 +4774,22 @@
         "title": "ResolveMatchBody",
         "type": "object"
       },
+      "RestoreBody": {
+        "additionalProperties": false,
+        "properties": {
+          "workspaceId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Workspaceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "title": "RestoreBody",
+        "type": "object"
+      },
       "RoleBody": {
         "additionalProperties": false,
         "properties": {
@@ -5292,6 +5398,108 @@
           "workspaceName"
         ],
         "title": "SignupBody",
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastDetail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastdetail"
+          },
+          "lastOutcome": {
+            "enum": [
+              "imported",
+              "unchanged",
+              "failed"
+            ],
+            "title": "Lastoutcome",
+            "type": "string"
+          },
+          "lastReadAt": {
+            "format": "date-time",
+            "title": "Lastreadat",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sourceId": {
+            "title": "Sourceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "name",
+          "kind",
+          "host",
+          "lastReadAt",
+          "lastOutcome"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "SourceBody": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "stock",
+              "work"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "url"
+        ],
+        "title": "SourceBody",
+        "type": "object"
+      },
+      "SourcesView": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "SourcesView",
         "type": "object"
       },
       "SplitBody": {
@@ -6097,8 +6305,40 @@
         "title": "WorkCentre",
         "type": "object"
       },
+      "WorkspaceBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "WorkspaceBody",
+        "type": "object"
+      },
       "WorkspaceChoice": {
         "properties": {
+          "erasedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasedat"
+          },
+          "mayRestore": {
+            "default": false,
+            "title": "Mayrestore",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -8997,6 +9237,73 @@
           }
         },
         "summary": "Me"
+      },
+      "patch": {
+        "operationId": "update_profile_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Profile"
+      }
+    },
+    "/v1/me/password": {
+      "post": {
+        "operationId": "change_password_v1_me_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Password"
       }
     },
     "/v1/orders": {
@@ -10336,6 +10643,138 @@
         "summary": "Import Work List"
       }
     },
+    "/v1/sources": {
+      "get": {
+        "operationId": "list_sources_v1_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sources"
+      },
+      "post": {
+        "operationId": "add_source_v1_sources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Source"
+      }
+    },
+    "/v1/sources/{source_id}": {
+      "delete": {
+        "operationId": "remove_source_v1_sources__source_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Source"
+      }
+    },
+    "/v1/sources/{source_id}/read": {
+      "post": {
+        "operationId": "read_source_v1_sources__source_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Source"
+      }
+    },
     "/v1/users": {
       "get": {
         "operationId": "list_users_v1_users_get",
@@ -10429,6 +10868,80 @@
           }
         },
         "summary": "Change Role"
+      }
+    },
+    "/v1/workspace": {
+      "delete": {
+        "operationId": "delete_workspace_v1_workspace_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteWorkspaceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Workspace"
+      },
+      "patch": {
+        "operationId": "rename_workspace_v1_workspace_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename Workspace"
       }
     },
     "/v1/workspace/ai-processing": {
@@ -10559,6 +11072,44 @@
           }
         },
         "summary": "Join Workspace"
+      }
+    },
+    "/v1/workspaces/restore": {
+      "post": {
+        "operationId": "restore_workspace_v1_workspaces_restore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Workspace"
       }
     },
     "/v1/workspaces/switch": {

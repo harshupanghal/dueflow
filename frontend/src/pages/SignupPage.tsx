@@ -40,8 +40,9 @@ export default function SignupPage() {
         outcome="mail"
         hint={
           <span role="status" data-testid="signup-sent">
-            We sent a message to {email}. Open the link in it, then <Link to="/login">sign in</Link>
-            .
+            We sent a message to <strong>{email}</strong>.
+            <br />
+            Open the link in it, then you can <Link to="/login">sign in</Link>.
           </span>
         }
       >

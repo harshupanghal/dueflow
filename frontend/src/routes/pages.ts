@@ -151,6 +151,13 @@ if (routeRegistry.length === 0) {
     component: later('TeamPage'),
   })
   registerRoute({
+    path: '/settings',
+    label: 'Settings',
+    nav: true,
+    protected: true,
+    component: later('SettingsPage'),
+  })
+  registerRoute({
     path: '/audit-log',
     label: 'Audit',
     nav: true,

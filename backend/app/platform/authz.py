@@ -20,6 +20,8 @@ OWNER_ONLY_ACTIONS = frozenset(
         "manage-users",
         "read-audit-log",
         "manage-knowledge",
+        "manage-workspace",
+        "manage-sources",
     }
 )
 

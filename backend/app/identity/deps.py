@@ -1,6 +1,8 @@
 """Request dependencies shared by every router: session load, CSRF check and Origin check (BR1.4, BR1.5).
 
-``Authed`` is the signed-in context for authenticated routes; on POST, PUT, PATCH and DELETE it also
+``Authed`` is the signed-in context for authenticated routes. It refuses a workspace that is being
+deleted, where only the routes of ``AuthedAnywhere`` (who am I, my profile, changing or restoring
+the workspace, signing out) still answer. On POST, PUT, PATCH and DELETE it also
 requires a matching ``X-CSRF-Token``. ``origin_checked`` guards the pre-session routes (sign-up,
 sign-in, verify-email), which have no session to carry a token.
 """
@@ -49,11 +51,18 @@ def authenticated(
     return auth
 
 
+def in_open_workspace(auth: Annotated[AuthContext, Depends(authenticated)]) -> AuthContext:
+    if auth.closed:
+        raise forbidden("workspace_closed")
+    return auth
+
+
 def origin_checked(request: Request, settings: SettingsDep) -> None:
     allowed = {settings.app_origin, *settings.cors_origins}
     if request.headers.get("origin", "") not in allowed:
         raise forbidden("csrf_invalid")
 
 
-Authed = Annotated[AuthContext, Depends(authenticated)]
+AuthedAnywhere = Annotated[AuthContext, Depends(authenticated)]
+Authed = Annotated[AuthContext, Depends(in_open_workspace)]
 OriginChecked = Depends(origin_checked)

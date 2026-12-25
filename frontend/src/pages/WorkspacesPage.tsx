@@ -7,6 +7,7 @@ import { useAction } from '../api/useAction'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine } from '../components/Field'
 import { Icon } from '../components/Icon'
+import { day } from '../components/day'
 import { roleName } from '../components/roles'
 import { WorkspaceName } from '../components/WorkspaceName'
 import { WorkspaceRow } from '../components/WorkspaceRow'
@@ -21,6 +22,8 @@ export default function WorkspacesPage() {
   const navigate = useNavigate()
   if (!me) return null
   const { workspaces = [], invitations = [] } = me
+  const open = workspaces.filter((w) => !w.erasedAt)
+  const closed = workspaces.filter((w) => w.erasedAt)
 
   async function go(...where: Parameters<typeof enter>) {
     if (await run(() => enter(...where))) navigate('/cases')
@@ -37,7 +40,7 @@ export default function WorkspacesPage() {
       }
     >
       {!naming && <ErrorLine message={error} />}
-      {workspaces.map((w) => (
+      {open.map((w) => (
         <WorkspaceRow
           key={w.workspaceId}
           name={w.name}
@@ -60,6 +63,19 @@ export default function WorkspacesPage() {
           busy={busy}
           testId="invitation"
           onChoose={() => void go('join', { inviteId: i.inviteId })}
+        />
+      ))}
+      {closed.map((w) => (
+        <WorkspaceRow
+          key={w.workspaceId}
+          name={w.name}
+          detail={`Deleted. Erased for good on ${day(w.erasedAt!)}.`}
+          action={w.mayRestore ? 'Restore' : undefined}
+          busy={busy}
+          testId="workspace-closed"
+          onChoose={
+            w.mayRestore ? () => void go('restore', { workspaceId: w.workspaceId }) : undefined
+          }
         />
       ))}
       <Divider sx={{ my: 5 }} />

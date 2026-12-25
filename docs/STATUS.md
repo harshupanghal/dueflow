@@ -277,6 +277,19 @@ workspace; changing it opens a new session and is audited.
 - **Not tried:** the real Google button, which needs a client ID and an allowed origin; the steps
   after it are covered by tests.
 
+## Settings: profile, deleting a workspace, linked sheets (2026-12-25, migration `0022`)
+
+Decision note: `docs/decisions/2026-12-25-settings-deletion-sources.md`.
+
+- **Profile:** a name for the person, their password (the current one is needed; other sessions
+  end), and their workspaces with the role in each.
+- **Workspace:** an Owner renames it, or deletes it by typing its name. It closes for everyone at
+  once, an Owner can restore it for 7 days, and then its files and every row of it are erased by the
+  worker's maintenance, so the worker must be running.
+- **Data sources:** an Owner links a Google Sheet or a CSV file on the public web as the stock count
+  or the work hours. Anyone there presses Refresh to read it again. Not built: reading on a
+  schedule, sheets that need a sign-in, bank statements from a link, databases and ERP systems.
+
 ## Interface (2026-12-25, no migration, no API change)
 
 The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:

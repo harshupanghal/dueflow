@@ -53,6 +53,7 @@ describe('route registry', () => {
       '/records',
       '/knowledge',
       '/team',
+      '/settings',
       '/audit-log',
     ])
   })

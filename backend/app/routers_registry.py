@@ -51,10 +51,12 @@ def all_routers() -> list[APIRouter]:
 
     routers.append(lifecycle_router)
     from app.identity.members_router import router as members_router
+    from app.identity.profile_router import router as profile_router
     from app.identity.workspaces_router import router as workspaces_router
 
     routers.append(members_router)
     routers.append(workspaces_router)
+    routers.append(profile_router)
     from app.payments.router import router as payments_router
 
     routers.append(payments_router)
@@ -76,4 +78,7 @@ def all_routers() -> list[APIRouter]:
     from app.knowledge.router import router as knowledge_router
 
     routers.append(knowledge_router)
+    from app.sources.router import router as sources_router
+
+    routers.append(sources_router)
     return routers

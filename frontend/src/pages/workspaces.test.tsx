@@ -13,8 +13,8 @@ import WorkspacesPage from './WorkspacesPage'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const FIRST = { workspaceId: 'w1', name: 'First', role: 'owner' }
-const SECOND = { workspaceId: 'w2', name: 'Second', role: 'accounts-executive' }
+const FIRST = { workspaceId: 'w1', name: 'First', role: 'owner', mayRestore: false }
+const SECOND = { workspaceId: 'w2', name: 'Second', role: 'accounts-executive', mayRestore: false }
 const INVITATION = { inviteId: 'i3', workspaceName: 'Third', role: 'accounts-executive' }
 const me: Me = {
   userId: 'u1',

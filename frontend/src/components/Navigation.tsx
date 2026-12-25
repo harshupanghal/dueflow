@@ -23,6 +23,7 @@ const ICONS: Record<string, IconName> = {
   Knowledge: 'knowledge',
   Team: 'team',
   Audit: 'audit',
+  Settings: 'settings',
 }
 
 /** What each person starts from comes first and needs no name; the rest is grouped by the work. */
@@ -30,7 +31,7 @@ const GROUPS: { name?: string; labels: string[] }[] = [
   { labels: ['Overview', 'Approvals'] },
   { name: 'Selling', labels: ['Cases', 'Orders', 'Payments'] },
   { name: 'Making', labels: ['Stock', 'Procurement'] },
-  { name: 'Company', labels: ['Records', 'Knowledge', 'Team', 'Audit'] },
+  { name: 'Company', labels: ['Records', 'Knowledge', 'Team', 'Audit', 'Settings'] },
 ]
 
 const link = {

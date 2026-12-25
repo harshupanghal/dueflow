@@ -21,8 +21,10 @@ import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
 import { Factory } from '@phosphor-icons/react/dist/csr/Factory'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { FolderOpen } from '@phosphor-icons/react/dist/csr/FolderOpen'
+import { GearSix } from '@phosphor-icons/react/dist/csr/GearSix'
 import { House } from '@phosphor-icons/react/dist/csr/House'
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
+import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
 import { List } from '@phosphor-icons/react/dist/csr/List'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { Package } from '@phosphor-icons/react/dist/csr/Package'
@@ -53,6 +55,8 @@ const ICONS = {
   knowledge: BookOpenText,
   team: UsersThree,
   audit: ClockCounterClockwise,
+  settings: GearSix,
+  link: LinkSimple,
   file: FileText,
   back: ArrowLeft,
   forward: ArrowRight,

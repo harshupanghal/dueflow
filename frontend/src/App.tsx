@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import { Navigate, Route, Routes, matchPath, useLocation } from 'react-router-dom'
 import { Suspense } from 'react'
 import type { ReactNode } from 'react'
+import { CHOOSE } from './api/firstPage'
 import { useSession } from './api/session'
 import { LogoMark } from './components/Brand'
 import { AppShell } from './components/AppShell'
@@ -14,6 +15,7 @@ function Guard({ entry, children }: { entry: RouteEntry; children: ReactNode }) 
   if (!entry.protected) return <>{children}</>
   if (loading) return <Opening />
   if (!me) return <Navigate to="/login" replace />
+  if (me.erasedAt && entry.path !== CHOOSE) return <Navigate to={CHOOSE} replace />
   return <Suspense fallback={<Opening />}>{children}</Suspense>
 }
 

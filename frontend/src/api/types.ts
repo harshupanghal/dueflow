@@ -20,11 +20,17 @@ export type InvitePreview = components['schemas']['InvitePreview']
 export interface Me {
   userId: string
   email: string
+  name?: string | null
+  signInMethods?: string[]
   role: 'owner' | 'member' | string
   workspaceId: string
   workspaceName?: string
   workspaces?: WorkspaceChoice[]
   invitations?: Invitation[]
+  /** The workspace is being deleted: nothing in it opens any more, and this is when it goes. */
+  erasedAt?: string | null
+  /** What this person may do with the workspace itself. */
+  allowedActions?: string[]
   aiProcessingEnabled: boolean
   csrfToken?: string | null
 }

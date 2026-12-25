@@ -16,6 +16,7 @@ const DOORS = {
   switch: '/v1/workspaces/switch',
   join: '/v1/workspaces/join',
   create: '/v1/workspaces',
+  restore: '/v1/workspaces/restore',
 }
 
 interface SessionValue {
@@ -27,6 +28,8 @@ interface SessionValue {
   signInWithGoogle: (body: GoogleBody) => Promise<Me>
   /** Goes into another workspace: a new session, and nothing kept from the one before. */
   enter: (door: keyof typeof DOORS, body: Record<string, string>) => Promise<Me>
+  /** Runs a change that answers with who the person now is, and takes that over. */
+  change: (request: () => Promise<Me>) => Promise<Me>
   signOut: () => Promise<void>
   resetAll: () => void
 }
@@ -96,15 +99,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const open = useCallback(
-    async (path: string, body: unknown) => {
-      const m = await api.post<Me>(path, body)
+  const change = useCallback(
+    async (request: () => Promise<Me>) => {
+      const m = await request()
       adopt(m)
       setNotice(null)
       tellOtherTabs(m.workspaceId)
       return m
     },
     [adopt],
+  )
+  const open = useCallback(
+    (path: string, body: unknown) => change(() => api.post<Me>(path, body)),
+    [change],
   )
   const signIn = useCallback((body: LoginBody) => open('/v1/auth/login', body), [open])
   const signInWithGoogle = useCallback((body: GoogleBody) => open('/v1/auth/google', body), [open])
@@ -120,8 +127,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [resetAll])
 
   const value = useMemo(
-    () => ({ me, loading, sessionKey, notice, signIn, signInWithGoogle, enter, signOut, resetAll }),
-    [me, loading, sessionKey, notice, signIn, signInWithGoogle, enter, signOut, resetAll],
+    () => ({
+      me,
+      loading,
+      sessionKey,
+      notice,
+      signIn,
+      signInWithGoogle,
+      enter,
+      change,
+      signOut,
+      resetAll,
+    }),
+    [me, loading, sessionKey, notice, signIn, signInWithGoogle, enter, change, signOut, resetAll],
   )
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
