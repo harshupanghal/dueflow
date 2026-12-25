@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 
 from app.platform.context import new_id
 from app.platform.db import Database
-from app.platform.models import AppUser, Case
+from app.platform.models import AppUser, Case, ConfirmedValue
 from app.settings import Settings
 from tests.u1.apihelp import signed_in
 from tests.u1.payments.test_payments_api import _confirm, _upload
@@ -136,3 +136,19 @@ def test_only_this_workspace(
     case(env, "INV-1", "100.00", "2026-02-01")
     other, _, _ = signed_in(settings, migrated_db, tmp_path / "o", "owner@other.example.test")
     assert other.get("/v1/payments/receivables").json()["items"] == []
+
+
+def test_a_total_nobody_confirmed_is_not_money_owed(env) -> None:
+    client, _, db, _ = env
+    cid = case(env, "INV-9", "700.00", "2026-01-15")
+    with db.begin() as s:
+        value = s.execute(
+            select(ConfirmedValue).where(
+                ConfirmedValue.case_id == cid,
+                ConfirmedValue.field_key == "invoice.invoiceTotal",
+            )
+        ).scalar_one()
+        value.status, value.confirmed_by, value.confirmed_at = "unconfirmed", None, None
+    body = client.get("/v1/payments/receivables").json()
+    assert [(i["invoiceTotal"], i["status"]) for i in body["items"]] == [(None, "total-unknown")]
+    assert body["summary"]["outstanding"] == "0.00"

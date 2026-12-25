@@ -30,6 +30,7 @@ from app.platform.models import (
     PaymentMatch,
     PaymentStatement,
 )
+from app.values.readiness import CONFIRMED_STATUSES
 
 _STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")
 
@@ -37,6 +38,7 @@ _STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")
 def invoice_totals_and_dates(
     session: Session, ctx: WorkspaceContext, case_ids: list[str]
 ) -> tuple[dict[str, Decimal], dict[str, date]]:
+    """Totals only once a person confirmed them; a total AI read is no amount owed yet."""
     if not case_ids:
         return {}, {}
     confirmed = session.execute(
@@ -52,6 +54,8 @@ def invoice_totals_and_dates(
         if not v.current_value:
             continue
         if v.field_key == "invoice.invoiceTotal":
+            if v.status not in CONFIRMED_STATUSES:
+                continue
             try:
                 totals[v.case_id] = Decimal(v.current_value)
             except InvalidOperation:
