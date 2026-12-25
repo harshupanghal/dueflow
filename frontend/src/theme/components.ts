@@ -125,7 +125,9 @@ export const components: Components<Theme> = {
   MuiTabs: {
     styleOverrides: {
       root: { minHeight: 44 },
-      scrollButtons: { '&.Mui-disabled': { display: 'none' } },
+      // Both arrows wait at the end and keep their place. One that came and went would change the
+      // width of the row, and the row then jumps back to the chosen tab while someone scrolls it.
+      scrollButtons: { order: 1, width: 36, '&.Mui-disabled': { opacity: 0.3 } },
     },
   },
   MuiTab: {
