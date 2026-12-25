@@ -3,7 +3,7 @@ import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import { Initials } from '../../components/Initials'
 import { QuietSelect } from '../../components/QuietSelect'
-import { ROLE_NAMES } from './types'
+import { ROLE_NAMES } from '../../components/roles'
 import type { Member } from './types'
 
 interface Props {

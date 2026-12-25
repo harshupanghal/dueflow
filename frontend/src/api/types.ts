@@ -12,11 +12,19 @@ export type Receivables = components['schemas']['Receivables']
 export type ReceivableItem = components['schemas']['ReceivableItem']
 export type ApproveBody = components['schemas']['ApproveBody']
 
+export type WorkspaceChoice = components['schemas']['WorkspaceChoice']
+export type Invitation = components['schemas']['Invitation']
+export type InvitePreview = components['schemas']['InvitePreview']
+
+/** The person in the workspace being worked in, and the other workspaces of their address. */
 export interface Me {
   userId: string
   email: string
   role: 'owner' | 'member' | string
   workspaceId: string
+  workspaceName?: string
+  workspaces?: WorkspaceChoice[]
+  invitations?: Invitation[]
   aiProcessingEnabled: boolean
   csrfToken?: string | null
 }

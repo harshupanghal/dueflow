@@ -8,7 +8,13 @@ export const GOOGLE_INCOMPLETE = 'Google sign-in did not complete. Try again or 
 
 /** "Continue with Google" and the line that leads to the email form, hidden when no Google client ID is built in. Google's own button gives
  *  an identity token, passed once to `onToken`; the page decides what to do with it. */
-export function GoogleSignIn({ onToken }: { onToken: (idToken: string) => void }) {
+export function GoogleSignIn({
+  otherwise = 'or with your email',
+  onToken,
+}: {
+  otherwise?: string
+  onToken: (idToken: string) => void
+}) {
   const clientId = googleClientId()
   const slot = useRef<HTMLDivElement>(null)
   const latest = useRef(onToken)
@@ -44,9 +50,7 @@ export function GoogleSignIn({ onToken }: { onToken: (idToken: string) => void }
     <>
       <Box ref={slot} data-testid="google-signin" sx={{ minHeight: 44, mt: 3 }} />
       <ErrorLine message={failed ? GOOGLE_INCOMPLETE : null} />
-      <Divider sx={{ my: 4, color: 'text.secondary', fontSize: '0.875rem' }}>
-        or with your email
-      </Divider>
+      <Divider sx={{ my: 4, color: 'text.secondary', fontSize: '0.875rem' }}>{otherwise}</Divider>
     </>
   )
 }

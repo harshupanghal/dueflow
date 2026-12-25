@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, matchPath, useLocation } from 'react-router-dom'
 import { Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { useSession } from './api/session'
@@ -31,9 +31,13 @@ function Opening() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const bare = routeRegistry.some((r) => r.bare && matchPath(r.path, pathname))
   return (
     <AppThemeProvider>
-      <AppShell pages={routeRegistry.filter((r) => r.nav)}>{children}</AppShell>
+      <AppShell bare={bare} pages={routeRegistry.filter((r) => r.nav)}>
+        {children}
+      </AppShell>
     </AppThemeProvider>
   )
 }

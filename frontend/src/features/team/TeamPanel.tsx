@@ -15,7 +15,7 @@ import { ErrorLine } from '../../components/Field'
 import { TableSkeleton } from '../../components/TableSkeleton'
 import { InviteForm } from './InviteForm'
 import { MemberRow } from './MemberRow'
-import { ROLE_NAMES } from './types'
+import { ROLE_NAMES } from '../../components/roles'
 import type { Member, Team } from './types'
 
 export function TeamPanel() {

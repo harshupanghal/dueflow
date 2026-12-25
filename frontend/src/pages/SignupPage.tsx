@@ -2,20 +2,22 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { api } from '../api/client'
-import { useSession } from '../api/session'
+import { CHOOSE } from '../api/firstPage'
 import { useAction } from '../api/useAction'
 import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
+import { GoogleNewcomer } from '../components/GoogleNewcomer'
+import { useGoogle } from '../components/useGoogle'
 import { GoogleSignIn } from '../components/GoogleSignIn'
 import { ResendVerification } from '../components/ResendVerification'
 
 export default function SignupPage() {
   const { busy, error, run } = useAction()
-  const { signInWithGoogle } = useSession()
-  const navigate = useNavigate()
+  // Someone who came to create a workspace and has an account already can still add one.
+  const google = useGoogle(() => `${CHOOSE}?new=1`)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [workspaceName, setWorkspaceName] = useState('')
@@ -30,15 +32,7 @@ export default function SignupPage() {
     if (done) setSent(true)
   }
 
-  // Google has verified the address, so the workspace opens at once; no email to wait for.
-  async function google(idToken: string) {
-    const done = await run(async () => {
-      await signInWithGoogle({ idToken, workspaceName })
-      return true
-    })
-    if (done) navigate('/cases')
-  }
-
+  if (google.newAddress) return <GoogleNewcomer google={google} name={workspaceName} />
   if (sent) {
     return (
       <AuthLayout
@@ -46,7 +40,8 @@ export default function SignupPage() {
         outcome="mail"
         hint={
           <span role="status" data-testid="signup-sent">
-            We sent a verification link to {email}. Open it, then <Link to="/login">sign in</Link>.
+            We sent a message to {email}. Open the link in it, then <Link to="/login">sign in</Link>
+            .
           </span>
         }
       >
@@ -67,6 +62,7 @@ export default function SignupPage() {
       }
     >
       <form onSubmit={(e) => void submit(e)} data-testid="signup-form">
+        <GoogleSignIn onToken={(t) => void google.send(t)} />
         <Field
           label="Workspace name"
           placeholder="Your company’s name"
@@ -75,7 +71,6 @@ export default function SignupPage() {
           value={workspaceName}
           onChange={(e) => setWorkspaceName(e.target.value)}
         />
-        <GoogleSignIn onToken={(t) => void google(t)} />
         <Field
           label="Email"
           testId="signup-email"
@@ -91,7 +86,7 @@ export default function SignupPage() {
           value={password}
           onChange={setPassword}
         />
-        <ErrorLine message={error} />
+        <ErrorLine message={error ?? google.error} />
         <Button
           type="submit"
           variant="contained"
@@ -99,7 +94,7 @@ export default function SignupPage() {
           size="large"
           fullWidth
           sx={{ mt: 5 }}
-          disabled={busy}
+          disabled={busy || google.busy}
         >
           {busy ? 'Creating…' : 'Create workspace'}
         </Button>

@@ -135,8 +135,20 @@ def test_existing_unverified_account_is_verified_and_linked(genv) -> None:
     with db.begin() as s:
         user = s.execute(select(AppUser)).scalar_one()
         assert user.status == "active" and user.email_verified_at is not None
-        assert user.sign_in_methods == ["password", "google"]
-    assert login(client).status_code == 200  # the password still works
+        assert user.sign_in_methods == ["google"]
+    # Nobody had shown that the address was theirs when that password was set.
+    assert login(client).status_code == 401
+
+
+def test_google_is_added_to_a_verified_account_and_the_password_stays(genv) -> None:
+    client, _, fake, _, db = genv
+    signup(client)
+    with db.begin() as s:
+        s.execute(text("update app_user set status = 'active', email_verified_at = now()"))
+    assert google(client, fake.token()).status_code == 200
+    with db.begin() as s:
+        assert s.execute(select(AppUser)).scalar_one().sign_in_methods == ["password", "google"]
+    assert login(client).status_code == 200
 
 
 def test_existing_account_ignores_a_workspace_name(genv) -> None:
@@ -147,12 +159,18 @@ def test_existing_account_ignores_a_workspace_name(genv) -> None:
         assert s.execute(text("select count(*) from workspace")).scalar_one() == 1
 
 
-def test_removed_member_is_refused(genv) -> None:
+def test_removed_member_is_not_let_back_in_but_may_start_their_own(genv) -> None:
     client, _, fake, _, db = genv
     signup(client)
     with db.begin() as s:
         s.execute(text("update app_user set status = 'removed'"))
-    assert google(client, fake.token()).status_code == 401
+        old = s.execute(select(AppUser.workspace_id)).scalar_one()
+    refused = google(client, fake.token())
+    assert refused.status_code == 422
+    assert refused.json()["error"]["details"]["reason"] == "no_account"
+    assert client.get("/v1/me").status_code == 401
+    own = google(client, fake.token(), "Their Own").json()
+    assert own["workspaceId"] != old and [w["name"] for w in own["workspaces"]] == ["Their Own"]
 
 
 @pytest.mark.parametrize(

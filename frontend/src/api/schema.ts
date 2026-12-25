@@ -847,6 +847,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/invites/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Invite */
+        post: operations["preview_invite_v1_invites_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invites/{inviteId}/resend": {
         parameters: {
             query?: never;
@@ -1554,6 +1571,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Workspace */
+        post: operations["create_workspace_v1_workspaces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join Workspace */
+        post: operations["join_workspace_v1_workspaces_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch Workspace */
+        post: operations["switch_workspace_v1_workspaces_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1561,7 +1629,7 @@ export interface components {
         /** AcceptBody */
         AcceptBody: {
             /** Password */
-            password: string;
+            password?: string | null;
             /** Token */
             token: string;
         };
@@ -2189,6 +2257,8 @@ export interface components {
         GoogleBody: {
             /** Idtoken */
             idToken: string;
+            /** Inviteid */
+            inviteId?: string | null;
             /** Workspacename */
             workspaceName?: string | null;
         };
@@ -2235,6 +2305,18 @@ export interface components {
             /** Today */
             today: string;
         };
+        /**
+         * Invitation
+         * @description An invitation waiting for this address.
+         */
+        Invitation: {
+            /** Inviteid */
+            inviteId: string;
+            /** Role */
+            role: string;
+            /** Workspacename */
+            workspaceName: string;
+        };
         /** Invite */
         Invite: {
             /** Email */
@@ -2257,6 +2339,19 @@ export interface components {
              * @enum {string}
              */
             role: "accounts-executive" | "owner";
+        };
+        /** InvitePreview */
+        InvitePreview: {
+            /** Email */
+            email: string;
+            /** Hasaccount */
+            hasAccount: boolean;
+            /** Inviteid */
+            inviteId: string;
+            /** Role */
+            role: string;
+            /** Workspacename */
+            workspaceName: string;
         };
         /** InvoiceCase */
         InvoiceCase: {
@@ -2290,6 +2385,11 @@ export interface components {
              * @enum {string}
              */
             status: "ready" | "coming" | "short";
+        };
+        /** JoinBody */
+        JoinBody: {
+            /** Inviteid */
+            inviteId: string;
         };
         /** Joined */
         Joined: {
@@ -2449,12 +2549,27 @@ export interface components {
             csrfToken?: string | null;
             /** Email */
             email: string;
+            /**
+             * Invitations
+             * @default []
+             */
+            invitations: components["schemas"]["Invitation"][];
             /** Role */
             role: string;
             /** Userid */
             userId: string;
             /** Workspaceid */
             workspaceId: string;
+            /**
+             * Workspacename
+             * @default
+             */
+            workspaceName: string;
+            /**
+             * Workspaces
+             * @default []
+             */
+            workspaces: components["schemas"]["WorkspaceChoice"][];
         };
         /** MilestoneView */
         MilestoneView: {
@@ -2494,6 +2609,11 @@ export interface components {
             short: string;
             /** Unit */
             unit: string | null;
+        };
+        /** NewWorkspaceBody */
+        NewWorkspaceBody: {
+            /** Name */
+            name: string;
         };
         /** NotLinkedOrder */
         NotLinkedOrder: {
@@ -2640,6 +2760,11 @@ export interface components {
              * @enum {string}
              */
             kind: "material-ready" | "production-done" | "inspection-done";
+        };
+        /** PreviewBody */
+        PreviewBody: {
+            /** Token */
+            token: string;
         };
         /** PriceMove */
         PriceMove: {
@@ -3190,6 +3315,11 @@ export interface components {
             /** Orderids */
             orderIds: string[];
         };
+        /** SwitchBody */
+        SwitchBody: {
+            /** Workspaceid */
+            workspaceId: string;
+        };
         /** Unknowns */
         Unknowns: {
             /** Nomateriallist */
@@ -3425,6 +3555,15 @@ export interface components {
             orders: components["schemas"]["CentreOrder"][];
             /** Undatedhours */
             undatedHours: string;
+        };
+        /** WorkspaceChoice */
+        WorkspaceChoice: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Workspaceid */
+            workspaceId: string;
         };
     };
     responses: never;
@@ -5354,6 +5493,39 @@ export interface operations {
             };
         };
     };
+    preview_invite_v1_invites_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resend_invite_v1_invites__inviteId__resend_post: {
         parameters: {
             query?: never;
@@ -6799,6 +6971,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiProcessingSetting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_workspace_v1_workspaces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkspaceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_workspace_v1_workspaces_join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_workspace_v1_workspaces_switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
                 };
             };
             /** @description Validation Error */

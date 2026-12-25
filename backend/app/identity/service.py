@@ -14,6 +14,7 @@ from sqlalchemy import delete, select
 
 from app.audit.recorder import record
 from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.identity import accounts
 from app.identity import security as sec
 from app.identity.sessions import me_body, open_session
 from app.platform import rate_limit
@@ -47,10 +48,7 @@ def validate_signup(email: str, password: str, workspace_name: str) -> tuple[str
         raise validation_failed(
             "password", f"Use {sec.PASSWORD_MIN} to {sec.PASSWORD_MAX} characters."
         )
-    name = workspace_name.strip()
-    if not 1 <= len(name) <= 120:
-        raise validation_failed("workspaceName", "Enter a name of 1 to 120 characters.")
-    return email, name
+    return email, accounts.valid_name(workspace_name)
 
 
 def send_verification_mail(
@@ -93,7 +91,9 @@ def signup(
     now: Clock = utc_now,
     mail_waits: tuple[float, ...] = (0.5, 1.0),
 ) -> None:
-    """BR1.1: answers the same whether or not the address is already used (the caller returns 202)."""
+    """BR1.1: answers the same whether or not the address is already used (the caller returns 202).
+
+    Someone who already has an account is told so by email, with the way to add a workspace."""
     rate_limit.enforce(db, f"signup:source:{source}", SIGNUP_SOURCE_LIMIT, HOUR, now)
     email, name = validate_signup(email, password, workspace_name)
     password_hash = sec.hash_password(
@@ -101,38 +101,42 @@ def signup(
     )  # always hashed, so timing does not reveal a known address
     token = sec.new_token()
     with db.begin() as session:
-        if (
-            session.execute(select(AppUser.user_id).where(AppUser.email == email)).first()
-            is not None
-        ):
-            return
-        moment = now()
-        workspace = Workspace(workspace_id=new_id(), name=name, created_at=moment)
-        session.add(workspace)
-        session.flush()
-        user = AppUser(
-            user_id=new_id(),
-            workspace_id=workspace.workspace_id,
-            email=email,
-            role="owner",
-            status="unverified",
-            sign_in_methods=["password"],
-            password_hash=password_hash,
-            created_at=moment,
-        )
-        session.add(user)
-        session.flush()
-        session.add(
-            VerificationToken(
-                token_id=new_id(),
-                user_id=user.user_id,
-                token_hash=sec.sha256_hex(token),
-                expires_at=moment + timedelta(hours=sec.VERIFICATION_HOURS),
+        accounts.lock(session, email)
+        known = accounts.memberships(session, email, "active", "unverified")
+        if not known:
+            moment = now()
+            user = accounts.add_member(
+                session,
+                workspace_id=accounts.new_workspace(session, name, moment),
+                email=email,
+                role="owner",
+                methods=["password"],
+                password_hash=password_hash,
+                moment=moment,
+                verified=False,
             )
-        )
-        ctx = WorkspaceContext(workspace.workspace_id, user.user_id, "owner", request_id)
-        record(session, ctx, "sign-up", ref=("user", user.user_id), now=now)
-    send_verification_mail(mail, email, f"{app_origin}/verify?token={token}", waits=mail_waits)
+            session.add(
+                VerificationToken(
+                    token_id=new_id(),
+                    user_id=user.user_id,
+                    token_hash=sec.sha256_hex(token),
+                    expires_at=moment + timedelta(hours=sec.VERIFICATION_HOURS),
+                )
+            )
+            ctx = WorkspaceContext(user.workspace_id, user.user_id, "owner", request_id)
+            record(session, ctx, "sign-up", ref=("user", user.user_id), now=now)
+    if not known:
+        send_verification_mail(mail, email, f"{app_origin}/verify?token={token}", waits=mail_waits)
+    elif known[0].status == "active":
+        send_account_exists_mail(mail, email, f"{app_origin}/login")
+
+
+def send_account_exists_mail(mail: MailProvider, email: str, link: str) -> None:
+    try:
+        mail.send_system_mail(to=email, template="account-exists", variables={"link": link})
+        log_event("account_exists_mail_sent")
+    except MailError as exc:  # the answer must not differ, so the failure is only logged
+        log_error("account_exists_mail_failed", **failure_fields(exc))
 
 
 def verify_email(db: Database, token: str, *, request_id: str, now: Clock = utc_now) -> None:
@@ -198,7 +202,7 @@ def login(
     if rate_limit.is_blocked(db, account_key, LOGIN_ACCOUNT_LIMIT, FIFTEEN_MINUTES, now):
         raise rate_limit.limited(FIFTEEN_MINUTES)
     with db.begin() as session:
-        found = session.execute(select(AppUser).where(AppUser.email == email)).scalar_one_or_none()
+        found = accounts.main_membership(session, email)
     matches = sec.verify_password(found.password_hash if found else None, password)
     if not matches or found is None or found.status == "removed":
         raise _refuse_login(db, found, request_id, now, email)
@@ -257,9 +261,9 @@ def logout(db: Database, raw: str) -> None:
         session.execute(delete(Session).where(Session.session_id == sec.sha256_hex(raw)))
 
 
-def me(db: Database, auth: AuthContext) -> dict[str, Any]:
+def me(db: Database, auth: AuthContext, *, now: Clock = utc_now) -> dict[str, Any]:
     with db.begin() as session:
         user = session.get(AppUser, auth.ctx.user_id)
         workspace = session.get(Workspace, auth.ctx.workspace_id)
         assert user is not None and workspace is not None
-        return me_body(user, workspace, auth.csrf_token)
+        return me_body(session, user, workspace, auth.csrf_token, now)

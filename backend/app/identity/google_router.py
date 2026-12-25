@@ -1,7 +1,8 @@
 """Google sign-in route (FR1.2, C1 ``POST /auth/google``): an ID token in, a session out.
 
-The ID token comes from Google's sign-in script in the browser and is sent once. ``workspaceName``
-is only sent from the sign-up page; without it, an address with no account is not signed up.
+The ID token comes from Google's sign-in script in the browser. An address with no account is not
+signed up by the token alone: the answer (``reason: no_account``) lists its open invitations, and the
+browser sends the token again with a ``workspaceName`` or an ``inviteId``.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ class GoogleBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     idToken: str = Field(min_length=1, max_length=4096)  # noqa: N815 - contract field name
     workspaceName: str | None = Field(default=None, max_length=200)  # noqa: N815
+    inviteId: str | None = Field(default=None, max_length=36)  # noqa: N815
 
 
 @router.post("/auth/google", dependencies=[OriginChecked], response_model=Me, name="google")
@@ -49,6 +51,7 @@ def google(
         db,
         email=email,
         workspace_name=body.workspaceName,
+        invite_id=body.inviteId,
         session_secret=settings.session_secret.get_secret_value(),
         source=source_of(request),
         request_id=request_id_of(request),

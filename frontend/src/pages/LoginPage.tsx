@@ -2,18 +2,22 @@ import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { firstPage } from '../api/firstPage'
 import { useSession } from '../api/session'
 import { useAction } from '../api/useAction'
 import { PasswordField } from '../components/PasswordField'
 import { AuthLayout } from '../components/AuthLayout'
 import { ErrorLine, Field } from '../components/Field'
+import { GoogleNewcomer } from '../components/GoogleNewcomer'
+import { useGoogle } from '../components/useGoogle'
 import { GoogleSignIn } from '../components/GoogleSignIn'
 import { ResendVerification } from '../components/ResendVerification'
 
 const NOT_VERIFIED = 'Verify your email address to sign in.'
 
 export default function LoginPage() {
-  const { signIn, signInWithGoogle } = useSession()
+  const { signIn } = useSession()
+  const google = useGoogle()
   const navigate = useNavigate()
   const { busy, error, run } = useAction()
   const [email, setEmail] = useState('')
@@ -21,21 +25,11 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const done = await run(async () => {
-      await signIn({ email, password })
-      return true
-    })
-    if (done) navigate('/cases')
+    const me = await run(() => signIn({ email, password }))
+    if (me) navigate(firstPage(me))
   }
 
-  async function google(idToken: string) {
-    const done = await run(async () => {
-      await signInWithGoogle({ idToken })
-      return true
-    })
-    if (done) navigate('/cases')
-  }
-
+  if (google.newAddress) return <GoogleNewcomer google={google} />
   return (
     <AuthLayout
       title="Welcome back"
@@ -47,7 +41,7 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={(e) => void submit(e)} data-testid="login-form">
-        <GoogleSignIn onToken={(t) => void google(t)} />
+        <GoogleSignIn onToken={(t) => void google.send(t)} />
         <Field
           label="Email"
           testId="login-email"
@@ -64,7 +58,7 @@ export default function LoginPage() {
           onChange={setPassword}
           aside={<Link to="/reset">Forgot your password?</Link>}
         />
-        <ErrorLine message={error} />
+        <ErrorLine message={error ?? google.error} />
         {error === NOT_VERIFIED && <ResendVerification email={email} />}
         <Button
           type="submit"
@@ -73,7 +67,7 @@ export default function LoginPage() {
           size="large"
           fullWidth
           sx={{ mt: 5 }}
-          disabled={busy}
+          disabled={busy || google.busy}
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>

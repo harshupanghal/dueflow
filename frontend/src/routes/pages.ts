@@ -14,11 +14,42 @@ const later = (name: keyof typeof import('./appPages')) =>
 
 if (routeRegistry.length === 0) {
   registerRoute({ path: '/', label: 'Home', protected: false, component: LandingPage })
-  registerRoute({ path: '/signup', label: 'Sign up', protected: false, component: SignupPage })
-  registerRoute({ path: '/verify', label: 'Verify', protected: false, component: VerifyPage })
-  registerRoute({ path: '/join', label: 'Join', protected: false, component: JoinPage })
-  registerRoute({ path: '/reset', label: 'Reset password', protected: false, component: ResetPage })
-  registerRoute({ path: '/login', label: 'Sign in', protected: false, component: LoginPage })
+  registerRoute({
+    path: '/signup',
+    label: 'Sign up',
+    bare: true,
+    protected: false,
+    component: SignupPage,
+  })
+  registerRoute({
+    path: '/verify',
+    label: 'Verify',
+    bare: true,
+    protected: false,
+    component: VerifyPage,
+  })
+  registerRoute({ path: '/join', label: 'Join', bare: true, protected: false, component: JoinPage })
+  registerRoute({
+    path: '/reset',
+    label: 'Reset password',
+    bare: true,
+    protected: false,
+    component: ResetPage,
+  })
+  registerRoute({
+    path: '/login',
+    label: 'Sign in',
+    bare: true,
+    protected: false,
+    component: LoginPage,
+  })
+  registerRoute({
+    path: '/workspaces',
+    label: 'Workspaces',
+    bare: true,
+    protected: true,
+    component: later('WorkspacesPage'),
+  })
   registerRoute({
     path: '/overview',
     label: 'Overview',

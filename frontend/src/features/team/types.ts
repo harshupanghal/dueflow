@@ -15,8 +15,3 @@ export interface Team {
   users: Member[]
   invites: Invite[]
 }
-
-export const ROLE_NAMES: Record<string, string> = {
-  owner: 'Owner',
-  'accounts-executive': 'Accounts executive',
-}

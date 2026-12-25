@@ -116,12 +116,14 @@ def test_password_is_never_stored_in_clear(env) -> None:
         assert PASSWORD not in user.password_hash and user.password_hash.startswith("$argon2")
 
 
-def test_duplicate_signup_answers_the_same_and_sends_nothing(env) -> None:
+def test_duplicate_signup_answers_the_same_and_tells_only_the_address(env) -> None:
     client, _, mailbox, db = env
     active_user(env)
     again = signup(client)
     assert again.status_code == 202
-    assert len(read_mailbox(mailbox.root)) == 1
+    sent = read_mailbox(mailbox.root)
+    assert len(sent) == 2 and sent[-1]["to"] == "owner@acme.example.test"
+    assert "already have" in sent[-1]["body"] and "token=" not in sent[-1]["body"]
     with db.begin() as s:
         assert (
             len(

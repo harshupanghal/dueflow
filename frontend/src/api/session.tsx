@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, beginSession, setCsrfToken, setUnauthorizedHandler } from './client'
+import { hearOtherTabs, tellOtherTabs } from './otherTabs'
 import type { GoogleBody, LoginBody, Me } from './types'
 
 // Session state lives in memory only: nothing is written to browser storage, and the CSRF token is
@@ -10,13 +11,22 @@ import type { GoogleBody, LoginBody, Me } from './types'
 
 export const SESSION_ENDED_NOTICE = 'Your session has ended. Sign in again.'
 
+/** The ways into another workspace while signed in. */
+const DOORS = {
+  switch: '/v1/workspaces/switch',
+  join: '/v1/workspaces/join',
+  create: '/v1/workspaces',
+}
+
 interface SessionValue {
   me: Me | null
   loading: boolean
   sessionKey: number
   notice: string | null
-  signIn: (body: LoginBody) => Promise<void>
-  signInWithGoogle: (body: GoogleBody) => Promise<void>
+  signIn: (body: LoginBody) => Promise<Me>
+  signInWithGoogle: (body: GoogleBody) => Promise<Me>
+  /** Goes into another workspace: a new session, and nothing kept from the one before. */
+  enter: (door: keyof typeof DOORS, body: Record<string, string>) => Promise<Me>
   signOut: () => Promise<void>
   resetAll: () => void
 }
@@ -76,23 +86,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [adopt])
 
-  const signIn = useCallback(
-    async (body: LoginBody) => {
-      const m = await api.post<Me>('/v1/auth/login', body)
-      adopt(m)
-      setNotice(null)
-    },
-    [adopt],
+  // Another tab changed the session of this browser: start again rather than mix two workspaces.
+  useEffect(
+    () =>
+      hearOtherTabs((workspaceId) => {
+        if (current.current && current.current.workspaceId !== workspaceId)
+          window.location.assign('/cases')
+      }),
+    [],
   )
 
-  const signInWithGoogle = useCallback(
-    async (body: GoogleBody) => {
-      const m = await api.post<Me>('/v1/auth/google', body)
+  const open = useCallback(
+    async (path: string, body: unknown) => {
+      const m = await api.post<Me>(path, body)
       adopt(m)
       setNotice(null)
+      tellOtherTabs(m.workspaceId)
+      return m
     },
     [adopt],
   )
+  const signIn = useCallback((body: LoginBody) => open('/v1/auth/login', body), [open])
+  const signInWithGoogle = useCallback((body: GoogleBody) => open('/v1/auth/google', body), [open])
+  const enter = useCallback<SessionValue['enter']>((door, body) => open(DOORS[door], body), [open])
 
   // Fails closed: the local session is cleared even when the logout call fails.
   const signOut = useCallback(async () => {
@@ -104,8 +120,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [resetAll])
 
   const value = useMemo(
-    () => ({ me, loading, sessionKey, notice, signIn, signInWithGoogle, signOut, resetAll }),
-    [me, loading, sessionKey, notice, signIn, signInWithGoogle, signOut, resetAll],
+    () => ({ me, loading, sessionKey, notice, signIn, signInWithGoogle, enter, signOut, resetAll }),
+    [me, loading, sessionKey, notice, signIn, signInWithGoogle, enter, signOut, resetAll],
   )
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

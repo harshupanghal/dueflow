@@ -88,7 +88,12 @@ def test_the_last_owner_stays(owner) -> None:
 
 def test_refusals(owner, settings, migrated_db, tmp_path) -> None:
     signed_in(settings, migrated_db, tmp_path / "other", "taken@else.example.test", name="Else")
-    for email in ("taken@else.example.test", "not-an-address"):
+    # Being in another workspace is neither a reason to refuse nor something to tell the inviter.
+    elsewhere = owner.post(
+        "/v1/invites", json={"email": "taken@else.example.test", "role": "owner"}
+    )
+    assert elsewhere.status_code == 201
+    for email in ("owner@acme.example.test", "not-an-address"):
         r = owner.post("/v1/invites", json={"email": email, "role": "owner"})
         assert r.status_code == 422
     assert owner.post("/v1/invites/nope/resend").status_code == 404

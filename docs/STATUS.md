@@ -255,6 +255,28 @@ Rules: `app/knowledge/words.py` and `ranking.py`, on the 100% floor. Limits wort
 - Text is read while the person waits, so a scan can have up to 5 pages. No Word files.
 - Not covered: written answers, review dates for documents, and buyer replies or emails as sources.
 
+## One person, several workspaces (2026-12-25, migration `0021`)
+
+Replaces FR1.6 at the user's request; the reasons, the rejected alternative and the security rules
+are in `docs/decisions/2026-12-25-several-workspaces.md`. One address may belong to several
+workspaces, with its own role in each, one password and one verified state. A session is for one
+workspace; changing it opens a new session and is audited.
+
+- **Signing in** goes to "Choose a workspace" only when there is a choice (several workspaces, or an
+  invitation waiting), otherwise to Cases. The sidebar names the workspace and the role, and
+  switches or creates another. Other open tabs of the browser follow the switch.
+- **Google** never needs a workspace name beforehand: an address without an account is asked for
+  one on the next screen, and is offered its invitations first.
+- **Invitations** may go to an address that already has an account; that person joins without
+  choosing a password again. A new person chooses one or continues with Google.
+- **Signing up with an address in use** still looks the same on screen, and now sends that address a
+  message saying it has an account (new system mail `account-exists`).
+- **Closed hole:** if someone registered another person's address without verifying it, that password
+  stops working when the real owner comes in through Google.
+- **Going back:** the database refuses to undo `0021` once an address is in two workspaces.
+- **Not tried:** the real Google button, which needs a client ID and an allowed origin; the steps
+  after it are covered by tests.
+
 ## Interface (2026-12-25, no migration, no API change)
 
 The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:

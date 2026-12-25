@@ -13,15 +13,23 @@ import { Icon } from './Icon'
 import { Initials } from './Initials'
 import { Navigation } from './Navigation'
 import type { NavPage } from './Navigation'
+import { WorkspaceMenu } from './WorkspaceMenu'
 
 const RAIL = 240
 
+interface Props {
+  pages: NavPage[]
+  /** The page stands alone, as it does for someone signed out. */
+  bare?: boolean
+  children: ReactNode
+}
+
 /** Navigation beside the page on a wide screen, behind a menu button on a narrow one. */
-export function AppShell({ pages, children }: { pages: NavPage[]; children: ReactNode }) {
+export function AppShell({ pages, bare = false, children }: Props) {
   const { me } = useSession()
   const wide = useMediaQuery(useTheme().breakpoints.up('md'), { defaultMatches: true, noSsr: true })
   const [open, setOpen] = useState(false)
-  if (!me) return <Box component="main">{children}</Box>
+  if (!me || bare) return <Box component="main">{children}</Box>
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, minHeight: '100vh' }}>
       {wide ? (
@@ -101,20 +109,13 @@ function Rail({ pages, onChosen }: { pages: NavPage[]; onChosen?: () => void }) 
       <Box sx={{ px: 3 }}>
         <Brand onLight />
       </Box>
+      <WorkspaceMenu onChosen={onChosen} />
       <Navigation pages={pages} onChosen={onChosen} />
       <Box sx={{ mt: 'auto', pl: 2, display: 'flex', alignItems: 'center', gap: 2.5 }}>
         <Initials of={me.email} />
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography variant="body2" noWrap title={me.email}>
             {me.email}
-          </Typography>
-          <Typography
-            variant="caption"
-            component="p"
-            color="textSecondary"
-            sx={{ textTransform: 'capitalize' }}
-          >
-            {me.role.replace(/-/g, ' ')}
           </Typography>
         </Box>
         <Tooltip title="Sign out">

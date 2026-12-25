@@ -1,4 +1,4 @@
-"""The styled version of the system emails (verify, reset, invite).
+"""The styled version of the system emails (verify, reset, account exists, invite).
 
 Inline styles and a table, because mail apps ignore most other CSS. The plain-text body is always
 sent too. Approved buyer messages are never styled: they leave exactly as the Owner approved them.
@@ -21,6 +21,13 @@ COPY = {
         "We received a request to reset the password for your DueFlow account.",
         "Reset password",
         "The link works for one hour. If you did not ask for it, your password stays as it is.",
+    ),
+    "account-exists": (
+        "You already have an account",
+        "Someone, probably you, asked for a new workspace with this address. Sign in, then choose "
+        "\u201cCreate another workspace\u201d in the menu beside your workspace\u2019s name.",
+        "Sign in",
+        "If it was not you, you can ignore this email. Nothing was created.",
     ),
     "invite": (
         "You are invited to DueFlow",

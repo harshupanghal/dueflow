@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -48,10 +49,12 @@ class Workspace(Base):
 
 
 class AppUser(Base):
+    """One person in one workspace. An address may have a row in several (``identity/accounts.py``)."""
+
     __tablename__ = "app_user"
     user_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
-    email: Mapped[str] = mapped_column(String(254), unique=True)
+    email: Mapped[str] = mapped_column(String(254))
     role: Mapped[str] = mapped_column(String(20), default="owner")
     status: Mapped[str] = mapped_column(String(20), default="unverified")
     sign_in_methods: Mapped[list[str]] = mapped_column(JsonType)
@@ -60,6 +63,7 @@ class AppUser(Base):
         DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     __table_args__ = (
         CheckConstraint(_in("role", ("accounts-executive", "owner")), name="ck_user_role"),
         CheckConstraint(_in("status", ("unverified", "active", "removed")), name="ck_user_status"),
@@ -68,7 +72,9 @@ class AppUser(Base):
             name="ck_user_active_iff_verified",
         ),
         CheckConstraint("email = lower(email)", name="ck_user_email_lower"),
+        UniqueConstraint("workspace_id", "email", name="uq_user_workspace_email"),
         Index("ix_user_workspace", "workspace_id"),
+        Index("ix_user_email", "email"),
     )
 
 

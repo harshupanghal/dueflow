@@ -44,11 +44,28 @@ class AiProcessingBody(StrictModel):
     consentNoticeVersion: str | None = Field(default=None, max_length=40)  # noqa: N815
 
 
+class WorkspaceChoice(BaseModel):
+    workspaceId: str  # noqa: N815
+    name: str
+    role: str
+
+
+class Invitation(BaseModel):
+    """An invitation waiting for this address."""
+
+    inviteId: str  # noqa: N815
+    workspaceName: str  # noqa: N815
+    role: str
+
+
 class Me(BaseModel):
     userId: str  # noqa: N815
     email: str
     role: str
     workspaceId: str  # noqa: N815
+    workspaceName: str = ""  # noqa: N815
+    workspaces: list[WorkspaceChoice] = []
+    invitations: list[Invitation] = []
     aiProcessingEnabled: bool  # noqa: N815
     csrfToken: str | None = None  # noqa: N815
 
@@ -191,8 +208,8 @@ def logout(auth: Authed, db: DbDep) -> Response:
 
 
 @router.get("/me", response_model=Me, name="me")
-def get_me(auth: Authed, db: DbDep) -> dict[str, Any]:
-    return identity.me(db, auth)
+def get_me(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
+    return identity.me(db, auth, now=clock)
 
 
 @router.get(

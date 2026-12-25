@@ -7,6 +7,8 @@ export interface RouteEntry {
   label: string
   /** Shown in the top navigation when the user is signed in. */
   nav?: boolean
+  /** Shown on its own, without the navigation. */
+  bare?: boolean
   /** Route needs a signed-in user. */
   protected: boolean
   component: ComponentType

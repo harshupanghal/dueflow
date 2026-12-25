@@ -19,6 +19,7 @@ const wrap = (ui: React.ReactNode, path = '/') =>
       <SessionProvider>
         <Routes>
           <Route path="/cases" element={<p data-testid="cases-page">cases</p>} />
+          <Route path="/workspaces" element={<p data-testid="choose-page">choose</p>} />
           <Route path="*" element={ui} />
         </Routes>
       </SessionProvider>
@@ -34,6 +35,13 @@ const me = {
   aiProcessingEnabled: false,
   csrfToken: 't',
 }
+
+const noAccount = (invitations: object[]) =>
+  errorResponse(422, 'validation_failed', 'No account yet.', {
+    reason: 'no_account',
+    email: 'new@b.test',
+    invitations,
+  })
 
 /** Stands in for Google's script: records the client ID and hands back the token callback. */
 function fakeGoogle() {
@@ -93,20 +101,74 @@ describe('Google sign-in', () => {
     expect(await screen.findByTestId('error-message')).toHaveTextContent('Create a workspace')
   })
 
-  it('on sign-up, sends the workspace name with the token', async () => {
+  it('asks a new person to name the workspace, then creates it with the same token', async () => {
     vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'cid')
     const google = fakeGoogle()
-    const { calls } = mockApi({ ...signedOut, 'POST /v1/auth/google': () => jsonResponse(me) })
+    const { calls } = mockApi({
+      ...signedOut,
+      'POST /v1/auth/google': ({ init }) =>
+        String(init.body).includes('workspaceName') ? jsonResponse(me) : noAccount([]),
+    })
+    wrap(<LoginPage />)
+    await screen.findByText('Continue with Google')
+    google.callback?.({ credential: 'id-token-2' })
+    expect(await screen.findByText('Name your workspace')).toBeInTheDocument()
+    expect(screen.getByText(/Google confirmed new@b.test/)).toBeInTheDocument()
+    expect(screen.queryByTestId('error-message')).toBeNull()
+    expect(screen.getByTestId('workspace-create')).toBeDisabled()
+    const user = userEvent.setup()
+    await user.type(screen.getByTestId('workspace-name'), 'Acme & Co')
+    await user.click(screen.getByTestId('workspace-create'))
+    expect(await screen.findByTestId('cases-page')).toBeInTheDocument()
+    const sent = calls.filter((c) => c.path === '/v1/auth/google')
+    expect(sent.map((c) => JSON.parse(String(c.init.body)))).toEqual([
+      { idToken: 'id-token-2' },
+      { idToken: 'id-token-2', workspaceName: 'Acme & Co' },
+    ])
+  })
+
+  it('keeps a workspace name that was typed before pressing Google', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'cid')
+    const google = fakeGoogle()
+    mockApi({ ...signedOut, 'POST /v1/auth/google': () => noAccount([]) })
     wrap(<SignupPage />)
     await screen.findByText('Continue with Google')
     await userEvent.setup().type(screen.getByTestId('signup-workspace'), 'Acme & Co')
     google.callback?.({ credential: 'id-token-2' })
-    expect(await screen.findByTestId('cases-page')).toBeInTheDocument()
-    const sent = calls.find((c) => c.path === '/v1/auth/google')
-    expect(JSON.parse(String(sent?.init.body))).toEqual({
-      idToken: 'id-token-2',
-      workspaceName: 'Acme & Co',
+    expect(await screen.findByTestId('workspace-name')).toHaveValue('Acme & Co')
+  })
+
+  it('offers an invited person their invitation first', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'cid')
+    const google = fakeGoogle()
+    const { calls } = mockApi({
+      ...signedOut,
+      'POST /v1/auth/google': ({ init }) =>
+        String(init.body).includes('inviteId')
+          ? jsonResponse(me)
+          : noAccount([{ inviteId: 'i1', workspaceName: 'Second', role: 'accounts-executive' }]),
     })
+    wrap(<LoginPage />)
+    await screen.findByText('Continue with Google')
+    google.callback?.({ credential: 'id-token-3' })
+    const invitation = await screen.findByTestId('invitation')
+    expect(invitation).toHaveTextContent('SecondAccounts executive')
+    await userEvent.click(invitation)
+    expect(await screen.findByTestId('cases-page')).toBeInTheDocument()
+    expect(JSON.parse(String(calls.at(-1)?.init.body))).toEqual({
+      idToken: 'id-token-3',
+      inviteId: 'i1',
+    })
+  })
+
+  it('on sign-up, shows someone with an account their workspaces and adds another', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'cid')
+    const google = fakeGoogle()
+    mockApi({ ...signedOut, 'POST /v1/auth/google': () => jsonResponse(me) })
+    wrap(<SignupPage />)
+    await screen.findByText('Continue with Google')
+    google.callback?.({ credential: 'id-token-4' })
+    expect(await screen.findByTestId('choose-page')).toBeInTheDocument()
   })
 
   it('says so when Google returns no token', async () => {

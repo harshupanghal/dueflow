@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { ROLE_NAMES } from './types'
+import { ROLE_NAMES } from '../../components/roles'
 
 const ROLE_HINTS: Record<string, string> = {
   'accounts-executive': 'Prepares cases, checks them and drafts messages.',

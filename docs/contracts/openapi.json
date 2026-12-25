@@ -5,9 +5,16 @@
         "additionalProperties": false,
         "properties": {
           "password": {
-            "maxLength": 128,
-            "title": "Password",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
           },
           "token": {
             "maxLength": 200,
@@ -17,8 +24,7 @@
           }
         },
         "required": [
-          "token",
-          "password"
+          "token"
         ],
         "title": "AcceptBody",
         "type": "object"
@@ -1968,6 +1974,18 @@
             "title": "Idtoken",
             "type": "string"
           },
+          "inviteId": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inviteid"
+          },
           "workspaceName": {
             "anyOf": [
               {
@@ -2115,6 +2133,30 @@
         "title": "InboxView",
         "type": "object"
       },
+      "Invitation": {
+        "description": "An invitation waiting for this address.",
+        "properties": {
+          "inviteId": {
+            "title": "Inviteid",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "workspaceName": {
+            "title": "Workspacename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inviteId",
+          "workspaceName",
+          "role"
+        ],
+        "title": "Invitation",
+        "type": "object"
+      },
       "Invite": {
         "properties": {
           "email": {
@@ -2170,6 +2212,39 @@
           "role"
         ],
         "title": "InviteBody",
+        "type": "object"
+      },
+      "InvitePreview": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "hasAccount": {
+            "title": "Hasaccount",
+            "type": "boolean"
+          },
+          "inviteId": {
+            "title": "Inviteid",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "workspaceName": {
+            "title": "Workspacename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inviteId",
+          "email",
+          "workspaceName",
+          "role",
+          "hasAccount"
+        ],
+        "title": "InvitePreview",
         "type": "object"
       },
       "InvoiceCase": {
@@ -2265,6 +2340,22 @@
           "status"
         ],
         "title": "ItemOrder",
+        "type": "object"
+      },
+      "JoinBody": {
+        "additionalProperties": false,
+        "properties": {
+          "inviteId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Inviteid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inviteId"
+        ],
+        "title": "JoinBody",
         "type": "object"
       },
       "Joined": {
@@ -2763,6 +2854,14 @@
             "title": "Email",
             "type": "string"
           },
+          "invitations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Invitation"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
           "role": {
             "title": "Role",
             "type": "string"
@@ -2774,6 +2873,19 @@
           "workspaceId": {
             "title": "Workspaceid",
             "type": "string"
+          },
+          "workspaceName": {
+            "default": "",
+            "title": "Workspacename",
+            "type": "string"
+          },
+          "workspaces": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceChoice"
+            },
+            "title": "Workspaces",
+            "type": "array"
           }
         },
         "required": [
@@ -2928,6 +3040,21 @@
           "notLinked"
         ],
         "title": "NeededItem",
+        "type": "object"
+      },
+      "NewWorkspaceBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "NewWorkspaceBody",
         "type": "object"
       },
       "NotLinkedOrder": {
@@ -3405,6 +3532,22 @@
           "kind"
         ],
         "title": "PlannedStep",
+        "type": "object"
+      },
+      "PreviewBody": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PreviewBody",
         "type": "object"
       },
       "PriceMove": {
@@ -5187,6 +5330,22 @@
         "title": "SuppliesBody",
         "type": "object"
       },
+      "SwitchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "workspaceId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Workspaceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "title": "SwitchBody",
+        "type": "object"
+      },
       "Unknowns": {
         "properties": {
           "noMaterialList": {
@@ -5936,6 +6095,29 @@
           "orders"
         ],
         "title": "WorkCentre",
+        "type": "object"
+      },
+      "WorkspaceChoice": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "workspaceId": {
+            "title": "Workspaceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "name",
+          "role"
+        ],
+        "title": "WorkspaceChoice",
         "type": "object"
       }
     }
@@ -8480,6 +8662,44 @@
         "summary": "Accept Invite"
       }
     },
+    "/v1/invites/preview": {
+      "post": {
+        "operationId": "preview_invite_v1_invites_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Invite"
+      }
+    },
     "/v1/invites/{inviteId}/resend": {
       "post": {
         "operationId": "resend_invite_v1_invites__inviteId__resend_post",
@@ -10263,6 +10483,120 @@
           }
         },
         "summary": "Put Ai Processing"
+      }
+    },
+    "/v1/workspaces": {
+      "post": {
+        "operationId": "create_workspace_v1_workspaces_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWorkspaceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Workspace"
+      }
+    },
+    "/v1/workspaces/join": {
+      "post": {
+        "operationId": "join_workspace_v1_workspaces_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join Workspace"
+      }
+    },
+    "/v1/workspaces/switch": {
+      "post": {
+        "operationId": "switch_workspace_v1_workspaces_switch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Workspace"
       }
     }
   }

@@ -1,8 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import JoinPage from '../../pages/JoinPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
 import { TeamPanel } from './TeamPanel'
 
@@ -39,22 +37,5 @@ describe('team panel', () => {
     mockApi({ 'GET /v1/users': () => errorResponse(403, 'forbidden', 'Not allowed.') })
     render(<TeamPanel />)
     expect(await screen.findByText('You do not have permission to do that.')).toBeInTheDocument()
-  })
-})
-
-describe('join page', () => {
-  it('sends the token with the new password', async () => {
-    const { calls } = mockApi({
-      'POST /v1/invites/accept': () => jsonResponse({ email: 'new@a.test' }),
-    })
-    render(
-      <MemoryRouter initialEntries={['/join?token=abc']}>
-        <JoinPage />
-      </MemoryRouter>,
-    )
-    await userEvent.type(screen.getByTestId('join-password'), 'x'.repeat(12))
-    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
-    expect(await screen.findByTestId('join-done')).toHaveTextContent('new@a.test')
-    expect(calls[0].init.body).toBe(`{"token":"abc","password":"${'x'.repeat(12)}"}`)
   })
 })

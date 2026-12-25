@@ -97,9 +97,9 @@ paths:
       responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' }, '403': { description: Email not verified }, '429': { $ref: '#/components/responses/RateLimited' } }
   /auth/google:
     post:
-      summary: Sign in or sign up with a Google identity token; links to an existing user with the same verified address. workspaceName (added 2026-12-22) is sent only from the sign-up page; an address with no account and no workspaceName gets 422 on workspaceName instead of a new workspace
+      summary: Sign in or sign up with a Google identity token; links to an existing user with the same verified address. workspaceName (added 2026-12-22) is sent only from the sign-up page; an address with no account and no workspaceName gets 422 on workspaceName instead of a new workspace, with details.reason no_account, the address and its open invitations. inviteId (added 2026-12-25) joins that workspace
       security: []
-      requestBody: { content: { application/json: { schema: { type: object, required: [idToken], properties: { idToken: { type: string }, workspaceName: { type: string, maxLength: 120 } } } } } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [idToken], properties: { idToken: { type: string }, workspaceName: { type: string, maxLength: 120 }, inviteId: { type: string } } } } } }
       responses: { '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /auth/logout:
     post: { summary: End the session, responses: { '204': { description: Signed out } } }
@@ -117,6 +117,21 @@ paths:
       responses: { '204': { description: Password changed }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /me:
     get: { summary: The signed-in user, role and workspace, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } } }
+  /workspaces:
+    post:
+      summary: "Create another workspace for the signed-in address, as its Owner, and go into it (several workspaces added 2026-12-25)"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 120 } } } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /workspaces/switch:
+    post:
+      summary: "Go into another workspace of the signed-in address. Ends this session and opens one for that workspace, with the role held there. Audited there"
+      requestBody: { content: { application/json: { schema: { type: object, required: [workspaceId], properties: { workspaceId: { type: string } } } } } }
+      responses: { '200': { description: Switched, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /workspaces/join:
+    post:
+      summary: "Take an open invitation of the signed-in address and go into that workspace"
+      requestBody: { content: { application/json: { schema: { type: object, required: [inviteId], properties: { inviteId: { type: string } } } } } }
+      responses: { '200': { description: Joined, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' }, '404': { $ref: '#/components/responses/NotFound' } }
   /workspace/ai-processing:
     get: { summary: Current AI processing setting and consent record, responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AiProcessingSetting' } } } } } }
     put:
@@ -132,10 +147,16 @@ paths:
       responses: { '201': { description: Invite created, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /invites/{inviteId}/resend:
     post: { summary: Owner resends a pending or expired invite, parameters: [{ $ref: '#/components/parameters/InviteId' }], responses: { '204': { description: Resent }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /invites/preview:
+    post:
+      summary: "What an emailed invitation is for (added 2026-12-25): address, workspace, role, and whether the address has an account and so needs no password"
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InvitePreview' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /invites/accept:
     post:
-      summary: Accept an invite from the emailed token (after signing in or signing up)
-      requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+      summary: Accept an invite from the emailed token. A password is needed only when the address has no account (2026-12-25)
+      requestBody: { content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string }, password: { type: string } } } } } }
       responses: { '200': { description: Joined the workspace }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /users/{userId}:
     patch:
@@ -631,7 +652,10 @@ components:
     Me:
       type: object
       required: [userId, email, role, workspaceId, aiProcessingEnabled]
-      properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string } }
+      properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string }, workspaceName: { type: string }, workspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceChoice' } }, invitations: { type: array, items: { $ref: '#/components/schemas/Invitation' } } }
+    WorkspaceChoice: { type: object, required: [workspaceId, name, role], properties: { workspaceId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
+    Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
+    InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }
     DocumentType: { type: string, enum: [po, invoice, delivery-evidence, buyer-receipt, buyer-email, other] }
     Money: { type: object, required: [amount, currency], properties: { amount: { type: string, pattern: '^-?[0-9]+(\.[0-9]+)?$' }, currency: { type: string, example: INR } } }

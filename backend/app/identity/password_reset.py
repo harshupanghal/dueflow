@@ -8,6 +8,7 @@ from sqlalchemy import delete, select, update
 
 from app.audit.recorder import record
 from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.identity import accounts
 from app.identity import security as sec
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
@@ -38,9 +39,10 @@ def request_reset(
     rate_limit.enforce(db, f"reset:account:{sec.sha256_hex(email)}", ADDRESS_LIMIT, HOUR, now)
     token = sec.new_token()
     with db.begin() as session:
-        user = session.execute(select(AppUser).where(AppUser.email == email)).scalar_one_or_none()
-        if user is None or user.status != "active":
+        active = accounts.memberships(session, email, "active")
+        if not active:
             return
+        user = active[0]
         moment = now()
         session.add(
             PasswordResetToken(
@@ -64,7 +66,8 @@ def request_reset(
 def confirm_reset(
     db: Database, token: str, new_password: str, *, request_id: str, now: Clock = utc_now
 ) -> None:
-    """Set the password, spend every reset link of the user and end their sessions."""
+    """Set the password, spend every reset link and end every session of the address, in all its
+    workspaces."""
     if not sec.PASSWORD_MIN <= len(new_password) <= sec.PASSWORD_MAX:
         raise validation_failed(
             "newPassword", f"Use {sec.PASSWORD_MIN} to {sec.PASSWORD_MAX} characters."
@@ -81,14 +84,19 @@ def confirm_reset(
         if row is None or row.used_at is not None or row.expires_at <= moment:
             raise refusal
         user = session.get(AppUser, row.user_id)
-        if user is None or user.status != "active":
+        assert user is not None
+        accounts.lock(session, user.email)
+        active = accounts.memberships(session, user.email, "active")
+        if not active:
             raise refusal
-        user.password_hash = password_hash
+        accounts.set_password(session, user.email, password_hash)
+        mine = select(AppUser.user_id).where(AppUser.email == user.email)
         session.execute(
             update(PasswordResetToken)
-            .where(PasswordResetToken.user_id == user.user_id)
+            .where(PasswordResetToken.user_id.in_(mine))
             .values(used_at=moment)
         )
-        session.execute(delete(Session).where(Session.user_id == user.user_id))
-        ctx = WorkspaceContext(user.workspace_id, user.user_id, user.role, request_id)
-        record(session, ctx, "reset-completed", ref=("user", user.user_id), now=now)
+        session.execute(delete(Session).where(Session.user_id.in_(mine)))
+        for member in active:  # each workspace's log says that the password changed
+            ctx = WorkspaceContext(member.workspace_id, member.user_id, member.role, request_id)
+            record(session, ctx, "reset-completed", ref=("user", member.user_id), now=now)

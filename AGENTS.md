@@ -181,6 +181,7 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | Behaviour | Owner | Notes |
 |---|---|---|
 | Who may do what | `platform/authz.py` (one action list), refused and audited by `audit/gate.py` (`authorize`) | the UI never infers permission from `role` or `state`; it uses `allowedActions` and `useCan` |
+| One address, several workspaces | `identity/accounts.py` | the only code that reads or changes memberships, passwords and the verified state by address, under a lock on the address |
 | Case state transitions | `case/transitions.py` | pure; the allowed-actions table must be derived from or tested against it |
 | Audit entries | `audit/recorder.py` (`record`) | every state change and refusal |
 | Errors | `platform/errors.py` (one envelope); frontend `api/client.ts` (`messageFor`) | raise the helper, never a bare `HTTPException` |

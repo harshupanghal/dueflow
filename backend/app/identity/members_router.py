@@ -29,7 +29,11 @@ class InviteBody(StrictModel):
 
 class AcceptBody(StrictModel):
     token: str = Field(min_length=1, max_length=200)
-    password: str = Field(max_length=sec.PASSWORD_MAX)
+    password: str | None = Field(default=None, max_length=sec.PASSWORD_MAX)
+
+
+class PreviewBody(StrictModel):
+    token: str = Field(min_length=1, max_length=200)
 
 
 class RoleBody(StrictModel):
@@ -53,6 +57,14 @@ class Invite(BaseModel):
 class UserList(BaseModel):
     users: list[User]
     invites: list[Invite]
+
+
+class InvitePreview(BaseModel):
+    inviteId: str  # noqa: N815
+    email: str
+    workspaceName: str  # noqa: N815
+    role: str
+    hasAccount: bool  # noqa: N815
 
 
 class Joined(BaseModel):
@@ -84,6 +96,18 @@ def create_invite(
         role=body.role,
         now=clock,
     )
+
+
+@router.post(
+    "/invites/preview",
+    response_model=InvitePreview,
+    dependencies=[OriginChecked],
+    name="preview_invite",
+)
+def preview_invite(
+    body: PreviewBody, request: Request, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    return members.preview(db, token=body.token, source=source_of(request), now=clock)
 
 
 @router.post(

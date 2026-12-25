@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.audit.recorder import record
 from app.delivery.mail import MailError, MailProvider, failure_fields
+from app.identity import accounts
 from app.identity import security as sec
 from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
@@ -59,9 +60,9 @@ def list_members(db: Database, ctx: WorkspaceContext, *, now: Clock = utc_now) -
 
 
 def _taken(session: DbSession, workspace_id: str, email: str) -> bool:
-    """An account blocks the address unless it was removed from this same workspace."""
-    user = session.execute(select(AppUser).where(AppUser.email == email)).scalar_one_or_none()
-    return user is not None and not (user.status == "removed" and user.workspace_id == workspace_id)
+    """Whether the address is in this workspace now. Being in another one is nobody's business."""
+    mine = accounts.memberships(session, email, "active", "unverified")
+    return any(u.workspace_id == workspace_id for u in mine)
 
 
 def _send(mail: MailProvider, email: str, link: str) -> None:
@@ -93,7 +94,7 @@ def invite(
     token = sec.new_token()
     with db.begin() as session:
         if _taken(session, ctx.workspace_id, email):
-            raise validation_failed("email", "That address already has an account.")
+            raise validation_failed("email", "That address is already in this workspace.")
         waiting = session.execute(
             select(Invite.invite_id).where(
                 Invite.workspace_id == ctx.workspace_id,
@@ -146,51 +147,66 @@ def resend(
     _send(mail, email, f"{app_origin}/join?token={token}")
 
 
+def _invited(session: DbSession, token: str, now: Clock) -> Invite:
+    """The invitation behind a mailed link, locked, while it can still be taken."""
+    behind = Invite.token_hash == sec.sha256_hex(token)
+    email = session.execute(select(Invite.email).where(behind)).scalar_one_or_none()
+    if email is not None:  # the address first, then the invitation, as every other path does
+        accounts.lock(session, email)
+    invite = session.execute(select(Invite).where(behind).with_for_update()).scalar_one_or_none()
+    if (
+        invite is None
+        or invite.status != "pending"
+        or invite.expires_at <= now()
+        or _taken(session, invite.workspace_id, invite.email)
+    ):
+        raise validation_failed("token", "This invitation is not valid or has expired.")
+    return invite
+
+
+def preview(db: Database, *, token: str, source: str, now: Clock = utc_now) -> dict[str, Any]:
+    """What the invitation is for. The link was mailed to the address, so its holder may know
+    whether that address has an account."""
+    rate_limit.enforce(db, f"join-preview:source:{source}", 3 * JOIN_SOURCE_LIMIT, HOUR, now)
+    with db.begin() as session:
+        invite = _invited(session, token, now)
+        workspace = session.get(Workspace, invite.workspace_id)
+        assert workspace is not None
+        return {
+            "inviteId": invite.invite_id,
+            "email": invite.email,
+            "workspaceName": workspace.name,
+            "role": invite.role,
+            "hasAccount": bool(accounts.memberships(session, invite.email, "active")),
+        }
+
+
 def accept(
     db: Database,
     *,
     token: str,
-    password: str,
+    password: str | None,
     source: str,
     request_id: str,
     now: Clock = utc_now,
 ) -> dict[str, str]:
-    """The emailed token proves the address, so the account is verified at once. Works once."""
+    """The emailed token proves the address, so a new account is verified at once. Works once.
+
+    Someone who already has an account keeps their password: one sent here is not looked at."""
     rate_limit.enforce(db, f"join:source:{source}", JOIN_SOURCE_LIMIT, HOUR, now)
-    if not sec.PASSWORD_MIN <= len(password) <= sec.PASSWORD_MAX:
-        raise validation_failed(
-            "password", f"Use {sec.PASSWORD_MIN} to {sec.PASSWORD_MAX} characters."
-        )
-    password_hash = sec.hash_password(password)
-    refusal = validation_failed("token", "This invitation is not valid or has expired.")
     with db.begin() as session:
-        row = session.execute(
-            select(Invite).where(Invite.token_hash == sec.sha256_hex(token)).with_for_update()
-        ).scalar_one_or_none()
-        moment = now()
-        if row is None or row.status != "pending" or row.expires_at <= moment:
-            raise refusal
-        if _taken(session, row.workspace_id, row.email):
-            raise refusal
-        user = session.execute(
-            select(AppUser).where(AppUser.email == row.email)
-        ).scalar_one_or_none()
-        if user is None:
-            user = AppUser(
-                user_id=new_id(),
-                workspace_id=row.workspace_id,
-                email=row.email,
-                sign_in_methods=["password"],
-                created_at=moment,
-            )
-            session.add(user)
-        user.role = row.role
-        user.status = "active"
-        user.password_hash = password_hash
-        user.email_verified_at = moment
-        row.status = "accepted"
-        session.flush()
-        ctx = WorkspaceContext(row.workspace_id, user.user_id, row.role, request_id)
+        invite = _invited(session, token, now)
+        password_hash = None
+        if not accounts.memberships(session, invite.email, "active"):
+            if password is None or not sec.PASSWORD_MIN <= len(password) <= sec.PASSWORD_MAX:
+                raise validation_failed(
+                    "password", f"Use {sec.PASSWORD_MIN} to {sec.PASSWORD_MAX} characters."
+                )
+            password_hash = sec.hash_password(password)
+        user = accounts.take_invite(
+            session, invite, password_hash=password_hash, method="password", moment=now()
+        )
+        ctx = WorkspaceContext(user.workspace_id, user.user_id, user.role, request_id)
         record(session, ctx, "invite-accepted", ref=("user", user.user_id), now=now)
         return {"email": user.email}
 

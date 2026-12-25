@@ -9,15 +9,16 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import update
 
 from app.delivery.mail import MailProvider
+from app.identity import accounts
 from app.identity import security as sec
 from app.identity import service as identity
 from app.platform import rate_limit
 from app.platform.context import Clock, new_id, utc_now
 from app.platform.db import Database
-from app.platform.models import AppUser, VerificationToken
+from app.platform.models import VerificationToken
 
 HOUR = 60 * 60
 ADDRESS_LIMIT, SOURCE_LIMIT = 3, 20
@@ -40,7 +41,7 @@ def resend_verification(
     )
     token = sec.new_token()
     with db.begin() as session:
-        user = session.execute(select(AppUser).where(AppUser.email == email)).scalar_one_or_none()
+        user = accounts.main_membership(session, email)
         if user is None or user.status != "unverified":
             return
         moment = now()

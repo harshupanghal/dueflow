@@ -89,6 +89,12 @@ SYSTEM_TEMPLATES = {
         "Reset your DueFlow password",
         "Open this link within an hour to choose a new password: {link}",
     ),
+    "account-exists": (
+        "You already have a DueFlow account",
+        "Someone, probably you, asked for a new workspace with this address. You already have an "
+        'account: sign in, then choose "Create another workspace" in the menu beside your '
+        "workspace's name: {link}",
+    ),
     "invite": (
         "You are invited to DueFlow",
         "Open this link to join the workspace: {link}",
