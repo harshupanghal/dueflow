@@ -37,6 +37,7 @@ describe('route registry', () => {
       '/join',
       '/reset',
       '/login',
+      '/overview',
       '/cases',
       '/cases/:caseId',
       '/orders',

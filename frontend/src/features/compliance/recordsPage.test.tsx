@@ -2,10 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SessionProvider } from '../../api/session'
+import { standingLabel } from '../../components/recordWords'
 import RecordsPage from '../../pages/RecordsPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
 import type { CaseChecks, RecordCopy, RecordList, RequiredRecord } from './types'
-import { standingLabel, validity } from './words'
+import { validity } from './words'
 
 afterEach(() => vi.unstubAllGlobals())
 

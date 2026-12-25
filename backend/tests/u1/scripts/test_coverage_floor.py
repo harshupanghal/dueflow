@@ -36,6 +36,8 @@ EXPECTED = {
     "app/inventory/matching.py",
     "app/compliance/expiry.py",
     "app/compliance/case_checks.py",
+    "app/insights/patterns.py",
+    "app/insights/margin.py",
     # U14 golden-set checks
     *(
         f"fixture_checks/{name}.py"

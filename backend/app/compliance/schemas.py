@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 DocumentType = Literal["po", "invoice", "delivery-evidence", "buyer-receipt"]
+Standing = Literal["missing", "expired", "not-started", "unknown", "expiring", "valid"]
 
 
 class RecordBody(BaseModel):
@@ -36,7 +37,7 @@ class RecordView(BaseModel):
     name: str
     vendorName: str | None  # noqa: N815
     remindDays: int  # noqa: N815
-    status: Literal["missing", "expired", "not-started", "unknown", "expiring", "valid"]
+    status: Standing
     on: str | None  # the day it ends, ended or starts
     days: int | None  # from today; negative when past
     copies: list[CopyView]

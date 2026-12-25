@@ -3,6 +3,7 @@ import type { SvgIconProps } from '@mui/material/SvgIcon'
 
 // One stroke family for the whole app: 24px grid, 1.8px round strokes.
 const PATHS = {
+  overview: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   cases: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16',
   approvals: 'M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
   orders:

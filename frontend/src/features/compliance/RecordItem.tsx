@@ -9,7 +9,9 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { StatusChip } from '../../components/StatusChip'
 import { CopyForm } from './CopyForm'
 import type { RecordCopy, RecordList, RequiredRecord } from './types'
-import { count, standingLabel, validity } from './words'
+import { count } from '../../components/count'
+import { standingLabel } from '../../components/recordWords'
+import { validity } from './words'
 
 interface Props {
   record: RequiredRecord

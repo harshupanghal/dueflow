@@ -1282,6 +1282,169 @@
         "title": "CreateDraftBody",
         "type": "object"
       },
+      "CustomerInvoice": {
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "daysToPay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daystopay"
+          },
+          "exceptions": {
+            "title": "Exceptions",
+            "type": "integer"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "outstanding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outstanding"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "invoiceNumber",
+          "total",
+          "outstanding",
+          "daysToPay",
+          "exceptions"
+        ],
+        "title": "CustomerInvoice",
+        "type": "object"
+      },
+      "CustomerView": {
+        "properties": {
+          "buyerId": {
+            "title": "Buyerid",
+            "type": "string"
+          },
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "invoiced": {
+            "title": "Invoiced",
+            "type": "string"
+          },
+          "invoicedShare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicedshare"
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerInvoice"
+            },
+            "title": "Invoices",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "outstandingShare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outstandingshare"
+          },
+          "paidCount": {
+            "title": "Paidcount",
+            "type": "integer"
+          },
+          "typicalDaysToPay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typicaldaystopay"
+          },
+          "unknownTotals": {
+            "title": "Unknowntotals",
+            "type": "integer"
+          },
+          "withExceptions": {
+            "title": "Withexceptions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "buyerId",
+          "name",
+          "invoiced",
+          "invoicedShare",
+          "outstanding",
+          "outstandingShare",
+          "unknownTotals",
+          "paidCount",
+          "typicalDaysToPay",
+          "checked",
+          "withExceptions",
+          "invoices"
+        ],
+        "title": "CustomerView",
+        "type": "object"
+      },
       "DeleteBody": {
         "additionalProperties": false,
         "properties": {
@@ -1859,6 +2022,59 @@
         "title": "ImportView",
         "type": "object"
       },
+      "InboxView": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingOrder"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "purchases": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingPurchase"
+            },
+            "title": "Purchases",
+            "type": "array"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingReceipts"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingRecord"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "orders",
+          "cases",
+          "receipts",
+          "purchases",
+          "records"
+        ],
+        "title": "InboxView",
+        "type": "object"
+      },
       "Invite": {
         "properties": {
           "email": {
@@ -2024,6 +2240,33 @@
         "title": "Joined",
         "type": "object"
       },
+      "LeftOut": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderRef"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "reason": {
+            "enum": [
+              "not-sent",
+              "no-material-list",
+              "no-price",
+              "no-invoice-value"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "orders"
+        ],
+        "title": "LeftOut",
+        "type": "object"
+      },
       "LineMatchBody": {
         "additionalProperties": false,
         "properties": {
@@ -2099,6 +2342,80 @@
           "password"
         ],
         "title": "LoginBody",
+        "type": "object"
+      },
+      "MarginView": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "invoiced": {
+            "title": "Invoiced",
+            "type": "string"
+          },
+          "left": {
+            "title": "Left",
+            "type": "string"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "materialShare": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materialshare"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName",
+          "invoiced",
+          "material",
+          "left",
+          "materialShare"
+        ],
+        "title": "MarginView",
+        "type": "object"
+      },
+      "MarginsView": {
+        "properties": {
+          "leftOut": {
+            "items": {
+              "$ref": "#/components/schemas/LeftOut"
+            },
+            "title": "Leftout",
+            "type": "array"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/MarginView"
+            },
+            "title": "Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orders",
+          "leftOut"
+        ],
+        "title": "MarginsView",
         "type": "object"
       },
       "MaterialView": {
@@ -2544,6 +2861,29 @@
         "title": "OrderFinding",
         "type": "object"
       },
+      "OrderRef": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName"
+        ],
+        "title": "OrderRef",
+        "type": "object"
+      },
       "OrderView": {
         "properties": {
           "delivery": {
@@ -2592,6 +2932,56 @@
           "delivery"
         ],
         "title": "OrderView",
+        "type": "object"
+      },
+      "PatternsView": {
+        "properties": {
+          "cash": {
+            "$ref": "#/components/schemas/ReceivablesSummary"
+          },
+          "customers": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerView"
+            },
+            "title": "Customers",
+            "type": "array"
+          },
+          "margins": {
+            "$ref": "#/components/schemas/MarginsView"
+          },
+          "minHistory": {
+            "title": "Minhistory",
+            "type": "integer"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PriceMove"
+            },
+            "title": "Prices",
+            "type": "array"
+          },
+          "repeats": {
+            "items": {
+              "$ref": "#/components/schemas/RepeatView"
+            },
+            "title": "Repeats",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "minHistory",
+          "cash",
+          "customers",
+          "prices",
+          "margins",
+          "repeats"
+        ],
+        "title": "PatternsView",
         "type": "object"
       },
       "PlacedOrderList": {
@@ -2772,6 +3162,87 @@
           "kind"
         ],
         "title": "PlannedStep",
+        "type": "object"
+      },
+      "PriceMove": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/PricedOrderRef"
+          },
+          "changePercent": {
+            "title": "Changepercent",
+            "type": "string"
+          },
+          "extraCost": {
+            "title": "Extracost",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "last": {
+            "$ref": "#/components/schemas/PricedOrderRef"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "item",
+          "unit",
+          "changePercent",
+          "extraCost",
+          "quantity",
+          "last",
+          "before"
+        ],
+        "title": "PriceMove",
+        "type": "object"
+      },
+      "PricedOrderRef": {
+        "properties": {
+          "orderedOn": {
+            "title": "Orderedon",
+            "type": "string"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "unitPrice": {
+            "title": "Unitprice",
+            "type": "string"
+          },
+          "vendorName": {
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseId",
+          "reference",
+          "vendorName",
+          "orderedOn",
+          "unitPrice"
+        ],
+        "title": "PricedOrderRef",
         "type": "object"
       },
       "PurchaseBody": {
@@ -3431,6 +3902,34 @@
         "title": "RecordBody",
         "type": "object"
       },
+      "RecordRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "case",
+              "order",
+              "purchase"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "label"
+        ],
+        "title": "RecordRef",
+        "type": "object"
+      },
       "RecordView": {
         "properties": {
           "copies": {
@@ -3545,6 +4044,61 @@
           "reason"
         ],
         "title": "RejectBody",
+        "type": "object"
+      },
+      "RepeatView": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "exception",
+              "missing-document",
+              "supplier-late",
+              "step-late",
+              "sent-late"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outOf": {
+            "title": "Outof",
+            "type": "integer"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordRef"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who"
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "who",
+          "count",
+          "outOf",
+          "records"
+        ],
+        "title": "RepeatView",
         "type": "object"
       },
       "ReplyBody": {
@@ -4701,6 +5255,236 @@
           "token"
         ],
         "title": "VerifyBody",
+        "type": "object"
+      },
+      "WaitingCase": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "caseNumber": {
+            "title": "Casenumber",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoicenumber"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approval",
+                  "send-result"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting"
+          }
+        },
+        "required": [
+          "caseId",
+          "caseNumber",
+          "buyerName",
+          "invoiceNumber",
+          "issues",
+          "waiting"
+        ],
+        "title": "WaitingCase",
+        "type": "object"
+      },
+      "WaitingOrder": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName",
+          "dueOn",
+          "reasons"
+        ],
+        "title": "WaitingOrder",
+        "type": "object"
+      },
+      "WaitingPurchase": {
+        "properties": {
+          "daysLate": {
+            "title": "Dayslate",
+            "type": "integer"
+          },
+          "orderId": {
+            "title": "Orderid",
+            "type": "string"
+          },
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "vendorName": {
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "purchaseId",
+          "reference",
+          "vendorName",
+          "daysLate"
+        ],
+        "title": "WaitingPurchase",
+        "type": "object"
+      },
+      "WaitingReceipts": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "statementId": {
+            "title": "Statementid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementId",
+          "fileName",
+          "count",
+          "amount"
+        ],
+        "title": "WaitingReceipts",
+        "type": "object"
+      },
+      "WaitingRecord": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "requiredId": {
+            "title": "Requiredid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "expired",
+              "not-started",
+              "unknown",
+              "expiring",
+              "valid"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "vendorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendorname"
+          }
+        },
+        "required": [
+          "requiredId",
+          "name",
+          "vendorName",
+          "status",
+          "on",
+          "days"
+        ],
+        "title": "WaitingRecord",
         "type": "object"
       },
       "WorkCentre": {
@@ -7181,6 +7965,42 @@
           }
         },
         "summary": "Resolve Exception"
+      }
+    },
+    "/v1/insights/inbox": {
+      "get": {
+        "operationId": "get_inbox_v1_insights_inbox_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Inbox"
+      }
+    },
+    "/v1/insights/patterns": {
+      "get": {
+        "operationId": "get_patterns_v1_insights_patterns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatternsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Patterns"
       }
     },
     "/v1/invites": {

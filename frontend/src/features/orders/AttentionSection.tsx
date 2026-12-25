@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 import { AssigneeControl } from './AssigneeControl'
 import { OrderStateChip } from './OrderStateChip'
 import type { SectionProps } from './types'
-import { reasonText, UNKNOWNS } from './words'
+import { reasonText } from '../../components/orderReasons'
+import { UNKNOWNS } from './words'
 
 /** Where the order stands: each reason it needs attention, what is not known, and who has it. */
 export function AttentionSection({ order, onChanged }: SectionProps) {

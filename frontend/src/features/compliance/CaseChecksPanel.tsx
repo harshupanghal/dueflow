@@ -9,12 +9,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
+import { count } from '../../components/count'
 import { DataRegion } from '../../components/DataRegion'
 import { Panel } from '../../components/Panel'
 import { DocumentChoice } from './DocumentChoice'
 import { PeriodForm } from './PeriodForm'
 import type { CaseChecks, CaseReadiness } from './types'
-import { count } from './words'
 
 /** Cases with a missing document or details that do not agree, and the pack for the accountant. */
 export function CaseChecksPanel() {

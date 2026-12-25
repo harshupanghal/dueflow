@@ -8,6 +8,7 @@ import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import OrderPage from '../pages/OrderPage'
 import OrdersPage from '../pages/OrdersPage'
+import OverviewPage from '../pages/OverviewPage'
 import PaymentStatementPage from '../pages/PaymentStatementPage'
 import PaymentsPage from '../pages/PaymentsPage'
 import PurchasePage from '../pages/PurchasePage'
@@ -28,6 +29,13 @@ if (routeRegistry.length === 0) {
   registerRoute({ path: '/join', label: 'Join', protected: false, component: JoinPage })
   registerRoute({ path: '/reset', label: 'Reset password', protected: false, component: ResetPage })
   registerRoute({ path: '/login', label: 'Sign in', protected: false, component: LoginPage })
+  registerRoute({
+    path: '/overview',
+    label: 'Overview',
+    nav: true,
+    protected: true,
+    component: OverviewPage,
+  })
   registerRoute({
     path: '/cases',
     label: 'Cases',

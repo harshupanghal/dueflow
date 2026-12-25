@@ -204,6 +204,32 @@ Rules: `app/compliance/expiry.py` and `case_checks.py`, on the 100% floor. Not c
 from the file, changing a record's name or reminder days (take it off and add it again), records of a
 buyer, Tally or other accounting formats, and reminders by email.
 
+## Business Intelligence (2026-12-25, no migration)
+
+"What operational patterns affect cash, margin and customer performance?" The **Overview** page
+(`/overview`) and package `app/insights`. It only reads what the other modules recorded: no AI, no
+prediction, no score, and every figure opens the records it was counted from.
+
+- **Needs attention**: what each module already says is waiting (customer orders, cases, supplier
+  orders, records, bank receipts), side by side. This is also where an expiring record is seen without
+  opening the Records page.
+- **Customers and cash**: share of what was invoiced and of what is due, the median days from invoice
+  to full payment (only from 5 paid invoices on, else "too little history") and invoices with
+  exceptions out of those checked. A false alarm or a missing input is not counted.
+- **Costs and margin**: items whose last two purchase orders have different prices, and for an order
+  dispatched in full its bought material at the last purchase price against its invoices' taxable value.
+  One unknown leaves the order out, with the reason. Labour, overhead and freight are not known, so it
+  is never called profit.
+- **What keeps happening**: a check failing for one buyer, a document missing, a supplier late or a
+  step late in two or more records, out of how many.
+
+Rules: `app/insights/patterns.py` and `margin.py`, on the 100% floor. Not covered: choosing a period
+(it is all history), trends over time, forecasts, and the material price on the day it was used.
+
+**Fixed on the way:** receivables, the case's payment status and bank matching used an invoice total AI
+had read even when nobody had confirmed it. They now use confirmed totals only, as the contract says;
+such a case shows "total unknown" until someone confirms it.
+
 ## Not built or not proven
 
 | Gap | Note |

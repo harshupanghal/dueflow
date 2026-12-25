@@ -779,6 +779,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/insights/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Inbox */
+        get: operations["get_inbox_v1_insights_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/insights/patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Patterns */
+        get: operations["get_patterns_v1_insights_patterns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invites": {
         parameters: {
             query?: never;
@@ -1860,6 +1894,50 @@ export interface components {
             /** Proposedcontactid */
             proposedContactId?: string | null;
         };
+        /** CustomerInvoice */
+        CustomerInvoice: {
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Daystopay */
+            daysToPay: number | null;
+            /** Exceptions */
+            exceptions: number;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** Outstanding */
+            outstanding: string | null;
+            /** Total */
+            total: string | null;
+        };
+        /** CustomerView */
+        CustomerView: {
+            /** Buyerid */
+            buyerId: string;
+            /** Checked */
+            checked: number;
+            /** Invoiced */
+            invoiced: string;
+            /** Invoicedshare */
+            invoicedShare: string | null;
+            /** Invoices */
+            invoices: components["schemas"]["CustomerInvoice"][];
+            /** Name */
+            name: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Outstandingshare */
+            outstandingShare: string | null;
+            /** Paidcount */
+            paidCount: number;
+            /** Typicaldaystopay */
+            typicalDaysToPay: string | null;
+            /** Unknowntotals */
+            unknownTotals: number;
+            /** Withexceptions */
+            withExceptions: number;
+        };
         /** DeleteBody */
         DeleteBody: {
             /** Confirmcasenumber */
@@ -2032,6 +2110,21 @@ export interface components {
             /** Rowcount */
             rowCount: number;
         };
+        /** InboxView */
+        InboxView: {
+            /** Cases */
+            cases: components["schemas"]["WaitingCase"][];
+            /** Orders */
+            orders: components["schemas"]["WaitingOrder"][];
+            /** Purchases */
+            purchases: components["schemas"]["WaitingPurchase"][];
+            /** Receipts */
+            receipts: components["schemas"]["WaitingReceipts"][];
+            /** Records */
+            records: components["schemas"]["WaitingRecord"][];
+            /** Today */
+            today: string;
+        };
         /** Invite */
         Invite: {
             /** Email */
@@ -2093,6 +2186,16 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** LeftOut */
+        LeftOut: {
+            /** Orders */
+            orders: components["schemas"]["OrderRef"][];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "not-sent" | "no-material-list" | "no-price" | "no-invoice-value";
+        };
         /** LineMatchBody */
         LineMatchBody: {
             /** Deliverylineref */
@@ -2115,6 +2218,30 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MarginView */
+        MarginView: {
+            /** Buyername */
+            buyerName: string;
+            /** Invoiced */
+            invoiced: string;
+            /** Left */
+            left: string;
+            /** Material */
+            material: string;
+            /** Materialshare */
+            materialShare: string | null;
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+        };
+        /** MarginsView */
+        MarginsView: {
+            /** Leftout */
+            leftOut: components["schemas"]["LeftOut"][];
+            /** Orders */
+            orders: components["schemas"]["MarginView"][];
         };
         /** MaterialView */
         MaterialView: {
@@ -2242,6 +2369,15 @@ export interface components {
             /** Quoted */
             quoted: string | null;
         };
+        /** OrderRef */
+        OrderRef: {
+            /** Buyername */
+            buyerName: string;
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+        };
         /** OrderView */
         OrderView: {
             delivery: components["schemas"]["DeliveryView"];
@@ -2259,6 +2395,21 @@ export interface components {
             quotationId: string;
             /** Reference */
             reference: string;
+        };
+        /** PatternsView */
+        PatternsView: {
+            cash: components["schemas"]["ReceivablesSummary"];
+            /** Customers */
+            customers: components["schemas"]["CustomerView"][];
+            margins: components["schemas"]["MarginsView"];
+            /** Minhistory */
+            minHistory: number;
+            /** Prices */
+            prices: components["schemas"]["PriceMove"][];
+            /** Repeats */
+            repeats: components["schemas"]["RepeatView"][];
+            /** Today */
+            today: string;
         };
         /** PlacedOrderList */
         PlacedOrderList: {
@@ -2312,6 +2463,34 @@ export interface components {
              * @enum {string}
              */
             kind: "material-ready" | "production-done" | "inspection-done";
+        };
+        /** PriceMove */
+        PriceMove: {
+            before: components["schemas"]["PricedOrderRef"];
+            /** Changepercent */
+            changePercent: string;
+            /** Extracost */
+            extraCost: string;
+            /** Item */
+            item: string;
+            last: components["schemas"]["PricedOrderRef"];
+            /** Quantity */
+            quantity: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** PricedOrderRef */
+        PricedOrderRef: {
+            /** Orderedon */
+            orderedOn: string;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Reference */
+            reference: string;
+            /** Unitprice */
+            unitPrice: string;
+            /** Vendorname */
+            vendorName: string;
         };
         /** PurchaseBody */
         PurchaseBody: {
@@ -2519,6 +2698,18 @@ export interface components {
              */
             vendorName: string;
         };
+        /** RecordRef */
+        RecordRef: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "case" | "order" | "purchase";
+        };
         /** RecordView */
         RecordView: {
             /** Copies */
@@ -2552,6 +2743,24 @@ export interface components {
         RejectBody: {
             /** Reason */
             reason: string;
+        };
+        /** RepeatView */
+        RepeatView: {
+            /** Count */
+            count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exception" | "missing-document" | "supplier-late" | "step-late" | "sent-late";
+            /** Outof */
+            outOf: number;
+            /** Records */
+            records: components["schemas"]["RecordRef"][];
+            /** Subject */
+            subject: string;
+            /** Who */
+            who: string | null;
         };
         /** ReplyBody */
         ReplyBody: {
@@ -2903,6 +3112,76 @@ export interface components {
         VerifyBody: {
             /** Token */
             token: string;
+        };
+        /** WaitingCase */
+        WaitingCase: {
+            /** Buyername */
+            buyerName: string;
+            /** Caseid */
+            caseId: string;
+            /** Casenumber */
+            caseNumber: string;
+            /** Invoicenumber */
+            invoiceNumber: string | null;
+            /** Issues */
+            issues: string[];
+            /** Waiting */
+            waiting: ("approval" | "send-result") | null;
+        };
+        /** WaitingOrder */
+        WaitingOrder: {
+            /** Buyername */
+            buyerName: string;
+            /** Dueon */
+            dueOn: string | null;
+            /** Reasons */
+            reasons: components["schemas"]["AttentionReason"][];
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+        };
+        /** WaitingPurchase */
+        WaitingPurchase: {
+            /** Dayslate */
+            daysLate: number;
+            /** Orderid */
+            orderId: string;
+            /** Purchaseid */
+            purchaseId: string;
+            /** Reference */
+            reference: string;
+            /** Vendorname */
+            vendorName: string;
+        };
+        /** WaitingReceipts */
+        WaitingReceipts: {
+            /** Amount */
+            amount: string;
+            /** Count */
+            count: number;
+            /** Filename */
+            fileName: string;
+            /** Statementid */
+            statementId: string;
+        };
+        /** WaitingRecord */
+        WaitingRecord: {
+            /** Days */
+            days: number | null;
+            /** Name */
+            name: string;
+            /** On */
+            on: string | null;
+            /** Requiredid */
+            requiredId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "expired" | "not-started" | "unknown" | "expiring" | "valid";
+            /** Vendorname */
+            vendorName: string | null;
         };
         /** WorkCentre */
         WorkCentre: {
@@ -4735,6 +5014,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_v1_insights_inbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxView"];
+                };
+            };
+        };
+    };
+    get_patterns_v1_insights_patterns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatternsView"];
                 };
             };
         };

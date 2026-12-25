@@ -12,7 +12,7 @@ import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
 import { OrderStateChip } from './OrderStateChip'
 import type { OrderList, OrderSummary } from './types'
-import { reasonText } from './words'
+import { reasonText } from '../../components/orderReasons'
 
 const NOWRAP = { whiteSpace: 'nowrap' } as const
 

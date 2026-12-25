@@ -24,6 +24,11 @@ def tax_amount(total: Decimal, rate_percent: Decimal) -> Decimal:
     return round_money(total * rate_percent / 100)
 
 
+def money_text(value: Decimal | None) -> str | None:
+    """As responses carry it: plain digits with 2 decimals; an unknown amount stays unknown."""
+    return None if value is None else f"{value:.2f}"
+
+
 def parse_amount(text: str, *, places: int = 2, allow_zero: bool = False) -> Decimal | None:
     """An amount a person or a file states in plain digits, else ``None``: refused, never rounded."""
     cleaned = text.strip()

@@ -10,7 +10,7 @@ import { Panel } from '../../components/Panel'
 import { RecordForm } from './RecordForm'
 import { RecordItem } from './RecordItem'
 import type { RecordList } from './types'
-import { count } from './words'
+import { count } from '../../components/count'
 
 /** Certificates, licences and other records with an end date, the ones that need work first. */
 export function RecordsPanel() {

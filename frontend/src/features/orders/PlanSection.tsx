@@ -7,7 +7,7 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 import type { Milestone, SalesOrder, SectionProps } from './types'
-import { STEP_NAMES } from './words'
+import { STEP_NAMES } from '../../components/orderReasons'
 
 /** The promised date and the steps before dispatch, each with the date planned and the date done. */
 export function PlanSection({ order, onChanged }: SectionProps) {

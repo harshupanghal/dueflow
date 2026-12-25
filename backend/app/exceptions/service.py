@@ -166,6 +166,12 @@ def latest_exceptions(session: Session, ctx: WorkspaceContext) -> dict[str, list
     return found
 
 
+def checked_cases(session: Session, ctx: WorkspaceContext) -> set[str]:
+    """Ids of the cases whose invoice checks ran at least once."""
+    ran = select(CheckRun.case_id).where(CheckRun.workspace_id == ctx.workspace_id).distinct()
+    return set(session.execute(ran).scalars())
+
+
 def resolution_view(exc: CaseException) -> dict[str, Any]:
     """Where an exception stands, and who resolved it, when and how, while it is resolved."""
     body: dict[str, Any] = {"status": exc.status}

@@ -521,6 +521,14 @@ paths:
       summary: "Exception pack of a period for an accountant: a ZIP of CSV lists (cases, findings, records, files) and the originals of cases with something to look at, up to 100 MB; what is left out is named. Amounts only when a person confirmed them. No tax or legal conclusion. The download and each original in it are audited."
       parameters: [{ name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
       responses: { '200': { description: ZIP file }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /insights/inbox:
+    get:
+      summary: "What waits for a person in every module (business intelligence added 2026-12-25): customer orders with their reasons, cases with an open exception of the last check run, a message to approve or a send with no known result, bank credits without an invoice that nobody decided about, overdue supplier orders and records that are not valid. No score across them."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InboxView' } } } } }
+  /insights/patterns:
+    get:
+      summary: "What the recorded history shows, each figure with its records: per customer the confirmed totals, share, amount due, median days from invoice to full payment (null below minHistory paid invoices) and invoices with exceptions; items whose last two purchase-order prices differ; bought material at the last price against the confirmed taxable value of orders dispatched in full, or why an order has no figure; and what went wrong in two or more records, out of how many. No AI and no prediction."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PatternsView' } } } } }
   /procurement/orders:
     get:
       summary: "Every purchase order with its vendor and how its delivery stands, newest first"

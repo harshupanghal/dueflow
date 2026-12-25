@@ -7,7 +7,7 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine } from '../../components/Field'
 import type { CaseChecks, DocumentType } from './types'
-import { DOCUMENTS } from './words'
+import { DOCUMENTS } from '../../components/recordWords'
 
 interface Props {
   checks: CaseChecks
