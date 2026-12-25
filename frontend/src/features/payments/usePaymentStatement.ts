@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorText } from '../../api/client'
 import { useAction } from '../../api/useAction'
-import type { PaymentStatementDetail, PaymentTransaction } from './types'
+import type { PaymentStatementDetail, PaymentTransaction, SplitPart } from './types'
 
-/** One statement's transactions, with a way to resolve (assign/reassign/clear) a transaction's
+/** One statement's transactions, with a way to resolve (assign, split or clear) a transaction's
  *  match in place, without reloading the whole statement. */
 export function usePaymentStatement(statementId: string) {
   const [detail, setDetail] = useState<PaymentStatementDetail | null>(null)
@@ -22,11 +22,11 @@ export function usePaymentStatement(statementId: string) {
 
   useEffect(() => load(), [load])
 
-  const resolve = (transactionId: string, caseId: string | null) =>
+  const change = (transactionId: string, what: 'match' | 'allocations', body: unknown) =>
     resolveAction.run(async () => {
       const updated = await api.put<PaymentTransaction>(
-        `/v1/payments/transactions/${transactionId}/match`,
-        { caseId },
+        `/v1/payments/transactions/${transactionId}/${what}`,
+        body,
       )
       setDetail((old) =>
         old
@@ -41,11 +41,17 @@ export function usePaymentStatement(statementId: string) {
       return updated
     })
 
+  const resolve = (transactionId: string, caseId: string | null) =>
+    change(transactionId, 'match', { caseId })
+  const split = (transactionId: string, allocations: SplitPart[]) =>
+    change(transactionId, 'allocations', { allocations })
+
   return {
     detail,
     loading,
     error,
     resolve,
+    split,
     resolving: resolveAction.busy,
     resolveError: resolveAction.error,
   }

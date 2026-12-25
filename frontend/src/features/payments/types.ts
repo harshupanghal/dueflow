@@ -3,6 +3,7 @@ export interface PaymentStatementCounts {
   'amount-mismatch': number
   unmatched: number
   ambiguous: number
+  split: number
 }
 
 export interface PaymentStatement {
@@ -13,12 +14,23 @@ export interface PaymentStatement {
   counts: PaymentStatementCounts
 }
 
-export type PaymentMatchStatus = 'matched' | 'amount-mismatch' | 'unmatched' | 'ambiguous'
+export type PaymentMatchStatus = 'matched' | 'amount-mismatch' | 'unmatched' | 'ambiguous' | 'split'
+
+/** One case's part of a split receipt. */
+export interface PaymentShare {
+  caseId: string
+  caseNumber: string
+  amount: string
+}
+
+export type SplitPart = Pick<PaymentShare, 'caseId' | 'amount'>
 
 export interface PaymentMatch {
   status: PaymentMatchStatus
   caseId: string | null
   comparedValues: Record<string, string>
+  allocations?: PaymentShare[]
+  unallocated?: string | null
   resolvedBy: string | null
   resolvedAt: string | null
 }
@@ -31,6 +43,7 @@ export const MATCH_CHIP_KIND: Record<
   'amount-mismatch': 'warning',
   unmatched: 'neutral',
   ambiguous: 'info',
+  split: 'success',
 }
 
 export interface PaymentTransaction {

@@ -62,7 +62,13 @@ def test_ingest_matches_a_credit_and_skips_a_debit(migrated_db: Database) -> Non
     )
     result = service.ingest_statement(db, ctx, "statement.csv", data, now=lambda: NOW)
     assert result["rowCount"] == 2
-    assert result["counts"] == {"matched": 1, "amount-mismatch": 0, "unmatched": 1, "ambiguous": 0}
+    assert result["counts"] == {
+        "matched": 1,
+        "amount-mismatch": 0,
+        "unmatched": 1,
+        "ambiguous": 0,
+        "split": 0,
+    }
 
 
 def test_duplicate_upload_is_refused(migrated_db: Database) -> None:
@@ -163,6 +169,8 @@ def test_resolve_with_no_case_clears_to_unmatched(migrated_db: Database) -> None
         "status": "unmatched",
         "caseId": None,
         "comparedValues": {"transactionAmount": "500.00"},
+        "allocations": [],
+        "unallocated": None,
         "resolvedBy": ctx.user_id,  # type: ignore[attr-defined]
         "resolvedAt": NOW.isoformat(),
     }

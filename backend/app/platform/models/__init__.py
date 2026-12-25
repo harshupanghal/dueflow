@@ -32,6 +32,7 @@ from app.platform.models.identity import (
 from app.platform.models.payments import (
     BankTransaction,
     CaseAdjustment,
+    PaymentAllocation,
     PaymentMatch,
     PaymentStatement,
 )
@@ -69,4 +70,5 @@ __all__ = [
     "BankTransaction",
     "PaymentMatch",
     "CaseAdjustment",
+    "PaymentAllocation",
 ]

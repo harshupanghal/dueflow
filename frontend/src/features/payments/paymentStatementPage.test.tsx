@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { SessionProvider } from '../../api/session'
 import PaymentStatementPage from '../../pages/PaymentStatementPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
 import type { PaymentTransaction } from './types'
@@ -11,7 +12,7 @@ const STATEMENT = {
   originalName: 'statement.csv',
   rowCount: 1,
   uploadedAt: '2026-12-21T09:00:00Z',
-  counts: { matched: 0, 'amount-mismatch': 0, unmatched: 0, ambiguous: 1 },
+  counts: { matched: 0, 'amount-mismatch': 0, unmatched: 0, ambiguous: 1, split: 0 },
 }
 
 function ambiguousTxn(): PaymentTransaction {
@@ -40,9 +41,11 @@ function ambiguousTxn(): PaymentTransaction {
 const page = () =>
   render(
     <MemoryRouter initialEntries={['/payments/s1']}>
-      <Routes>
-        <Route path="/payments/:statementId" element={<PaymentStatementPage />} />
-      </Routes>
+      <SessionProvider>
+        <Routes>
+          <Route path="/payments/:statementId" element={<PaymentStatementPage />} />
+        </Routes>
+      </SessionProvider>
     </MemoryRouter>,
   )
 
@@ -154,5 +157,67 @@ describe('payment statement page', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'C-000001' }))
     expect(await screen.findByText(/could not find/)).toBeInTheDocument()
+  })
+
+  it('splits a receipt across the cases the bank reference named', async () => {
+    const { calls } = mockApi({
+      'GET /v1/payments/statements/s1': () =>
+        jsonResponse({ ...STATEMENT, transactions: [ambiguousTxn()] }),
+      'GET /v1/cases/c1/payments': () => jsonResponse({ outstanding: '300.00' }),
+      'GET /v1/cases/c2/payments': () => jsonResponse({ outstanding: null }),
+      'PUT /v1/payments/transactions/t1/allocations': () =>
+        jsonResponse({
+          ...ambiguousTxn(),
+          match: {
+            status: 'split',
+            caseId: null,
+            comparedValues: { transactionAmount: '500.00', unallocated: '50.00' },
+            allocations: [
+              { caseId: 'c1', caseNumber: 'C-000001', amount: '300.00' },
+              { caseId: 'c2', caseNumber: 'C-000002', amount: '150.00' },
+            ],
+            unallocated: '50.00',
+            resolvedBy: 'u1',
+            resolvedAt: '2026-12-21T10:00:00Z',
+          },
+        }),
+    })
+    page()
+    const user = userEvent.setup()
+    await user.click(await screen.findByTestId('split-toggle-t1'))
+    expect(await screen.findByText('300.00 is due on this case')).toBeInTheDocument()
+    expect(screen.getByText('Invoice total not confirmed')).toBeInTheDocument()
+    await user.type(screen.getByTestId('split-amount-c1'), '300')
+    expect(screen.getByTestId('split-save')).toBeDisabled() // every case needs an amount
+    await user.type(screen.getByTestId('split-amount-c2'), '150')
+    await user.click(screen.getByTestId('split-save'))
+    expect(await screen.findByTestId('split-shares')).toHaveTextContent(
+      'C-000001 300.00C-000002 150.00Not allocated: 50.00',
+    )
+    expect(screen.queryByTestId('split-form')).not.toBeInTheDocument()
+    const put = calls.find((c) => c.path.endsWith('/allocations'))
+    expect(JSON.parse(String(put?.init.body))).toEqual({
+      allocations: [
+        { caseId: 'c1', amount: '300' },
+        { caseId: 'c2', amount: '150' },
+      ],
+    })
+  })
+
+  it('keeps the split open with its amounts when the backend refuses it', async () => {
+    mockApi({
+      'GET /v1/payments/statements/s1': () =>
+        jsonResponse({ ...STATEMENT, transactions: [ambiguousTxn()] }),
+      'PUT /v1/payments/transactions/t1/allocations': () =>
+        errorResponse(422, 'validation_failed', 'The parts add up to more than was received.'),
+    })
+    page()
+    const user = userEvent.setup()
+    await user.click(await screen.findByTestId('split-toggle-t1'))
+    await user.click(screen.getByRole('button', { name: 'Leave out C-000002' }))
+    await user.type(screen.getByTestId('split-amount-c1'), '900')
+    await user.click(screen.getByTestId('split-save'))
+    expect(await screen.findByText('The parts add up to more than was received.')).toBeVisible()
+    expect(screen.getByTestId('split-amount-c1')).toHaveValue('900')
   })
 })

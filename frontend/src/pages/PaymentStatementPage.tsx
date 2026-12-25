@@ -10,7 +10,7 @@ import { usePaymentStatement } from '../features/payments/usePaymentStatement'
 
 export default function PaymentStatementPage() {
   const { statementId = '' } = useParams()
-  const { detail, loading, error, resolve, resolving, resolveError } =
+  const { detail, loading, error, resolve, split, resolving, resolveError } =
     usePaymentStatement(statementId)
 
   return (
@@ -35,6 +35,7 @@ export default function PaymentStatementPage() {
               resolving={resolving}
               resolveError={resolveError}
               onResolve={resolve}
+              onSplit={split}
             />
           </Panel>
         </>

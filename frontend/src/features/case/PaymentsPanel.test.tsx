@@ -61,6 +61,7 @@ describe('case payments panel', () => {
           statementName: 'jan.csv',
           date: '2026-01-05',
           amount: '1000.00',
+          splitFrom: '1500.00',
           reference: 'Part payment INV-500',
           linkedBy: 'reconciliation',
         },
@@ -71,6 +72,7 @@ describe('case payments panel', () => {
     const [row] = screen.getAllByTestId('case-payment-row')
     expect(row).toHaveTextContent('Part payment INV-500')
     expect(row).toHaveTextContent('Reconciliation')
+    expect(row).toHaveTextContent('of 1500.00 received')
     expect(within(row).getByRole('link', { name: 'jan.csv' })).toHaveAttribute(
       'href',
       '/payments/s1',

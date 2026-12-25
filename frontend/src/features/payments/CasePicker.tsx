@@ -6,7 +6,7 @@ import { useCaseList } from '../../api/useCaseList'
 import { Field } from '../../components/Field'
 
 interface Props {
-  onPick: (caseId: string) => void
+  onPick: (caseId: string, caseNumber: string) => void
   disabled?: boolean
 }
 
@@ -30,7 +30,11 @@ export function CasePicker({ onPick, disabled }: Props) {
       {matches.length > 0 && (
         <List dense data-testid="case-picker-results">
           {matches.map((c) => (
-            <ListItemButton key={c.caseId} onClick={() => onPick(c.caseId)} disabled={disabled}>
+            <ListItemButton
+              key={c.caseId}
+              onClick={() => onPick(c.caseId, c.caseNumber)}
+              disabled={disabled}
+            >
               <ListItemText primary={c.caseNumber} secondary={c.invoiceNumber ?? c.poReference} />
             </ListItemButton>
           ))}

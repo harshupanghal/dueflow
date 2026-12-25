@@ -15,6 +15,7 @@ const COUNT_CHIPS: { key: keyof PaymentStatement['counts']; label: string }[] = 
   { key: 'amount-mismatch', label: 'Amount differs' },
   { key: 'unmatched', label: 'Unmatched' },
   { key: 'ambiguous', label: 'Ambiguous' },
+  { key: 'split', label: 'Split' },
 ]
 
 interface Props {

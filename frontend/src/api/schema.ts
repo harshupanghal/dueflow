@@ -779,6 +779,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/transactions/{transaction_id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Split Payment */
+        put: operations["split_payment_v1_payments_transactions__transaction_id__allocations_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/transactions/{transaction_id}/match": {
         parameters: {
             query?: never;
@@ -915,6 +932,13 @@ export interface components {
             /** Enabled */
             enabled: boolean;
         };
+        /** AllocationPart */
+        AllocationPart: {
+            /** Amount */
+            amount: string;
+            /** Caseid */
+            caseId: string;
+        };
         /** ApproveBody */
         ApproveBody: {
             /**
@@ -997,6 +1021,8 @@ export interface components {
             linkedBy: "reconciliation" | "person";
             /** Reference */
             reference: string | null;
+            /** Splitfrom */
+            splitFrom: string | null;
             /** Statementid */
             statementId: string;
             /** Statementname */
@@ -1281,6 +1307,11 @@ export interface components {
             password: string;
             /** Workspacename */
             workspaceName: string;
+        };
+        /** SplitBody */
+        SplitBody: {
+            /** Allocations */
+            allocations: components["schemas"]["AllocationPart"][];
         };
         /** User */
         User: {
@@ -3108,6 +3139,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    split_payment_v1_payments_transactions__transaction_id__allocations_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SplitBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

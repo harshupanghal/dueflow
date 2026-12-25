@@ -113,7 +113,14 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
                 {payments.payments.map((p) => (
                   <TableRow key={p.transactionId} data-testid="case-payment-row">
                     <TableCell>{p.date}</TableCell>
-                    <TableCell>{p.amount}</TableCell>
+                    <TableCell>
+                      {p.amount}
+                      {p.splitFrom && (
+                        <Typography variant="body2" color="text.secondary">
+                          of {p.splitFrom} received
+                        </Typography>
+                      )}
+                    </TableCell>
                     <TableCell>{p.reference ?? '—'}</TableCell>
                     <TableCell>
                       <Link to={`/payments/${p.statementId}`}>{p.statementName}</Link>

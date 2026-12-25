@@ -68,11 +68,20 @@ Together they cannot pass a confirmed invoice total, the same entry twice is ref
 entry is kept with who removed it. Any member may do it in any case state (like linking a bank
 credit); it never moves the case and sends nothing. Audited (`adjustment-recorded`,
 `adjustment-removed`) and in the case history (timeline kind `adjustment`). Pure rules in
-`app/payments/adjustment_rules.py`, on the 100% coverage floor. Not covered: one bank credit
-allocated across several invoices, and a statement line still reads `amount-mismatch` when a
-deduction explains the difference (the case shows it as settled).
+`app/payments/adjustment_rules.py`, on the 100% coverage floor. Not covered: a
+statement line still reads `amount-mismatch` when a deduction explains the difference (the case shows
+it as settled).
 
-**Fixed with it:** deleting a case that had a linked bank credit failed (500), and the 90-day
+**One receipt split across invoices (2026-12-25, migration `0014`).** Roadmap phase 1, "partial
+allocations". On the statement page a person splits a credit across 1 to 20 cases
+(`PUT /v1/payments/transactions/{id}/allocations`); the match status is then `split`. The form starts
+with the cases the bank reference named and shows what each still owes; amounts are typed, never
+proposed. Parts may add up to less than the receipt (the rest is shown as not allocated), never more.
+A receipt is either linked whole or split, never both, so nothing is counted twice; assigning one
+case or clearing the match removes the split. The case's Payments tab shows its part and the whole
+receipt. Table `payment_allocation`; pure rule `app/payments/allocation_rules.py` on the 100% floor.
+
+**Fixed with these:** deleting a case that had a linked bank credit failed (500), and the 90-day
 retention purge would have failed the same way: `payment_match` still pointed at the case. The credit
 now stays on its statement and becomes unmatched (`app/payments/purge.py`).
 

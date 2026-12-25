@@ -6,16 +6,23 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import { ErrorLine } from '../../components/Field'
 import { PaymentTransactionRow } from './PaymentTransactionRow'
-import type { PaymentStatementDetail as Detail } from './types'
+import type { PaymentStatementDetail as Detail, SplitPart } from './types'
 
 interface Props {
   detail: Detail
   resolving: boolean
   resolveError: string | null
   onResolve: (transactionId: string, caseId: string | null) => void
+  onSplit: (transactionId: string, parts: SplitPart[]) => Promise<unknown>
 }
 
-export function PaymentStatementDetail({ detail, resolving, resolveError, onResolve }: Props) {
+export function PaymentStatementDetail({
+  detail,
+  resolving,
+  resolveError,
+  onResolve,
+  onSplit,
+}: Props) {
   return (
     <div>
       <ErrorLine message={resolveError} />
@@ -35,6 +42,7 @@ export function PaymentStatementDetail({ detail, resolving, resolveError, onReso
                 txn={txn}
                 busy={resolving}
                 onResolve={(caseId) => onResolve(txn.transactionId, caseId)}
+                onSplit={(parts) => onSplit(txn.transactionId, parts)}
               />
             ))}
           </TableBody>

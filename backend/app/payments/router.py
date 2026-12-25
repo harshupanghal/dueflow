@@ -33,6 +33,7 @@ class CasePayment(BaseModel):
     statementName: str  # noqa: N815
     date: str
     amount: str
+    splitFrom: str | None  # noqa: N815 - the whole receipt, when only a part is this case's
     reference: str | None
     linkedBy: Literal["reconciliation", "person"]  # noqa: N815
 
@@ -97,6 +98,15 @@ class AdjustmentBody(StrictModel):
     note: str | None = Field(default=None, max_length=1000)  # the service allows 500
 
 
+class AllocationPart(StrictModel):
+    caseId: str = Field(max_length=36)  # noqa: N815
+    amount: str = Field(max_length=40)  # plain digits, at most 2 decimal places
+
+
+class SplitBody(StrictModel):
+    allocations: list[AllocationPart] = Field(max_length=100)  # the service allows 1 to 20
+
+
 class ResolveMatchBody(StrictModel):
     caseId: str | None = Field(default=None, max_length=36)  # noqa: N815 - contract field name
 
@@ -128,6 +138,14 @@ def resolve_match(
     transaction_id: str, body: ResolveMatchBody, auth: Authed, db: DbDep, clock: ClockDep
 ) -> dict[str, Any]:
     return service.resolve_match(db, auth.ctx, transaction_id, body.caseId, now=clock)
+
+
+@router.put("/payments/transactions/{transaction_id}/allocations", name="split_payment")
+def split_payment(
+    transaction_id: str, body: SplitBody, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    parts = [(p.caseId, p.amount) for p in body.allocations]
+    return service.split_match(db, auth.ctx, transaction_id, parts, now=clock)
 
 
 @router.get("/cases/{case_id}/payments", response_model=CasePayments, name="get_case_payments")

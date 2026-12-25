@@ -76,7 +76,7 @@ class PaymentMatch(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     __table_args__ = (
         CheckConstraint(
-            _in("status", ("matched", "amount-mismatch", "unmatched", "ambiguous")),
+            _in("status", ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")),
             name="ck_match_status",
         ),
         CheckConstraint(
@@ -112,4 +112,20 @@ class CaseAdjustment(Base):
             "(removed_at is null) = (removed_by is null)", name="ck_adjustment_removed_by_person"
         ),
         Index("ix_adjustment_workspace_case", "workspace_id", "case_id"),
+    )
+
+
+class PaymentAllocation(Base):
+    """The part of one bank receipt a person gave to one case (its match has status ``split``)."""
+
+    __tablename__ = "payment_allocation"
+    allocation_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
+    transaction_id: Mapped[str] = mapped_column(ForeignKey("bank_transaction.transaction_id"))
+    case_id: Mapped[str] = mapped_column(ForeignKey("case.case_id"))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    __table_args__ = (
+        UniqueConstraint("transaction_id", "case_id", name="uq_allocation_transaction_case"),
+        CheckConstraint("amount > 0", name="ck_allocation_amount"),
+        Index("ix_allocation_workspace_case", "workspace_id", "case_id"),
     )

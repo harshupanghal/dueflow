@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
 from app.documents.service import clean_name
-from app.payments import csv_parse, reconcile
+from app.payments import allocations, csv_parse, reconcile
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import conflict, validation_failed
@@ -31,7 +31,7 @@ from app.platform.models import (
     PaymentStatement,
 )
 
-_STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous")
+_STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")
 
 
 def invoice_totals_and_dates(
@@ -171,7 +171,9 @@ def _rows_for(session: Session, ctx: WorkspaceContext, statement_id: str) -> lis
     )
 
 
-def _transaction_view(txn: BankTransaction, match: PaymentMatch) -> dict[str, Any]:
+def _transaction_view(
+    txn: BankTransaction, match: PaymentMatch, shares: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
     return {
         "transactionId": txn.transaction_id,
         "lineRef": txn.line_ref,
@@ -183,10 +185,40 @@ def _transaction_view(txn: BankTransaction, match: PaymentMatch) -> dict[str, An
             "status": match.status,
             "caseId": match.case_id,
             "comparedValues": match.compared_values,
+            "allocations": shares or [],
+            "unallocated": match.compared_values.get("unallocated"),
             "resolvedBy": match.resolved_by,
             "resolvedAt": match.resolved_at.isoformat() if match.resolved_at else None,
         },
     }
+
+
+def _locked_credit(
+    session: Session, ctx: WorkspaceContext, transaction_id: str, field: str
+) -> tuple[BankTransaction, PaymentMatch]:
+    """The transaction and its locked match; a debit is refused (never set against invoices)."""
+    txn = scoped(session, ctx, BankTransaction, "transaction_id").require(
+        transaction_id, what="The transaction"
+    )
+    if txn.direction == "debit":
+        raise validation_failed(field, "A debit cannot be matched to a case.")
+    match = session.execute(
+        select(PaymentMatch)
+        .where(
+            PaymentMatch.workspace_id == ctx.workspace_id,
+            PaymentMatch.transaction_id == transaction_id,
+        )
+        .with_for_update()
+    ).scalar_one()
+    return txn, match
+
+
+def _resolved(session: Session, ctx: WorkspaceContext, match: PaymentMatch, now: Clock) -> None:
+    match.resolved_by = ctx.user_id
+    match.resolved_at = now()
+    session.flush()
+    ref = ("payment_match", match.match_id)
+    record(session, ctx, "payment-match-resolved", ref=ref, now=now)
 
 
 def resolve_match(
@@ -200,17 +232,8 @@ def resolve_match(
     """A person assigns, reassigns or clears the case on a transaction (never a debit — debits are
     never reconciled against invoices). The amount comparison is still computed, never chosen."""
     with db.begin() as session:
-        txn = scoped(session, ctx, BankTransaction, "transaction_id").require(
-            transaction_id, what="The transaction"
-        )
-        if txn.direction == "debit":
-            raise validation_failed("caseId", "A debit cannot be matched to a case.")
-        match = session.execute(
-            select(PaymentMatch).where(
-                PaymentMatch.workspace_id == ctx.workspace_id,
-                PaymentMatch.transaction_id == transaction_id,
-            )
-        ).scalar_one()
+        txn, match = _locked_credit(session, ctx, transaction_id, "caseId")
+        allocations.clear(session, transaction_id)
         if case_id is None:
             status, compared_values = "unmatched", {"transactionAmount": f"{txn.amount:.2f}"}
         else:
@@ -220,17 +243,25 @@ def resolve_match(
         match.case_id = case_id
         match.status = status
         match.compared_values = compared_values
-        match.resolved_by = ctx.user_id
-        match.resolved_at = now()
-        session.flush()
-        record(
-            session,
-            ctx,
-            "payment-match-resolved",
-            ref=("payment_match", match.match_id),
-            now=now,
-        )
+        _resolved(session, ctx, match, now)
         return _transaction_view(txn, match)
+
+
+def split_match(
+    db: Database,
+    ctx: WorkspaceContext,
+    transaction_id: str,
+    parts: list[tuple[str, str]],
+    *,
+    now: Clock = utc_now,
+) -> dict[str, Any]:
+    """A person splits one receipt across several cases, replacing any earlier link or split."""
+    with db.begin() as session:
+        txn, match = _locked_credit(session, ctx, transaction_id, "allocations")
+        allocations.split(session, ctx, txn, match, parts)
+        _resolved(session, ctx, match, now)
+        shares = allocations.shares(session, ctx, [transaction_id])
+        return _transaction_view(txn, match, shares[transaction_id])
 
 
 def _statement_view(statement: PaymentStatement, counts: dict[str, int]) -> dict[str, Any]:
@@ -260,5 +291,6 @@ def get_statement(session: Session, ctx: WorkspaceContext, statement_id: str) ->
     )
     rows = _rows_for(session, ctx, statement_id)
     view = _statement_view(statement, Counter(m.status for _, m in rows))
-    view["transactions"] = [_transaction_view(t, m) for t, m in rows]
+    shares = allocations.shares(session, ctx, [t.transaction_id for t, _ in rows])
+    view["transactions"] = [_transaction_view(t, m, shares.get(t.transaction_id)) for t, m in rows]
     return view

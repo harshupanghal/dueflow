@@ -174,6 +174,27 @@
         "title": "AiProcessingSetting",
         "type": "object"
       },
+      "AllocationPart": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "maxLength": 40,
+            "title": "Amount",
+            "type": "string"
+          },
+          "caseId": {
+            "maxLength": 36,
+            "title": "Caseid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "amount"
+        ],
+        "title": "AllocationPart",
+        "type": "object"
+      },
       "ApproveBody": {
         "additionalProperties": false,
         "properties": {
@@ -394,6 +415,17 @@
             ],
             "title": "Reference"
           },
+          "splitFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splitfrom"
+          },
           "statementId": {
             "title": "Statementid",
             "type": "string"
@@ -413,6 +445,7 @@
           "statementName",
           "date",
           "amount",
+          "splitFrom",
           "reference",
           "linkedBy"
         ],
@@ -1330,6 +1363,24 @@
           "workspaceName"
         ],
         "title": "SignupBody",
+        "type": "object"
+      },
+      "SplitBody": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationPart"
+            },
+            "maxItems": 100,
+            "title": "Allocations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "allocations"
+        ],
+        "title": "SplitBody",
         "type": "object"
       },
       "User": {
@@ -3825,6 +3876,57 @@
           }
         },
         "summary": "Get Payment Statement"
+      }
+    },
+    "/v1/payments/transactions/{transaction_id}/allocations": {
+      "put": {
+        "operationId": "split_payment_v1_payments_transactions__transaction_id__allocations_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Split Payment V1 Payments Transactions  Transaction Id  Allocations Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Split Payment"
       }
     },
     "/v1/payments/transactions/{transaction_id}/match": {

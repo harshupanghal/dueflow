@@ -1,9 +1,9 @@
 """Receivables: what each case is owed and how long it has been owed, for the whole workspace.
 
-Read-only. Four queries whatever the number of cases (cases with buyers, their confirmed invoice
-totals and dates, the sum of bank credits linked to each, and the sum of its adjustments), then the pure rules in
-``case_status`` and ``receivables_rules``. The summary always covers every case; ``status`` only
-narrows the listed items. A case being deleted is left out.
+Read-only. Five queries whatever the number of cases (cases with buyers, their confirmed invoice
+totals and dates, the bank credits linked to each, its parts of split receipts, and its
+adjustments), then the pure rules in ``case_status`` and ``receivables_rules``. The summary always
+covers every case; ``status`` only narrows the listed items. A case being deleted is left out.
 """
 
 from __future__ import annotations
@@ -26,7 +26,14 @@ from app.payments.receivables_rules import (
 from app.payments.service import invoice_totals_and_dates
 from app.platform.context import WorkspaceContext
 from app.platform.errors import validation_failed
-from app.platform.models import BankTransaction, Buyer, Case, CaseAdjustment, PaymentMatch
+from app.platform.models import (
+    BankTransaction,
+    Buyer,
+    Case,
+    CaseAdjustment,
+    PaymentAllocation,
+    PaymentMatch,
+)
 
 
 def _money(value: Decimal | None) -> str | None:
@@ -44,7 +51,15 @@ def _received_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, Deci
         )
         .group_by(PaymentMatch.case_id)
     ).all()
-    return {case_id: total for case_id, total in rows if case_id is not None}
+    received = {case_id: total for case_id, total in rows if case_id is not None}
+    shares = session.execute(
+        select(PaymentAllocation.case_id, func.sum(PaymentAllocation.amount))
+        .where(PaymentAllocation.workspace_id == ctx.workspace_id)
+        .group_by(PaymentAllocation.case_id)
+    ).all()
+    for case_id, total in shares:
+        received[case_id] = received.get(case_id, Decimal("0")) + total
+    return received
 
 
 def _adjusted_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, Decimal]:

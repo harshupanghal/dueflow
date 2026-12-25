@@ -22,6 +22,7 @@ EXPECTED = {
     "app/payments/reconcile.py",
     "app/payments/case_status.py",
     "app/payments/adjustment_rules.py",
+    "app/payments/allocation_rules.py",
     "app/payments/receivables_rules.py",
     # U14 golden-set checks
     *(
