@@ -34,7 +34,7 @@ def test_action_list_is_br10_4_plus_member_events() -> None:
         "user-removed",
     }
     assert members <= AUDIT_ACTIONS
-    assert len(AUDIT_ACTIONS - members) == 51
+    assert len(AUDIT_ACTIONS - members) == 54
     assert {"adjustment-recorded", "adjustment-removed"} <= AUDIT_ACTIONS
     assert {"vendor-created", "purchase-created"} <= AUDIT_ACTIONS
     assert {"quotation-added", "quotation-removed"} <= AUDIT_ACTIONS
@@ -43,6 +43,7 @@ def test_action_list_is_br10_4_plus_member_events() -> None:
     assert {"sales-order-added", "sales-order-removed", "sales-order-planned"} <= AUDIT_ACTIONS
     assert {"sales-order-assigned", "materials-imported", "supplies-linked"} <= AUDIT_ACTIONS
     assert {"dispatch-recorded", "dispatch-delivered", "dispatch-removed"} <= AUDIT_ACTIONS
+    assert {"stock-imported", "work-imported", "work-hours-set"} <= AUDIT_ACTIONS
     assert {"exception-resolved", "exception-reopened"} <= AUDIT_ACTIONS
     assert {"sign-up", "send-result", "state-changed", "approval-approved"} <= AUDIT_ACTIONS
 

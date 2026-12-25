@@ -8,9 +8,8 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.documents.pdf_check import MAX_BYTES
+from app.documents.upload import file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
-from app.platform.errors import AppError
 from app.procurement import purchases, quotations, receipts, vendors
 from app.procurement.schemas import (
     PurchaseList,
@@ -44,13 +43,6 @@ class ReceiptBody(BaseModel):
     receivedOn: str = Field(max_length=40)  # noqa: N815 - from the order date up to today
     reference: str | None = Field(default=None, max_length=500)  # the service allows 60
     lines: list[ReceivedLine] = Field(max_length=200)
-
-
-def _bytes(file: UploadFile) -> bytes:
-    data = file.file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise AppError("payload_too_large", "The file is too large.")
-    return data
 
 
 def _today(clock: ClockDep) -> date:
@@ -113,7 +105,7 @@ def add_quotation(
     deliveryDays: Text = "",  # noqa: N803
     freight: Text = "",
 ) -> dict[str, Any]:
-    data = _bytes(file)
+    data = file_bytes(file)
     with db.begin() as s:
         quotations.add_quotation(
             s, auth.ctx, purchase_id, filename=file.filename or "", data=data,
@@ -147,7 +139,7 @@ def check_purchase_order(
     reference: Text,
     orderedOn: Text,  # noqa: N803 - contract field name
 ) -> dict[str, Any]:
-    data = _bytes(file)
+    data = file_bytes(file)
     with db.begin() as s:
         purchase_id = quotations.add_order(
             s, auth.ctx, quotation_id, filename=file.filename or "", data=data,

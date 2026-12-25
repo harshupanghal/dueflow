@@ -135,9 +135,10 @@ reverse. No AI, and nothing is sent to anyone.
 - **Unknown stays unknown.** Without a promised date an order is "No promised date", never late or
   fine. A dispatch counts as delivered only once a person records the date it arrived, with an
   optional proof number.
-- **Material readiness.** The latest imported list (needed, available, and the day it was counted) is
-  added to what linked supplier orders received after that day and still owe. Quantities are only
-  added when item code and unit are the same. Once a person records the material as ready on or after
+- **Material readiness** (stock is shared between orders since the next module). The latest imported
+  list (needed, available, and the day it was counted) is added to what linked supplier orders
+  received after that day and still owe. Quantities are only added when item code and unit are the
+  same. Once a person records the material as ready on or after
   that day, the older list and the supplier orders raise no more reasons.
 - **Someone is responsible.** Any member can take or clear an order; naming someone else needs
   `manage-users` (the Owner). A person removed from the workspace no longer counts.
@@ -146,9 +147,38 @@ reverse. No AI, and nothing is sent to anyone.
 
 Removed orders and dispatches are kept with who removed them, and every change is audited. The rules
 are in `app/fulfilment/attention.py` and `materials.py`, on the 100% coverage floor. Not covered:
-production planning, machine data, documents attached as proof (only their number), one purchase order
-shared out between several customer orders (each order counts the whole of it), paging, notifications,
-and creating an order from an invoice case or its PO.
+production planning, machine data, documents attached as proof (only their number), paging,
+notifications, and creating an order from an invoice case or its PO.
+
+## Inventory & Production Signals (new module, 2026-12-25, migration `0018`)
+
+The fifth module of the product roadmap: "Could material or capacity constraints affect
+commitments?" On `/stock` a person imports two exports: a stock count (item and quantity) and a list
+of the hours still to work (order number, work centre, hours). DueFlow shows what is short and which
+customer orders it touches, and the same reasons appear on those orders. New tables: `stock_list`,
+`stock_row`, `work_list`, `work_row`, `work_centre`. Package `app/inventory` holds the imports and
+`app/signals` the page; `fulfilment` may import `inventory`, never the reverse. No AI, no machine
+connection, no planning.
+
+- **Nothing is counted twice** (this closes a gap of the module before it). Counted stock and
+  everything received after the count go to the order promised first; what a purchase order still owes
+  is shared the same way among the orders linked to it. An order whose material is recorded as ready
+  keeps its share. This is only how DueFlow counts; nothing is reserved.
+- **Without a stock count** each order still uses the stock on its own material list. When two orders
+  need the same item, both may mean the same stock, so the order says that it cannot tell.
+- **Capacity.** For each promised date, all hours promised by then are compared with the hours the
+  work centre has up to that date. When they do not fit, no sequence of the work could make them fit;
+  when they do fit, that is not a promise that they will be done. Hours a day and days a week are
+  typed by a person; until then nothing is called short.
+- **Not checked** is a list of its own: orders without a material list, orders the work list does not
+  name, and rows that fit no order or fit several (never guessed).
+- Material counts as settled once it is recorded as ready *or* production as finished, on or after the
+  day of the list.
+
+Rules: `app/fulfilment/materials.py`, `app/inventory/capacity.py`, `matching.py`, on the 100% floor. Not
+covered: public holidays and overtime, the order of steps between work centres, items made in-house
+(only bought material is followed), negative stock (the file is refused), and removing an import (a
+newer one replaces it).
 
 ## Not built or not proven
 

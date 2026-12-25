@@ -32,6 +32,8 @@ EXPECTED = {
     "app/procurement/price_history.py",
     "app/fulfilment/materials.py",
     "app/fulfilment/attention.py",
+    "app/inventory/capacity.py",
+    "app/inventory/matching.py",
     # U14 golden-set checks
     *(
         f"fixture_checks/{name}.py"

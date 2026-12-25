@@ -18,6 +18,8 @@ export const STEP_NAMES: Record<Milestone['kind'], string> = {
 export const UNKNOWNS: Partial<Record<OrderSummary['unknowns'][number], string>> = {
   'due-date': 'No promised date is recorded, so DueFlow cannot say whether this is late.',
   'supply-date': 'A supplier order it waits for has no expected date.',
+  'shared-stock':
+    'Another order needs some of the same material, and both may be counting the same stock. Import a stock count on the Stock page to share it between them.',
 }
 
 const days = (count: number | null) => (count === 1 ? '1 day' : `${count ?? 0} days`)
@@ -33,6 +35,7 @@ export function reasonText({ kind, subject, days: count, quantity }: Reason): st
     'material-short': `${subject} is short by ${quantity}, counting stock and linked supplier orders`,
     'supply-overdue': `Supplier order ${subject} is ${days(count)} overdue`,
     'supply-late': `Supplier order ${subject} is expected ${days(count)} after the material is needed`,
+    'capacity-short': `${subject} lacks ${quantity} hours for all the work promised by this date`,
   }
   return texts[kind]
 }

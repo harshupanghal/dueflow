@@ -39,6 +39,7 @@ from app.platform.models.identity import (
     VerificationToken,
     Workspace,
 )
+from app.platform.models.inventory import StockList, StockRow, WorkCentre, WorkList, WorkRow
 from app.platform.models.payments import (
     BankTransaction,
     CaseAdjustment,
@@ -105,4 +106,9 @@ __all__ = [
     "OrderSupply",
     "SalesOrder",
     "SalesOrderLine",
+    "StockList",
+    "StockRow",
+    "WorkCentre",
+    "WorkList",
+    "WorkRow",
 ]

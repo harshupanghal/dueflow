@@ -41,6 +41,7 @@ describe('route registry', () => {
       '/cases/:caseId',
       '/orders',
       '/orders/:salesOrderId',
+      '/stock',
       '/approvals',
       '/payments',
       '/payments/:statementId',

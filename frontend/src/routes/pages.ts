@@ -14,6 +14,7 @@ import PurchasePage from '../pages/PurchasePage'
 import PurchasesPage from '../pages/PurchasesPage'
 import ResetPage from '../pages/ResetPage'
 import SignupPage from '../pages/SignupPage'
+import StockPage from '../pages/StockPage'
 import TeamPage from '../pages/TeamPage'
 import VendorPage from '../pages/VendorPage'
 import VerifyPage from '../pages/VerifyPage'
@@ -51,6 +52,13 @@ if (routeRegistry.length === 0) {
     label: 'Order',
     protected: true,
     component: OrderPage,
+  })
+  registerRoute({
+    path: '/stock',
+    label: 'Stock',
+    nav: true,
+    protected: true,
+    component: StockPage,
   })
   registerRoute({
     path: '/approvals',

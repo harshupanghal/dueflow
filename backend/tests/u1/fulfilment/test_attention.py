@@ -7,6 +7,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.fulfilment.attention import (
+    CapacityGap,
     Milestone,
     OrderFacts,
     Reason,
@@ -119,6 +120,30 @@ def test_material_recorded_as_ready_answers_an_older_list_and_late_suppliers() -
     # A list counted after that day is newer evidence, so its shortage is shown.
     newer = look(milestones=ready, materials=short, materials_as_of=day(7), supplies=waiting)
     assert newer == ("attention", [Reason("material-short", "rod", quantity=D(1))], [])
+
+
+def test_finished_production_answers_the_material_questions_too() -> None:
+    done = [Milestone("material-ready", None, day(3)), Milestone("production-done", None, day(6))]
+    short = [Readiness("rod", D(0), D(0), D(1), "short", shared=True)]
+    waiting = [Supply("PO-1", day(1))]
+    found = look(milestones=done, materials=short, materials_as_of=day(5), supplies=waiting)
+    assert found == ("clear", [], [])
+
+
+def test_stock_that_two_orders_may_both_be_counting_is_said_to_be_unknown() -> None:
+    shared = [Readiness("rod", D(0), D(0), D(0), "ready", shared=True)]
+    assert look(materials=shared) == ("clear", [], ["shared-stock"])
+    assert look(materials=shared, dispatched_in_full=True) == ("clear", [], [])
+
+
+def test_too_few_hours_by_the_promised_date_are_a_reason_until_that_date_has_passed() -> None:
+    gaps = [CapacityGap("CNC", D("7.5"))]
+    assert look(capacity=gaps)[1] == [Reason("capacity-short", "CNC", quantity=D("7.5"))]
+    assert look(capacity=gaps, due_on=TODAY)[1] == [
+        Reason("capacity-short", "CNC", quantity=D("7.5"))
+    ]
+    assert look(capacity=gaps, due_on=day(9))[1] == [Reason("dispatch-overdue", None, 1)]
+    assert look(capacity=gaps, dispatched_in_full=True)[1] == []
 
 
 def test_the_list_starts_with_what_has_been_late_longest() -> None:

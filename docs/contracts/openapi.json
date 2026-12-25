@@ -286,7 +286,8 @@
               "milestone-after-due",
               "material-short",
               "supply-overdue",
-              "supply-late"
+              "supply-late",
+              "capacity-short"
             ],
             "title": "Kind",
             "type": "string"
@@ -459,6 +460,48 @@
           "asOf"
         ],
         "title": "Body_import_materials_v1_orders__sales_order_id__materials_post",
+        "type": "object"
+      },
+      "Body_import_stock_count_v1_signals_stock_post": {
+        "properties": {
+          "asOf": {
+            "maxLength": 500,
+            "title": "Asof",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "asOf"
+        ],
+        "title": "Body_import_stock_count_v1_signals_stock_post",
+        "type": "object"
+      },
+      "Body_import_work_list_v1_signals_work_post": {
+        "properties": {
+          "asOf": {
+            "maxLength": 500,
+            "title": "Asof",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "asOf"
+        ],
+        "title": "Body_import_work_list_v1_signals_work_post",
         "type": "object"
       },
       "Body_upload_documents_v1_cases__case_id__documents_post": {
@@ -759,6 +802,75 @@
           "adjustments"
         ],
         "title": "CasePayments",
+        "type": "object"
+      },
+      "CentreOrder": {
+        "properties": {
+          "availableHours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availablehours"
+          },
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "string"
+          },
+          "promisedHours": {
+            "title": "Promisedhours",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          },
+          "short": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName",
+          "dueOn",
+          "hours",
+          "promisedHours",
+          "availableHours",
+          "short"
+        ],
+        "title": "CentreOrder",
         "type": "object"
       },
       "ClassificationBody": {
@@ -1380,6 +1492,68 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HoursBody": {
+        "additionalProperties": false,
+        "properties": {
+          "centre": {
+            "maxLength": 200,
+            "title": "Centre",
+            "type": "string"
+          },
+          "daysPerWeek": {
+            "default": 6,
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Daysperweek",
+            "type": "integer"
+          },
+          "hoursPerDay": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoursperday"
+          }
+        },
+        "required": [
+          "centre"
+        ],
+        "title": "HoursBody",
+        "type": "object"
+      },
+      "ImportView": {
+        "properties": {
+          "ageDays": {
+            "title": "Agedays",
+            "type": "integer"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "rowCount": {
+            "title": "Rowcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "asOf",
+          "ageDays",
+          "fileName",
+          "rowCount"
+        ],
+        "title": "ImportView",
+        "type": "object"
+      },
       "Invite": {
         "properties": {
           "email": {
@@ -1470,6 +1644,66 @@
           "state"
         ],
         "title": "InvoiceCase",
+        "type": "object"
+      },
+      "ItemOrder": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "coming": {
+            "title": "Coming",
+            "type": "string"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "coming",
+              "short"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName",
+          "dueOn",
+          "needed",
+          "coming",
+          "short",
+          "status"
+        ],
+        "title": "ItemOrder",
         "type": "object"
       },
       "Joined": {
@@ -1576,6 +1810,17 @@
             "title": "Coming",
             "type": "string"
           },
+          "counted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted"
+          },
           "description": {
             "anyOf": [
               {
@@ -1598,6 +1843,10 @@
           "needed": {
             "title": "Needed",
             "type": "string"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
           },
           "short": {
             "title": "Short",
@@ -1630,6 +1879,8 @@
           "unit",
           "needed",
           "available",
+          "counted",
+          "shared",
           "arrived",
           "coming",
           "short",
@@ -1761,6 +2012,136 @@
           "doneOn"
         ],
         "title": "MilestoneView",
+        "type": "object"
+      },
+      "NeededItem": {
+        "properties": {
+          "coming": {
+            "title": "Coming",
+            "type": "string"
+          },
+          "counted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "inHand": {
+            "title": "Inhand",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "string"
+          },
+          "notLinked": {
+            "items": {
+              "$ref": "#/components/schemas/NotLinkedOrder"
+            },
+            "title": "Notlinked",
+            "type": "array"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOrder"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "setAside": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Setaside"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "item",
+          "description",
+          "unit",
+          "counted",
+          "setAside",
+          "needed",
+          "inHand",
+          "coming",
+          "short",
+          "shared",
+          "orders",
+          "notLinked"
+        ],
+        "title": "NeededItem",
+        "type": "object"
+      },
+      "NotLinkedOrder": {
+        "properties": {
+          "purchaseId": {
+            "title": "Purchaseid",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "vendorName": {
+            "title": "Vendorname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purchaseId",
+          "reference",
+          "vendorName",
+          "quantity"
+        ],
+        "title": "NotLinkedOrder",
         "type": "object"
       },
       "OrderFinding": {
@@ -3035,7 +3416,8 @@
               "enum": [
                 "due-date",
                 "assignee",
-                "supply-date"
+                "supply-date",
+                "shared-stock"
               ],
               "type": "string"
             },
@@ -3206,7 +3588,8 @@
               "enum": [
                 "due-date",
                 "assignee",
-                "supply-date"
+                "supply-date",
+                "shared-stock"
               ],
               "type": "string"
             },
@@ -3260,6 +3643,96 @@
           "quantity"
         ],
         "title": "SentLine",
+        "type": "object"
+      },
+      "SignalOrder": {
+        "properties": {
+          "buyerName": {
+            "title": "Buyername",
+            "type": "string"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "salesOrderId": {
+            "title": "Salesorderid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesOrderId",
+          "reference",
+          "buyerName",
+          "dueOn"
+        ],
+        "title": "SignalOrder",
+        "type": "object"
+      },
+      "SignalsView": {
+        "properties": {
+          "centres": {
+            "items": {
+              "$ref": "#/components/schemas/WorkCentre"
+            },
+            "title": "Centres",
+            "type": "array"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/NeededItem"
+            },
+            "title": "Materials",
+            "type": "array"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          },
+          "unknowns": {
+            "$ref": "#/components/schemas/Unknowns"
+          },
+          "work": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "today",
+          "stock",
+          "work",
+          "materials",
+          "centres",
+          "unknowns"
+        ],
+        "title": "SignalsView",
         "type": "object"
       },
       "SignupBody": {
@@ -3323,6 +3796,87 @@
           "orderIds"
         ],
         "title": "SuppliesBody",
+        "type": "object"
+      },
+      "Unknowns": {
+        "properties": {
+          "noMaterialList": {
+            "items": {
+              "$ref": "#/components/schemas/SignalOrder"
+            },
+            "title": "Nomateriallist",
+            "type": "array"
+          },
+          "noWork": {
+            "items": {
+              "$ref": "#/components/schemas/SignalOrder"
+            },
+            "title": "Nowork",
+            "type": "array"
+          },
+          "unmatchedWork": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedWork"
+            },
+            "title": "Unmatchedwork",
+            "type": "array"
+          }
+        },
+        "required": [
+          "noMaterialList",
+          "noWork",
+          "unmatchedWork"
+        ],
+        "title": "Unknowns",
+        "type": "object"
+      },
+      "UnmatchedWork": {
+        "properties": {
+          "buyer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer"
+          },
+          "centre": {
+            "title": "Centre",
+            "type": "string"
+          },
+          "fileRow": {
+            "title": "Filerow",
+            "type": "integer"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "string"
+          },
+          "problem": {
+            "enum": [
+              "no-order",
+              "several-orders"
+            ],
+            "title": "Problem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileRow",
+          "order",
+          "buyer",
+          "centre",
+          "hours",
+          "problem"
+        ],
+        "title": "UnmatchedWork",
         "type": "object"
       },
       "User": {
@@ -3713,6 +4267,56 @@
           "token"
         ],
         "title": "VerifyBody",
+        "type": "object"
+      },
+      "WorkCentre": {
+        "properties": {
+          "daysPerWeek": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daysperweek"
+          },
+          "hoursPerDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoursperday"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/CentreOrder"
+            },
+            "title": "Orders",
+            "type": "array"
+          },
+          "undatedHours": {
+            "title": "Undatedhours",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "hoursPerDay",
+          "daysPerWeek",
+          "undatedHours",
+          "orders"
+        ],
+        "title": "WorkCentre",
         "type": "object"
       }
     }
@@ -7164,6 +7768,138 @@
           }
         },
         "summary": "Confirm Classification"
+      }
+    },
+    "/v1/signals": {
+      "get": {
+        "operationId": "get_signals_v1_signals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Signals"
+      }
+    },
+    "/v1/signals/hours": {
+      "put": {
+        "operationId": "set_work_centre_hours_v1_signals_hours_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoursBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Work Centre Hours"
+      }
+    },
+    "/v1/signals/stock": {
+      "post": {
+        "operationId": "import_stock_count_v1_signals_stock_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_stock_count_v1_signals_stock_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Stock Count"
+      }
+    },
+    "/v1/signals/work": {
+      "post": {
+        "operationId": "import_work_list_v1_signals_work_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_work_list_v1_signals_work_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Work List"
       }
     },
     "/v1/users": {

@@ -97,6 +97,8 @@ const ORDER: SalesOrder = {
         unit: 'kg',
         needed: '100',
         available: '40',
+        counted: '90',
+        shared: false,
         arrived: '0',
         coming: '50',
         short: '10',
@@ -108,7 +110,7 @@ const ORDER: SalesOrder = {
   supplies: [SUPPLY],
   cases: [{ caseId: 'c1', caseNumber: 'DF-1', invoiceNumber: 'INV-9', state: 'sent' }],
   allowedActions: ['assign-others'],
-  unknowns: ['assignee', 'supply-date'],
+  unknowns: ['assignee', 'supply-date', 'shared-stock'],
 }
 
 type Handlers = Parameters<typeof mockApi>[0]
@@ -212,7 +214,9 @@ describe('order page', () => {
       'Not fully dispatched, 1 day past the promised date',
       'ROD is short by 10, counting stock and linked supplier orders',
     ])
-    expect(screen.getByTestId('order-unknown')).toHaveTextContent('no expected date')
+    const [undated, stock] = screen.getAllByTestId('order-unknown')
+    expect(undated).toHaveTextContent('no expected date')
+    expect(stock).toHaveTextContent('both may be counting the same stock')
     expect(screen.getByTestId('order-assignee')).toHaveTextContent('nobody yet')
     expect(screen.getByRole('link', { name: 'INV-9' })).toHaveAttribute('href', '/cases/c1')
     const [extra, waiting] = screen.getAllByTestId('order-line')
@@ -332,7 +336,7 @@ describe('order page', () => {
     fireEvent.click(await screen.findByTestId('materials-add'))
     fireEvent.submit(screen.getByTestId('materials-form'))
     expect(await screen.findByTestId('material-row')).toBeInTheDocument()
-    expect(screen.getByTestId('materials-settled')).toHaveTextContent('ready on 2026-01-14')
+    expect(screen.getByTestId('materials-settled')).toHaveTextContent('ready or used on 2026-01-14')
     fireEvent.click(screen.getByTestId('order-remove'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove order' }))

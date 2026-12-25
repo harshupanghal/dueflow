@@ -74,13 +74,14 @@ function MaterialsTable({ materials }: { materials: NonNullable<SalesOrder['mate
   return (
     <>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        From {materials.fileName}, stock as of {materials.asOf}. Received since and still coming are
-        counted from the supplier orders linked below, when the item code and unit are the same.
+        Needs from {materials.fileName}, counted {materials.asOf}. Stock, deliveries since and what
+        linked supplier orders still owe are shared with other orders, the earliest promise first.
+        Item code and unit must match.
       </Typography>
       {materials.settledOn && (
         <Typography sx={{ mb: 2 }} data-testid="materials-settled">
-          Material was recorded as ready on {materials.settledOn}, so shortages in this older list
-          are not raised above.
+          Material was recorded as ready or used on {materials.settledOn}, so shortages in this
+          older list are not raised above.
         </Typography>
       )}
       <TableContainer>
@@ -90,7 +91,7 @@ function MaterialsTable({ materials }: { materials: NonNullable<SalesOrder['mate
               <TableCell>Item</TableCell>
               <TableCell>Unit</TableCell>
               <TableCell align="right">Needed</TableCell>
-              <TableCell align="right">In stock</TableCell>
+              <TableCell align="right">From stock</TableCell>
               <TableCell align="right">Received since</TableCell>
               <TableCell align="right">Still coming</TableCell>
               <TableCell align="right">Short</TableCell>
@@ -107,7 +108,12 @@ function MaterialsTable({ materials }: { materials: NonNullable<SalesOrder['mate
                 <TableCell>{m.item}</TableCell>
                 <TableCell>{m.unit ?? '—'}</TableCell>
                 <TableCell align="right">{m.needed}</TableCell>
-                <TableCell align="right">{m.available}</TableCell>
+                <TableCell align="right">
+                  {m.available}
+                  <Typography variant="caption" component="div" color="text.secondary">
+                    {m.counted === null ? 'from this list' : `of ${m.counted} counted`}
+                  </Typography>
+                </TableCell>
                 <TableCell align="right">{m.arrived}</TableCell>
                 <TableCell align="right">{m.coming}</TableCell>
                 <TableCell align="right">{m.short}</TableCell>

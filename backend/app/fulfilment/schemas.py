@@ -56,9 +56,9 @@ class Assignee(BaseModel):
 class AttentionReason(BaseModel):
     kind: Literal[
         "dispatch-overdue", "delivery-unconfirmed", "milestone-overdue", "milestone-after-due",
-        "material-short", "supply-overdue", "supply-late",
+        "material-short", "supply-overdue", "supply-late", "capacity-short",
     ]  # fmt: skip
-    subject: str | None  # the step, item or purchase-order number it is about
+    subject: str | None  # the step, item, purchase-order number or work centre it is about
     days: int | None
     quantity: str | None
 
@@ -76,7 +76,7 @@ class SalesOrderSummary(BaseModel):
     deliveredOn: str | None  # noqa: N815 - when the last item was delivered in full
     state: Literal["attention", "unknown", "clear", "delivered"]
     reasons: list[AttentionReason]
-    unknowns: list[Literal["due-date", "assignee", "supply-date"]]
+    unknowns: list[Literal["due-date", "assignee", "supply-date", "shared-stock"]]
 
 
 class SalesOrderList(BaseModel):
@@ -121,9 +121,11 @@ class MaterialView(BaseModel):
     description: str | None
     unit: str | None
     needed: str
-    available: str
-    arrived: str  # received from linked purchase orders after the list's date
-    coming: str
+    available: str  # its share of the stock count, or what its own list says
+    counted: str | None  # the whole stock count; null when the count does not name the item
+    shared: bool  # another order needs it too and there is no count to share between them
+    arrived: str  # its share of what was received after the count or list
+    coming: str  # its share of what the linked purchase orders still owe
     short: str
     status: Literal["ready", "coming", "short"]
     fileRow: int  # noqa: N815
@@ -131,7 +133,7 @@ class MaterialView(BaseModel):
 
 class MaterialsView(BaseModel):
     asOf: str  # noqa: N815
-    settledOn: str | None  # noqa: N815 - material was recorded as ready after this list
+    settledOn: str | None  # noqa: N815 - material was ready or used after this list
     fileName: str  # noqa: N815
     items: list[MaterialView]
 

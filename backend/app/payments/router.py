@@ -8,13 +8,12 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, File, Query, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.documents.pdf_check import MAX_BYTES
+from app.documents.upload import file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.payments import service
 from app.payments.adjustments import record_adjustment, remove_adjustment
 from app.payments.case_view import case_payments
 from app.payments.receivables import receivables
-from app.platform.errors import AppError
 from app.rules.dates import india_today
 
 router = APIRouter()
@@ -121,10 +120,7 @@ def list_statements(auth: Authed, db: DbDep) -> dict[str, Any]:
 def upload_statement(
     auth: Authed, db: DbDep, clock: ClockDep, file: Annotated[UploadFile, File()]
 ) -> dict[str, Any]:
-    data = file.file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise AppError("payload_too_large", "The file is too large.")
-    return service.ingest_statement(db, auth.ctx, file.filename or "", data, now=clock)
+    return service.ingest_statement(db, auth.ctx, file.filename or "", file_bytes(file), now=clock)
 
 
 @router.get("/payments/statements/{statement_id}", name="get_payment_statement")

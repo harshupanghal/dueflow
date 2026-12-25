@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, UploadFile
 
-from app.documents.pdf_check import MAX_BYTES
+from app.documents.upload import file_bytes
 from app.fulfilment import dispatches, orders
 from app.fulfilment.schemas import (
     AssigneeBody,
@@ -22,7 +22,6 @@ from app.fulfilment.schemas import (
 from app.fulfilment.view import list_orders, order_view
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.authz import authorize
-from app.platform.errors import AppError
 from app.procurement.supply import placed_order_view, placed_orders
 from app.rules.dates import india_today
 
@@ -30,13 +29,6 @@ router = APIRouter()
 
 Text = Annotated[str, Form(max_length=500)]  # the service sets each field's own limit
 Upload = Annotated[UploadFile, File()]
-
-
-def _bytes(file: UploadFile) -> bytes:
-    data = file.file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise AppError("payload_too_large", "The file is too large.")
-    return data
 
 
 def _today(clock: ClockDep) -> date:
@@ -60,7 +52,7 @@ def add_order(
     orderedOn: Text,  # noqa: N803
     dueOn: Text = "",  # noqa: N803
 ) -> dict[str, Any]:
-    data = _bytes(file)
+    data = file_bytes(file)
     with db.begin() as s:
         order_id = orders.add_order(
             s, auth.ctx, filename=file.filename or "", data=data, buyer_id=buyerId,
@@ -171,7 +163,7 @@ def post_materials(
     file: Upload,
     asOf: Text,  # noqa: N803 - contract field name
 ) -> dict[str, Any]:
-    data = _bytes(file)
+    data = file_bytes(file)
     with db.begin() as s:
         orders.import_materials(
             s, auth.ctx, sales_order_id,

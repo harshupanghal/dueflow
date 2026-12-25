@@ -7,7 +7,7 @@ as fine. Once an order has been dispatched in full, what was late before it no l
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -34,6 +34,14 @@ class Supply:
 
 
 @dataclass(frozen=True)
+class CapacityGap:
+    """Hours a work centre lacks for all the work promised by this order's date."""
+
+    centre: str
+    hours: Decimal
+
+
+@dataclass(frozen=True)
 class OrderFacts:
     due_on: date | None
     dispatched_in_full: bool
@@ -43,12 +51,13 @@ class OrderFacts:
     materials: Sequence[Readiness] = ()
     materials_as_of: date | None = None  # the day the material list was counted
     supplies: Sequence[Supply] = ()
+    capacity: Sequence[CapacityGap] = ()
 
 
 @dataclass(frozen=True)
 class Reason:
     kind: str
-    subject: str | None = None  # a milestone, an item key or a purchase order number
+    subject: str | None = None  # a milestone, item key, purchase order number or work centre
     days: int | None = None
     quantity: Decimal | None = None
 
@@ -57,7 +66,7 @@ class Reason:
 class Attention:
     state: str  # delivered | attention | unknown | clear
     reasons: list[Reason]
-    unknowns: list[str]  # due-date | assignee | supply-date
+    unknowns: list[str]  # due-date | assignee | supply-date | shared-stock
 
 
 def _milestone_reasons(facts: OrderFacts, today: date) -> list[Reason]:
@@ -75,7 +84,7 @@ def _milestone_reasons(facts: OrderFacts, today: date) -> list[Reason]:
 
 
 def _supply_reasons(facts: OrderFacts, today: date) -> list[Reason]:
-    if _material_ready_on(facts):
+    if material_done_on(facts.milestones):
         return []
     planned = [m.due_on for m in facts.milestones if m.kind == "material-ready" and m.due_on]
     needed_by = planned[0] if planned else facts.due_on
@@ -92,18 +101,22 @@ def _supply_reasons(facts: OrderFacts, today: date) -> list[Reason]:
     return found
 
 
-def _material_ready_on(facts: OrderFacts) -> date | None:
-    """The day a person recorded the material as ready: later than any older list or promise."""
-    return next((m.done_on for m in facts.milestones if m.kind == "material-ready"), None)
+def material_done_on(steps: Iterable[Milestone]) -> date | None:
+    """The last day a person recorded that the material was ready, or already used in production."""
+    done = [
+        m.done_on for m in steps if m.kind in ("material-ready", "production-done") and m.done_on
+    ]
+    return max(done, default=None)
 
 
-def list_settled_on(ready_on: date | None, as_of: date | None) -> date | None:
-    """The day material was recorded as ready, when that is no older than the material list."""
-    return ready_on if ready_on and as_of and as_of <= ready_on else None
+def list_settled_on(steps: Iterable[Milestone], as_of: date | None) -> date | None:
+    """That day, when it is no older than the material list: later news than the list itself."""
+    done = material_done_on(steps)
+    return done if done and as_of and as_of <= done else None
 
 
 def _short_reasons(facts: OrderFacts) -> list[Reason]:
-    if list_settled_on(_material_ready_on(facts), facts.materials_as_of):
+    if list_settled_on(facts.milestones, facts.materials_as_of):
         return []
     return [
         Reason("material-short", m.key, quantity=m.short)
@@ -114,15 +127,33 @@ def _short_reasons(facts: OrderFacts) -> list[Reason]:
 
 def _open_reasons(facts: OrderFacts, today: date) -> list[Reason]:
     """Reasons that only matter while something is still to be dispatched."""
-    late = []
+    late, crowded = [], []
     if facts.due_on is not None and facts.due_on < today:
         late = [Reason("dispatch-overdue", None, (today - facts.due_on).days)]
+    else:  # once the promised day has passed, hours that lacked before it say nothing new
+        crowded = [
+            Reason("capacity-short", gap.centre, quantity=gap.hours) for gap in facts.capacity
+        ]
     return (
         late
         + _milestone_reasons(facts, today)
         + _short_reasons(facts)
         + _supply_reasons(facts, today)
+        + crowded
     )
+
+
+def _open_unknowns(facts: OrderFacts) -> list[str]:
+    found = []
+    if not material_done_on(facts.milestones) and any(
+        not s.complete and s.expected_on is None for s in facts.supplies
+    ):
+        found.append("supply-date")
+    if not list_settled_on(facts.milestones, facts.materials_as_of) and any(
+        m.shared for m in facts.materials
+    ):
+        found.append("shared-stock")
+    return found
 
 
 def attention_of(facts: OrderFacts, today: date) -> Attention:
@@ -137,9 +168,7 @@ def attention_of(facts: OrderFacts, today: date) -> Attention:
         reasons = [Reason("delivery-unconfirmed", None, days)] if overdue else []
     else:
         reasons = _open_reasons(facts, today)
-        waiting = [] if _material_ready_on(facts) else facts.supplies
-        if any(not s.complete and s.expected_on is None for s in waiting):
-            unknowns.append("supply-date")
+        unknowns += _open_unknowns(facts)
     state = "attention" if reasons else "unknown" if "due-date" in unknowns else "clear"
     return Attention(state, reasons, unknowns)
 

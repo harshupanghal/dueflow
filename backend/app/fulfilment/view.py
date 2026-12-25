@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
@@ -15,7 +16,8 @@ from app.fulfilment.attention import (
     list_settled_on,
     reading_order,
 )
-from app.fulfilment.records import Dispatch, Materials, OrderRecord, load_orders
+from app.fulfilment.records import Materials, OrderRecord, load_workspace
+from app.fulfilment.stored import Dispatch
 from app.platform.authz import is_allowed
 from app.platform.context import WorkspaceContext
 from app.platform.errors import not_found
@@ -35,7 +37,9 @@ def _attention_view(attention: Attention, names: dict[str, str]) -> dict[str, An
         "reasons": [
             {
                 "kind": r.kind,
-                "subject": names.get(r.subject, r.subject) if r.subject else None,
+                "subject": names.get(r.subject or "", r.subject)
+                if r.kind == "material-short"
+                else r.subject,
                 "days": r.days,
                 "quantity": plain(r.quantity),
             }
@@ -67,7 +71,8 @@ def _summary(r: OrderRecord) -> dict[str, Any]:
 
 
 def list_orders(session: Session, ctx: WorkspaceContext, *, today: date) -> dict[str, Any]:
-    records = sorted(load_orders(session, ctx, today), key=lambda r: reading_order(r.attention))
+    orders = load_workspace(session, ctx, today).orders
+    records = sorted(orders, key=lambda r: reading_order(r.attention))
     return {"today": today.isoformat(), "items": [_summary(r) for r in records]}
 
 
@@ -115,13 +120,15 @@ def _dispatch_view(d: Dispatch, r: OrderRecord) -> dict[str, Any]:
     }
 
 
-def _materials_view(materials: Materials | None, ready: Milestone | None) -> dict[str, Any] | None:
+def _materials_view(
+    materials: Materials | None, steps: Iterable[Milestone]
+) -> dict[str, Any] | None:
     if materials is None:
         return None
     as_of = materials.source.as_of
     return {
         "asOf": as_of.isoformat(),
-        "settledOn": _iso(list_settled_on(ready.done_on if ready else None, as_of)),
+        "settledOn": _iso(list_settled_on(steps, as_of)),
         "fileName": materials.source.original_name,
         "items": [
             {
@@ -129,7 +136,9 @@ def _materials_view(materials: Materials | None, ready: Milestone | None) -> dic
                 "description": line.description,
                 "unit": line.unit,
                 "needed": plain(line.needed),
-                "available": plain(line.available),
+                "available": plain(found.available),
+                "counted": plain(found.counted),
+                "shared": found.shared,
                 "arrived": plain(found.arrived),
                 "coming": plain(found.coming),
                 "short": plain(found.short),
@@ -169,10 +178,10 @@ def _invoice_cases(
 def order_view(
     session: Session, ctx: WorkspaceContext, sales_order_id: str, *, today: date
 ) -> dict[str, Any]:
-    found = load_orders(session, ctx, today, sales_order_id)
-    if not found:
+    orders = load_workspace(session, ctx, today).orders
+    r = next((o for o in orders if o.id == sales_order_id), None)
+    if r is None:
         raise not_found("The order")
-    [r] = found
     return {
         **_summary(r),
         "today": today.isoformat(),
@@ -180,7 +189,7 @@ def order_view(
         "lines": _line_views(r),
         "milestones": [_milestone_view(kind, r.milestones.get(kind)) for kind in MILESTONES],
         "dispatches": [_dispatch_view(d, r) for d in r.dispatches],
-        "materials": _materials_view(r.materials, r.milestones.get("material-ready")),
+        "materials": _materials_view(r.materials, r.milestones.values()),
         "supplies": [placed_order_view(s) for s in r.supplies],
         "cases": _invoice_cases(session, ctx, r.order),
         "allowedActions": ["assign-others"] if is_allowed(ctx, "manage-users") else [],

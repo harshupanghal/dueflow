@@ -1173,6 +1173,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Signals */
+        get: operations["get_signals_v1_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/signals/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Work Centre Hours */
+        put: operations["set_work_centre_hours_v1_signals_hours_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/signals/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Stock Count */
+        post: operations["import_stock_count_v1_signals_stock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/signals/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Work List */
+        post: operations["import_work_list_v1_signals_work_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users": {
         parameters: {
             query?: never;
@@ -1316,7 +1384,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "dispatch-overdue" | "delivery-unconfirmed" | "milestone-overdue" | "milestone-after-due" | "material-short" | "supply-overdue" | "supply-late";
+            kind: "dispatch-overdue" | "delivery-unconfirmed" | "milestone-overdue" | "milestone-after-due" | "material-short" | "supply-overdue" | "supply-late" | "capacity-short";
             /** Quantity */
             quantity: string | null;
             /** Subject */
@@ -1384,6 +1452,26 @@ export interface components {
         };
         /** Body_import_materials_v1_orders__sales_order_id__materials_post */
         Body_import_materials_v1_orders__sales_order_id__materials_post: {
+            /** Asof */
+            asOf: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_import_stock_count_v1_signals_stock_post */
+        Body_import_stock_count_v1_signals_stock_post: {
+            /** Asof */
+            asOf: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_import_work_list_v1_signals_work_post */
+        Body_import_work_list_v1_signals_work_post: {
             /** Asof */
             asOf: string;
             /**
@@ -1490,6 +1578,25 @@ export interface components {
              * @enum {string}
              */
             status: "unpaid" | "part-paid" | "paid" | "settled" | "overpaid" | "total-unknown";
+        };
+        /** CentreOrder */
+        CentreOrder: {
+            /** Availablehours */
+            availableHours: string | null;
+            /** Buyername */
+            buyerName: string;
+            /** Dueon */
+            dueOn: string | null;
+            /** Hours */
+            hours: string;
+            /** Promisedhours */
+            promisedHours: string;
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+            /** Short */
+            short: string | null;
         };
         /** ClassificationBody */
         ClassificationBody: {
@@ -1665,6 +1772,29 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HoursBody */
+        HoursBody: {
+            /** Centre */
+            centre: string;
+            /**
+             * Daysperweek
+             * @default 6
+             */
+            daysPerWeek: number;
+            /** Hoursperday */
+            hoursPerDay?: string | null;
+        };
+        /** ImportView */
+        ImportView: {
+            /** Agedays */
+            ageDays: number;
+            /** Asof */
+            asOf: string;
+            /** Filename */
+            fileName: string;
+            /** Rowcount */
+            rowCount: number;
+        };
         /** Invite */
         Invite: {
             /** Email */
@@ -1698,6 +1828,28 @@ export interface components {
             invoiceNumber: string | null;
             /** State */
             state: string;
+        };
+        /** ItemOrder */
+        ItemOrder: {
+            /** Buyername */
+            buyerName: string;
+            /** Coming */
+            coming: string;
+            /** Dueon */
+            dueOn: string | null;
+            /** Needed */
+            needed: string;
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+            /** Short */
+            short: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "coming" | "short";
         };
         /** Joined */
         Joined: {
@@ -1735,6 +1887,8 @@ export interface components {
             available: string;
             /** Coming */
             coming: string;
+            /** Counted */
+            counted: string | null;
             /** Description */
             description: string | null;
             /** Filerow */
@@ -1743,6 +1897,8 @@ export interface components {
             item: string;
             /** Needed */
             needed: string;
+            /** Shared */
+            shared: boolean;
             /** Short */
             short: string;
             /**
@@ -1790,6 +1946,44 @@ export interface components {
              * @enum {string}
              */
             kind: "material-ready" | "production-done" | "inspection-done";
+        };
+        /** NeededItem */
+        NeededItem: {
+            /** Coming */
+            coming: string;
+            /** Counted */
+            counted: string | null;
+            /** Description */
+            description: string | null;
+            /** Inhand */
+            inHand: string;
+            /** Item */
+            item: string;
+            /** Needed */
+            needed: string;
+            /** Notlinked */
+            notLinked: components["schemas"]["NotLinkedOrder"][];
+            /** Orders */
+            orders: components["schemas"]["ItemOrder"][];
+            /** Setaside */
+            setAside: string | null;
+            /** Shared */
+            shared: boolean;
+            /** Short */
+            short: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** NotLinkedOrder */
+        NotLinkedOrder: {
+            /** Purchaseid */
+            purchaseId: string;
+            /** Quantity */
+            quantity: string;
+            /** Reference */
+            reference: string;
+            /** Vendorname */
+            vendorName: string;
         };
         /** OrderFinding */
         OrderFinding: {
@@ -2177,7 +2371,7 @@ export interface components {
              */
             state: "attention" | "unknown" | "clear" | "delivered";
             /** Unknowns */
-            unknowns: ("due-date" | "assignee" | "supply-date")[];
+            unknowns: ("due-date" | "assignee" | "supply-date" | "shared-stock")[];
         };
         /** SalesOrderView */
         SalesOrderView: {
@@ -2225,7 +2419,7 @@ export interface components {
             /** Today */
             today: string;
             /** Unknowns */
-            unknowns: ("due-date" | "assignee" | "supply-date")[];
+            unknowns: ("due-date" | "assignee" | "supply-date" | "shared-stock")[];
         };
         /** SentLine */
         SentLine: {
@@ -2233,6 +2427,29 @@ export interface components {
             item: string;
             /** Quantity */
             quantity: string;
+        };
+        /** SignalOrder */
+        SignalOrder: {
+            /** Buyername */
+            buyerName: string;
+            /** Dueon */
+            dueOn: string | null;
+            /** Reference */
+            reference: string;
+            /** Salesorderid */
+            salesOrderId: string;
+        };
+        /** SignalsView */
+        SignalsView: {
+            /** Centres */
+            centres: components["schemas"]["WorkCentre"][];
+            /** Materials */
+            materials: components["schemas"]["NeededItem"][];
+            stock: components["schemas"]["ImportView"] | null;
+            /** Today */
+            today: string;
+            unknowns: components["schemas"]["Unknowns"];
+            work: components["schemas"]["ImportView"] | null;
         };
         /** SignupBody */
         SignupBody: {
@@ -2252,6 +2469,33 @@ export interface components {
         SuppliesBody: {
             /** Orderids */
             orderIds: string[];
+        };
+        /** Unknowns */
+        Unknowns: {
+            /** Nomateriallist */
+            noMaterialList: components["schemas"]["SignalOrder"][];
+            /** Nowork */
+            noWork: components["schemas"]["SignalOrder"][];
+            /** Unmatchedwork */
+            unmatchedWork: components["schemas"]["UnmatchedWork"][];
+        };
+        /** UnmatchedWork */
+        UnmatchedWork: {
+            /** Buyer */
+            buyer: string | null;
+            /** Centre */
+            centre: string;
+            /** Filerow */
+            fileRow: number;
+            /** Hours */
+            hours: string;
+            /** Order */
+            order: string;
+            /**
+             * Problem
+             * @enum {string}
+             */
+            problem: "no-order" | "several-orders";
         };
         /** User */
         User: {
@@ -2378,6 +2622,19 @@ export interface components {
         VerifyBody: {
             /** Token */
             token: string;
+        };
+        /** WorkCentre */
+        WorkCentre: {
+            /** Daysperweek */
+            daysPerWeek: number | null;
+            /** Hoursperday */
+            hoursPerDay: string | null;
+            /** Name */
+            name: string;
+            /** Orders */
+            orders: components["schemas"]["CentreOrder"][];
+            /** Undatedhours */
+            undatedHours: string;
         };
     };
     responses: never;
@@ -5001,6 +5258,125 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_signals_v1_signals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalsView"];
+                };
+            };
+        };
+    };
+    set_work_centre_hours_v1_signals_hours_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoursBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_stock_count_v1_signals_stock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_stock_count_v1_signals_stock_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_work_list_v1_signals_work_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_work_list_v1_signals_work_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalsView"];
                 };
             };
             /** @description Validation Error */

@@ -62,4 +62,7 @@ def all_routers() -> list[APIRouter]:
     from app.fulfilment.router import router as fulfilment_router
 
     routers.append(fulfilment_router)
+    from app.signals.router import router as signals_router
+
+    routers.append(signals_router)
     return routers
