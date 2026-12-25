@@ -59,13 +59,13 @@ function view(handler: (path: string) => Response) {
 describe('receivables panel', () => {
   it('shows the totals, the ageing and each case oldest first', async () => {
     view(() => jsonResponse(data))
-    expect(await screen.findByTestId('receivables-outstanding')).toHaveTextContent('1100.00')
+    expect(await screen.findByTestId('receivables-outstanding')).toHaveTextContent('1,100.00')
     expect(screen.getByTestId('receivables-ageing')).toHaveTextContent('31–60 days600.00')
     const [row] = screen.getAllByTestId('receivable-row')
     expect(row).toHaveTextContent('Sharma Distributors')
     expect(row).toHaveTextContent('Part paid')
     expect(row).toHaveTextContent('45')
-    expect(within(row).getByText('20.00')).toBeInTheDocument()
+    expect(within(row).getByText('and 20.00 deducted')).toBeInTheDocument()
     expect(screen.getByTestId('receivables-adjusted')).toHaveTextContent('0.00')
     expect(within(row).getByRole('link', { name: 'C-0001' })).toHaveAttribute('href', '/cases/c1')
   })

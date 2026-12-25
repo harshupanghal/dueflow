@@ -167,6 +167,7 @@ describe('knowledge page', () => {
     const calls = await open(LIBRARY, {
       'DELETE /v1/knowledge/documents/d1': () => jsonResponse({ ...LIBRARY, documents: [] }),
     })
+    fireEvent.click(screen.getByTestId('tab-documents'))
     fireEvent.click(screen.getByTestId('document-remove'))
     const dialog = await screen.findByRole('dialog')
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
@@ -194,6 +195,7 @@ describe('knowledge page', () => {
             : jsonResponse(LIBRARY, 201),
       },
     )
+    fireEvent.click(screen.getByTestId('tab-documents'))
     fireEvent.click(screen.getByTestId('document-add'))
     fireEvent.change(screen.getByTestId('document-title'), { target: { value: 'Inspection' } })
     fireEvent.submit(screen.getByTestId('document-form'))
@@ -202,6 +204,6 @@ describe('knowledge page', () => {
     refuse = false
     fireEvent.submit(screen.getByTestId('document-form'))
     expect(await screen.findByTestId('company-document')).toBeVisible()
-    expect(screen.queryByTestId('document-form')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('document-form')).toBeNull())
   })
 })

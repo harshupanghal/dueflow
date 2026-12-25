@@ -9,6 +9,7 @@ import { LineFileForm } from '../../components/LineFileForm'
 import { OrderCheck } from './OrderCheck'
 import { PRICED_LINES_HINT } from './types'
 import type { Order, Purchase } from './types'
+import { SectionHeader } from '../../components/SectionHeader'
 
 interface Props {
   purchase: Purchase
@@ -22,16 +23,17 @@ export function OrdersSection({ purchase, onChanged }: Props) {
     purchase.quotations.find((q) => q.quotationId === order.quotationId)
   return (
     <section aria-labelledby="orders-title">
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 3 }}>
-        <Typography id="orders-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          Purchase orders
-        </Typography>
-        {!adding && (
-          <Button variant="outlined" data-testid="order-add" onClick={() => setAdding(true)}>
-            Check a purchase order
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        id="orders-title"
+        title="Purchase orders"
+        action={
+          !adding && (
+            <Button variant="outlined" data-testid="order-add" onClick={() => setAdding(true)}>
+              Check a purchase order
+            </Button>
+          )
+        }
+      />
       {adding && (
         <OrderForm
           purchase={purchase}
@@ -43,7 +45,7 @@ export function OrdersSection({ purchase, onChanged }: Props) {
         />
       )}
       {purchase.orders.length === 0 && !adding && (
-        <Typography color="text.secondary" data-testid="orders-empty">
+        <Typography color="textSecondary" data-testid="orders-empty">
           Add the order you placed to see where it differs from the supplier's quotation.
         </Typography>
       )}

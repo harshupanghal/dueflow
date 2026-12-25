@@ -10,6 +10,8 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import type { CaseAdjustment } from '../../api/types'
+import { money } from '../../components/money'
+import { QuietButton } from '../../components/QuietButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { AdjustmentForm } from './AdjustmentForm'
 import { ADJUSTMENT_LABELS } from './paymentLabels'
@@ -32,7 +34,7 @@ export function AdjustmentsSection({ caseId, adjustments, onChanged }: Props) {
         Credit notes and deductions
       </Typography>
       {adjustments.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" data-testid="adjustments-empty">
+        <Typography variant="body2" color="textSecondary" data-testid="adjustments-empty">
           None recorded. Add one if the buyer paid less because of a credit note, TDS or an agreed
           deduction.
         </Typography>
@@ -43,7 +45,7 @@ export function AdjustmentsSection({ caseId, adjustments, onChanged }: Props) {
               <TableRow>
                 <TableCell>Date</TableCell>
                 <TableCell>Type</TableCell>
-                <TableCell>Amount</TableCell>
+                <TableCell align="right">Amount</TableCell>
                 <TableCell>Reference</TableCell>
                 <TableCell>Note</TableCell>
                 <TableCell aria-label="Actions" />
@@ -54,17 +56,16 @@ export function AdjustmentsSection({ caseId, adjustments, onChanged }: Props) {
                 <TableRow key={a.adjustmentId} data-testid="adjustment-row">
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{a.date}</TableCell>
                   <TableCell>{ADJUSTMENT_LABELS[a.kind]}</TableCell>
-                  <TableCell>{a.amount}</TableCell>
+                  <TableCell align="right">{money(a.amount)}</TableCell>
                   <TableCell sx={{ overflowWrap: 'anywhere' }}>{a.reference ?? '—'}</TableCell>
                   <TableCell sx={{ overflowWrap: 'anywhere' }}>{a.note ?? '—'}</TableCell>
                   <TableCell align="right">
-                    <Button
-                      size="small"
+                    <QuietButton
                       aria-label={`Remove ${ADJUSTMENT_LABELS[a.kind]} of ${a.amount}`}
                       onClick={() => setRemoving(a)}
                     >
                       Remove
-                    </Button>
+                    </QuietButton>
                   </TableCell>
                 </TableRow>
               ))}

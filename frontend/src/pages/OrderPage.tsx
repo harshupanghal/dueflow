@@ -1,10 +1,8 @@
-import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import Box from '@mui/material/Box'
+import { useNavigate, useParams } from 'react-router-dom'
 import { DataRegion } from '../components/DataRegion'
-import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
-import { Panel } from '../components/Panel'
+import { PageTabs } from '../components/PageTabs'
 import { AttentionSection } from '../features/orders/AttentionSection'
 import { DispatchesSection } from '../features/orders/DispatchesSection'
 import { MaterialsSection } from '../features/orders/MaterialsSection'
@@ -12,47 +10,44 @@ import { PlanSection } from '../features/orders/PlanSection'
 import { RemoveOrder } from '../features/orders/RemoveOrder'
 import { SuppliesSection } from '../features/orders/SuppliesSection'
 import { useOrder } from '../features/orders/useOrder'
+import { BackLink } from '../components/BackLink'
 
 export default function OrderPage() {
   const { salesOrderId = '' } = useParams()
   const navigate = useNavigate()
   const { state, order, error, reload, setOrder } = useOrder(salesOrderId)
+  const part = order && { order, onChanged: setOrder }
   return (
     <>
-      <Button
-        component={Link}
-        to="/orders"
-        size="small"
-        startIcon={<Icon name="back" />}
-        sx={{ ml: -2, mb: 2 }}
-      >
-        All orders
-      </Button>
+      <BackLink to="/orders">All orders</BackLink>
       <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
-        {order && (
+        {order && part && (
           <>
             <PageHeader
               title={`Order ${order.reference}`}
               description={`${order.buyerName}, ordered ${order.orderedOn}`}
               actions={<RemoveOrder order={order} onRemoved={() => navigate('/orders')} />}
             />
-            <Stack spacing={4}>
-              <Panel>
-                <AttentionSection order={order} onChanged={setOrder} />
-              </Panel>
-              <Panel>
-                <PlanSection order={order} onChanged={setOrder} />
-              </Panel>
-              <Panel>
-                <DispatchesSection order={order} onChanged={setOrder} />
-              </Panel>
-              <Panel>
-                <MaterialsSection order={order} onChanged={setOrder} />
-              </Panel>
-              <Panel>
-                <SuppliesSection order={order} onChanged={setOrder} />
-              </Panel>
-            </Stack>
+            <AttentionSection {...part} />
+            <Box sx={{ mt: 10 }}>
+              <PageTabs
+                label="Parts of the order"
+                tabs={[
+                  {
+                    id: 'items',
+                    label: 'Items and dispatches',
+                    content: <DispatchesSection {...part} />,
+                  },
+                  { id: 'dates', label: 'Dates', content: <PlanSection {...part} /> },
+                  { id: 'material', label: 'Material', content: <MaterialsSection {...part} /> },
+                  {
+                    id: 'suppliers',
+                    label: 'Supplier orders',
+                    content: <SuppliesSection {...part} />,
+                  },
+                ]}
+              />
+            </Box>
           </>
         )}
       </DataRegion>

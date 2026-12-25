@@ -88,7 +88,7 @@ export function MatchRow({
         PO line {line.lineRef}
         {line.description && `: ${line.description}`}
       </Typography>
-      <Typography variant="body2" color="text.secondary" data-testid={`match-${line.lineRef}`}>
+      <Typography variant="body2" color="textSecondary" data-testid={`match-${line.lineRef}`}>
         {summary(match)}
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 3, alignItems: 'center' }}>

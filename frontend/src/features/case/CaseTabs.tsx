@@ -1,9 +1,6 @@
-import Box from '@mui/material/Box'
-import Card from '@mui/material/Card'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import { useState } from 'react'
 import type { CaseSummary } from '../../api/types'
+import { PageTabs } from '../../components/PageTabs'
 import { ApprovalPanel } from './ApprovalPanel'
 import { ChecksPanel } from './ChecksPanel'
 import { DocumentsPanel } from './DocumentsPanel'
@@ -12,13 +9,24 @@ import { PaymentsPanel } from './PaymentsPanel'
 import { RepliesPanel } from './RepliesPanel'
 import { ValuesPanel } from './ValuesPanel'
 
-const LABELS = ['Documents', 'Values', 'Checks', 'Message', 'Replies', 'Payments', 'History']
-const TAB_FOR_STATE: Record<string, number> = {
+const PART_FOR_STATE: Record<string, string> = {
+  'values-review': 'values',
+  'ready-for-checks': 'checks',
+  'checks-complete': 'checks',
+  'awaiting-approval': 'message',
+  sent: 'message',
+}
+
+/** How many of the first parts (documents, values, checks, message) are behind a case. */
+const DONE: Record<string, number> = {
+  'documents-ready': 1,
   'values-review': 1,
   'ready-for-checks': 2,
-  'checks-complete': 2,
+  'checks-complete': 3,
   'awaiting-approval': 3,
-  sent: 3,
+  sent: 4,
+  accepted: 4,
+  closed: 4,
 }
 
 interface Props {
@@ -26,35 +34,33 @@ interface Props {
   onChanged: () => void
 }
 
-/** Panels stay mounted while hidden, so a running extraction keeps being followed. */
+/** The case opens at the part its state asks for. */
 export function CaseTabs({ caseData, onChanged }: Props) {
-  const [tab, setTab] = useState(() => TAB_FOR_STATE[caseData.state] ?? 0)
-  const panels = [
-    <DocumentsPanel key="documents" caseData={caseData} onChanged={onChanged} />,
-    <ValuesPanel key="values" caseData={caseData} onChanged={onChanged} />,
-    <ChecksPanel key="checks" caseData={caseData} onChanged={onChanged} />,
-    <ApprovalPanel key="message" caseData={caseData} onChanged={onChanged} />,
-    <RepliesPanel key="replies" caseData={caseData} onChanged={onChanged} />,
-    <PaymentsPanel key="payments" caseData={caseData} onChanged={onChanged} />,
-    <HistoryPanel key="history" events={caseData.timeline ?? []} />,
-  ]
+  const [initial] = useState(() => PART_FOR_STATE[caseData.state] ?? 'documents')
+  const part = { caseData, onChanged }
+  const done = DONE[caseData.state] ?? 0
   return (
-    <Card variant="outlined">
-      <Tabs
-        value={tab}
-        onChange={(_, value: number) => setTab(value)}
-        variant="scrollable"
-        sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}
-      >
-        {LABELS.map((label) => (
-          <Tab key={label} label={label} data-testid={`tab-${label.toLowerCase()}`} />
-        ))}
-      </Tabs>
-      {panels.map((panel, index) => (
-        <Box key={LABELS[index]} hidden={tab !== index} sx={{ p: { xs: 4, sm: 6 } }}>
-          {panel}
-        </Box>
-      ))}
-    </Card>
+    <PageTabs
+      label="Parts of the case"
+      initial={initial}
+      tabs={[
+        {
+          id: 'documents',
+          label: 'Documents',
+          done: done > 0,
+          content: <DocumentsPanel {...part} />,
+        },
+        { id: 'values', label: 'Values', done: done > 1, content: <ValuesPanel {...part} /> },
+        { id: 'checks', label: 'Checks', done: done > 2, content: <ChecksPanel {...part} /> },
+        { id: 'message', label: 'Message', done: done > 3, content: <ApprovalPanel {...part} /> },
+        { id: 'replies', label: 'Replies', content: <RepliesPanel {...part} /> },
+        { id: 'payments', label: 'Payments', content: <PaymentsPanel {...part} /> },
+        {
+          id: 'history',
+          label: 'History',
+          content: <HistoryPanel events={caseData.timeline ?? []} />,
+        },
+      ]}
+    />
   )
 }

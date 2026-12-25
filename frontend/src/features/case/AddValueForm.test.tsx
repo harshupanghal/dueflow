@@ -12,6 +12,8 @@ describe('add value form', () => {
     const { calls } = mockApi({ [`PUT /v1/cases/c1/values/${key}`]: () => jsonResponse({}) })
     const onDone = vi.fn()
     render(<AddValueForm caseId="c1" existing={new Set()} onDone={onDone} />)
+    expect(screen.queryByTestId('add-value-text')).toBeNull()
+    await userEvent.click(screen.getByTestId('add-value-open'))
     await userEvent.selectOptions(screen.getByTestId('add-value-role'), 'invoice')
     await userEvent.clear(screen.getByTestId('add-value-line'))
     await userEvent.type(screen.getByTestId('add-value-line'), 'L2')
@@ -25,6 +27,7 @@ describe('add value form', () => {
     render(
       <AddValueForm caseId="c1" existing={new Set(['po.line.L1.quantity'])} onDone={vi.fn()} />,
     )
+    await userEvent.click(screen.getByTestId('add-value-open'))
     await userEvent.type(screen.getByTestId('add-value-text'), '40')
     expect(screen.getByTestId('add-value-save')).toBeDisabled()
   })

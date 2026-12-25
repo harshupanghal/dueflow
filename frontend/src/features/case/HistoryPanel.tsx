@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { TimelineItem } from '../../api/types'
+import { readOnlyByScreenReader } from '../../theme/tokens'
 import { EmptyState } from '../../components/EmptyState'
 import { summaryLabel } from './labels'
 
@@ -8,7 +9,7 @@ import { summaryLabel } from './labels'
 export function HistoryPanel({ events }: { events: TimelineItem[] }) {
   return (
     <section aria-labelledby="history-heading" data-testid="history-panel">
-      <Typography id="history-heading" variant="h6" component="h2" sx={{ mb: 5 }}>
+      <Typography id="history-heading" variant="h6" component="h2" sx={readOnlyByScreenReader}>
         History
       </Typography>
       {events.length === 0 ? (
@@ -44,7 +45,7 @@ export function HistoryPanel({ events }: { events: TimelineItem[] }) {
                 <Typography variant="subtitle2">
                   {e.summary ? summaryLabel(e.summary) : e.kind.replace(/-/g, ' ')}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {`${e.kind.replace(/-/g, ' ')} · ${new Date(e.time).toLocaleString()}`}
                 </Typography>
               </Box>

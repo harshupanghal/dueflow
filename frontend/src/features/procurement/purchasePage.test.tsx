@@ -165,6 +165,7 @@ describe('the purchases list', () => {
       ...load({ ...PURCHASE, quotations: [], items: [] }),
     })
     expect(await screen.findByTestId('purchases-empty')).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('purchase-add'))
     expect(screen.getByTestId('purchase-create')).toBeDisabled()
     type('purchase-title', 'Steel for March')
     fireEvent.click(screen.getByTestId('purchase-create'))

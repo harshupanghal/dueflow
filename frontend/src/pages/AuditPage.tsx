@@ -4,7 +4,6 @@ import { useSession } from '../api/session'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorLine } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import { Panel } from '../components/Panel'
 import { AuditTable } from '../features/audit/AuditTable'
 import { useAuditLog } from '../features/audit/useAuditLog'
 
@@ -23,9 +22,7 @@ export default function AuditPage() {
         <EmptyState icon="audit" title="Nothing recorded yet." />
       )}
       {items.length > 0 && (
-        <Panel>
-          <AuditTable items={items} myUserId={me?.userId ?? ''} caseNumbers={caseNumbers} />
-        </Panel>
+        <AuditTable items={items} myUserId={me?.userId ?? ''} caseNumbers={caseNumbers} />
       )}
       {nextCursor && <Button onClick={loadMore}>Show older entries</Button>}
     </>

@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import { useRef } from 'react'
@@ -29,8 +30,8 @@ export function UploadStatementForm({ onUploaded }: Props) {
   }
 
   return (
-    <div>
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+    <Box sx={{ maxWidth: 560, mb: 8 }}>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-end' }}>
         <Field
           label="Bank statement (CSV)"
           testId="upload-statement-input"
@@ -49,6 +50,6 @@ export function UploadStatementForm({ onUploaded }: Props) {
         </Button>
       </Stack>
       <ErrorLine message={error} />
-    </div>
+    </Box>
   )
 }

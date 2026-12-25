@@ -49,11 +49,12 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
                   </Link>
                 )}
               </TableCell>
-              <TableCell sx={{ textTransform: 'capitalize' }}>
-                <StatusChip
-                  kind={item.outcome === 'success' ? 'success' : 'danger'}
-                  label={item.outcome}
-                />
+              <TableCell sx={{ textTransform: 'capitalize', color: 'text.secondary' }}>
+                {item.outcome === 'success' ? (
+                  item.outcome
+                ) : (
+                  <StatusChip kind="danger" label={item.outcome} />
+                )}
               </TableCell>
             </TableRow>
           ))}

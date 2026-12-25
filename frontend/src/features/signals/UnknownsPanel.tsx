@@ -11,16 +11,15 @@ export function UnknownsPanel({ unknowns }: { unknowns: Signals['unknowns'] }) {
   if (noMaterialList.length + noWork.length + unmatchedWork.length === 0)
     return <Typography>Every open order was checked for material and working hours.</Typography>
   return (
-    <section aria-labelledby="unknowns-title" data-testid="signals-unknowns">
-      <Typography id="unknowns-title" variant="h6" component="h2" sx={{ mb: 2 }}>
-        Not checked
-      </Typography>
-      <Stack spacing={3}>
+    <section aria-label="Not checked" data-testid="signals-unknowns">
+      <Stack spacing={6}>
         <Orders title="Orders without a material list" orders={noMaterialList} />
         <Orders title="Orders the work list does not name" orders={noWork} />
         {unmatchedWork.length > 0 && (
           <div>
-            <Typography>Rows of the work list that fit no single order</Typography>
+            <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>
+              Rows of the work list that fit no single order
+            </Typography>
             <Box component="ul" sx={{ m: 0, pl: 5 }}>
               {unmatchedWork.map((w) => (
                 <Typography key={w.fileRow} component="li" variant="body2">
@@ -43,7 +42,9 @@ function Orders({ title, orders }: { title: string; orders: SignalOrder[] }) {
   if (orders.length === 0) return null
   return (
     <div>
-      <Typography>{title}</Typography>
+      <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>
+        {title}
+      </Typography>
       <Box component="ul" sx={{ m: 0, pl: 5 }}>
         {orders.map((o) => (
           <Typography key={o.salesOrderId} component="li" variant="body2">

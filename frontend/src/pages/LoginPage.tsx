@@ -43,7 +43,7 @@ export default function LoginPage() {
         <Typography variant="h5" component="h1" gutterBottom>
           Sign in
         </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
+        <Typography color="textSecondary" sx={{ mb: 3 }}>
           Pick up your invoice cases where you left them.
         </Typography>
         <Field

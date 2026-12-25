@@ -8,64 +8,59 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { money } from '../../components/money'
 import { count } from '../../components/count'
-import { Panel } from '../../components/Panel'
 import type { Customer, Patterns } from './types'
 
 /** Who the money comes from, who still owes it and how each customer pays. */
 export function CustomersPanel({ patterns }: { patterns: Patterns }) {
   const { cash, customers, minHistory } = patterns
   return (
-    <Panel>
-      <section aria-labelledby="customers-title">
-        <Typography id="customers-title" variant="h6" component="h2" sx={{ mb: 2 }}>
-          Customers and cash
+    <section aria-label="Customers and cash">
+      {customers.length === 0 ? (
+        <Typography data-testid="customers-none">
+          No invoice case yet. Figures appear once a case has a confirmed invoice total.
         </Typography>
-        {customers.length === 0 ? (
-          <Typography data-testid="customers-none">
-            No invoice case yet. Figures appear once a case has a confirmed invoice total.
+      ) : (
+        <>
+          <Typography data-testid="cash-line" sx={{ mb: 2 }}>
+            {money(cash.outstanding)} is outstanding,{' '}
+            {money(cash.outstandingByAge['90+'] ?? '0.00')} of it for more than 90 days.{' '}
+            <Link to="/payments">See what is owed</Link>
           </Typography>
-        ) : (
-          <>
-            <Typography data-testid="cash-line" sx={{ mb: 2 }}>
-              {cash.outstanding} is outstanding, {cash.outstandingByAge['90+'] ?? '0.00'} of it for
-              more than 90 days. <Link to="/payments">See what is owed</Link>
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: '75ch' }}>
-              From every case and bank statement in DueFlow, confirmed invoice totals only. The
-              usual time to pay is the middle one of all fully paid invoices, shown from{' '}
-              {minHistory} on.
-            </Typography>
-            <TableContainer>
-              <Table size="small" aria-labelledby="customers-title">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Customer</TableCell>
-                    <TableCell align="right">Invoiced</TableCell>
-                    <TableCell align="right">Outstanding</TableCell>
-                    <TableCell>Usual time to pay</TableCell>
-                    <TableCell>Invoices with exceptions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {customers.map((c) => (
-                    <CustomerRows key={c.buyerId} customer={c} />
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </>
-        )}
-      </section>
-    </Panel>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 3, maxWidth: '75ch' }}>
+            From every case and bank statement in DueFlow, confirmed invoice totals only. The usual
+            time to pay is the middle one of all fully paid invoices, shown from {minHistory} on.
+          </Typography>
+          <TableContainer>
+            <Table size="small" aria-label="Customers and cash">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Customer</TableCell>
+                  <TableCell align="right">Invoiced</TableCell>
+                  <TableCell align="right">Outstanding</TableCell>
+                  <TableCell>Usual time to pay</TableCell>
+                  <TableCell>Invoices with exceptions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {customers.map((c) => (
+                  <CustomerRows key={c.buyerId} customer={c} />
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      )}
+    </section>
   )
 }
 
 function Money({ amount, share }: { amount: string; share: string | null }) {
   return (
     <TableCell align="right">
-      {amount}
-      <Typography variant="body2" color="text.secondary">
+      {money(amount)}
+      <Typography variant="body2" color="textSecondary">
         {share !== null && `${share}% of all`}
       </Typography>
     </TableCell>
@@ -79,7 +74,7 @@ function CustomerRows({ customer: c }: { customer: Customer }) {
       <TableRow data-testid="customer" sx={{ verticalAlign: 'top' }}>
         <TableCell sx={{ minWidth: 150 }}>
           {c.name}
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {c.unknownTotals > 0 && `${count(c.unknownTotals, 'case')} without a confirmed total`}
           </Typography>
           <Button
@@ -96,7 +91,7 @@ function CustomerRows({ customer: c }: { customer: Customer }) {
         <Money amount={c.outstanding} share={c.outstandingShare} />
         <TableCell sx={{ minWidth: 140 }}>
           {c.typicalDaysToPay === null ? 'Too little history' : `${c.typicalDaysToPay} days`}
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {count(c.paidCount, 'paid invoice')}
           </Typography>
         </TableCell>
@@ -116,8 +111,8 @@ function InvoiceRow({ invoice: i }: { invoice: Customer['invoices'][number] }) {
         <Link to={`/cases/${i.caseId}`}>{i.caseNumber}</Link>
         {i.invoiceNumber && `, ${i.invoiceNumber}`}
       </TableCell>
-      <TableCell align="right">{i.total ?? 'not confirmed'}</TableCell>
-      <TableCell align="right">{i.outstanding ?? 'not known'}</TableCell>
+      <TableCell align="right">{money(i.total ?? 'not confirmed')}</TableCell>
+      <TableCell align="right">{money(i.outstanding ?? 'not known')}</TableCell>
       <TableCell>{i.daysToPay === null ? '' : `paid after ${count(i.daysToPay, 'day')}`}</TableCell>
       <TableCell>{i.exceptions > 0 && count(i.exceptions, 'exception')}</TableCell>
     </TableRow>

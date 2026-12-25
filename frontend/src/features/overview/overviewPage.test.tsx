@@ -89,13 +89,21 @@ describe('overview page', () => {
   it('says what is missing when nothing is recorded yet', async () => {
     open()
     expect(await screen.findByTestId('inbox-clear')).toBeVisible()
-    for (const id of ['customers-none', 'prices-none', 'margins-none', 'repeats-none'])
+    for (const [part, id] of [
+      ['customers', 'customers-none'],
+      ['costs', 'prices-none'],
+      ['costs', 'margins-none'],
+      ['repeats', 'repeats-none'],
+    ]) {
+      fireEvent.click(screen.getByTestId(`tab-${part}`))
       expect(await screen.findByTestId(id)).toBeVisible()
+    }
   })
 
   it('keeps the figures when the list of what waits cannot be read', async () => {
     open(errorResponse(500, 'internal', 'Something went wrong.'))
     expect(await screen.findByRole('button', { name: /retry/i })).toBeVisible()
+    fireEvent.click(screen.getByTestId('tab-customers'))
     expect(await screen.findByTestId('customers-none')).toBeVisible()
   })
 
@@ -152,6 +160,7 @@ describe('overview page', () => {
     expect(row).toHaveTextContent('Too little history4 paid invoices')
     expect(row).toHaveTextContent('2 of 3 checked')
     expect(screen.queryByTestId('customer-invoice')).toBeNull()
+    fireEvent.click(screen.getByTestId('tab-customers'))
     fireEvent.click(screen.getByRole('button', { name: 'Show invoices of Zenith' }))
     const [known, unknown] = screen.getAllByTestId('customer-invoice')
     expect(known).toHaveTextContent('paid after 12 days')
@@ -198,7 +207,7 @@ describe('overview page', () => {
     expect(dearer).toHaveTextContent('300.00 more')
     expect(cheaper).toHaveTextContent('5% cheaper')
     expect(cheaper).toHaveTextContent('20.00 less')
-    expect(screen.getByTestId('order-margin')).toHaveTextContent('600.0040%1500.00900.00')
+    expect(screen.getByTestId('order-margin')).toHaveTextContent('600.0040%1,500.00900.00')
     expect(screen.getByTestId('margin-left-out')).toHaveTextContent('no purchase-order price')
   })
 
@@ -215,6 +224,7 @@ describe('overview page', () => {
     open(NO_INBOX, { ...NOTHING, repeats: [late] })
     const row = await screen.findByTestId('repeat')
     expect(row).toHaveTextContent('Alpha delivered late: 2 of 3 orders due so far')
+    fireEvent.click(screen.getByTestId('tab-repeats'))
     expect(within(row).getByRole('link')).toHaveAttribute('href', '/procurement/p1')
     expect(
       [

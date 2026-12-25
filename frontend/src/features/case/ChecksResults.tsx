@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box'
-import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { CaseException, CheckResult } from '../../api/types'
@@ -23,7 +22,7 @@ const SEVERITIES: Record<string, [ChipKind, string]> = {
 
 export function ResultList({ results }: { results: CheckResult[] }) {
   return (
-    <Stack component="ul" sx={{ listStyle: 'none', p: 0, my: 4 }}>
+    <Stack component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
       {results.map((r) => {
         const [kind, label] = OUTCOMES[r.outcome] ?? ['neutral', r.outcome]
         return (
@@ -33,7 +32,7 @@ export function ResultList({ results }: { results: CheckResult[] }) {
             spacing={1}
             key={`${r.ruleId}-${r.lineRef}`}
             data-testid={`check-row-${r.lineRef ?? 'case'}`}
-            sx={{ alignItems: 'center', gap: 2, py: 2, borderBottom: 1, borderColor: 'divider' }}
+            sx={{ alignItems: 'center', gap: 2, py: 3, borderTop: 1, borderColor: 'divider' }}
           >
             <span data-testid="check-outcome">
               <StatusChip kind={kind} label={label} />
@@ -60,23 +59,15 @@ interface ExceptionListProps {
 
 export function ExceptionList({ items, canResolve, onChanged }: ExceptionListProps) {
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gap: 4,
-        alignItems: 'start',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        my: 4,
-      }}
-    >
+    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
       {items.map((ex) => {
         const severity = ex.severity ? SEVERITIES[ex.severity] : undefined
         return (
-          <Paper
+          <Box
             key={ex.exceptionId}
-            variant="outlined"
+            component="li"
             data-testid="exception"
-            sx={{ p: 4, bgcolor: 'background.default' }}
+            sx={{ py: 5, borderTop: 1, borderColor: 'divider' }}
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
               {ex.issue && <Typography variant="subtitle2">{ex.issue}</Typography>}
@@ -101,17 +92,17 @@ export function ExceptionList({ items, canResolve, onChanged }: ExceptionListPro
               </Typography>
             )}
             {ex.nextStep && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 Next step: {ex.nextStep}
               </Typography>
             )}
             {ex.likelyOwner && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 Likely owner: {ex.likelyOwner}
               </Typography>
             )}
             <ExceptionResolution exception={ex} canResolve={canResolve} onChanged={onChanged} />
-          </Paper>
+          </Box>
         )
       })}
     </Box>

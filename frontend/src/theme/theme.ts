@@ -39,7 +39,7 @@ export const theme = createTheme({
     // Fixed rem steps: a working tool is read at one distance.
     h4: { fontSize: '1.75rem', lineHeight: 1.2, letterSpacing: '-0.02em', fontWeight: 600 },
     h5: { fontSize: '1.5rem', lineHeight: 1.25, letterSpacing: '-0.015em', fontWeight: 600 },
-    h6: { fontSize: '1.0625rem', lineHeight: 1.4, fontWeight: 600 },
+    h6: { fontSize: '1.125rem', lineHeight: 1.35, letterSpacing: '-0.01em', fontWeight: 600 },
     subtitle1: { fontSize: '0.9375rem', fontWeight: 600 },
     subtitle2: { fontSize: '0.9375rem', fontWeight: 600 },
     body1: { fontSize: '0.9375rem', lineHeight: 1.55 },

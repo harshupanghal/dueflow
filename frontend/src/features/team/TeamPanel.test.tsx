@@ -21,9 +21,13 @@ describe('team panel', () => {
       'DELETE /v1/users/u2': () => new Response(null, { status: 204 }),
     })
     render(<TeamPanel />)
+    await userEvent.click(await screen.findByTestId('invite-open'))
     await userEvent.type(await screen.findByTestId('invite-email'), 'new@a.test')
     await userEvent.click(screen.getByTestId('invite-send'))
-    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    // the panel says it was sent and stays open for another invite, until the person closes it
+    expect(await screen.findByText('Invitation created for new@a.test.')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove' }))
     expect(calls.some((c) => c.init.method === 'DELETE')).toBe(false)
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
     await waitFor(() => expect(calls.some((c) => c.init.method === 'DELETE')).toBe(true))

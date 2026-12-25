@@ -3,7 +3,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ValueItem } from '../../api/types'
 import { StatusChip } from '../../components/StatusChip'
 import { labelFor } from './labels'
@@ -21,6 +21,11 @@ export const CONFIRMED = new Set(['confirmed', 'corrected', 'entered'])
 
 export function ValueRow({ item, canEdit, busy, onSave }: Props) {
   const [text, setText] = useState('')
+  const [editing, setEditing] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (editing) input.current?.focus()
+  }, [editing])
   const confirmed = CONFIRMED.has(item.status)
   const unresolved = !confirmed && (item.status === 'unresolved' || item.proposedValue === null)
   const key = item.fieldKey
@@ -31,8 +36,8 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
       data-testid={`value-row-${key}`}
       sx={{
         py: 4,
+        borderTop: 1,
         borderColor: 'divider',
-        '&:not(:last-of-type)': { borderBottom: 1, borderColor: 'divider' },
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
@@ -62,7 +67,7 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
           </Typography>
         )}
         {item.source && (
-          <Typography variant="body2" color="text.secondary" data-testid={`value-source-${key}`}>
+          <Typography variant="body2" color="textSecondary" data-testid={`value-source-${key}`}>
             “{item.source.quotedText}” <small>page {item.source.page}</small>
           </Typography>
         )}
@@ -81,8 +86,7 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
         >
           {!confirmed && !unresolved && (
             <Button
-              variant="contained"
-              size="small"
+              variant="outlined"
               data-testid={`value-confirm-${key}`}
               disabled={busy}
               onClick={() => onSave(item, 'confirm')}
@@ -90,28 +94,46 @@ export function ValueRow({ item, canEdit, busy, onSave }: Props) {
               Confirm
             </Button>
           )}
-          <TextField
-            size="small"
-            sx={{ width: 160 }}
-            value={text}
-            placeholder="New value"
-            onChange={(e) => setText(e.target.value)}
-            slotProps={{
-              htmlInput: {
-                'data-testid': `value-input-${key}`,
-                'aria-label': `${unresolved ? 'Enter' : 'Correct'} ${labelFor(key)}`,
-              },
-            }}
-          />
-          <Button
-            variant="outlined"
-            size="small"
-            data-testid={`value-save-${key}`}
-            disabled={busy || text.trim() === ''}
-            onClick={() => onSave(item, unresolved ? 'enter' : 'correct', text.trim())}
-          >
-            {unresolved ? 'Enter' : 'Correct'}
-          </Button>
+          {unresolved || editing ? (
+            <>
+              <TextField
+                size="small"
+                sx={{ width: 180 }}
+                value={text}
+                inputRef={input}
+                placeholder={unresolved ? 'Value on the document' : 'Correct value'}
+                onChange={(e) => setText(e.target.value)}
+                slotProps={{
+                  htmlInput: {
+                    'data-testid': `value-input-${key}`,
+                    'aria-label': `${unresolved ? 'Enter' : 'Correct'} ${labelFor(key)}`,
+                  },
+                }}
+              />
+              <Button
+                variant="outlined"
+                data-testid={`value-save-${key}`}
+                disabled={busy || text.trim() === ''}
+                onClick={() => {
+                  onSave(item, unresolved ? 'enter' : 'correct', text.trim())
+                  setEditing(false)
+                  setText('')
+                }}
+              >
+                {unresolved ? 'Enter' : 'Save'}
+              </Button>
+              {editing && !unresolved && <Button onClick={() => setEditing(false)}>Cancel</Button>}
+            </>
+          ) : (
+            <Button
+              data-testid={`value-edit-${key}`}
+              aria-label={`Correct ${labelFor(key)}`}
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              Correct
+            </Button>
+          )}
         </Stack>
       )}
     </Box>

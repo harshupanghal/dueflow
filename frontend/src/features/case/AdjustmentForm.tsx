@@ -46,7 +46,7 @@ export function AdjustmentForm({ caseId, onSaved, onCancel }: Props) {
       sx={{ mt: 3, maxWidth: 560 }}
       data-testid="adjustment-form"
     >
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Record only what you accept. An amount you dispute should stay outstanding.
       </Typography>
       <Field
@@ -62,7 +62,7 @@ export function AdjustmentForm({ caseId, onSaved, onCancel }: Props) {
           </option>
         ))}
       </Field>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4}>
         <Field
           label="Amount"
           testId="adjustment-amount"

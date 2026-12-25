@@ -1,4 +1,3 @@
-import Button from '@mui/material/Button'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
@@ -6,6 +5,8 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
+import { money } from '../../components/money'
+import { QuietButton } from '../../components/QuietButton'
 import { StatusChip } from '../../components/StatusChip'
 import { ComparisonTotals } from './ComparisonTotals'
 import { ISSUE_LABELS } from './types'
@@ -34,16 +35,15 @@ export function ComparisonTable({ purchase, onRemove }: Props) {
             {quotations.map((q) => (
               <TableCell key={q.quotationId} align="right" sx={{ minWidth: 170 }}>
                 {q.expired && <StatusChip kind="danger" label="Expired" />} {q.vendorName}
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {q.reference}, {q.quotedOn}
                 </Typography>
-                <Button
-                  size="small"
+                <QuietButton
                   aria-label={`Remove the quotation from ${q.vendorName}`}
                   onClick={() => onRemove(q)}
                 >
                   Remove
-                </Button>
+                </QuietButton>
               </TableCell>
             ))}
           </TableRow>
@@ -65,7 +65,7 @@ function ItemRow({ item, quotations }: { item: ComparedItem; quotations: Quotati
       <TableCell component="th" scope="row">
         {item.item}
         {item.description && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {item.description}
           </Typography>
         )}
@@ -83,16 +83,16 @@ function ItemRow({ item, quotations }: { item: ComparedItem; quotations: Quotati
 }
 
 function Price({ price }: { price: QuotedPrice | undefined }) {
-  if (!price) return <Typography color="text.secondary">Not quoted</Typography>
+  if (!price) return <Typography color="textSecondary">Not quoted</Typography>
   return (
     <>
       <Typography component="div">
-        {price.lowest && <StatusChip kind="success" label="Lowest" />} {price.unitPrice}
+        {price.lowest && <StatusChip kind="success" label="Lowest" />} {money(price.unitPrice)}
       </Typography>
-      <Typography variant="body2" color="text.secondary">
-        {price.quantity} {price.unit ?? '(unit not stated)'} = {price.total}
+      <Typography variant="body2" color="textSecondary">
+        {price.quantity} {price.unit ?? '(unit not stated)'} = {money(price.total)}
       </Typography>
-      <Typography variant="body2" color="text.secondary" title={price.source}>
+      <Typography variant="body2" color="textSecondary" title={price.source}>
         {price.taxRate === null ? 'GST not stated' : `GST ${price.taxRate}%`}, file row{' '}
         {price.fileRow}
       </Typography>

@@ -24,7 +24,7 @@ export function MemberRow({ member, busy, onRole, onRemove }: Props) {
       <ListItemText primary={member.email} />
       <Field
         select
-        label="Role"
+        label=""
         slotProps={{
           // the accessible name still says whose role this is
           htmlInput: {

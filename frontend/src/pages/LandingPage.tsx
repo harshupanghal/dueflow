@@ -57,7 +57,7 @@ export default function LandingPage() {
           >
             Find out why an invoice is stuck.
           </Typography>
-          <Typography color="text.secondary" sx={{ fontSize: '1.125rem', mt: 6, maxWidth: '46ch' }}>
+          <Typography color="textSecondary" sx={{ fontSize: '1.125rem', mt: 6, maxWidth: '46ch' }}>
             DueFlow compares your purchase order, delivery proof and invoice, shows where they
             disagree, and drafts the question to your buyer.
           </Typography>

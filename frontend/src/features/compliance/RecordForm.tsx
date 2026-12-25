@@ -28,7 +28,7 @@ export function RecordForm({ onSaved, onCancel }: Props) {
 
   return (
     <form aria-label="Add a record" data-testid="record-form" onSubmit={(e) => void save(e)}>
-      <Stack spacing={2} sx={{ maxWidth: 640, mb: 5 }}>
+      <Stack spacing={4} sx={{ maxWidth: 640, mb: 5 }}>
         <Field
           label="Record"
           testId="record-name"

@@ -8,6 +8,7 @@ import { QuantitiesForm } from '../../components/QuantitiesForm'
 import { DispatchRow } from './DispatchRow'
 import { LinesTable } from './LinesTable'
 import type { Dispatch, SalesOrder, SectionProps } from './types'
+import { SectionHeader } from '../../components/SectionHeader'
 
 /** The items of the order, and every dispatch recorded against them with its proof of delivery. */
 export function DispatchesSection({ order, onChanged }: SectionProps) {
@@ -16,16 +17,19 @@ export function DispatchesSection({ order, onChanged }: SectionProps) {
   const path = `/v1/orders/${order.salesOrderId}/dispatches`
   return (
     <section aria-labelledby="dispatches-title">
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
-        <Typography id="dispatches-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          Items and dispatches
-        </Typography>
-        {!adding && (
-          <Button variant="outlined" data-testid="dispatch-add" onClick={() => setAdding(true)}>
-            Record a dispatch
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        id="dispatches-title"
+        underTab
+        hint="What was ordered, sent and recorded as delivered."
+        title="Items and dispatches"
+        action={
+          !adding && (
+            <Button variant="outlined" data-testid="dispatch-add" onClick={() => setAdding(true)}>
+              Record a dispatch
+            </Button>
+          )
+        }
+      />
       {adding && (
         <QuantitiesForm
           label="Record a dispatch"
@@ -52,7 +56,7 @@ export function DispatchesSection({ order, onChanged }: SectionProps) {
       <LinesTable lines={order.lines} fileName={order.fileName} />
       <Stack spacing={2} sx={{ mt: 4 }}>
         {order.dispatches.length === 0 && (
-          <Typography color="text.secondary">Nothing dispatched yet.</Typography>
+          <Typography color="textSecondary">Nothing dispatched yet.</Typography>
         )}
         {order.dispatches.map((d) => (
           <DispatchRow

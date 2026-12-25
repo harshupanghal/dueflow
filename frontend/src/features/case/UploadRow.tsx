@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
+import { readOnlyByScreenReader } from '../../theme/tokens'
 
 const REASONS: Record<string, string> = {
   duplicate: 'this file is already in the case',
@@ -48,11 +49,12 @@ export function UploadRow({ caseId, type, label, disabled, onDone }: Props) {
 
   return (
     <div>
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-end' }}>
         <Field
           label={label}
           testId={`upload-input-${type}`}
           type="file"
+          sx={{ my: 0, '& label': readOnlyByScreenReader }}
           inputRef={input}
           disabled={disabled || busy}
         />

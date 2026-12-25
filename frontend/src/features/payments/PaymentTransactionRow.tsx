@@ -3,6 +3,9 @@ import Stack from '@mui/material/Stack'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { money } from '../../components/money'
+import { QuietButton } from '../../components/QuietButton'
 import { StatusChip } from '../../components/StatusChip'
 import { CasePicker } from './CasePicker'
 import { SplitForm } from './SplitForm'
@@ -31,9 +34,9 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
 
   return (
     <>
-      <TableRow data-testid="transaction-row" hover>
+      <TableRow data-testid="transaction-row" hover sx={{ '& > td': { verticalAlign: 'middle' } }}>
         <TableCell>{txn.date}</TableCell>
-        <TableCell>{txn.amount}</TableCell>
+        <TableCell align="right">{money(txn.amount)}</TableCell>
         <TableCell sx={{ textTransform: 'capitalize' }}>{txn.direction}</TableCell>
         <TableCell>{txn.reference ?? '—'}</TableCell>
         <TableCell>
@@ -58,7 +61,8 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
                   ))}
                 </Stack>
               )}
-              <Stack direction="row" spacing={1}>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                {txn.match.caseId && <Link to={`/cases/${txn.match.caseId}`}>Open case</Link>}
                 <Button
                   size="small"
                   data-testid={`resolve-toggle-${txn.transactionId}`}
@@ -76,9 +80,9 @@ export function PaymentTransactionRow({ txn, busy, onResolve, onSplit }: Props) 
                   {shares.length > 0 ? 'Change split' : 'Split'}
                 </Button>
                 {(txn.match.caseId || shares.length > 0) && (
-                  <Button size="small" disabled={busy} onClick={() => onResolve(null)}>
+                  <QuietButton disabled={busy} onClick={() => onResolve(null)}>
                     Clear match
-                  </Button>
+                  </QuietButton>
                 )}
               </Stack>
               {open === 'assign' && (

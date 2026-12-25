@@ -31,7 +31,9 @@ export function PaymentStatementDetail({
           <TableHead>
             <TableRow>
               {['Date', 'Amount', 'Direction', 'Reference', 'Match', 'Case'].map((name) => (
-                <TableCell key={name}>{name}</TableCell>
+                <TableCell key={name} align={name === 'Amount' ? 'right' : undefined}>
+                  {name}
+                </TableCell>
               ))}
             </TableRow>
           </TableHead>

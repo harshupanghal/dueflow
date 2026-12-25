@@ -8,10 +8,13 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Receivables } from '../../api/types'
 import { useResource } from '../../api/useResource'
+import { count } from '../../components/count'
+import { money } from '../../components/money'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
 import { PAYMENT_STATUS, PaymentStatusChip } from '../../components/PaymentStatusChip'
@@ -45,12 +48,12 @@ export function ReceivablesPanel({ refresh = 0 }: { refresh?: number }) {
         value={status}
         onChange={(_, value: PaymentStatus | '' | null) => setStatus(value ?? '')}
         aria-label="Show cases by payment status"
-        sx={{ mt: 5, flexWrap: 'wrap', '& .MuiToggleButton-root': { textTransform: 'none' } }}
+        sx={{ mt: 10, flexWrap: 'wrap', gap: 1 }}
       >
         <ToggleButton value="">All ({totalCount(data)})</ToggleButton>
-        {FILTERS.map((s) => (
+        {FILTERS.filter((s) => s === status || data.summary.counts[s]).map((s) => (
           <ToggleButton key={s} value={s} data-testid={`receivables-filter-${s}`}>
-            {PAYMENT_STATUS[s].label} ({data.summary.counts[s] ?? 0})
+            {PAYMENT_STATUS[s].label} ({data.summary.counts[s]})
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
@@ -66,10 +69,7 @@ export function ReceivablesPanel({ refresh = 0 }: { refresh?: number }) {
     </>
   )
   return (
-    <section aria-labelledby="receivables-heading" data-testid="receivables-panel">
-      <Typography id="receivables-heading" variant="h6" component="h2" sx={{ mb: 4 }}>
-        Receivables
-      </Typography>
+    <section aria-label="Receivables" data-testid="receivables-panel">
       {/* An empty item list still shows the totals and filters, so it is content, not "empty". */}
       <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={content}>
         {content}
@@ -93,14 +93,11 @@ function ReceivablesTable({ items }: { items: Receivables['items'] }) {
         <TableHead>
           <TableRow>
             <TableCell>Case</TableCell>
-            <TableCell>Buyer</TableCell>
             <TableCell>Invoice</TableCell>
             <TableCell>Status</TableCell>
             <TableCell align="right">Outstanding</TableCell>
-            <TableCell align="right">Days since invoice</TableCell>
             <TableCell align="right">Invoice total</TableCell>
             <TableCell align="right">Received</TableCell>
-            <TableCell align="right">Deductions</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -108,28 +105,37 @@ function ReceivablesTable({ items }: { items: Receivables['items'] }) {
             <TableRow key={i.caseId} hover data-testid="receivable-row">
               <TableCell>
                 <Link to={`/cases/${i.caseId}`}>{i.caseNumber}</Link>
+                <Detail>{i.buyerName}</Detail>
               </TableCell>
-              <TableCell>{i.buyerName}</TableCell>
               <TableCell>
                 {i.invoiceNumber ?? '—'}
-                {i.invoiceDate && (
-                  <Typography variant="body2" color="text.secondary">
-                    {i.invoiceDate}
-                  </Typography>
-                )}
+                {i.invoiceDate && <Detail>{i.invoiceDate}</Detail>}
               </TableCell>
               <TableCell>
                 <PaymentStatusChip status={i.status} />
               </TableCell>
-              <TableCell align="right">{i.outstanding ?? '—'}</TableCell>
-              <TableCell align="right">{i.ageDays ?? '—'}</TableCell>
-              <TableCell align="right">{i.invoiceTotal ?? '—'}</TableCell>
-              <TableCell align="right">{i.received}</TableCell>
-              <TableCell align="right">{i.adjusted}</TableCell>
+              <TableCell align="right">
+                {i.outstanding ? money(i.outstanding) : '—'}
+                {i.ageDays !== null && <Detail>{count(i.ageDays, 'day')} since invoice</Detail>}
+              </TableCell>
+              <TableCell align="right">{i.invoiceTotal ? money(i.invoiceTotal) : '—'}</TableCell>
+              <TableCell align="right">
+                {money(i.received)}
+                {i.adjusted !== '0.00' && <Detail>and {money(i.adjusted)} deducted</Detail>}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
     </TableContainer>
+  )
+}
+
+/** The second, quieter line of a cell. */
+function Detail({ children }: { children: ReactNode }) {
+  return (
+    <Typography variant="body2" color="textSecondary">
+      {children}
+    </Typography>
   )
 }

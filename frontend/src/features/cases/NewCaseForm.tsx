@@ -2,13 +2,19 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Buyer, CaseSummary } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 
-export function NewCaseForm({ buyers }: { buyers: Buyer[] }) {
+interface Props {
+  buyers: Buyer[]
+  /** Called when the person leaves the form for the buyers list. */
+  onLeave: () => void
+}
+
+export function NewCaseForm({ buyers, onLeave }: Props) {
   const navigate = useNavigate()
   const { busy, error, run } = useAction()
   const [buyerId, setBuyerId] = useState('')
@@ -27,11 +33,18 @@ export function NewCaseForm({ buyers }: { buyers: Buyer[] }) {
     if (created) navigate(`/cases/${created.caseId}`)
   }
 
+  if (buyers.length === 0)
+    return (
+      <Typography data-testid="case-no-buyers">
+        A case belongs to a buyer.{' '}
+        <Link to="/cases?part=buyers" onClick={onLeave}>
+          Add the buyer first
+        </Link>
+        .
+      </Typography>
+    )
   return (
     <form onSubmit={(e) => void submit(e)} data-testid="new-case-form">
-      <Typography variant="h6" component="h2">
-        New case
-      </Typography>
       <Field
         select
         label="Buyer"
@@ -63,8 +76,7 @@ export function NewCaseForm({ buyers }: { buyers: Buyer[] }) {
         type="submit"
         variant="contained"
         data-testid="case-submit"
-        fullWidth
-        sx={{ mt: 3 }}
+        sx={{ mt: 5 }}
         disabled={busy || buyerId === '' || poReference.trim() === ''}
       >
         Create case

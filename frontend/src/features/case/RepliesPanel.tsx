@@ -5,6 +5,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { CaseSummary } from '../../api/types'
+import { readOnlyByScreenReader } from '../../theme/tokens'
 import { Columns } from '../../components/Columns'
 import { EmptyState } from '../../components/EmptyState'
 import { ReplyCard } from './ReplyCard'
@@ -24,7 +25,7 @@ export function RepliesPanel({ caseData, onChanged }: Props) {
   }
   return (
     <section aria-labelledby="replies-heading" data-testid="replies-panel">
-      <Typography id="replies-heading" variant="h6" component="h2" sx={{ mb: 5 }}>
+      <Typography id="replies-heading" variant="h6" component="h2" sx={readOnlyByScreenReader}>
         Buyer replies
       </Typography>
       <Columns

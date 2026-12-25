@@ -47,7 +47,7 @@ export function InviteForm({ onInvited }: { onInvited: () => void }) {
         >
           {busy ? 'Sending…' : 'Send invite'}
         </Button>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" color="textSecondary">
           They get a link to set a password. It works for 7 days.
         </Typography>
         {invited && (

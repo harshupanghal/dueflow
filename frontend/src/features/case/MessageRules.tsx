@@ -11,7 +11,7 @@ const STEPS = [
 /** How a message gets out, so nobody wonders whether saving will send it. */
 export function MessageRules() {
   return (
-    <Box sx={{ p: 5, borderRadius: 3, bgcolor: 'background.default' }}>
+    <Box>
       <Typography variant="subtitle1" component="h3">
         Nothing is sent on its own
       </Typography>

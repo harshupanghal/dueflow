@@ -16,7 +16,7 @@ export function VendorOrders({ orders }: { orders: VendorDetail['orders'] }) {
         Orders and deliveries
       </Typography>
       {orders.length === 0 ? (
-        <Typography color="text.secondary">No orders placed with this supplier yet.</Typography>
+        <Typography color="textSecondary">No orders placed with this supplier yet.</Typography>
       ) : (
         <TableContainer>
           <Table

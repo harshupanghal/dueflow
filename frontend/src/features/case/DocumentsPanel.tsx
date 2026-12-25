@@ -9,6 +9,7 @@ import { useAction } from '../../api/useAction'
 import { DocumentLink } from '../../components/DocumentLink'
 import { ErrorLine } from '../../components/Field'
 import { Icon } from '../../components/Icon'
+import { SectionHeader } from '../../components/SectionHeader'
 import { BuyerEmailForm } from './BuyerEmailForm'
 import { DocumentSlot } from './DocumentSlot'
 
@@ -62,27 +63,24 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
   const others = documents.filter((d) => !TYPES.some(([type]) => type === d.documentType))
   return (
     <section aria-labelledby="documents-heading" data-testid="documents-panel">
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center', mb: 5 }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography id="documents-heading" variant="h6" component="h2">
-            Documents
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {added} of {TYPES.length} added
-          </Typography>
-        </Box>
-        {canExtract && (
-          <Button
-            variant="contained"
-            size="large"
-            data-testid="extract-button"
-            disabled={busy || active}
-            onClick={() => void extract()}
-          >
-            {active ? 'Reading documents…' : 'Run extraction'}
-          </Button>
-        )}
-      </Box>
+      <SectionHeader
+        id="documents-heading"
+        underTab
+        title="Documents"
+        hint={`${added} of ${TYPES.length} added`}
+        action={
+          canExtract && (
+            <Button
+              variant="contained"
+              data-testid="extract-button"
+              disabled={busy || active}
+              onClick={() => void extract()}
+            >
+              {active ? 'Reading documents…' : 'Run extraction'}
+            </Button>
+          )
+        }
+      />
       {job && (
         <Alert
           severity={job.status === 'failed' ? 'error' : 'info'}
@@ -97,11 +95,8 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
       )}
       <ErrorLine message={error} />
       <Box
-        sx={{
-          display: 'grid',
-          gap: 4,
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-        }}
+        component="ul"
+        sx={{ listStyle: 'none', m: 0, p: 0, borderBottom: 1, borderColor: 'divider' }}
       >
         {TYPES.map(([type, label]) => (
           <DocumentSlot

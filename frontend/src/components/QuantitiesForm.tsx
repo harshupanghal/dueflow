@@ -45,8 +45,8 @@ export function QuantitiesForm<T>(props: Props<T>) {
 
   return (
     <form aria-label={props.label} data-testid={`${testId}-form`} onSubmit={(e) => void submit(e)}>
-      <Stack spacing={2} sx={{ maxWidth: 640, mt: 2, mb: 4 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+      <Stack spacing={4} sx={{ maxWidth: 640, mt: 2, mb: 4 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4}>
           <Field
             label={props.dayLabel}
             type="date"

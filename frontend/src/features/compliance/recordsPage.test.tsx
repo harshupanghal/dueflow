@@ -193,6 +193,7 @@ describe('records page', () => {
         ),
     })
     expect(await screen.findByText(/Nobody has chosen yet/)).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('tab-case-documents'))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Delivery proof' }))
     expect(await screen.findByText(/3 cases, 0 with/)).toBeInTheDocument()
     expect(JSON.parse(String(calls.find((c) => c.method === 'PUT')?.init.body))).toEqual({

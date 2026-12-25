@@ -1,3 +1,4 @@
+import { money } from '../../components/money'
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -7,22 +8,16 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router-dom'
-import { Panel } from '../../components/Panel'
 import type { Margins, Patterns, PriceMove } from './types'
 import { LEFT_OUT } from './words'
 
 /** Bought prices that moved, and bought material against what an order was invoiced for. */
 export function MarginPanel({ patterns }: { patterns: Patterns }) {
   return (
-    <Panel>
-      <section aria-labelledby="margin-title">
-        <Typography id="margin-title" variant="h6" component="h2" sx={{ mb: 4 }}>
-          Costs and margin
-        </Typography>
-        <Prices moves={patterns.prices} />
-        <OrderMargins margins={patterns.margins} />
-      </section>
-    </Panel>
+    <section aria-label="Costs and margin">
+      <Prices moves={patterns.prices} />
+      <OrderMargins margins={patterns.margins} />
+    </section>
   )
 }
 
@@ -56,7 +51,7 @@ function Prices({ moves }: { moves: PriceMove[] }) {
                 >
                   <TableCell sx={{ minWidth: 110 }}>
                     {m.item}
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {m.changePercent.startsWith('-')
                         ? `${m.changePercent.slice(1)}% cheaper`
                         : `${m.changePercent}% dearer`}
@@ -66,8 +61,8 @@ function Prices({ moves }: { moves: PriceMove[] }) {
                   <PriceCell order={m.before} unit={m.unit} />
                   <TableCell align="right">
                     {m.extraCost.startsWith('-')
-                      ? `${m.extraCost.slice(1)} less`
-                      : `${m.extraCost} more`}
+                      ? `${money(m.extraCost.slice(1))} less`
+                      : `${money(m.extraCost)} more`}
                   </TableCell>
                 </TableRow>
               ))}
@@ -82,9 +77,9 @@ function Prices({ moves }: { moves: PriceMove[] }) {
 function PriceCell({ order, unit }: { order: PriceMove['last']; unit: string | null }) {
   return (
     <TableCell sx={{ minWidth: 150 }}>
-      {order.unitPrice}
+      {money(order.unitPrice)}
       {unit && ` per ${unit}`}
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         <Link to={`/procurement/${order.purchaseId}`}>{order.reference}</Link>, {order.vendorName},{' '}
         {order.orderedOn}
       </Typography>
@@ -95,10 +90,10 @@ function PriceCell({ order, unit }: { order: PriceMove['last']; unit: string | n
 function OrderMargins({ margins }: { margins: Margins }) {
   return (
     <>
-      <Typography variant="subtitle1" component="h3" sx={{ mt: 6, mb: 2 }}>
+      <Typography variant="subtitle1" component="h3" sx={{ mt: 12, mb: 2 }}>
         Bought material against the invoice
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: '75ch' }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 3, maxWidth: '75ch' }}>
         Quantities from the order’s material list at the last purchase-order price, against the
         invoices’ value before tax. Labour, overhead, freight and waste are not in DueFlow, so what
         is left is not profit.
@@ -129,13 +124,13 @@ function OrderMargins({ margins }: { margins: Margins }) {
                     <OrderName order={m} />
                   </TableCell>
                   <TableCell align="right">
-                    {m.material}
-                    <Typography variant="body2" color="text.secondary">
+                    {money(m.material)}
+                    <Typography variant="body2" color="textSecondary">
                       {m.materialShare !== null && `${m.materialShare}%`}
                     </Typography>
                   </TableCell>
-                  <TableCell align="right">{m.invoiced}</TableCell>
-                  <TableCell align="right">{m.left}</TableCell>
+                  <TableCell align="right">{money(m.invoiced)}</TableCell>
+                  <TableCell align="right">{money(m.left)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -11,7 +11,6 @@ import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
 import { count } from '../../components/count'
 import { DataRegion } from '../../components/DataRegion'
-import { Panel } from '../../components/Panel'
 import { DocumentChoice } from './DocumentChoice'
 import { PeriodForm } from './PeriodForm'
 import type { CaseChecks, CaseReadiness } from './types'
@@ -27,60 +26,55 @@ export function CaseChecksPanel() {
   const [changed, setChanged] = useState<{ query: string; checks: CaseChecks } | null>(null)
   const checks = changed?.query === query ? changed.checks : data
   return (
-    <Panel>
-      <section aria-labelledby="case-checks-title">
-        <Typography id="case-checks-title" variant="h6" component="h2" sx={{ mb: 2 }}>
-          Case documents
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: '75ch' }}>
-          The pack is a ZIP your accountant can open without DueFlow: lists of cases and findings,
-          and the original documents of the cases below. It gives no tax or legal opinion.
-        </Typography>
-        <PeriodForm
-          query={query}
-          onChosen={(chosen) => {
-            setChanged(null)
-            setQuery(chosen)
-          }}
-        />
-        <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
-          {checks && (
-            <>
-              <DocumentChoice
-                checks={checks}
-                query={query}
-                onChanged={(saved) => setChanged({ query, checks: saved })}
-              />
-              <Summary checks={checks} />
-              {checks.cases.length > 0 && (
-                <TableContainer>
-                  <Table size="small" aria-labelledby="case-checks-title">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Case</TableCell>
-                        <TableCell>What to look at</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {checks.cases.map((c) => (
-                        <CaseRow key={c.caseId} item={c} />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-            </>
-          )}
-        </DataRegion>
-      </section>
-    </Panel>
+    <section aria-label="Case documents">
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 3, maxWidth: '75ch' }}>
+        The pack is a ZIP your accountant can open without DueFlow: lists of cases and findings, and
+        the original documents of the cases below. It gives no tax or legal opinion.
+      </Typography>
+      <PeriodForm
+        query={query}
+        onChosen={(chosen) => {
+          setChanged(null)
+          setQuery(chosen)
+        }}
+      />
+      <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
+        {checks && (
+          <>
+            <DocumentChoice
+              checks={checks}
+              query={query}
+              onChanged={(saved) => setChanged({ query, checks: saved })}
+            />
+            <Summary checks={checks} />
+            {checks.cases.length > 0 && (
+              <TableContainer>
+                <Table size="small" aria-label="Case documents">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Case</TableCell>
+                      <TableCell>What to look at</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {checks.cases.map((c) => (
+                      <CaseRow key={c.caseId} item={c} />
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </>
+        )}
+      </DataRegion>
+    </section>
   )
 }
 
 function Summary({ checks }: { checks: CaseChecks }) {
   const found = checks.cases.filter((c) => c.findings.length + c.openExceptions > 0).length
   return (
-    <Typography data-testid="case-checks-summary" sx={{ my: 3 }}>
+    <Typography data-testid="case-checks-summary" sx={{ mt: 8, mb: 3, fontWeight: 600 }}>
       {count(checks.caseCount, 'case')}, {found} with something to look at.
       {checks.undatedCount > 0 &&
         ` ${checks.undatedCount} without a known invoice date, kept in every period.`}
@@ -91,12 +85,12 @@ function Summary({ checks }: { checks: CaseChecks }) {
 function CaseRow({ item }: { item: CaseReadiness }) {
   return (
     <TableRow data-testid="case-check" sx={{ verticalAlign: 'top' }}>
-      <TableCell sx={{ minWidth: 120 }}>
+      <TableCell sx={{ minWidth: { xs: 130, sm: 260 } }}>
         <Link to={`/cases/${item.caseId}`}>{item.caseNumber}</Link>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {item.buyerName}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {item.invoiceNumber && `Invoice ${item.invoiceNumber}, `}
           {item.invoiceDate ?? 'date not known'}
         </Typography>
@@ -115,7 +109,7 @@ function CaseRow({ item }: { item: CaseReadiness }) {
           </Typography>
         )}
         {item.unread.length > 0 && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             Not read, so not compared: {item.unread.join(', ')}
           </Typography>
         )}

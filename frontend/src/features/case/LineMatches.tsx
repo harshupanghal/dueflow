@@ -58,7 +58,7 @@ export function LineMatches({ caseId, revision, canEdit, onChanged }: Props) {
       <Typography variant="h6" component="h3">
         Match the lines
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: '65ch' }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 3, maxWidth: '65ch' }}>
         The documents number their lines differently. Say which lines are the same item, so the
         quantities and prices can be compared.
       </Typography>

@@ -34,7 +34,7 @@ export function ReplyCard({ reply, onConfirm }: Props) {
   return (
     <Paper variant="outlined" sx={{ p: 5 }} data-testid="reply">
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{reply.text}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 2, mb: 4 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 2, mb: 4 }}>
         {new Date(reply.receivedAt).toLocaleString()} · {note}
       </Typography>
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>

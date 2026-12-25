@@ -7,6 +7,7 @@ import { useSession } from '../../api/session'
 import { useAction } from '../../api/useAction'
 import { useCan } from '../../api/useCan'
 import { useResource } from '../../api/useResource'
+import { QuietButton } from '../../components/QuietButton'
 import { ErrorLine, Field } from '../../components/Field'
 import type { SalesOrder, SectionProps } from './types'
 
@@ -53,9 +54,9 @@ export function AssigneeControl({ order, onChanged }: SectionProps) {
           </Button>
         )}
         {order.assignee && (
-          <Button size="small" disabled={busy} onClick={() => void assign(null)}>
+          <QuietButton disabled={busy} onClick={() => void assign(null)}>
             Clear
-          </Button>
+          </QuietButton>
         )}
         {choosing && <PersonSelect disabled={busy} onChosen={(id) => void assign(id)} />}
       </Stack>

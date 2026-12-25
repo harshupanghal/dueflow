@@ -54,7 +54,7 @@ export function CaseSteps() {
               {title}
             </Typography>
             <Typography
-              color="text.secondary"
+              color="textSecondary"
               sx={{ gridColumn: { xs: 2, md: 3 }, maxWidth: '58ch' }}
             >
               {text}

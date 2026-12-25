@@ -19,7 +19,7 @@ export function NewPurchaseForm({ onCreated }: { onCreated: (purchaseId: string)
 
   return (
     <form aria-label="Start a purchase" onSubmit={(e) => void create(e)}>
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+      <Stack spacing={4} sx={{ alignItems: 'flex-start' }}>
         <Field
           label="What are you buying?"
           testId="purchase-title"
@@ -30,7 +30,6 @@ export function NewPurchaseForm({ onCreated }: { onCreated: (purchaseId: string)
         <Button
           type="submit"
           variant="contained"
-          sx={{ flexShrink: 0 }}
           disabled={busy || !title.trim()}
           data-testid="purchase-create"
         >

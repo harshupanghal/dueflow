@@ -167,7 +167,7 @@ Dependencies point downward: router → service → policy/persistence → platf
 ```
 api/          the only code that calls fetch (api/client.ts), plus session, useResource, usePolling, useCan; generated schema.ts
 theme/        design tokens and the MUI theme
-components/   shared, feature-agnostic UI: StatusChip, ConfirmDialog, LiveRegion, ErrorMessage, DataRegion
+components/   shared, feature-agnostic UI: StatusChip, ConfirmDialog, LiveRegion, ErrorMessage, DataRegion, PageTabs, SidePanel, SectionHeader
 features/<f>/ one folder per feature (auth, cases, case, timeline, settings, audit): its components, hooks and tests
 pages/        thin route targets that compose a feature; no logic
 routes/       the route registry
@@ -189,6 +189,8 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | API calls from the browser | `api/client.ts` | no `fetch` elsewhere; no per-component retry loops |
 | Loading, error and empty UI | `api/useResource`, `api/usePolling`, shared `DataRegion` / `ErrorMessage` | |
 | Files and documents | `documents/store.py`, `documents/pdf_check.py` | |
+| Page parts, add forms, headings | `components/PageTabs`, `SidePanel`, `SectionHeader` | no card boxes; an add form opens in the side panel |
+| Amounts on screen | `components/money.ts` | commas only; the backend calculates |
 | Status chips, colours, spacing | `theme/` and `components/StatusChip` | no inline `style={{}}` blocks |
 
 ### File size limits

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorLine } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
-import { Panel } from '../components/Panel'
+import { PageTabs } from '../components/PageTabs'
 import { PaymentStatementsTable } from '../features/payments/PaymentStatementsTable'
 import { ReceivablesPanel } from '../features/payments/ReceivablesPanel'
 import { UploadStatementForm } from '../features/payments/UploadStatementForm'
@@ -16,29 +16,38 @@ export default function PaymentsPage() {
     <>
       <PageHeader
         title="Payments"
-        description="What your buyers still owe, and the bank statements that show what they paid."
+        description="What your buyers still owe, and what they have paid."
       />
-      <Panel>
-        <ReceivablesPanel refresh={uploads} />
-      </Panel>
-      <Panel>
-        <UploadStatementForm
-          onUploaded={() => {
-            reload()
-            setUploads((n) => n + 1)
-          }}
-        />
-      </Panel>
-      <ErrorLine message={error} />
-      {loading && <Typography role="status">Loading…</Typography>}
-      {!loading && !error && items.length === 0 && (
-        <EmptyState icon="file" title="No statements uploaded yet." testId="payments-empty" />
-      )}
-      {items.length > 0 && (
-        <Panel>
-          <PaymentStatementsTable items={items} />
-        </Panel>
-      )}
+      <PageTabs
+        label="Payments"
+        tabs={[
+          { id: 'owed', label: 'What is owed', content: <ReceivablesPanel refresh={uploads} /> },
+          {
+            id: 'statements',
+            label: 'Bank statements',
+            content: (
+              <>
+                <UploadStatementForm
+                  onUploaded={() => {
+                    reload()
+                    setUploads((n) => n + 1)
+                  }}
+                />
+                <ErrorLine message={error} />
+                {loading && <Typography role="status">Loading…</Typography>}
+                {!loading && !error && items.length === 0 && (
+                  <EmptyState
+                    icon="file"
+                    title="No statements uploaded yet."
+                    testId="payments-empty"
+                  />
+                )}
+                {items.length > 0 && <PaymentStatementsTable items={items} />}
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   )
 }

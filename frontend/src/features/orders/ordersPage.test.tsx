@@ -311,6 +311,7 @@ describe('order page', () => {
   it('links and unlinks supplier orders without losing the others', async () => {
     const { calls } = openOrder({ 'PUT /v1/orders/s1/supplies': () => jsonResponse(ORDER) })
     await screen.findByTestId('supply-choice')
+    fireEvent.click(screen.getByTestId('tab-suppliers'))
     expect(screen.queryByRole('option', { name: 'PO-1, Alpha' })).not.toBeInTheDocument()
     type('supply-choice', 'po2')
     await waitFor(() => expect(bodyOf(calls, 'PUT')).toEqual({ orderIds: ['po1', 'po2'] }))

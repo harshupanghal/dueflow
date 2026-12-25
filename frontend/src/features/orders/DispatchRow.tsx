@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
+import { QuietButton } from '../../components/QuietButton'
 import { ErrorLine, Field } from '../../components/Field'
 import type { Dispatch, SalesOrder } from './types'
 
@@ -44,19 +45,18 @@ export function DispatchRow({ dispatch: d, path, onChanged, onRemove }: Props) {
         {d.lines.map((l) => `${l.item} ${l.quantity}`).join(', ')}
       </Typography>
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {d.deliveredOn
             ? `Delivered ${d.deliveredOn}${d.proofReference ? `, proof ${d.proofReference}` : ', no proof number recorded'}`
             : 'Delivery not recorded'}
         </Typography>
         {d.deliveredOn ? (
-          <Button
-            size="small"
+          <QuietButton
             disabled={busy}
             onClick={() => void save({ deliveredOn: null, reference: null })}
           >
             Undo delivery
-          </Button>
+          </QuietButton>
         ) : (
           !editing && (
             <Button size="small" onClick={() => setEditing(true)}>
@@ -64,20 +64,16 @@ export function DispatchRow({ dispatch: d, path, onChanged, onRemove }: Props) {
             </Button>
           )
         )}
-        <Button
-          size="small"
-          aria-label={`Remove the dispatch of ${d.dispatchedOn}`}
-          onClick={onRemove}
-        >
+        <QuietButton aria-label={`Remove the dispatch of ${d.dispatchedOn}`} onClick={onRemove}>
           Remove
-        </Button>
+        </QuietButton>
       </Stack>
       {editing && !d.deliveredOn && (
         <form aria-label="Record delivery" onSubmit={submit}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             spacing={2}
-            sx={{ alignItems: 'center', maxWidth: 760 }}
+            sx={{ alignItems: { xs: 'stretch', sm: 'flex-end' }, maxWidth: 760, my: 3 }}
           >
             <Field
               id={`${d.dispatchId}-date`}

@@ -43,7 +43,7 @@ export function RoleChoice({ value, onChange }: { value: string; onChange: (v: s
             <Typography variant="subtitle2" component="span" sx={{ display: 'block' }}>
               {ROLE_NAMES[role]}
             </Typography>
-            <Typography variant="body2" component="span" color="text.secondary">
+            <Typography variant="body2" component="span" color="textSecondary">
               {ROLE_HINTS[role]}
             </Typography>
           </span>

@@ -41,7 +41,7 @@ export function OrderCheck({ order, quotation, onRemove, onChanged }: Props) {
           Remove
         </Button>
       </Stack>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Placed {order.orderedOn} on {quotation?.vendorName}, {quotation?.reference}
       </Typography>
       {count > 0 && <Findings findings={order.findings} />}
@@ -96,7 +96,7 @@ function Side({ finding, value, row }: SideProps) {
     <>
       {value ?? (oneSided ? 'Listed' : 'Not stated')}
       {row !== null && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           file row {row}
         </Typography>
       )}

@@ -66,7 +66,7 @@ function ItemRow({ item }: { item: NeededItem }) {
       <TableCell sx={{ minWidth: 130 }}>
         {item.item}
         {item.unit && ` (${item.unit})`}
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {item.description}
         </Typography>
       </TableCell>
@@ -76,7 +76,7 @@ function ItemRow({ item }: { item: NeededItem }) {
       <TableCell align="right">{item.needed}</TableCell>
       <TableCell align="right" sx={{ minWidth: 120 }}>
         {item.inHand}
-        <Typography variant="caption" component="div" color="text.secondary">
+        <Typography variant="caption" component="div" color="textSecondary">
           {item.counted === null ? 'not in the stock count' : `${item.counted} counted`}
           {item.setAside && item.setAside !== '0' && `, ${item.setAside} set aside`}
         </Typography>
@@ -91,12 +91,12 @@ function ItemRow({ item }: { item: NeededItem }) {
           </Typography>
         ))}
         {item.shared && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             Each order counts the stock on its own list, which may be the same stock.
           </Typography>
         )}
         {item.notLinked.map((p) => (
-          <Typography key={p.reference} variant="body2" color="text.secondary">
+          <Typography key={p.reference} variant="body2" color="textSecondary">
             <Link to={`/procurement/${p.purchaseId}`}>{p.reference}</Link> from {p.vendorName} still
             owes {withUnit(p.quantity, item.unit)} and is not linked to any order.
           </Typography>

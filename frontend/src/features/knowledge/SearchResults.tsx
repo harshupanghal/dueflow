@@ -23,7 +23,7 @@ export function SearchResults({ answer }: { answer: SearchAnswer }) {
           Not found anywhere: {notFound.join(', ')}
         </Typography>
       )}
-      <Typography variant="body2" color="text.secondary" data-testid="searched">
+      <Typography variant="body2" color="textSecondary" data-testid="searched">
         {searchedText(searched)}
       </Typography>
       {documents.length > 0 && (
@@ -66,7 +66,7 @@ function Passage({ found }: { found: PassageFound }) {
       <Typography>
         <Quote parts={found.quote} />
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
         <DownloadLink href={`/v1/knowledge/documents/${found.documentId}/file`} download>
           {found.title}
         </DownloadLink>
@@ -88,7 +88,7 @@ function Resolution({ found }: { found: ResolutionFound }) {
         {found.note.length > 0 && ': '}
         <Quote parts={found.note} />
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
         <Link to={`/cases/${found.caseId}`}>{found.caseNumber}</Link>, {found.buyerName}
         {found.invoiceNumber && `, invoice ${found.invoiceNumber}`}, resolved {found.resolvedOn}
       </Typography>

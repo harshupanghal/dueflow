@@ -22,6 +22,7 @@ export function AddValueForm({ caseId, existing, onDone }: Props) {
   const [choice, setChoice] = useState('line:quantity')
   const [line, setLine] = useState('L1')
   const [value, setValue] = useState('')
+  const [open, setOpen] = useState(false)
   const { busy, error, run } = useAction()
   const [scope, name] = choice.split(':')
   const key = scope === 'line' ? `${role}.line.${line.trim()}.${name}` : `${role}.${name}`
@@ -43,21 +44,32 @@ export function AddValueForm({ caseId, existing, onDone }: Props) {
   }
 
   const options = FIELD_CHOICES[role]
+  if (!open)
+    return (
+      <Button data-testid="add-value-open" sx={{ mt: 6, ml: -4 }} onClick={() => setOpen(true)}>
+        Enter a value by hand
+      </Button>
+    )
   return (
     <Box
       component="section"
       aria-label="Enter a value by hand"
       data-testid="add-value-form"
-      sx={{ mt: 6, p: 5, borderRadius: 3, bgcolor: 'background.default' }}
+      sx={{ mt: 10 }}
     >
       <Typography variant="subtitle1" component="h3">
         Enter a value by hand
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         A value typed in has no source in a document, so it cannot be quoted in a message to the
         buyer.
       </Typography>
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+      <Stack
+        direction="row"
+        spacing={3}
+        useFlexGap
+        sx={{ flexWrap: 'wrap', alignItems: 'flex-end' }}
+      >
         <Field
           select
           label="Document"

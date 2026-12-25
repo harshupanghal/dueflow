@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SessionProvider } from '../../api/session'
@@ -85,6 +85,7 @@ describe('suppliers', () => {
       'GET /v1/procurement/purchases': () => jsonResponse({ items: [] }),
       'GET /v1/procurement/vendors': () => jsonResponse({ items: [VENDOR] }),
     })
+    fireEvent.click(await screen.findByTestId('tab-suppliers'))
     const cells = within(await screen.findByTestId('vendor-row')).getAllByRole('cell')
     expect(cells.map((c) => c.textContent)).toEqual(['Alpha', '2', '3', '1', '2', '0', '0', '0'])
     expect(screen.getByRole('link', { name: 'Alpha' })).toHaveAttribute(

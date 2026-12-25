@@ -76,6 +76,7 @@ describe('buyer email form', () => {
     })
     const onDone = vi.fn()
     render(<BuyerEmailForm caseId="c1" onDone={onDone} />)
+    await userEvent.click(screen.getByTestId('buyer-email-open'))
     expect(screen.getByTestId('buyer-email-add')).toBeDisabled()
     await userEvent.type(screen.getByTestId('buyer-email-text'), 'We paid half.')
     await userEvent.click(screen.getByTestId('buyer-email-add'))

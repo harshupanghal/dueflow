@@ -8,6 +8,7 @@ import type { CaseException, CaseSummary, CheckRun } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine } from '../../components/Field'
+import { SectionHeader } from '../../components/SectionHeader'
 import { CheckSummary } from './CheckSummary'
 import { ExceptionList, ResultList } from './ChecksResults'
 import { labelFor } from './labels'
@@ -62,20 +63,24 @@ export function ChecksPanel({ caseData, onChanged }: Props) {
 
   return (
     <section aria-labelledby="checks-heading" data-testid="checks-panel">
-      <Typography id="checks-heading" variant="h6" component="h2">
-        Checks
-      </Typography>
-      {canRun && (
-        <Button
-          variant="contained"
-          data-testid="run-checks-button"
-          sx={{ mt: 3 }}
-          disabled={busy}
-          onClick={() => void runChecks()}
-        >
-          {busy ? 'Checking…' : 'Run checks'}
-        </Button>
-      )}
+      <SectionHeader
+        id="checks-heading"
+        underTab
+        title="Checks"
+        hint={latest && <CheckSummary results={latest.results} />}
+        action={
+          canRun && (
+            <Button
+              variant="contained"
+              data-testid="run-checks-button"
+              disabled={busy}
+              onClick={() => void runChecks()}
+            >
+              {busy ? 'Checking…' : 'Run checks'}
+            </Button>
+          )
+        }
+      />
       <ErrorLine message={error} />
       {blocked && (
         <Alert severity="warning" data-testid="checks-blocked">
@@ -97,28 +102,25 @@ export function ChecksPanel({ caseData, onChanged }: Props) {
               These results are out of date because values changed. Run the checks again.
             </Alert>
           )}
-          <CheckSummary results={latest.results} />
-          <Box
-            sx={{
-              display: 'grid',
-              gap: 6,
-              alignItems: 'start',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                lg: exceptions.length > 0 ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
-              },
-            }}
-          >
-            <ResultList results={latest.results} />
-            <ExceptionList
-              items={exceptions}
-              canResolve={caseData.allowedActions.includes('resolve-exception')}
-              onChanged={() => {
-                void load()
-                onChanged()
-              }}
-            />
-          </Box>
+          {exceptions.length > 0 && (
+            <Box component="section" aria-label="What to look at" sx={{ mb: 12 }}>
+              <Typography variant="subtitle1" component="h3" sx={{ mb: 3 }}>
+                What to look at
+              </Typography>
+              <ExceptionList
+                items={exceptions}
+                canResolve={caseData.allowedActions.includes('resolve-exception')}
+                onChanged={() => {
+                  void load()
+                  onChanged()
+                }}
+              />
+            </Box>
+          )}
+          <Typography variant="subtitle1" component="h3" sx={{ mb: 3 }}>
+            Every check
+          </Typography>
+          <ResultList results={latest.results} />
         </>
       ) : (
         <Box sx={{ mt: 4 }}>

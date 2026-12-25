@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
@@ -13,6 +12,7 @@ import { LineFileForm } from '../../components/LineFileForm'
 import { StatusChip } from '../../components/StatusChip'
 import type { ChipKind } from '../../theme/tokens'
 import type { Material, SalesOrder, SectionProps } from './types'
+import { SectionHeader } from '../../components/SectionHeader'
 
 const STATUSES: Record<Material['status'], [ChipKind, string]> = {
   ready: ['success', 'In hand'],
@@ -26,16 +26,23 @@ export function MaterialsSection({ order, onChanged }: SectionProps) {
   const { materials } = order
   return (
     <section aria-labelledby="materials-title">
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
-        <Typography id="materials-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          Material
-        </Typography>
-        {!importing && (
-          <Button variant="outlined" data-testid="materials-add" onClick={() => setImporting(true)}>
-            {materials ? 'Import a newer list' : 'Import a material list'}
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        id="materials-title"
+        underTab
+        hint="What the order needs, against what is in stock or coming."
+        title="Material"
+        action={
+          !importing && (
+            <Button
+              variant="outlined"
+              data-testid="materials-add"
+              onClick={() => setImporting(true)}
+            >
+              {materials ? 'Import a newer list' : 'Import a material list'}
+            </Button>
+          )
+        }
+      />
       {importing && (
         <LineFileForm<SalesOrder>
           label="Import a material list"
@@ -61,7 +68,7 @@ export function MaterialsSection({ order, onChanged }: SectionProps) {
         </LineFileForm>
       )}
       {!materials && !importing && (
-        <Typography color="text.secondary">
+        <Typography color="textSecondary">
           Import what the order needs and what is in stock to see what is short.
         </Typography>
       )}
@@ -73,7 +80,7 @@ export function MaterialsSection({ order, onChanged }: SectionProps) {
 function MaterialsTable({ materials }: { materials: NonNullable<SalesOrder['materials']> }) {
   return (
     <>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
         Needs from {materials.fileName}, counted {materials.asOf}. Stock, deliveries since and what
         linked supplier orders still owe are shared with other orders, the earliest promise first.
         Item code and unit must match.
@@ -110,7 +117,7 @@ function MaterialsTable({ materials }: { materials: NonNullable<SalesOrder['mate
                 <TableCell align="right">{m.needed}</TableCell>
                 <TableCell align="right">
                   {m.available}
-                  <Typography variant="caption" component="div" color="text.secondary">
+                  <Typography variant="caption" component="div" color="textSecondary">
                     {m.counted === null ? 'from this list' : `of ${m.counted} counted`}
                   </Typography>
                 </TableCell>

@@ -1,29 +1,34 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 import type { Milestone, SalesOrder, SectionProps } from './types'
 import { STEP_NAMES } from '../../components/orderReasons'
+import { SectionHeader } from '../../components/SectionHeader'
 
 /** The promised date and the steps before dispatch, each with the date planned and the date done. */
 export function PlanSection({ order, onChanged }: SectionProps) {
   const [editing, setEditing] = useState(false)
   return (
     <section aria-labelledby="plan-title">
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
-        <Typography id="plan-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          Dates
-        </Typography>
-        {!editing && (
-          <Button variant="outlined" data-testid="plan-edit" onClick={() => setEditing(true)}>
-            Change dates
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        id="plan-title"
+        underTab
+        hint="The promised date, and the steps before dispatch."
+        title="Dates"
+        action={
+          !editing && (
+            <Button variant="outlined" data-testid="plan-edit" onClick={() => setEditing(true)}>
+              Change dates
+            </Button>
+          )
+        }
+      />
       {editing ? (
         <PlanForm
           order={order}
@@ -34,14 +39,33 @@ export function PlanSection({ order, onChanged }: SectionProps) {
           }}
         />
       ) : (
-        <>
-          <Typography>Promised by: {order.dueOn ?? 'not recorded'}</Typography>
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: 'max-content 1fr',
+            columnGap: 8,
+            rowGap: 3,
+          }}
+        >
+          <Typography component="dt" color="textSecondary">
+            Promised by
+          </Typography>
+          <Typography component="dd" sx={{ m: 0 }}>
+            {order.dueOn ?? 'not recorded'}
+          </Typography>
           {order.milestones.map((m) => (
-            <Typography key={m.kind} data-testid={`step-${m.kind}`}>
-              {STEP_NAMES[m.kind]}: {stepText(m)}
-            </Typography>
+            <Fragment key={m.kind}>
+              <Typography component="dt" color="textSecondary">
+                {STEP_NAMES[m.kind]}
+              </Typography>
+              <Typography component="dd" sx={{ m: 0 }} data-testid={`step-${m.kind}`}>
+                {stepText(m)}
+              </Typography>
+            </Fragment>
           ))}
-        </>
+        </Box>
       )}
     </section>
   )
@@ -71,7 +95,7 @@ function PlanForm({ order, onChanged, onCancel }: SectionProps & { onCancel: () 
 
   return (
     <form aria-label="Change dates" onSubmit={(e) => void save(e)}>
-      <Stack spacing={2} sx={{ maxWidth: 640 }}>
+      <Stack spacing={4} sx={{ maxWidth: 640 }}>
         <Field
           label="Promised by"
           type="date"
@@ -80,7 +104,7 @@ function PlanForm({ order, onChanged, onCancel }: SectionProps & { onCancel: () 
           onChange={(e) => setDueOn(e.target.value)}
         />
         {steps.map((s) => (
-          <Stack key={s.kind} direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <Stack key={s.kind} direction={{ xs: 'column', sm: 'row' }} spacing={4}>
             <Field
               label={`${STEP_NAMES[s.kind]}: planned`}
               type="date"

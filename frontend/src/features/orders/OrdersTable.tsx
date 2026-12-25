@@ -54,7 +54,7 @@ export function OrdersTable() {
                 <TableCell sx={NOWRAP}>
                   <Link to={`/orders/${o.salesOrderId}`}>{o.reference}</Link>
                 </TableCell>
-                <TableCell>{o.buyerName}</TableCell>
+                <TableCell sx={NOWRAP}>{o.buyerName}</TableCell>
                 <TableCell sx={NOWRAP}>{o.dueOn ?? 'Not recorded'}</TableCell>
                 <TableCell>
                   <OrderStateChip state={o.state} />
@@ -85,7 +85,7 @@ function Why({ order }: { order: OrderSummary }) {
     <>
       {reasonText(first)}
       {rest.length > 0 && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           and {rest.length} more
         </Typography>
       )}

@@ -36,7 +36,7 @@ export function AttentionSection({ order, onChanged }: SectionProps) {
       {order.unknowns
         .filter((u) => UNKNOWNS[u])
         .map((u) => (
-          <Typography key={u} variant="body2" color="text.secondary" data-testid="order-unknown">
+          <Typography key={u} variant="body2" color="textSecondary" data-testid="order-unknown">
             {UNKNOWNS[u]}
           </Typography>
         ))}

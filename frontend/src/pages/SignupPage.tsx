@@ -57,7 +57,7 @@ export default function SignupPage() {
         <Typography variant="h5" component="h1" gutterBottom>
           Create your workspace
         </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
+        <Typography color="textSecondary" sx={{ mb: 3 }}>
           You will be its Owner. You can invite your team afterwards.
         </Typography>
         <Field

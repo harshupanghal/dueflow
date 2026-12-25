@@ -1,12 +1,10 @@
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
-import { Panel } from '../../components/Panel'
 import { SearchResults } from './SearchResults'
 import type { SearchAnswer } from './types'
 
@@ -23,39 +21,34 @@ export function SearchPanel() {
   }
 
   return (
-    <Panel>
-      <section aria-labelledby="search-title">
-        <Typography id="search-title" variant="h6" component="h2" sx={{ mb: 3 }}>
-          Find a rule or a past resolution
-        </Typography>
-        <form role="search" onSubmit={(e) => void search(e)}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={2}
-            sx={{ maxWidth: 720, alignItems: { sm: 'flex-start' } }}
+    <section aria-label="Find a rule or a past resolution">
+      <form role="search" onSubmit={(e) => void search(e)}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ maxWidth: 720, alignItems: { sm: 'flex-start' } }}
+        >
+          <Field
+            label="What are you looking for?"
+            testId="knowledge-question"
+            type="search"
+            helperText="Use the words the document would use. DueFlow looks for words, not for meaning."
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={busy || !question.trim()}
+            data-testid="knowledge-search"
+            sx={{ mt: { sm: 1 }, flexShrink: 0 }}
           >
-            <Field
-              label="What are you looking for?"
-              testId="knowledge-question"
-              type="search"
-              helperText="Use the words the document would use. DueFlow looks for words, not for meaning."
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={busy || !question.trim()}
-              data-testid="knowledge-search"
-              sx={{ mt: { sm: 1 }, flexShrink: 0 }}
-            >
-              {busy ? 'Searching…' : 'Search'}
-            </Button>
-          </Stack>
-          <ErrorLine message={error} />
-        </form>
-        <div aria-live="polite">{answer && <SearchResults answer={answer} />}</div>
-      </section>
-    </Panel>
+            {busy ? 'Searching…' : 'Search'}
+          </Button>
+        </Stack>
+        <ErrorLine message={error} />
+      </form>
+      <div aria-live="polite">{answer && <SearchResults answer={answer} />}</div>
+    </section>
   )
 }

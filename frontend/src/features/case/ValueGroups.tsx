@@ -16,28 +16,24 @@ interface Props {
 export function ValueGroups({ items, ...row }: Props) {
   const roles = [...new Set(items.map((i) => i.fieldKey.split('.')[0]))]
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gap: 5,
-        my: 4,
-        alignItems: 'start',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' },
-      }}
-    >
+    <>
       {roles.map((role) => (
         <Box
           key={role}
-          sx={{ border: 1, borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}
+          component="section"
+          aria-label={documentLabel(role)}
+          sx={{
+            display: 'grid',
+            columnGap: 8,
+            rowGap: 2,
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '180px minmax(0, 1fr)' },
+            '& + &': { mt: 10 },
+          }}
         >
-          <Typography
-            variant="subtitle1"
-            component="h3"
-            sx={{ px: 5, py: 3, bgcolor: 'background.default' }}
-          >
+          <Typography variant="subtitle1" component="h3" sx={{ pt: { lg: 4 } }}>
             {documentLabel(role)}
           </Typography>
-          <Box component="ul" sx={{ listStyle: 'none', px: 5, py: 0, m: 0 }}>
+          <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
             {items
               .filter((i) => i.fieldKey.startsWith(`${role}.`))
               .map((item) => (
@@ -46,6 +42,6 @@ export function ValueGroups({ items, ...row }: Props) {
           </Box>
         </Box>
       ))}
-    </Box>
+    </>
   )
 }

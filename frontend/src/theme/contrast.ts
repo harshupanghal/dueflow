@@ -67,6 +67,18 @@ export const contrastPairs: readonly ContrastPair[] = [
       kind: 'text',
     })),
   ]),
+  ...(['textPrimary', 'textSecondary'] as const).map((tone): ContrastPair => ({
+    name: `${tone} on a hovered or current navigation link`,
+    foreground: neutrals[tone],
+    background: neutrals.subtle,
+    kind: 'text',
+  })),
+  {
+    name: 'primary text on a hovered or current navigation link',
+    foreground: primary.main,
+    background: neutrals.subtle,
+    kind: 'text',
+  },
   ...[ink.background, ink.hover].flatMap((background): ContrastPair[] => [
     { name: `navigation text on ${background}`, foreground: ink.text, background, kind: 'text' },
     { name: `navigation detail on ${background}`, foreground: ink.muted, background, kind: 'text' },

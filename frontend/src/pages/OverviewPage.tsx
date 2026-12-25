@@ -1,19 +1,50 @@
-import Stack from '@mui/material/Stack'
 import { PageHeader } from '../components/PageHeader'
+import { PageTabs } from '../components/PageTabs'
+import { CustomersPanel } from '../features/overview/CustomersPanel'
 import { InboxPanel } from '../features/overview/InboxPanel'
-import { PatternsPanel } from '../features/overview/PatternsPanel'
+import { MarginPanel } from '../features/overview/MarginPanel'
+import { PatternsRegion } from '../features/overview/PatternsRegion'
+import { RepeatsPanel } from '../features/overview/RepeatsPanel'
+import { usePatterns } from '../features/overview/usePatterns'
 
 export default function OverviewPage() {
+  const patterns = usePatterns()
   return (
     <>
-      <PageHeader
-        title="Overview"
-        description="What waits for you, and what your own records show about cash, costs and repeats."
+      <PageHeader title="Overview" description="What waits for you, and what your records show." />
+      <PageTabs
+        label="Overview"
+        tabs={[
+          { id: 'inbox', label: 'Needs attention', content: <InboxPanel /> },
+          {
+            id: 'customers',
+            label: 'Customers and cash',
+            content: (
+              <PatternsRegion patterns={patterns}>
+                {(p) => <CustomersPanel patterns={p} />}
+              </PatternsRegion>
+            ),
+          },
+          {
+            id: 'costs',
+            label: 'Costs and margin',
+            content: (
+              <PatternsRegion patterns={patterns}>
+                {(p) => <MarginPanel patterns={p} />}
+              </PatternsRegion>
+            ),
+          },
+          {
+            id: 'repeats',
+            label: 'What keeps happening',
+            content: (
+              <PatternsRegion patterns={patterns}>
+                {(p) => <RepeatsPanel repeats={p.repeats} />}
+              </PatternsRegion>
+            ),
+          },
+        ]}
       />
-      <Stack spacing={4}>
-        <InboxPanel />
-        <PatternsPanel />
-      </Stack>
     </>
   )
 }

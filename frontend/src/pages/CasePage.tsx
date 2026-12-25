@@ -1,16 +1,14 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
 import type { CaseSummary } from '../api/types'
-import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
 import { StateChip } from '../components/StateChip'
-import { CaseProgress } from '../features/case/CaseProgress'
 import { CaseTabs } from '../features/case/CaseTabs'
 import { LifecyclePanel } from '../features/case/LifecyclePanel'
+import { BackLink } from '../components/BackLink'
 
 export default function CasePage() {
   const { caseId = '' } = useParams()
@@ -43,15 +41,7 @@ export default function CasePage() {
 
   return (
     <>
-      <Button
-        component={Link}
-        to="/cases"
-        size="small"
-        startIcon={<Icon name="back" />}
-        sx={{ ml: -2, mb: 2 }}
-      >
-        All cases
-      </Button>
+      <BackLink to="/cases">All cases</BackLink>
       <PageHeader
         title={
           <>
@@ -72,7 +62,6 @@ export default function CasePage() {
           />
         }
       />
-      <CaseProgress state={caseData.state} />
       <CaseTabs caseData={caseData} onChanged={reload} />
     </>
   )

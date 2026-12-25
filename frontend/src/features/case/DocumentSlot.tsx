@@ -19,18 +19,18 @@ interface Props {
 export function DocumentSlot({ type, label, accepts, document, ...upload }: Props) {
   return (
     <Box
+      component="li"
       data-testid={document ? `document-${type}` : `slot-${type}`}
       sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 3,
-        p: 5,
-        minWidth: 0,
-        borderRadius: 3,
-        border: 1,
-        borderStyle: document ? 'solid' : 'dashed',
-        borderColor: document ? 'divider' : 'text.secondary',
-        bgcolor: document ? 'background.default' : 'background.paper',
+        display: 'grid',
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '260px minmax(0, 1fr)' },
+        columnGap: 6,
+        rowGap: 3,
+        alignItems: 'center',
+        minHeight: 84,
+        py: 4,
+        borderTop: 1,
+        borderColor: 'divider',
       }}
     >
       <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
@@ -39,17 +39,22 @@ export function DocumentSlot({ type, label, accepts, document, ...upload }: Prop
           sx={{ color: document ? 'success.main' : 'text.secondary' }}
         />
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle1" component="h3">
+          <Typography variant="subtitle2" component="h3">
             {label}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {document ? 'Added' : accepts}
           </Typography>
         </Box>
       </Box>
       {document ? (
-        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          <Typography variant="body2" noWrap title={document.name} sx={{ minWidth: 0 }}>
+        <Box sx={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <Typography
+            variant="body2"
+            noWrap
+            title={document.name}
+            sx={{ minWidth: 0, flexGrow: 1 }}
+          >
             {document.name} ({document.pageCount} {document.pageCount === 1 ? 'page' : 'pages'})
           </Typography>
           <DocumentLink documentId={document.documentId} label={`Download ${document.name}`} />

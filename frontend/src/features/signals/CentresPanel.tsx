@@ -83,7 +83,7 @@ function CentreBlock({ centre, onChanged }: { centre: Centre } & Pick<SignalsPro
         </TableContainer>
       )}
       {centre.undatedHours !== '0' && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
           {centre.undatedHours} more hours are for orders without a promised date, so they are not
           counted above.
         </Typography>

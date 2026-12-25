@@ -1,19 +1,20 @@
-// Design tokens for the Ledger direction: cool slate neutrals, a cobalt accent, IBM Plex Sans, light
-// only. Every colour pair a person reads is listed in `contrast.ts` and tested against WCAG 2.1.
+// Design tokens: one white sheet, cool slate neutrals, a cobalt accent, IBM Plex Sans, light only.
+// Space and type separate things; lines are hairlines and boxes are the exception. Every colour pair a person reads is listed in `contrast.ts` and tested against WCAG 2.1.
 
 export const neutrals = {
+  /** The navigation rail and quiet fills. The page itself is `paper`. */
   background: '#F6F8FB',
   paper: '#FFFFFF',
   textPrimary: '#152033',
   textSecondary: '#46546C',
   border: '#75849C',
-  /** Decorative rules and card edges only; anything a person must see to operate uses `border`. */
-  hairline: '#DEE5F0',
-  /** Table heads, hover and quiet fills. */
+  /** Decorative rules only; anything a person must see to operate uses `border`. */
+  hairline: '#E4E9F1',
+  /** Hover and the current place in the navigation. */
   subtle: '#ECF1F8',
 } as const
 
-/** The navigation rail and the sign-in side panel: a deep navy. */
+/** The sign-in side panel and the landing page's dark band: a deep navy. */
 export const ink = { background: '#0E1B33', hover: '#1D3157', text: '#FFFFFF', muted: '#B7C6E4' }
 
 export const primary = { main: '#1D4ED8', contrastText: '#FFFFFF' } as const
@@ -39,6 +40,16 @@ export const chips: Record<ChipKind, { background: string; text: string }> = {
   info: { background: '#E1ECF8', text: '#174A85' },
   neutral: { background: '#E9EDF1', text: '#33404D' },
 }
+
+/** Read by a screen reader, not shown. */
+export const readOnlyByScreenReader = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+} as const
 
 export const focusRing = primary.main
 

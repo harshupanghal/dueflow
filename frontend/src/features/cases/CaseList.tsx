@@ -35,9 +35,10 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
 
   return (
     <section aria-label="Case list">
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+      <Stack direction="row" spacing={3} useFlexGap sx={{ flexWrap: 'wrap' }}>
         <Field
-          label="Search case, PO or invoice number"
+          label="Search"
+          placeholder="Case, PO or invoice number"
           testId="case-search"
           value={q}
           sx={{ flex: '2 1 240px' }}
@@ -61,7 +62,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
         </Field>
         <Field
           select
-          label="Filter by buyer"
+          label="Buyer"
           testId="case-filter-buyer"
           value={buyerId}
           sx={{ flex: '1 1 150px' }}
@@ -89,7 +90,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
           />
         </Box>
       )}
-      <List disablePadding sx={{ mt: 3 }}>
+      <List disablePadding sx={{ mt: 5 }}>
         {(cases ?? []).map((c) => (
           <ListItemButton
             key={c.caseId}
@@ -97,7 +98,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
             to={`/cases/${c.caseId}`}
             data-testid={`case-item-${c.caseNumber}`}
             divider
-            sx={{ gap: 3, py: 4, px: 2, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
+            sx={{ gap: 3, py: 4, px: 3, mx: -3, flexWrap: { xs: 'wrap', md: 'nowrap' } }}
           >
             <Box
               sx={{
@@ -118,7 +119,7 @@ export function CaseList({ buyers }: { buyers: Buyer[] }) {
               <Typography variant="body2" component="span" noWrap>
                 {buyers.find((b) => b.buyerId === c.buyerId)?.name}
               </Typography>
-              <Typography variant="body2" component="span" color="text.secondary" noWrap>
+              <Typography variant="body2" component="span" color="textSecondary" noWrap>
                 PO {c.poReference}
                 {c.invoiceNumber && ` · Invoice ${c.invoiceNumber}`}
               </Typography>

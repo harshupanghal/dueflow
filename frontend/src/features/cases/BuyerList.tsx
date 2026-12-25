@@ -1,23 +1,49 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { Buyer } from '../../api/types'
+import { EmptyState } from '../../components/EmptyState'
 import { Initials } from '../../components/Initials'
 
 export function BuyerList({ buyers }: { buyers: Buyer[] }) {
+  if (buyers.length === 0)
+    return (
+      <EmptyState
+        icon="team"
+        title="No buyers yet."
+        hint="Add the companies you invoice, then the person there who receives your messages."
+        testId="buyers-empty"
+      />
+    )
   return (
-    <Box component="ul" sx={{ listStyle: 'none', p: 0, my: 3, maxHeight: 260, overflow: 'auto' }}>
+    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
       {buyers.map((b) => (
-        <Box component="li" key={b.buyerId} sx={{ display: 'flex', gap: 3, py: 2 }}>
+        <Box
+          component="li"
+          key={b.buyerId}
+          sx={{ display: 'flex', gap: 4, py: 4, borderTop: 1, borderColor: 'divider' }}
+        >
           <Initials of={b.name} />
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="subtitle2" noWrap>
               {b.name}
             </Typography>
-            {b.contacts?.map((c) => (
-              <Typography key={c.contactId} variant="caption" noWrap component="p" title={c.email}>
-                {c.name}, {c.email}
+            {b.contacts?.length ? (
+              b.contacts.map((c) => (
+                <Typography
+                  key={c.contactId}
+                  variant="body2"
+                  color="textSecondary"
+                  noWrap
+                  title={c.email}
+                >
+                  {c.name}, {c.email}
+                </Typography>
+              ))
+            ) : (
+              <Typography variant="body2" color="textSecondary">
+                No contact yet
               </Typography>
-            ))}
+            )}
           </Box>
         </Box>
       ))}

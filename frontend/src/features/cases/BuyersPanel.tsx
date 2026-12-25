@@ -1,15 +1,16 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import type { Buyer, Contact } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
+import { SectionHeader } from '../../components/SectionHeader'
 import { BuyerList } from './BuyerList'
 
-export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: () => void }) {
+/** Who invoices go to, and the people there who receive messages. */
+export function BuyersPanel({ buyers, onChanged }: { buyers: Buyer[]; onChanged: () => void }) {
   const buyerAction = useAction()
   const contactAction = useAction()
   const [adding, setAdding] = useState<'buyer' | 'contact' | null>(null)
@@ -44,31 +45,34 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
 
   return (
     <section aria-labelledby="buyers-heading">
-      <Typography id="buyers-heading" variant="h6" component="h2">
-        Buyers and contacts
-      </Typography>
-      <BuyerList buyers={buyers} />
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        {(['buyer', 'contact'] as const).map((kind) => (
-          <Button
-            key={kind}
-            variant="outlined"
-            size="small"
-            data-testid={`show-${kind}-form`}
-            aria-expanded={adding === kind}
-            disabled={kind === 'contact' && buyers.length === 0}
-            onClick={() => setAdding(adding === kind ? null : kind)}
-          >
-            New {kind}
-          </Button>
-        ))}
-      </Box>
+      <SectionHeader
+        id="buyers-heading"
+        underTab
+        title="Buyers and contacts"
+        hint="A contact is the person who receives the message about an invoice."
+        action={
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            {(['buyer', 'contact'] as const).map((kind) => (
+              <Button
+                key={kind}
+                variant="outlined"
+                data-testid={`show-${kind}-form`}
+                aria-expanded={adding === kind}
+                disabled={kind === 'contact' && buyers.length === 0}
+                onClick={() => setAdding(adding === kind ? null : kind)}
+              >
+                New {kind}
+              </Button>
+            ))}
+          </Box>
+        }
+      />
       <Box
         component="form"
         hidden={adding !== 'buyer'}
         onSubmit={(e: FormEvent) => void addBuyer(e)}
         data-testid="buyer-form"
-        sx={{ mt: 3 }}
+        sx={{ maxWidth: 420, mb: 8 }}
       >
         <Field
           label="Buyer name"
@@ -79,9 +83,9 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
         <ErrorLine message={buyerAction.error} />
         <Button
           type="submit"
-          variant="outlined"
+          variant="contained"
           data-testid="buyer-submit"
-          sx={{ mt: 2 }}
+          sx={{ mt: 4 }}
           disabled={buyerAction.busy || name.trim() === ''}
         >
           Add buyer
@@ -92,11 +96,8 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
         hidden={adding !== 'contact'}
         onSubmit={(e: FormEvent) => void addContact(e)}
         data-testid="contact-form"
-        sx={{ mt: 3 }}
+        sx={{ maxWidth: 420, mb: 8 }}
       >
-        <Typography variant="body2" color="text.secondary">
-          Add the person who receives messages.
-        </Typography>
         <Field
           select
           label="Buyer"
@@ -127,9 +128,9 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
         <ErrorLine message={contactAction.error} />
         <Button
           type="submit"
-          variant="outlined"
+          variant="contained"
           data-testid="contact-submit"
-          sx={{ mt: 2 }}
+          sx={{ mt: 4 }}
           disabled={
             contactAction.busy || buyerId === '' || contactName.trim() === '' || contactEmail === ''
           }
@@ -137,6 +138,7 @@ export function BuyerForms({ buyers, onChanged }: { buyers: Buyer[]; onChanged: 
           Add contact
         </Button>
       </Box>
+      <BuyerList buyers={buyers} />
     </section>
   )
 }

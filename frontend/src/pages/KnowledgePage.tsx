@@ -1,5 +1,5 @@
-import Stack from '@mui/material/Stack'
 import { PageHeader } from '../components/PageHeader'
+import { PageTabs } from '../components/PageTabs'
 import { LibraryPanel } from '../features/knowledge/LibraryPanel'
 import { SearchPanel } from '../features/knowledge/SearchPanel'
 
@@ -10,10 +10,13 @@ export default function KnowledgePage() {
         title="Knowledge"
         description="Where a policy, a procedure or an earlier case says what to do."
       />
-      <Stack spacing={4}>
-        <SearchPanel />
-        <LibraryPanel />
-      </Stack>
+      <PageTabs
+        label="Knowledge"
+        tabs={[
+          { id: 'search', label: 'Search', content: <SearchPanel /> },
+          { id: 'documents', label: 'Company documents', content: <LibraryPanel /> },
+        ]}
+      />
     </>
   )
 }

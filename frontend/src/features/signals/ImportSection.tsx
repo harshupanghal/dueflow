@@ -1,12 +1,11 @@
 import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Field } from '../../components/Field'
 import { LineFileForm } from '../../components/LineFileForm'
 import type { ImportInfo, Signals } from './types'
 import { ago } from './words'
+import { SectionHeader } from '../../components/SectionHeader'
 
 interface Props {
   kind: 'stock' | 'work'
@@ -25,21 +24,29 @@ export function ImportSection(props: Props) {
   const [importing, setImporting] = useState(false)
   return (
     <section aria-labelledby={`${kind}-title`}>
-      <Stack
-        direction="row"
-        spacing={2}
-        useFlexGap
-        sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 2 }}
-      >
-        <Typography id={`${kind}-title`} variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          {title}
-        </Typography>
-        {!importing && (
-          <Button variant="outlined" data-testid={`${kind}-add`} onClick={() => setImporting(true)}>
-            {imported ? `Import a newer ${list}` : `Import a ${list}`}
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        underTab
+        hint={
+          <span data-testid={`${kind}-source`}>
+            {imported
+              ? `From ${imported.fileName}, true on ${imported.asOf} (${ago(imported.ageDays)}).`
+              : `No ${list} imported yet.`}
+          </span>
+        }
+        id={`${kind}-title`}
+        title={title}
+        action={
+          !importing && (
+            <Button
+              variant="outlined"
+              data-testid={`${kind}-add`}
+              onClick={() => setImporting(true)}
+            >
+              {imported ? `Import a newer ${list}` : `Import a ${list}`}
+            </Button>
+          )
+        }
+      />
       {importing && (
         <LineFileForm<Signals>
           label={`Import a ${list}`}
@@ -57,16 +64,6 @@ export function ImportSection(props: Props) {
           <Field label={props.dateLabel} name="asOf" type="date" testId={`${kind}-date`} required />
         </LineFileForm>
       )}
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{ mb: 3 }}
-        data-testid={`${kind}-source`}
-      >
-        {imported
-          ? `From ${imported.fileName}, true on ${imported.asOf} (${ago(imported.ageDays)}).`
-          : `No ${list} imported yet.`}
-      </Typography>
       {props.children}
     </section>
   )

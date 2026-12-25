@@ -1,6 +1,4 @@
 import Button from '@mui/material/Button'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -8,6 +6,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { ComparisonTable } from './ComparisonTable'
 import { QuotationForm } from './QuotationForm'
 import type { Purchase, Quotation } from './types'
+import { SectionHeader } from '../../components/SectionHeader'
 
 interface Props {
   purchase: Purchase
@@ -19,16 +18,17 @@ export function QuotationsSection({ purchase, onChanged }: Props) {
   const [removing, setRemoving] = useState<Quotation | null>(null)
   return (
     <section aria-labelledby="quotations-title">
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 3 }}>
-        <Typography id="quotations-title" variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-          Quotations
-        </Typography>
-        {!adding && (
-          <Button variant="outlined" data-testid="quotation-add" onClick={() => setAdding(true)}>
-            Add a quotation
-          </Button>
-        )}
-      </Stack>
+      <SectionHeader
+        id="quotations-title"
+        title="Quotations"
+        action={
+          !adding && (
+            <Button variant="outlined" data-testid="quotation-add" onClick={() => setAdding(true)}>
+              Add a quotation
+            </Button>
+          )
+        }
+      />
       {adding && (
         <QuotationForm
           purchaseId={purchase.purchaseId}

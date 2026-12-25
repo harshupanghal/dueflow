@@ -58,7 +58,7 @@ export function DocumentChoice({ checks, query, onChanged }: Props) {
         ))}
       </FormGroup>
       {!checks.chosen && (
-        <Typography id="documents-note" variant="body2" color="text.secondary">
+        <Typography id="documents-note" variant="body2" color="textSecondary">
           Nobody has chosen yet, so all four are looked for.
         </Typography>
       )}

@@ -11,8 +11,10 @@ import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { CasePayments, CaseSummary } from '../../api/types'
 import { useResource } from '../../api/useResource'
+import { readOnlyByScreenReader } from '../../theme/tokens'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
+import { money } from '../../components/money'
 import { PaymentStatusChip } from '../../components/PaymentStatusChip'
 import { AdjustmentsSection } from './AdjustmentsSection'
 import { outstandingText } from './paymentLabels'
@@ -32,7 +34,7 @@ export function PaymentsPanel({ caseData, onChanged }: Props) {
   )
   return (
     <section aria-labelledby="payments-heading" data-testid="payments-panel">
-      <Typography id="payments-heading" variant="h6" component="h2" sx={{ mb: 4 }}>
+      <Typography id="payments-heading" variant="h6" component="h2" sx={readOnlyByScreenReader}>
         Payments
       </Typography>
       <DataRegion state={state} error={error} onRetry={reload} emptyPrompt={null}>
@@ -63,14 +65,14 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
           <PaymentStatusChip status={payments.status} />
         </span>
         {payments.invoiceTotal !== null && (
-          <Typography variant="body2">Invoice total {payments.invoiceTotal}</Typography>
+          <Typography variant="body2">Invoice total {money(payments.invoiceTotal)}</Typography>
         )}
         <Typography variant="body2" data-testid="payment-received">
-          Received {payments.received}
+          Received {money(payments.received)}
         </Typography>
         {payments.adjustments.length > 0 && (
           <Typography variant="body2" data-testid="payment-adjusted">
-            Credit notes and deductions {payments.adjusted}
+            Credit notes and deductions {money(payments.adjusted)}
           </Typography>
         )}
         {outstanding && (
@@ -80,7 +82,7 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
         )}
       </Stack>
       {payments.status === 'total-unknown' && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
           Confirm the invoice total on the Values tab to see what is still due.
         </Typography>
       )}
@@ -103,7 +105,7 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
               <TableHead>
                 <TableRow>
                   <TableCell>Date</TableCell>
-                  <TableCell>Amount</TableCell>
+                  <TableCell align="right">Amount</TableCell>
                   <TableCell>Bank reference</TableCell>
                   <TableCell>Statement</TableCell>
                   <TableCell>Linked by</TableCell>
@@ -113,11 +115,11 @@ function PaymentsSummary({ payments }: { payments: CasePayments }) {
                 {payments.payments.map((p) => (
                   <TableRow key={p.transactionId} data-testid="case-payment-row">
                     <TableCell>{p.date}</TableCell>
-                    <TableCell>
-                      {p.amount}
+                    <TableCell align="right">
+                      {money(p.amount)}
                       {p.splitFrom && (
-                        <Typography variant="body2" color="text.secondary">
-                          of {p.splitFrom} received
+                        <Typography variant="body2" color="textSecondary">
+                          of {money(p.splitFrom)} received
                         </Typography>
                       )}
                     </TableCell>

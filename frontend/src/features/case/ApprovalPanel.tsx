@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { Approval, CaseException, CaseSummary, Draft } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { readOnlyByScreenReader } from '../../theme/tokens'
 import { Columns } from '../../components/Columns'
 import { ErrorLine, Field } from '../../components/Field'
 import { MessageRules } from './MessageRules'
@@ -80,7 +81,7 @@ export function ApprovalPanel({ caseData, onChanged }: Props) {
 
   return (
     <section aria-labelledby="approval-heading" data-testid="approval-panel">
-      <Typography id="approval-heading" variant="h6" component="h2" sx={{ mb: 5 }}>
+      <Typography id="approval-heading" variant="h6" component="h2" sx={readOnlyByScreenReader}>
         Message and approval
       </Typography>
       <Columns

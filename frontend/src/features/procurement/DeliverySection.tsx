@@ -33,7 +33,7 @@ export function DeliverySection({ order, onChanged }: Props) {
           </Button>
         )}
       </Stack>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {delivery.expectedOn
           ? `Expected by ${delivery.expectedOn}, from the delivery time quoted.`
           : 'The quotation does not state a delivery time, so nothing is called late.'}

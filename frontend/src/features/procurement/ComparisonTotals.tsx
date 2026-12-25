@@ -2,6 +2,7 @@ import TableCell from '@mui/material/TableCell'
 import TableFooter from '@mui/material/TableFooter'
 import TableRow from '@mui/material/TableRow'
 import type { ReactNode } from 'react'
+import { money } from '../../components/money'
 import { StatusChip } from '../../components/StatusChip'
 import type { Quotation } from './types'
 
@@ -12,15 +13,15 @@ function missing(count: number): string {
 }
 
 const ROWS: { label: string; show: (q: Quotation) => ReactNode }[] = [
-  { label: 'Goods', show: (q) => q.goods },
-  { label: 'GST', show: (q) => q.tax ?? NOT_STATED },
-  { label: 'Freight and other charges', show: (q) => q.freight ?? NOT_STATED },
+  { label: 'Goods', show: (q) => money(q.goods) },
+  { label: 'GST', show: (q) => money(q.tax ?? NOT_STATED) },
+  { label: 'Freight and other charges', show: (q) => money(q.freight ?? NOT_STATED) },
   {
     label: 'Total',
     show: (q) => (
       <>
         {q.lowest && <StatusChip kind="success" label="Lowest" />}{' '}
-        <strong>{q.total ?? 'Not known'}</strong>
+        <strong>{money(q.total ?? 'Not known')}</strong>
         {q.missingItems > 0 && (
           <div>
             <StatusChip kind="warning" label={missing(q.missingItems)} />

@@ -9,7 +9,7 @@ export function CheckSummary({ results }: { results: CheckResult[] }) {
   const passed = count('pass')
   const open = results.length - failed - passed
   return (
-    <Box data-testid="check-summary" sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, my: 4 }}>
+    <Box data-testid="check-summary" sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 2 }}>
       {failed > 0 && <StatusChip kind="danger" label={`${failed} failed`} />}
       {open > 0 && <StatusChip kind="warning" label={`${open} need a look`} />}
       <StatusChip kind="success" label={`${passed} passed`} />

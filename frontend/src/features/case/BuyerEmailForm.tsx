@@ -13,6 +13,7 @@ interface Props {
 /** Pasted email text becomes a case document, read with the others when extraction runs. */
 export function BuyerEmailForm({ caseId, onDone }: Props) {
   const [text, setText] = useState('')
+  const [open, setOpen] = useState(false)
   const { busy, error, run } = useAction()
 
   async function add() {
@@ -23,10 +24,16 @@ export function BuyerEmailForm({ caseId, onDone }: Props) {
     }
   }
 
+  if (!open)
+    return (
+      <Button data-testid="buyer-email-open" sx={{ mt: 4, ml: -4 }} onClick={() => setOpen(true)}>
+        Paste an email from the buyer
+      </Button>
+    )
   return (
-    <Box sx={{ mt: 6 }}>
+    <Box sx={{ mt: 6, maxWidth: 720 }}>
       <Field
-        label="Buyer's email about this invoice (optional)"
+        label="Buyer's email about this invoice"
         testId="buyer-email-text"
         multiline
         minRows={4}
@@ -37,6 +44,7 @@ export function BuyerEmailForm({ caseId, onDone }: Props) {
       />
       <Button
         variant="outlined"
+        sx={{ mt: 3 }}
         data-testid="buyer-email-add"
         disabled={busy || text.trim() === ''}
         onClick={() => void add()}

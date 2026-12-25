@@ -6,6 +6,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router-dom'
+import { money } from '../../components/money'
 import { signed } from './signed'
 import type { VendorDetail } from './types'
 
@@ -20,7 +21,7 @@ export function VendorPrices({ items }: { items: Item[] }) {
         Quoted prices
       </Typography>
       {items.length === 0 ? (
-        <Typography color="text.secondary">No quotations from this supplier now.</Typography>
+        <Typography color="textSecondary">No quotations from this supplier now.</Typography>
       ) : (
         <TableContainer>
           <Table size="small" aria-labelledby="vendor-prices-title">
@@ -62,7 +63,7 @@ function itemRows({ item, prices }: Item) {
       <TableCell align="right">
         {p.quantity} {p.unit}
       </TableCell>
-      <TableCell align="right">{p.unitPrice}</TableCell>
+      <TableCell align="right">{money(p.unitPrice)}</TableCell>
       <TableCell align="right">
         {p.change === null ? '—' : `${signed(p.change)} (${signed(p.changePercent)}%)`}
       </TableCell>

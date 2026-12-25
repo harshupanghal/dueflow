@@ -255,6 +255,21 @@ Rules: `app/knowledge/words.py` and `ranking.py`, on the 100% floor. Limits wort
 - Text is read while the person waits, so a scan can have up to 5 pages. No Word files.
 - Not covered: written answers, review dates for documents, and buyer replies or emails as sources.
 
+## Interface (2026-12-25, no migration, no API change)
+
+The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:
+
+- **One white page.** Card boxes are gone (`components/Panel.tsx` is now a plain section). Space and thin lines separate parts. Labels sit above their fields.
+- **Navigation** is a light sidebar in four groups: Overview and Approvals, Selling, Making, Company. On a phone it opens from the menu button.
+- **Tabs** (`components/PageTabs.tsx`) split long pages. The address remembers the tab (`?part=`), and what is typed in another tab is kept.
+- **Adding something** opens a panel at the side (`components/SidePanel.tsx`), so lists stay in view. Row actions that are seldom needed are quieter.
+- **Case page:** the separate progress row is gone; finished parts carry a tick on their tab. A value is corrected after pressing "Correct". The buyer's email box and the hand-entered value open on request.
+- **Amounts are grouped the Indian way** (`1,18,000.00`) by `components/money.ts`. It only adds commas to the text the backend sends; it never calculates or rounds.
+- **The AI processing switch moved** from Cases to the Team page.
+- **Fixed:** helper text was meant to be grey but showed at full strength on every page.
+
+Limits: it follows the approved colours and typeface, but the page layouts differ from the approved mockups. Wide tables still scroll sideways on a phone. Light theme only.
+
 ## Not built or not proven
 
 | Gap | Note |
@@ -273,7 +288,7 @@ Rules: `app/knowledge/words.py` and `ranking.py`, on the 100% floor. Limits wort
   password reset, line matches, buyer email, audit log. `docs/contracts/openapi.json` is generated
   from the code and is current; `contract-summary.md` under `aidlc/` is not.
 - **Invitations** expire after 7 days; removed users are kept with status `removed`.
-- **Colour:** cobalt accent and navy navigation replace the teal "Ledger" accent (2026-12-10).
+- **Colour:** cobalt accent replaces the teal "Ledger" accent (2026-12-10); the navigation is light since 2026-12-25.
 - **Layout:** the frontend uses `pages/`, `features/` and `components/`; there is no `layouts/`.
 - **Email (2026-12-11):** real sending over SMTP when `SMTP_HOST` is set (to any address since 2026-12-24, when the `EMAIL_ALLOWLIST` recipient limit was removed at the user's request; failures now log a `mail_reason`, see `docs/deploy.md`);
   system emails have an HTML version. Approved buyer messages stay plain text.

@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { money } from '../../components/money'
 import type { Receivables } from '../../api/types'
 
 const AGE_LABELS: Record<string, string> = {
@@ -9,65 +10,65 @@ const AGE_LABELS: Record<string, string> = {
   '90+': 'Over 90 days',
 }
 
-function Figure({ label, value, testId }: { label: string; value: string; testId: string }) {
-  return (
-    <Box data-testid={testId}>
-      <Typography variant="body2" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="h6" component="p">
-        {value}
-      </Typography>
-    </Box>
-  )
-}
-
 /** The workspace's totals and how long the outstanding money has been owed. Every figure is the
  *  backend's; nothing is added up here. */
 export function ReceivablesSummary({ summary }: { summary: Receivables['summary'] }) {
+  const others = [
+    ['Invoiced', summary.invoiced, 'receivables-invoiced'],
+    ['Received', summary.received, 'receivables-received'],
+    ['Deductions', summary.adjusted, 'receivables-adjusted'],
+    ['Overpaid', summary.overpaid, 'receivables-overpaid'],
+  ] as const
   return (
     <>
-      <Box
-        sx={{
-          display: 'grid',
-          gap: 4,
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(5, minmax(0, 1fr))' },
-        }}
-      >
-        <Figure label="Outstanding" value={summary.outstanding} testId="receivables-outstanding" />
-        <Figure label="Received" value={summary.received} testId="receivables-received" />
-        <Figure label="Deductions" value={summary.adjusted} testId="receivables-adjusted" />
-        <Figure label="Invoiced" value={summary.invoiced} testId="receivables-invoiced" />
-        <Figure label="Overpaid" value={summary.overpaid} testId="receivables-overpaid" />
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 16, rowGap: 6 }}>
+        <Box data-testid="receivables-outstanding">
+          <Typography variant="body2" color="textSecondary">
+            Outstanding
+          </Typography>
+          <Typography variant="h4" component="p">
+            {money(summary.outstanding)}
+          </Typography>
+        </Box>
+        <Box
+          component="dl"
+          aria-label="Outstanding by days since invoice date"
+          data-testid="receivables-ageing"
+          sx={{
+            flexGrow: 1,
+            maxWidth: 620,
+            display: 'grid',
+            gap: 4,
+            m: 0,
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: 'repeat(4, minmax(0, 1fr))',
+            },
+          }}
+        >
+          {Object.entries(AGE_LABELS).map(([bucket, label]) => (
+            <Box key={bucket}>
+              <Typography component="dt" variant="body2" color="textSecondary">
+                {label}
+              </Typography>
+              <Typography component="dd" sx={{ m: 0, mt: 1, fontWeight: 500 }}>
+                {money(summary.outstandingByAge[bucket] ?? '0.00')}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
       </Box>
-      <Typography variant="subtitle2" component="h3" sx={{ mt: 5, mb: 2 }}>
-        Outstanding by days since invoice date
-      </Typography>
-      <Box
-        component="dl"
-        data-testid="receivables-ageing"
-        sx={{
-          display: 'grid',
-          gap: 2,
-          m: 0,
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' },
-        }}
-      >
-        {Object.entries(AGE_LABELS).map(([bucket, label]) => (
-          <Box key={bucket}>
-            <Typography component="dt" variant="body2" color="text.secondary">
-              {label}
-            </Typography>
-            <Typography component="dd" sx={{ m: 0, fontWeight: 600 }}>
-              {summary.outstandingByAge[bucket] ?? '0.00'}
-            </Typography>
-          </Box>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 6, rowGap: 1, mt: 5 }}>
+        {others.map(([label, value, testId]) => (
+          <Typography key={testId} variant="body2" color="textSecondary" data-testid={testId}>
+            {label} {money(value)}
+          </Typography>
         ))}
       </Box>
       {summary.unagedOutstanding !== '0.00' && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          {summary.unagedOutstanding} is owed on cases with no confirmed invoice date, so it is not
-          aged.
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
+          {money(summary.unagedOutstanding)} is owed on cases with no confirmed invoice date, so it
+          is not aged.
         </Typography>
       )}
     </>

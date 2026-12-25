@@ -58,7 +58,7 @@ export function ExceptionResolution({ exception, canResolve, onChanged }: Props)
           )}
         </Stack>
         {exception.resolutionNote && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             Note: {exception.resolutionNote}
           </Typography>
         )}

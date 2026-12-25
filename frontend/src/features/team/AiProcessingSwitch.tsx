@@ -1,4 +1,3 @@
-import Alert from '@mui/material/Alert'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
@@ -26,11 +25,7 @@ export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
   }
 
   return (
-    <Alert
-      severity={on ? 'success' : 'info'}
-      data-testid="ai-processing"
-      sx={{ alignItems: 'flex-start' }}
-    >
+    <section aria-label="AI processing" data-testid="ai-processing">
       <FormControlLabel
         label="AI processing"
         control={
@@ -42,11 +37,11 @@ export function AiProcessingSwitch({ initiallyOn }: { initiallyOn: boolean }) {
           />
         }
       />
-      <Typography variant="body2">
+      <Typography variant="body2" color="textSecondary" sx={{ maxWidth: '64ch' }}>
         When this is on, the text of uploaded documents is sent to a hosted AI provider (Google
         Gemini or Anthropic, as this installation is set up) to read values from them.
       </Typography>
       <ErrorLine message={error} />
-    </Alert>
+    </section>
   )
 }

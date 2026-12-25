@@ -1,12 +1,12 @@
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { CaseSummary, ValueItem } from '../../api/types'
 import { useAction } from '../../api/useAction'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorLine } from '../../components/Field'
+import { SectionHeader } from '../../components/SectionHeader'
 import { AddValueForm } from './AddValueForm'
 import { LineMatches } from './LineMatches'
 import { ValueGroups } from './ValueGroups'
@@ -62,23 +62,29 @@ export function ValuesPanel({ caseData, onChanged }: Props) {
 
   return (
     <section aria-labelledby="values-heading" data-testid="values-panel">
-      <Typography id="values-heading" variant="h6" component="h2">
-        Extracted values
-      </Typography>
-      {canEdit && bulk.length > 1 && (
-        <Button
-          variant="outlined"
-          data-testid="confirm-all-button"
-          disabled={busy}
-          onClick={() =>
-            void apply(async () => {
-              for (const item of bulk) await put(item, 'confirm')
-            })
-          }
-        >
-          Confirm {bulk.length} values read with 90% confidence or more
-        </Button>
-      )}
+      <SectionHeader
+        id="values-heading"
+        underTab
+        title="Extracted values"
+        hint="Nothing read from a document counts until a person confirms it."
+        action={
+          canEdit &&
+          bulk.length > 1 && (
+            <Button
+              variant="contained"
+              data-testid="confirm-all-button"
+              disabled={busy}
+              onClick={() =>
+                void apply(async () => {
+                  for (const item of bulk) await put(item, 'confirm')
+                })
+              }
+            >
+              Confirm {bulk.length} values read with 90% confidence or more
+            </Button>
+          )
+        }
+      />
       <ErrorLine message={error} />
       {items.length === 0 ? (
         <Box sx={{ my: 4 }}>

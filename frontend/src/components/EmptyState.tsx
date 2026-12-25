@@ -18,9 +18,7 @@ export function EmptyState({ icon, title, hint, testId }: Props) {
       sx={{
         textAlign: 'center',
         py: 12,
-        px: 6,
-        borderRadius: 3,
-        bgcolor: 'background.default',
+        px: 4,
       }}
     >
       <Box
@@ -31,7 +29,7 @@ export function EmptyState({ icon, title, hint, testId }: Props) {
           height: 56,
           mb: 3,
           borderRadius: '50%',
-          bgcolor: 'background.paper',
+          bgcolor: 'background.default',
           color: 'primary.main',
         }}
       >
@@ -41,7 +39,7 @@ export function EmptyState({ icon, title, hint, testId }: Props) {
         {title}
       </Typography>
       {hint && (
-        <Typography variant="body2" color="text.secondary" sx={{ mx: 'auto', maxWidth: '46ch' }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mx: 'auto', maxWidth: '46ch' }}>
           {hint}
         </Typography>
       )}

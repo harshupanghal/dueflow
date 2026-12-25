@@ -19,13 +19,16 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   next: 'M9 5l7 7-7 7',
+  close: 'M6 6l12 12M18 6L6 18',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  plus: 'M12 5v14M5 12h14',
 } as const
 
 export type IconName = keyof typeof PATHS
 
 export function Icon({ name, ...props }: { name: IconName } & SvgIconProps) {
   return (
-    <SvgIcon aria-hidden="true" {...props}>
+    <SvgIcon aria-hidden={props.titleAccess ? undefined : 'true'} {...props}>
       <path
         d={PATHS[name]}
         fill="none"

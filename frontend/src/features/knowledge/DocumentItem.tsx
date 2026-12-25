@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { useCan } from '../../api/useCan'
+import { QuietButton } from '../../components/QuietButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { count } from '../../components/count'
 import { StatusChip } from '../../components/StatusChip'
@@ -30,34 +31,45 @@ export function DocumentItem({ document: d, allowedActions, onChanged }: Props) 
     <Box
       component="li"
       data-testid="company-document"
-      sx={{ py: 4, borderTop: 1, borderColor: 'divider', overflowWrap: 'anywhere' }}
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 3,
+        py: 4,
+        borderTop: 1,
+        borderColor: 'divider',
+        overflowWrap: 'anywhere',
+      }}
     >
-      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <Typography component="h3" sx={{ fontWeight: 600 }}>
-          {d.title}
+      <Box sx={{ flex: '1 1 320px', minWidth: 0 }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          useFlexGap
+          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+        >
+          <Typography component="h3" sx={{ fontWeight: 600 }}>
+            {d.title}
+          </Typography>
+          <StatusChip kind={kind} label={label} />
+        </Stack>
+        <Typography variant="body2" color="textSecondary">
+          {KINDS[d.kind]}, {count(d.pageCount, 'page')}, {AUDIENCES[d.audience].toLowerCase()}.{' '}
+          {d.approvedOn
+            ? `Approved ${d.approvedOn}${d.approvedBy ? ` by ${d.approvedBy}` : ''}.`
+            : `Added ${d.addedOn}${d.addedBy ? ` by ${d.addedBy}` : ''}.`}
         </Typography>
-        <StatusChip kind={kind} label={label} />
-      </Stack>
-      <Typography variant="body2" color="text.secondary">
-        {KINDS[d.kind]}, {count(d.pageCount, 'page')}, {AUDIENCES[d.audience].toLowerCase()}.{' '}
-        {d.approvedOn
-          ? `Approved ${d.approvedOn}${d.approvedBy ? ` by ${d.approvedBy}` : ''}.`
-          : `Added ${d.addedOn}${d.addedBy ? ` by ${d.addedBy}` : ''}.`}
-      </Typography>
-      {d.unreadPages.length > 0 && (
-        <Typography variant="body2">
-          No text could be read on page {d.unreadPages.join(', ')}, so search cannot find it.
-        </Typography>
-      )}
-      <Stack
-        direction="row"
-        spacing={2}
-        useFlexGap
-        sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 1 }}
-      >
+        {d.unreadPages.length > 0 && (
+          <Typography variant="body2">
+            No text could be read on page {d.unreadPages.join(', ')}, so search cannot find it.
+          </Typography>
+        )}
         <Link variant="body2" href={`${url}/file`} download>
           {d.fileName}
         </Link>
+      </Box>
+      <Stack direction="row" spacing={2}>
         {canApprove && (
           <Button
             size="small"
@@ -70,14 +82,13 @@ export function DocumentItem({ document: d, allowedActions, onChanged }: Props) 
           </Button>
         )}
         {canRemove && (
-          <Button
-            size="small"
+          <QuietButton
             aria-label={`Remove ${d.title}`}
             data-testid="document-remove"
             onClick={() => setAsking('remove')}
           >
             Remove
-          </Button>
+          </QuietButton>
         )}
       </Stack>
       <ConfirmDialog

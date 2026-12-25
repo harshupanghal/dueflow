@@ -1,12 +1,13 @@
-import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { useResource } from '../../api/useResource'
+import { QuietButton } from '../../components/QuietButton'
 import { DeliveryChip } from '../../components/DeliveryChip'
 import { ErrorLine, Field } from '../../components/Field'
+import { SectionHeader } from '../../components/SectionHeader'
 import type { PlacedOrderList, SalesOrder, SectionProps } from './types'
 
 /** The supplier orders this customer order waits for. A person links them; none is guessed. */
@@ -25,10 +26,13 @@ export function SuppliesSection({ order, onChanged }: SectionProps) {
 
   return (
     <section aria-labelledby="supplies-title">
-      <Typography id="supplies-title" variant="h6" component="h2" sx={{ mb: 2 }}>
-        Supplier orders it waits for
-      </Typography>
-      {order.supplies.length === 0 && <Typography color="text.secondary">None linked.</Typography>}
+      <SectionHeader
+        id="supplies-title"
+        title="Supplier orders it waits for"
+        underTab
+        hint="Material this order waits for. A person links it; nothing is guessed."
+      />
+      {order.supplies.length === 0 && <Typography color="textSecondary">None linked.</Typography>}
       {order.supplies.map((s) => (
         <Stack
           key={s.orderId}
@@ -43,14 +47,13 @@ export function SuppliesSection({ order, onChanged }: SectionProps) {
             {s.expectedOn ? `expected ${s.expectedOn}` : 'no expected date'}
           </Typography>
           <DeliveryChip delivery={s} />
-          <Button
-            size="small"
+          <QuietButton
             disabled={busy}
             aria-label={`Unlink ${s.reference}`}
             onClick={() => void link(linked.filter((id) => id !== s.orderId))}
           >
             Unlink
-          </Button>
+          </QuietButton>
         </Stack>
       ))}
       {others.length > 0 && (

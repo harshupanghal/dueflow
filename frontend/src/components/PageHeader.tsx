@@ -10,13 +10,13 @@ interface Props {
 
 export function PageHeader({ title, description, actions }: Props) {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start', mb: 6 }}>
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start', mb: 8 }}>
+      <Box sx={{ flexGrow: 1, minWidth: 0, flexBasis: 280 }}>
         <Typography variant="h5" component="h1">
           {title}
         </Typography>
         {description && (
-          <Typography component="div" color="text.secondary" sx={{ mt: 1, maxWidth: '70ch' }}>
+          <Typography component="div" color="textSecondary" sx={{ mt: 1, maxWidth: '64ch' }}>
             {description}
           </Typography>
         )}

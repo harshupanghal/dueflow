@@ -1,14 +1,7 @@
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
+import Box from '@mui/material/Box'
 import type { ReactNode } from 'react'
 
-/** The one surface that groups related content. Never nest one inside another. */
+/** One section of a page. Space and its heading set it apart; it draws no box. */
 export function Panel({ children }: { children: ReactNode }) {
-  return (
-    <Card variant="outlined">
-      <CardContent sx={{ p: { xs: 4, sm: 6 }, '&:last-child': { pb: { xs: 4, sm: 6 } } }}>
-        {children}
-      </CardContent>
-    </Card>
-  )
+  return <Box sx={{ minWidth: 0, '& + &': { mt: 14 } }}>{children}</Box>
 }

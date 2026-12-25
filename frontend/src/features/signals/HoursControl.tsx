@@ -35,7 +35,7 @@ export function HoursControl({ centre, onChanged }: Props) {
   const days = centre.daysPerWeek ?? 0
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {centre.hoursPerDay
           ? `Works ${centre.hoursPerDay} hours a day, ${WEEKS[days] ?? `${days} days a week`}. Holidays are not known.`
           : 'Nobody has said how many hours it works, so nothing is called short.'}
@@ -70,8 +70,8 @@ function HoursForm({ centre, onChanged, onCancel }: Props & { onCancel: () => vo
 
   return (
     <form aria-label={`Hours of ${centre.name}`} onSubmit={(e) => void save(e)}>
-      <Stack spacing={2} sx={{ maxWidth: 560, my: 2 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+      <Stack spacing={4} sx={{ maxWidth: 560, my: 2 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4}>
           <Field
             label="Hours a day, all machines together"
             testId="hours-per-day"

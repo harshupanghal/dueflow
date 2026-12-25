@@ -34,7 +34,7 @@ export function LineFileForm<T>(props: Props<T>) {
       data-testid={`${props.testId}-form`}
       onSubmit={(e) => void save(e)}
     >
-      <Stack spacing={2} sx={{ maxWidth: 640, mb: 5 }}>
+      <Stack spacing={4} sx={{ maxWidth: 640, mb: 5 }}>
         {props.children}
         <Field
           label={props.fileLabel}

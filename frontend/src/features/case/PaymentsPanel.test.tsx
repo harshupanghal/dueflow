@@ -40,7 +40,7 @@ describe('case payments panel', () => {
   it('shows an unpaid case and where to add a statement', async () => {
     view(base)
     expect(await screen.findByTestId('payment-status')).toHaveTextContent('Not paid yet')
-    expect(screen.getByTestId('payment-outstanding')).toHaveTextContent('Outstanding 1180.00')
+    expect(screen.getByTestId('payment-outstanding')).toHaveTextContent('Outstanding 1,180.00')
     expect(screen.getByTestId('case-payments-empty')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Upload a bank statement' })).toHaveAttribute(
       'href',
@@ -68,11 +68,11 @@ describe('case payments panel', () => {
       ],
     })
     expect(await screen.findByTestId('payment-status')).toHaveTextContent('Part paid')
-    expect(screen.getByTestId('payment-received')).toHaveTextContent('Received 1000.00')
+    expect(screen.getByTestId('payment-received')).toHaveTextContent('Received 1,000.00')
     const [row] = screen.getAllByTestId('case-payment-row')
     expect(row).toHaveTextContent('Part payment INV-500')
     expect(row).toHaveTextContent('Reconciliation')
-    expect(row).toHaveTextContent('of 1500.00 received')
+    expect(row).toHaveTextContent('of 1,500.00 received')
     expect(within(row).getByRole('link', { name: 'jan.csv' })).toHaveAttribute(
       'href',
       '/payments/s1',

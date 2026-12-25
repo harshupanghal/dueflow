@@ -27,7 +27,7 @@ export function PeriodForm({ onChosen, query }: Props) {
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
         useFlexGap
-        sx={{ alignItems: { sm: 'center' }, flexWrap: 'wrap', mb: 3 }}
+        sx={{ alignItems: { sm: 'flex-end' }, flexWrap: 'wrap', mb: 6 }}
       >
         <Field
           label="Invoices dated from"
