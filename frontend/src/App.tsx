@@ -1,6 +1,9 @@
+import Box from '@mui/material/Box'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { useSession } from './api/session'
+import { LogoMark } from './components/Brand'
 import { AppShell } from './components/AppShell'
 import { AppThemeProvider } from './theme/AppThemeProvider'
 import { routeRegistry } from './routes/registry'
@@ -9,9 +12,22 @@ import type { RouteEntry } from './routes/registry'
 function Guard({ entry, children }: { entry: RouteEntry; children: ReactNode }) {
   const { me, loading } = useSession()
   if (!entry.protected) return <>{children}</>
-  if (loading) return <p role="status">Loading…</p>
+  if (loading) return <Opening />
   if (!me) return <Navigate to="/login" replace />
-  return <>{children}</>
+  return <Suspense fallback={<Opening />}>{children}</Suspense>
+}
+
+/** While it is not yet known who is asking, or the app is still on its way. */
+function Opening() {
+  return (
+    <Box
+      role="status"
+      aria-label="Loading"
+      sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}
+    >
+      <LogoMark sx={{ fontSize: 44, color: 'primary.main' }} />
+    </Box>
+  )
 }
 
 function Shell({ children }: { children: ReactNode }) {

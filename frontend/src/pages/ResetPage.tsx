@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -32,25 +31,39 @@ export default function ResetPage() {
 
   if (done) {
     return (
-      <AuthLayout>
-        <p role="status" data-testid="reset-done">
-          {token
-            ? 'Your password is changed. '
-            : 'If that address has an account, we have sent a link. It works for one hour. '}
-          <Link to="/login">Sign in</Link>
-        </p>
+      <AuthLayout
+        title={token ? 'Password changed' : 'Check your email'}
+        outcome={token ? 'success' : 'mail'}
+        hint={
+          <span role="status" data-testid="reset-done">
+            {token
+              ? 'Your password is changed. You can sign in with it now.'
+              : 'If that address has an account, we have sent a link. It works for one hour.'}
+          </span>
+        }
+      >
+        <Button
+          component={Link}
+          to="/login"
+          variant={token ? 'contained' : 'outlined'}
+          size="large"
+          fullWidth
+        >
+          Sign in
+        </Button>
       </AuthLayout>
     )
   }
   return (
-    <AuthLayout>
+    <AuthLayout
+      title={token ? 'Choose a new password' : 'Reset your password'}
+      hint={token ? undefined : 'We send a link to the address you signed up with.'}
+      other={<Link to="/login">Back to sign in</Link>}
+    >
       <form onSubmit={(e) => void submit(e)} data-testid="reset-form">
-        <Typography variant="h5" component="h1" sx={{ mb: 3 }}>
-          {token ? 'Choose a new password' : 'Reset your password'}
-        </Typography>
         {token ? (
           <PasswordField
-            label="New password (10 characters or more)"
+            label="New password"
             testId="reset-password"
             autoComplete="new-password"
             value={value}
@@ -70,7 +83,7 @@ export default function ResetPage() {
         <Button
           size="large"
           fullWidth
-          sx={{ mt: 3 }}
+          sx={{ mt: 5 }}
           type="submit"
           variant="contained"
           data-testid="reset-submit"
@@ -78,9 +91,6 @@ export default function ResetPage() {
         >
           {token ? 'Change password' : 'Send the link'}
         </Button>
-        <p>
-          <Link to="/login">Back to sign in</Link>
-        </p>
       </form>
     </AuthLayout>
   )

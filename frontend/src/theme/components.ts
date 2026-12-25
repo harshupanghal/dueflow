@@ -12,7 +12,10 @@ export const components: Components<Theme> = {
     styleOverrides: {
       '::selection': { background: '#CBDCFA', color: neutrals.textPrimary },
       strong: { fontWeight: fontWeights.medium },
-      html: { scrollbarColor: `${neutrals.border} transparent` },
+      html: {
+        '@media (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+        scrollbarColor: `${neutrals.border} transparent`,
+      },
       body: {
         background: neutrals.paper,
         fontVariantNumeric: 'tabular-nums',

@@ -41,31 +41,41 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <AuthLayout>
-        <p role="status" data-testid="signup-sent">
-          Check your email for a verification link, then <Link to="/login">sign in</Link>.
-        </p>
-        <p>Nothing arrived after a few minutes?</p>
+      <AuthLayout
+        title="Check your email"
+        outcome="mail"
+        hint={
+          <span role="status" data-testid="signup-sent">
+            We sent a verification link to {email}. Open it, then <Link to="/login">sign in</Link>.
+          </span>
+        }
+      >
+        <Typography>Nothing arrived after a few minutes?</Typography>
         <ResendVerification email={email} />
       </AuthLayout>
     )
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      title="Create your workspace"
+      hint="You will be its Owner. You can invite your team afterwards."
+      other={
+        <>
+          Already have an account? <Link to="/login">Sign in</Link>
+        </>
+      }
+    >
       <form onSubmit={(e) => void submit(e)} data-testid="signup-form">
-        <Typography variant="h5" component="h1" gutterBottom>
-          Create your workspace
-        </Typography>
-        <Typography color="textSecondary" sx={{ mb: 3 }}>
-          You will be its Owner. You can invite your team afterwards.
-        </Typography>
         <Field
           label="Workspace name"
+          placeholder="Your company’s name"
+          autoComplete="organization"
           testId="signup-workspace"
           value={workspaceName}
           onChange={(e) => setWorkspaceName(e.target.value)}
         />
+        <GoogleSignIn onToken={(t) => void google(t)} />
         <Field
           label="Email"
           testId="signup-email"
@@ -88,15 +98,11 @@ export default function SignupPage() {
           data-testid="signup-submit"
           size="large"
           fullWidth
-          sx={{ mt: 3, mb: 2 }}
+          sx={{ mt: 5 }}
           disabled={busy}
         >
           {busy ? 'Creating…' : 'Create workspace'}
         </Button>
-        <GoogleSignIn onToken={(t) => void google(t)} />
-        <p>
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
       </form>
     </AuthLayout>
   )

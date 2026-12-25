@@ -1,4 +1,3 @@
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -38,14 +37,17 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      title="Welcome back"
+      hint="See what is waiting and pick up where you left it."
+      other={
+        <>
+          New to DueFlow? <Link to="/signup">Create your workspace</Link>
+        </>
+      }
+    >
       <form onSubmit={(e) => void submit(e)} data-testid="login-form">
-        <Typography variant="h5" component="h1" gutterBottom>
-          Sign in
-        </Typography>
-        <Typography color="textSecondary" sx={{ mb: 3 }}>
-          See what is waiting and pick up where you left it.
-        </Typography>
+        <GoogleSignIn onToken={(t) => void google(t)} />
         <Field
           label="Email"
           testId="login-email"
@@ -60,6 +62,7 @@ export default function LoginPage() {
           autoComplete="current-password"
           value={password}
           onChange={setPassword}
+          aside={<Link to="/reset">Forgot your password?</Link>}
         />
         <ErrorLine message={error} />
         {error === NOT_VERIFIED && <ResendVerification email={email} />}
@@ -69,18 +72,11 @@ export default function LoginPage() {
           data-testid="login-submit"
           size="large"
           fullWidth
-          sx={{ mt: 3, mb: 2 }}
+          sx={{ mt: 5 }}
           disabled={busy}
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
-        <GoogleSignIn onToken={(t) => void google(t)} />
-        <p>
-          <Link to="/reset">Forgot your password?</Link>
-        </p>
-        <p>
-          No account? <Link to="/signup">Sign up</Link>
-        </p>
       </form>
     </AuthLayout>
   )

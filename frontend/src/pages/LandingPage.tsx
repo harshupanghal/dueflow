@@ -1,50 +1,28 @@
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useSession } from '../api/session'
-import { Brand } from '../components/Brand'
+import { useTitle } from '../components/useTitle'
+import { Answers } from '../features/landing/Answers'
+import { FinalCall } from '../features/landing/FinalCall'
 import { Hero } from '../features/landing/Hero'
-import { InvoiceStory } from '../features/landing/InvoiceStory'
-import { PAGE } from '../features/landing/layout'
+import { LandingHeader } from '../features/landing/LandingHeader'
 import { Modules } from '../features/landing/Modules'
-import { Safeguards } from '../features/landing/Safeguards'
-import { ink } from '../theme/tokens'
-
-const PARTS = [
-  ['#invoices', 'Stuck invoices'],
-  ['#everything', 'What it covers'],
-  ['#safeguards', 'Safeguards'],
-]
+import { Questions } from '../features/landing/Questions'
+import { Story } from '../features/landing/Story'
 
 export default function LandingPage() {
   const { me } = useSession()
+  useTitle(null)
   if (me) return <Navigate to="/cases" replace />
-
   return (
     <Box sx={{ bgcolor: 'background.paper' }}>
-      <Box component="header" sx={{ bgcolor: ink.background, color: ink.text }}>
-        <Box sx={{ ...PAGE, display: 'flex', alignItems: 'center', gap: 2, py: 4 }}>
-          <Brand />
-          <Box
-            component="nav"
-            aria-label="On this page"
-            sx={{ display: { xs: 'none', md: 'flex' }, gap: 2, ml: 10 }}
-          >
-            {PARTS.map(([to, name]) => (
-              <Button key={to} href={to} sx={{ color: ink.muted }}>
-                {name}
-              </Button>
-            ))}
-          </Box>
-          <Button component={Link} to="/login" sx={{ color: ink.text, ml: 'auto' }}>
-            Sign in
-          </Button>
-        </Box>
-      </Box>
+      <LandingHeader />
       <Hero />
-      <InvoiceStory />
+      <Answers />
+      <Story />
       <Modules />
-      <Safeguards />
+      <Questions />
+      <FinalCall />
     </Box>
   )
 }

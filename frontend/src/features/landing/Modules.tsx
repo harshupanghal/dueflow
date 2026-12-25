@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { Icon } from '../../components/Icon'
 import type { IconName } from '../../components/Icon'
-import { PAGE } from './layout'
+import { HEADING, PAGE } from './layout'
 
 const GROUPS: { title: string; modules: [IconName, string, string][] }[] = [
   {
@@ -50,14 +50,14 @@ export function Modules() {
       component="section"
       id="everything"
       aria-labelledby="everything-heading"
-      sx={{ bgcolor: 'background.default', py: { xs: 20, md: 28 } }}
+      sx={{ bgcolor: 'background.default', py: { xs: 18, md: 26 }, scrollMarginTop: 56 }}
     >
       <Box sx={PAGE}>
         <Typography
           id="everything-heading"
           variant="h4"
           component="h2"
-          sx={{ fontSize: { xs: '1.75rem', md: '2.5rem' }, lineHeight: 1.12, maxWidth: '22ch' }}
+          sx={{ ...HEADING, maxWidth: '22ch' }}
         >
           One workspace for the work around an order
         </Typography>

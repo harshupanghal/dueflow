@@ -17,6 +17,7 @@ import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
 import { CircleDashed } from '@phosphor-icons/react/dist/csr/CircleDashed'
 import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 import { DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple'
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
 import { Factory } from '@phosphor-icons/react/dist/csr/Factory'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { FolderOpen } from '@phosphor-icons/react/dist/csr/FolderOpen'
@@ -25,6 +26,8 @@ import { Info } from '@phosphor-icons/react/dist/csr/Info'
 import { List } from '@phosphor-icons/react/dist/csr/List'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { Package } from '@phosphor-icons/react/dist/csr/Package'
+import { Pause } from '@phosphor-icons/react/dist/csr/Pause'
+import { Play } from '@phosphor-icons/react/dist/csr/Play'
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus'
 import { SealCheck } from '@phosphor-icons/react/dist/csr/SealCheck'
 import { ShoppingCart } from '@phosphor-icons/react/dist/csr/ShoppingCart'
@@ -66,6 +69,9 @@ const ICONS = {
   download: DownloadSimple,
   upload: UploadSimple,
   leave: SignOut,
+  mail: EnvelopeSimple,
+  play: Play,
+  pause: Pause,
   success: CheckCircle,
   warning: Warning,
   danger: WarningCircle,

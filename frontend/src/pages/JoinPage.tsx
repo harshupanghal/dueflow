@@ -1,5 +1,4 @@
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -27,28 +26,40 @@ export default function JoinPage() {
 
   if (!token) {
     return (
-      <AuthLayout>
-        <p role="alert">This link has no invitation token.</p>
-      </AuthLayout>
+      <AuthLayout
+        title="This link does not work"
+        outcome="danger"
+        hint={
+          <span role="alert">
+            This link has no invitation token. Open the link in your invitation again, or ask for a
+            new one.
+          </span>
+        }
+      />
     )
   }
   if (email) {
     return (
-      <AuthLayout>
-        <p role="status" data-testid="join-done">
-          You have joined as {email}. <Link to="/login">Sign in</Link>.
-        </p>
+      <AuthLayout
+        title="You are in"
+        outcome="success"
+        hint={
+          <span role="status" data-testid="join-done">
+            You have joined as {email}.
+          </span>
+        }
+      >
+        <Button component={Link} to="/login" variant="contained" size="large" fullWidth>
+          Sign in
+        </Button>
       </AuthLayout>
     )
   }
   return (
-    <AuthLayout>
+    <AuthLayout title="Join the workspace" hint="Choose a password to finish your account.">
       <form onSubmit={(e) => void join(e)} data-testid="join-form">
-        <Typography variant="h5" component="h1">
-          Join the workspace
-        </Typography>
         <PasswordField
-          label="Choose a password (10 characters or more)"
+          label="Password"
           testId="join-password"
           autoComplete="new-password"
           value={password}
@@ -58,7 +69,7 @@ export default function JoinPage() {
         <Button
           size="large"
           fullWidth
-          sx={{ mt: 3 }}
+          sx={{ mt: 5 }}
           type="submit"
           variant="contained"
           disabled={busy || password === ''}

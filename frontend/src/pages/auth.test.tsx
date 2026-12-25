@@ -65,7 +65,7 @@ describe('signup', () => {
     await user.type(screen.getByTestId('signup-email'), 'o@acme.test')
     await user.type(screen.getByTestId('signup-password'), 'a-long-password')
     await user.click(screen.getByTestId('signup-submit'))
-    expect(await screen.findByTestId('signup-sent')).toBeInTheDocument()
+    expect(await screen.findByTestId('signup-sent')).toHaveTextContent('o@acme.test')
     const sent = calls.find((c) => c.path === '/v1/auth/signup')!
     expect(JSON.parse(sent.init.body as string)).toEqual({
       email: 'o@acme.test',
@@ -128,5 +128,29 @@ describe('verify', () => {
     first.unmount()
     wrap(<VerifyPage />, '/verify')
     expect(screen.getByTestId('verify-failed')).toHaveTextContent('no verification token')
+  })
+})
+
+describe('a new password', () => {
+  const open = () => {
+    mockApi({ 'GET /v1/me': () => errorResponse(401, 'unauthenticated', 'no') })
+    wrap(<SignupPage />)
+  }
+
+  it('says how long it must be, and when it is long enough', async () => {
+    const user = userEvent.setup()
+    open()
+    const rule = screen.getByText('10 characters or more')
+    const mark = () => rule.querySelector('svg')?.innerHTML
+    const before = mark()
+    await user.type(screen.getByTestId('signup-password'), 'nine-char')
+    expect(mark()).toBe(before)
+    await user.type(screen.getByTestId('signup-password'), 's')
+    expect(mark()).not.toBe(before)
+  })
+
+  it('names the tab after the page', () => {
+    open()
+    expect(document.title).toBe('Create your workspace | DueFlow')
   })
 })

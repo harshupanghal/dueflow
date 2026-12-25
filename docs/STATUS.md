@@ -277,9 +277,16 @@ Pages with a lot of data were still hard to read. What changed:
 - **Bars** (`components/StackBar.tsx`) show how a figure divides. The figures stand beside them or are read out.
 - **On a phone** a row becomes a short stack of labelled facts. Four tables still scroll sideways: the quotation comparison (the item stays in view), a supplier order's differences, and a case's receipts and adjustments.
 - **Forms** for an order's dispatches and material, quotations, supplier orders and stock imports open in the side panel.
-- **Landing page:** the product's own lists behind four questions, marked "Sample data"; how a stuck invoice is worked; every module; the safeguards. It makes no claims about customers or results.
 - **Icons** come from `@phosphor-icons/react` 2 (MIT), through `components/Icon.tsx` only.
   *Need:* the old set was drawn by hand, one path at a time, and looked uneven. *Trade-off:* one more dependency, and each icon carries the shapes of all six weights; icons are imported one by one, so only those used are shipped. *Alternatives:* Lucide and Tabler, which have no matching filled style for the current page and status marks.
+
+### Third pass: logo, landing page and sign-in pages
+
+- **Logo:** a D in which two papers come in and one answer comes out (`components/Brand.tsx`). `src/assets/favicon.svg` is the same drawing for the browser tab: change both together. Each page now names its tab, and `index.html` carries a description.
+- **Landing page:** three papers are read row by row until they disagree, and the visitor picks what goes wrong. Below: four questions answered with the product's own lists, a stuck invoice in four steps that follow the scroll, every module, the questions an owner asks first, and one repeated request ("Create your workspace"). The companies and figures are invented. By the user's decision (2026-12-25) the page does not label them; it still makes no claims about customers or results.
+- **Motion** is plain CSS and small hooks (`features/landing/useMotion.ts`), with no new dependency. It stops off screen, can be paused, and is off for people whose system asks for less motion.
+- **Sign-in, sign-up, reset, join and verify** share one frame (`components/AuthLayout.tsx`). Google comes first where it is set up, a new password shows its length rule while it is typed, and each ending (sent, done, failed) has its own screen and next step.
+- **Loading:** the pages behind sign-in are now a second file (`routes/appPages.ts`), so a visitor's first download is about a quarter smaller. A page left open over a new release reloads itself once.
 
 Limits: it follows the approved colours and typeface, but the page layouts differ from the approved mockups. Light theme only.
 

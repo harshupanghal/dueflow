@@ -1,0 +1,18 @@
+// The pages behind sign-in. They load together, once, so a visitor to the public pages never waits for
+// them and a signed-in person never waits between them.
+export { default as ApprovalsPage } from '../pages/ApprovalsPage'
+export { default as AuditPage } from '../pages/AuditPage'
+export { default as CasePage } from '../pages/CasePage'
+export { default as CasesPage } from '../pages/CasesPage'
+export { default as KnowledgePage } from '../pages/KnowledgePage'
+export { default as OrderPage } from '../pages/OrderPage'
+export { default as OrdersPage } from '../pages/OrdersPage'
+export { default as OverviewPage } from '../pages/OverviewPage'
+export { default as PaymentStatementPage } from '../pages/PaymentStatementPage'
+export { default as PaymentsPage } from '../pages/PaymentsPage'
+export { default as PurchasePage } from '../pages/PurchasePage'
+export { default as PurchasesPage } from '../pages/PurchasesPage'
+export { default as RecordsPage } from '../pages/RecordsPage'
+export { default as StockPage } from '../pages/StockPage'
+export { default as TeamPage } from '../pages/TeamPage'
+export { default as VendorPage } from '../pages/VendorPage'

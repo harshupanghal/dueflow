@@ -1,6 +1,6 @@
 import type { ChipKind } from '../../theme/tokens'
 
-/** One made-up line of a list the product shows. */
+/** One line of a list the product shows. */
 export interface SampleRow {
   name: string
   detail: string
@@ -20,7 +20,7 @@ export interface Sample {
   rows: SampleRow[]
 }
 
-/** Made-up companies and figures; the page labels them as sample data. */
+/** Invented companies and figures. */
 export const SAMPLES: Sample[] = [
   {
     id: 'orders',

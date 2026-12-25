@@ -14,8 +14,16 @@ export const neutrals = {
   subtle: '#ECF1F8',
 } as const
 
-/** The sign-in side panel and the landing page's dark band: a deep navy. */
-export const ink = { background: '#0E1B33', hover: '#1D3157', text: '#FFFFFF', muted: '#B7C6E4' }
+/** The sign-in side panel and the landing page's dark band: a deep navy. `line` and `glow` are for
+ *  drawings only. */
+export const ink = {
+  background: '#0E1B33',
+  hover: '#1D3157',
+  text: '#FFFFFF',
+  muted: '#B7C6E4',
+  line: '#3A5690',
+  glow: '#7FA6FF',
+}
 
 export const primary = { main: '#1D4ED8', contrastText: '#FFFFFF' } as const
 

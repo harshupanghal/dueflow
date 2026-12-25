@@ -27,6 +27,8 @@ export function ResendVerification({ email }: { email: string }) {
     <>
       <ErrorLine message={error} />
       <Button
+        variant="outlined"
+        sx={{ mt: 3 }}
         onClick={() => void resend()}
         disabled={busy || !email}
         data-testid="resend-verification"

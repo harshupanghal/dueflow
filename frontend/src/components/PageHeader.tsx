@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
+import { useTitle } from './useTitle'
 
 interface Props {
   title: ReactNode
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function PageHeader({ title, status, description, actions }: Props) {
+  useTitle(typeof title === 'string' ? title : null)
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start', mb: 8 }}>
       <Box sx={{ flexGrow: 1, minWidth: 0, flexBasis: 280 }}>

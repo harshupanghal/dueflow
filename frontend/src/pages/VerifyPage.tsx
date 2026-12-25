@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorText } from '../api/client'
@@ -16,14 +17,6 @@ function verifyOnce(token: string) {
 }
 
 export default function VerifyPage() {
-  return (
-    <AuthLayout>
-      <Verification />
-    </AuthLayout>
-  )
-}
-
-function Verification() {
   const [params] = useSearchParams()
   const token = params.get('token')
   const [state, setState] = useState<'working' | 'done' | 'failed'>(token ? 'working' : 'failed')
@@ -44,17 +37,38 @@ function Verification() {
     }
   }, [token])
 
-  if (state === 'working') return <p role="status">Verifying your email…</p>
+  if (state === 'working')
+    return <AuthLayout title="One moment" hint={<span role="status">Verifying your email…</span>} />
   if (state === 'done') {
     return (
-      <p role="status" data-testid="verify-done">
-        Your email is verified. <Link to="/login">Sign in</Link>.
-      </p>
+      <AuthLayout
+        title="Your email is verified"
+        outcome="success"
+        hint={
+          <span role="status" data-testid="verify-done">
+            Your workspace is ready.
+          </span>
+        }
+      >
+        <Button component={Link} to="/login" variant="contained" size="large" fullWidth>
+          Sign in
+        </Button>
+      </AuthLayout>
     )
   }
   return (
-    <p role="alert" data-testid="verify-failed">
-      {message} <Link to="/signup">Start again</Link>.
-    </p>
+    <AuthLayout
+      title="This link did not work"
+      outcome="danger"
+      hint={
+        <span role="alert" data-testid="verify-failed">
+          {message}
+        </span>
+      }
+    >
+      <Button component={Link} to="/signup" variant="outlined" size="large" fullWidth>
+        Start again
+      </Button>
+    </AuthLayout>
   )
 }
