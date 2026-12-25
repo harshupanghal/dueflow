@@ -1,40 +1,26 @@
-import { useCallback, useEffect, useState } from 'react'
-import { api, errorText } from '../../api/client'
-import type { CaseSummary } from '../../api/types'
-import type { AuditItem } from './AuditTable'
+import { useState } from 'react'
+import { api } from '../../api/client'
+import { usePagedResource } from '../../api/useResource'
+import type { AuditPageBody } from './words'
 
-interface Page {
-  items: AuditItem[]
-  nextCursor: string | null
+export interface Narrowed {
+  area: string
+  actorId: string
 }
 
-/** The workspace's audit entries, newest first, with case numbers for the links. */
+/** The workspace's history, newest first, and the people it names. */
 export function useAuditLog() {
-  const [items, setItems] = useState<AuditItem[]>([])
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [caseNumbers, setCaseNumbers] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const load = useCallback((cursor: string | null) => {
-    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
-    api
-      .get<Page>(`/v1/audit-log${query}`)
-      .then((page) => {
-        setItems((old) => (cursor ? [...old, ...page.items] : page.items))
-        setNextCursor(page.nextCursor)
-      })
-      .catch((e) => setError(errorText(e)))
-      .finally(() => setLoading(false))
-  }, [])
-
-  useEffect(() => {
-    load(null)
-    api
-      .get<{ items: CaseSummary[] }>('/v1/cases')
-      .then((d) => setCaseNumbers(Object.fromEntries(d.items.map((c) => [c.caseId, c.caseNumber]))))
-      .catch(() => setCaseNumbers({})) // the table still links each case without its number
-  }, [load])
-
-  return { items, caseNumbers, nextCursor, loading, error, loadMore: () => load(nextCursor) }
+  const [narrowed, setNarrowed] = useState<Narrowed>({ area: '', actorId: '' })
+  const [people, setPeople] = useState<AuditPageBody['people']>([])
+  const log = usePagedResource(
+    async (cursor) => {
+      const asked = Object.entries({ ...narrowed, cursor: cursor ?? '' }).filter(([, v]) => v)
+      const query = asked.length > 0 ? `?${new URLSearchParams(asked)}` : ''
+      const page = await api.get<AuditPageBody>(`/v1/audit-log${query}`)
+      setPeople(page.people)
+      return { items: page.items, nextCursor: page.nextCursor ?? null }
+    },
+    [narrowed],
+  )
+  return { ...log, people, narrowed, narrow: setNarrowed }
 }

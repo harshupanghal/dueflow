@@ -1823,6 +1823,52 @@ export interface components {
             /** Subject */
             subject: string | null;
         };
+        /** AuditItem */
+        AuditItem: {
+            /** Action */
+            action: string;
+            /** Actorid */
+            actorId: string;
+            /** Actorname */
+            actorName?: string | null;
+            /** Area */
+            area?: ("cases" | "approvals" | "payments" | "orders" | "stock" | "procurement" | "records" | "knowledge" | "access") | null;
+            /** Caseid */
+            caseId: string;
+            /** Outcome */
+            outcome: string;
+            subject?: components["schemas"]["AuditSubject"] | null;
+            /** Time */
+            time: string;
+        };
+        /** AuditPage */
+        AuditPage: {
+            /** Items */
+            items: components["schemas"]["AuditItem"][];
+            /** Nextcursor */
+            nextCursor?: string | null;
+            /** People */
+            people: components["schemas"]["AuditPerson"][];
+        };
+        /** AuditPerson */
+        AuditPerson: {
+            /** Name */
+            name: string;
+            /** Userid */
+            userId: string;
+        };
+        /**
+         * AuditSubject
+         * @description What the entry is about, and the record on whose page it is shown.
+         */
+        AuditSubject: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
         /** Body_add_company_document_v1_knowledge_documents_post */
         Body_add_company_document_v1_knowledge_documents_post: {
             /**
@@ -3906,6 +3952,7 @@ export interface operations {
                 actorId?: string | null;
                 caseId?: string | null;
                 action?: string | null;
+                area?: ("cases" | "approvals" | "payments" | "orders" | "stock" | "procurement" | "records" | "knowledge" | "access") | null;
                 cursor?: string | null;
             };
             header?: never;
@@ -3920,9 +3967,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AuditPage"];
                 };
             };
             /** @description Validation Error */

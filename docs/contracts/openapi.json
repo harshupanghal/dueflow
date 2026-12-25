@@ -330,6 +330,159 @@
         "title": "AttentionReason",
         "type": "object"
       },
+      "AuditItem": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actorId": {
+            "title": "Actorid",
+            "type": "string"
+          },
+          "actorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actorname"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cases",
+                  "approvals",
+                  "payments",
+                  "orders",
+                  "stock",
+                  "procurement",
+                  "records",
+                  "knowledge",
+                  "access"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditSubject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "actorId",
+          "action",
+          "caseId",
+          "outcome"
+        ],
+        "title": "AuditItem",
+        "type": "object"
+      },
+      "AuditPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/AuditPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "people"
+        ],
+        "title": "AuditPage",
+        "type": "object"
+      },
+      "AuditPerson": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name"
+        ],
+        "title": "AuditPerson",
+        "type": "object"
+      },
+      "AuditSubject": {
+        "description": "What the entry is about, and the record on whose page it is shown.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "id"
+        ],
+        "title": "AuditSubject",
+        "type": "object"
+      },
       "Body_add_company_document_v1_knowledge_documents_post": {
         "properties": {
           "audience": {
@@ -6622,6 +6775,33 @@
           },
           {
             "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "cases",
+                    "approvals",
+                    "payments",
+                    "orders",
+                    "stock",
+                    "procurement",
+                    "records",
+                    "knowledge",
+                    "access"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
             "name": "cursor",
             "required": false,
             "schema": {
@@ -6643,9 +6823,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Audit Log V1 Audit Log Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/AuditPage"
                 }
               }
             },

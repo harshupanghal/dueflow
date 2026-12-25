@@ -1,4 +1,7 @@
-"""Read the workspace audit log (FR12.3): newest first, filtered, paged. Ids and names only."""
+"""Read the workspace audit log (FR12.3): newest first, filtered, paged.
+
+The entries hold ids; the names beside them are looked up while reading (``subjects.py``).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +12,7 @@ from typing import Any
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from app.audit import areas, subjects
 from app.platform.context import WorkspaceContext
 from app.platform.errors import validation_failed
 from app.platform.models import AuditEntry
@@ -29,6 +33,12 @@ def _decode(cursor: str) -> tuple[datetime, str]:
         raise validation_failed("cursor", "The page cursor is not valid.") from exc
 
 
+def _subject(found: subjects.Subject | None) -> dict[str, str] | None:
+    if found is None:
+        return None
+    return {"name": found.name, "kind": found.kind, "id": found.record_id}
+
+
 def read_page(
     session: Session,
     ctx: WorkspaceContext,
@@ -36,6 +46,7 @@ def read_page(
     actor_id: str | None = None,
     case_id: str | None = None,
     action: str | None = None,
+    area: str | None = None,
     cursor: str | None = None,
 ) -> dict[str, Any]:
     when, ident = AuditEntry.occurred_at, AuditEntry.audit_entry_id
@@ -47,6 +58,8 @@ def read_page(
     ):
         if wanted:
             conditions.append(column == wanted)
+    if area:
+        conditions.append(AuditEntry.action.in_(areas.actions_in(area)))
     if cursor:
         stamp, last_id = _decode(cursor)
         conditions.append(or_(when < stamp, and_(when == stamp, ident < last_id)))
@@ -59,6 +72,8 @@ def read_page(
         ).scalars()
     )
     page = rows[:PAGE_SIZE]
+    about = subjects.subjects(session, ctx, page)
+    names = subjects.people(session, ctx)
     return {
         "items": [
             {
@@ -67,8 +82,12 @@ def read_page(
                 "action": e.action,
                 "caseId": e.case_id or "",
                 "outcome": e.outcome,
+                "actorName": names.get(e.actor_id or ""),
+                "area": areas.AREA_OF.get(e.action),
+                "subject": _subject(about.get(e.audit_entry_id)),
             }
             for e in page
         ],
         "nextCursor": _encode(page[-1]) if len(rows) > PAGE_SIZE else None,
+        "people": [{"userId": key, "name": name} for key, name in names.items()],
     }

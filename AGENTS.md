@@ -185,7 +185,7 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | Erasing a deleted workspace | `lifecycle/erase.py` | finds the tables from the models; a new table needs a `workspace_id` or a foreign key to a table that has one |
 | Reading an address a person typed | `sources/fetch.py` | the only code that opens a link given by a person; public https addresses only, each redirect checked |
 | Case state transitions | `case/transitions.py` | pure; the allowed-actions table must be derived from or tested against it |
-| Audit entries | `audit/recorder.py` (`record`) | every state change and refusal |
+| Audit entries | `audit/recorder.py` (`record`) | every state change and refusal; a new action goes in `audit/areas.py` too, a new kind of record in `audit/subjects.py` |
 | Errors | `platform/errors.py` (one envelope); frontend `api/client.ts` (`messageFor`) | raise the helper, never a bare `HTTPException` |
 | Validation of external input | pydantic request schemas at the router; domain checks in `policy`/`rules` | |
 | Transactions | opened at the edge (router or worker) and passed down as a `Session`; a service opens its own only when a refusal must be kept (see `authorize`) | |

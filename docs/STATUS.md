@@ -290,6 +290,14 @@ Decision note: `docs/decisions/2026-12-25-settings-deletion-sources.md`.
   or the work hours. Anyone there presses Refresh to read it again. Not built: reading on a
   schedule, sheets that need a sign-in, bank statements from a link, databases and ERP systems.
 
+## One history across modules (2026-12-25, no migration)
+
+The audit log covers every module, but showed ids. It now names the person and the record, links to
+the record's page, and narrows by part of the business or by person. The stored entries still hold
+ids only: names are looked up while reading (`audit/subjects.py`), so a renamed record shows its new
+name and a deleted one none. `audit/areas.py` puts every action in one part of the business; a test
+fails for an action without one. Still for Owners only.
+
 ## Interface (2026-12-25, no migration, no API change)
 
 The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:

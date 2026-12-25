@@ -3,22 +3,15 @@ import { Link } from 'react-router-dom'
 import { DataTable } from '../../components/DataTable'
 import { StatusChip, StatusIcon } from '../../components/StatusChip'
 import type { Column } from '../../components/useRows'
-
-export interface AuditItem {
-  time: string
-  actorId: string
-  action: string
-  caseId: string
-  outcome: string
-}
+import { pageOf } from './words'
+import type { AuditItem } from './words'
 
 interface Props {
   items: AuditItem[]
   myUserId: string
-  caseNumbers: Record<string, string>
 }
 
-export function AuditTable({ items, myUserId, caseNumbers }: Props) {
+export function AuditTable({ items, myUserId }: Props) {
   const columns: Column<AuditItem>[] = [
     {
       id: 'what',
@@ -30,20 +23,21 @@ export function AuditTable({ items, myUserId, caseNumbers }: Props) {
         </Box>
       ),
     },
-    { id: 'when', header: 'When', cell: (item) => new Date(item.time).toLocaleString() },
+    {
+      id: 'about',
+      header: 'About',
+      width: '26%',
+      cell: ({ subject }) => {
+        const page = subject && pageOf(subject)
+        return page ? <Link to={page}>{subject.name}</Link> : subject?.name
+      },
+    },
     {
       id: 'who',
       header: 'Who',
-      cell: (item) => (!item.actorId ? 'System' : item.actorId === myUserId ? 'You' : item.actorId),
+      cell: (item) => (item.actorId === myUserId ? 'You' : (item.actorName ?? 'System')),
     },
-    {
-      id: 'case',
-      header: 'Case',
-      cell: (item) =>
-        item.caseId && (
-          <Link to={`/cases/${item.caseId}`}>{caseNumbers[item.caseId] ?? 'Open case'}</Link>
-        ),
-    },
+    { id: 'when', header: 'When', cell: (item) => new Date(item.time).toLocaleString() },
     {
       id: 'result',
       header: 'Result',

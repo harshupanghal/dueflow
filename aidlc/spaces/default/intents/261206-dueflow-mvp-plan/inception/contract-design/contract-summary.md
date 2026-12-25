@@ -368,11 +368,12 @@ paths:
       responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Reply' } } } } }
   /audit-log:
     get:
-      summary: Owner reads the workspace audit log (no document contents)
+      summary: "Owner reads the workspace audit log (no document contents). The log holds ids only; names of people and records are looked up while reading (one history across modules added 2026-12-25)"
       parameters:
         - { name: actorId, in: query, schema: { type: string } }
         - { name: caseId, in: query, schema: { type: string } }
         - { name: action, in: query, schema: { type: string } }
+        - { name: area, in: query, schema: { $ref: '#/components/schemas/AuditArea' } }
         - { name: cursor, in: query, schema: { type: string } }
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AuditPage' } } } }, '403': { $ref: '#/components/responses/Forbidden' } }
   /payments/statements:
@@ -819,7 +820,8 @@ components:
     TimelineEvent: { type: object, required: [eventId, time, kind], properties: { eventId: { type: string }, time: { type: string, format: date-time }, kind: { type: string, enum: [case-created, document-added, extraction, value-confirmed, checks-run, draft, approval-requested, approved, rejected, sent, send-failed, send-unknown, reply, classification, state-change, acceptance, closed, reopened, exception, adjustment] }, actorId: { type: string }, summary: { type: string } } }
     Reply: { type: object, required: [replyId, text, classificationStatus], properties: { replyId: { type: string }, text: { type: string }, classification: { type: string, nullable: true, enum: [correction-request, partial-acceptance, objection, acceptance, other] }, classificationStatus: { type: string, enum: [none, proposed, confirmed, unavailable] }, receivedAt: { type: string, format: date-time } } }
     ReplyCreated: { type: object, required: [reply], properties: { reply: { $ref: '#/components/schemas/Reply' }, job: { allOf: [{ $ref: '#/components/schemas/Job' }], nullable: true } } }
-    AuditPage: { type: object, properties: { items: { type: array, items: { type: object, properties: { time: { type: string, format: date-time }, actorId: { type: string }, action: { type: string }, caseId: { type: string }, outcome: { type: string } } } }, nextCursor: { type: string, nullable: true } } }
+    AuditPage: { type: object, properties: { items: { type: array, items: { type: object, properties: { time: { type: string, format: date-time }, actorId: { type: string }, action: { type: string }, caseId: { type: string }, outcome: { type: string }, actorName: { type: string, nullable: true }, area: { $ref: '#/components/schemas/AuditArea' }, subject: { type: object, nullable: true, properties: { name: { type: string }, kind: { type: string }, id: { type: string } } } } } }, nextCursor: { type: string, nullable: true }, people: { type: array, items: { type: object, properties: { userId: { type: string }, name: { type: string } } } } } }
+    AuditArea: { type: string, enum: [cases, approvals, payments, orders, stock, procurement, records, knowledge, access] }
     PaymentMatchStatus: { type: string, enum: [matched, amount-mismatch, unmatched, ambiguous, split] }
     PaymentStatementCounts: { type: object, properties: { matched: { type: integer }, amount-mismatch: { type: integer }, unmatched: { type: integer }, ambiguous: { type: integer }, split: { type: integer } } }
     PaymentStatement: { type: object, required: [statementId, originalName, rowCount, uploadedAt, counts], properties: { statementId: { type: string }, originalName: { type: string }, rowCount: { type: integer }, uploadedAt: { type: string, format: date-time }, counts: { $ref: '#/components/schemas/PaymentStatementCounts' } } }
