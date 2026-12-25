@@ -1,4 +1,4 @@
-"""Stock exports and production work lists from CSV files: fixed code, no AI, no I/O.
+"""Stock exports (CSV or Tally's XML) and work lists from CSV files: fixed code, no AI, no I/O.
 
 Read with the same strict rules as every other file: a row that cannot be read exactly refuses the
 whole file and is named. A stock export may list one item once per location; those rows add up.
@@ -6,10 +6,12 @@ whole file and is named. A stock export may list one item once per location; tho
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from decimal import Decimal
 
-from app.documents.csv_table import LineFileError, Record, records_of
+from app.documents import tally
+from app.documents.csv_table import LineFileError, Record, records_in, records_of
 from app.procurement.line_file import ITEM_COLUMNS, item_fields, item_key, quantity_field
 
 MAX_ROWS = 5000
@@ -49,10 +51,20 @@ class WorkLine:
     row: int
 
 
+def _stock_records(data: bytes) -> Iterator[Record]:
+    required = ("item", "quantity")
+    if not tally.is_tally(data):
+        return records_of(data, MAX_ROWS, _STOCK_COLUMNS, required)
+    rows = tally.stock_rows(data)
+    if len(rows) > MAX_ROWS + 1:
+        raise LineFileError(f"The file has more than {MAX_ROWS} items.")
+    return records_in(rows, _STOCK_COLUMNS, required)
+
+
 def read_stock(data: bytes) -> list[StockLine]:
     lines = []
     seen: dict[tuple[str, str | None, str], int] = {}
-    for r in records_of(data, MAX_ROWS, _STOCK_COLUMNS, ("item", "quantity")):
+    for r in _stock_records(data):
         code, description, unit = item_fields(r)
         location = _optional(r, "location")
         place = (item_key(code), unit, item_key(location or ""))

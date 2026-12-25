@@ -9,6 +9,8 @@ export type Reason = Schemas['AttentionReason']
 export type Milestone = Schemas['MilestoneView']
 export type Dispatch = Schemas['DispatchView']
 export type Material = Schemas['MaterialView']
+export type TallyDraft = Schemas['TallyDraft']
+export type TallyOrder = TallyDraft['orders'][number]
 export type PlacedOrder = Schemas['PlacedOrderView']
 export type PlacedOrderList = Schemas['PlacedOrderList']
 

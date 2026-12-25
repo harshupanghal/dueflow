@@ -202,7 +202,7 @@ and no tax or legal conclusion: a person says what is required.
 
 Rules: `app/compliance/expiry.py` and `case_checks.py`, on the 100% floor. Not covered: reading dates
 from the file, changing a record's name or reminder days (take it off and add it again), records of a
-buyer, Tally or other accounting formats, and reminders by email.
+buyer, other accounting formats, and reminders by email.
 
 ## Business Intelligence (2026-12-25, no migration)
 
@@ -289,6 +289,22 @@ Decision note: `docs/decisions/2026-12-25-settings-deletion-sources.md`.
 - **Data sources:** an Owner links a Google Sheet or a CSV file on the public web as the stock count
   or the work hours. Anyone there presses Refresh to read it again. Not built: reading on a
   schedule, sheets that need a sign-in, bank statements from a link, databases and ERP systems.
+
+## Import from Tally (2026-12-25, no migration)
+
+Two files a person exports from Tally as XML (Data Interchange) can be used. DueFlow does not connect
+to Tally. Decision: `docs/decisions/2026-12-25-tally-import.md`.
+
+- **Sales orders** (Orders, "Import from Tally"): the orders are shown first, and a person chooses
+  which to add and for which buyer. Each goes through the same route as an order from a CSV.
+  Cancelled and optional vouchers are skipped. An order whose quantity, date or party is not certain
+  is shown with the reason and cannot be added from the file.
+- **Stock Summary** (Stock, "Import"): used like a CSV stock count. An item without a closing
+  quantity is left out, not counted as none; an item below zero refuses the file and is named. Export
+  it item by item: Tally does not mark stock groups, so a group would be read as an item.
+- **Not tried with a real export.** The reader follows the tags Tally is known to write, tested with
+  made-up files. Try one real file of each before relying on it.
+- Not covered: invoices, receipts and ledgers, other accounting software, a live connection.
 
 ## Supplier quotations and orders from a PDF or scan (2026-12-25, no migration)
 

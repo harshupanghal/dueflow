@@ -48,6 +48,13 @@ def records_of(
     rows = rows_of(data, max_rows)
     if rows is None:
         raise LineFileError(f"The file is not a CSV with a title row and 1 to {max_rows} lines.")
+    yield from records_in(rows, known, required)
+
+
+def records_in(
+    rows: list[list[str]], known: Mapping[str, tuple[str, ...]], required: Collection[str]
+) -> Iterator[Record]:
+    """The same for rows that were already taken out of a file."""
     columns = columns_of(rows[0], known)
     named = [c for c in columns if c]
     if any(c not in named for c in required) or len(named) != len(set(named)):

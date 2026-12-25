@@ -172,3 +172,27 @@ class SalesOrderView(SalesOrderSummary):
     supplies: list[PlacedOrderView]
     cases: list[InvoiceCase]
     allowedActions: list[Literal["assign-others"]]  # noqa: N815 - what this person may do here
+
+
+class TallyOrderLine(BaseModel):
+    item: str
+    unit: str
+    quantity: str
+
+
+class TallyOrderDraft(BaseModel):
+    party: str  # as Tally names it
+    buyerId: str | None  # noqa: N815 - the buyer with that name, when there is one
+    reference: str
+    orderedOn: str | None  # noqa: N815
+    dueOn: str | None  # noqa: N815 - null when the lines have no date or different ones
+    lines: list[TallyOrderLine]
+    alreadyAdded: bool  # noqa: N815
+    problem: str | None  # why it cannot be added from the file
+
+
+class TallyDraft(BaseModel):
+    """Sales orders found in a Tally export. Nothing of it is saved."""
+
+    fileName: str  # noqa: N815
+    orders: list[TallyOrderDraft]

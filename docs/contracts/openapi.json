@@ -756,6 +756,21 @@
         "title": "Body_read_line_draft_v1_procurement_line_drafts_post",
         "type": "object"
       },
+      "Body_read_tally_orders_v1_orders_tally_drafts_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_tally_orders_v1_orders_tally_drafts_post",
+        "type": "object"
+      },
       "Body_upload_documents_v1_cases__case_id__documents_post": {
         "properties": {
           "documentType": {
@@ -5845,6 +5860,130 @@
         "title": "SwitchBody",
         "type": "object"
       },
+      "TallyDraft": {
+        "description": "Sales orders found in a Tally export. Nothing of it is saved.",
+        "properties": {
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/TallyOrderDraft"
+            },
+            "title": "Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fileName",
+          "orders"
+        ],
+        "title": "TallyDraft",
+        "type": "object"
+      },
+      "TallyOrderDraft": {
+        "properties": {
+          "alreadyAdded": {
+            "title": "Alreadyadded",
+            "type": "boolean"
+          },
+          "buyerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyerid"
+          },
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueon"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TallyOrderLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "orderedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderedon"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party",
+          "buyerId",
+          "reference",
+          "orderedOn",
+          "dueOn",
+          "lines",
+          "alreadyAdded",
+          "problem"
+        ],
+        "title": "TallyOrderDraft",
+        "type": "object"
+      },
+      "TallyOrderLine": {
+        "properties": {
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "unit",
+          "quantity"
+        ],
+        "title": "TallyOrderLine",
+        "type": "object"
+      },
       "Unknowns": {
         "properties": {
           "noMaterialList": {
@@ -9692,6 +9831,44 @@
           }
         },
         "summary": "Add Sales Order"
+      }
+    },
+    "/v1/orders/tally-drafts": {
+      "post": {
+        "operationId": "read_tally_orders_v1_orders_tally_drafts_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_tally_orders_v1_orders_tally_drafts_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallyDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Tally Orders"
       }
     },
     "/v1/orders/{sales_order_id}": {

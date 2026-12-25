@@ -9,7 +9,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 
 from app.audit.gate import authorize
 from app.documents.upload import file_bytes
-from app.fulfilment import dispatches, orders
+from app.fulfilment import dispatches, orders, tally_draft
 from app.fulfilment.schemas import (
     AssigneeBody,
     DeliveryBody,
@@ -19,6 +19,7 @@ from app.fulfilment.schemas import (
     SalesOrderList,
     SalesOrderView,
     SuppliesBody,
+    TallyDraft,
 )
 from app.fulfilment.view import list_orders, order_view
 from app.identity.deps import Authed, ClockDep, DbDep
@@ -59,6 +60,13 @@ def add_order(
             reference=reference, ordered_on=orderedOn, due_on=dueOn, now=clock,
         )  # fmt: skip
         return order_view(s, auth.ctx, order_id, today=_today(clock))
+
+
+@router.post("/orders/tally-drafts", response_model=TallyDraft, name="read_tally_orders")
+def read_tally_orders(auth: Authed, db: DbDep, clock: ClockDep, file: Upload) -> dict[str, Any]:
+    data = file_bytes(file)
+    with db.begin() as s:
+        return tally_draft.read(s, auth.ctx, file.filename or "", data, today=_today(clock))
 
 
 @router.get("/orders/{sales_order_id}", response_model=SalesOrderView, name="get_sales_order")

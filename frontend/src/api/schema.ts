@@ -1040,6 +1040,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/tally-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Tally Orders */
+        post: operations["read_tally_orders_v1_orders_tally_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{sales_order_id}": {
         parameters: {
             query?: never;
@@ -2027,6 +2044,14 @@ export interface components {
         };
         /** Body_read_line_draft_v1_procurement_line_drafts_post */
         Body_read_line_draft_v1_procurement_line_drafts_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_read_tally_orders_v1_orders_tally_drafts_post */
+        Body_read_tally_orders_v1_orders_tally_drafts_post: {
             /**
              * File
              * Format: binary
@@ -3612,6 +3637,44 @@ export interface components {
         SwitchBody: {
             /** Workspaceid */
             workspaceId: string;
+        };
+        /**
+         * TallyDraft
+         * @description Sales orders found in a Tally export. Nothing of it is saved.
+         */
+        TallyDraft: {
+            /** Filename */
+            fileName: string;
+            /** Orders */
+            orders: components["schemas"]["TallyOrderDraft"][];
+        };
+        /** TallyOrderDraft */
+        TallyOrderDraft: {
+            /** Alreadyadded */
+            alreadyAdded: boolean;
+            /** Buyerid */
+            buyerId: string | null;
+            /** Dueon */
+            dueOn: string | null;
+            /** Lines */
+            lines: components["schemas"]["TallyOrderLine"][];
+            /** Orderedon */
+            orderedOn: string | null;
+            /** Party */
+            party: string;
+            /** Problem */
+            problem: string | null;
+            /** Reference */
+            reference: string;
+        };
+        /** TallyOrderLine */
+        TallyOrderLine: {
+            /** Item */
+            item: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit */
+            unit: string;
         };
         /** Unknowns */
         Unknowns: {
@@ -6202,6 +6265,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SalesOrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_tally_orders_v1_orders_tally_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_tally_orders_v1_orders_tally_drafts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallyDraft"];
                 };
             };
             /** @description Validation Error */

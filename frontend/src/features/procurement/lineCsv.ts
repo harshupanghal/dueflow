@@ -1,3 +1,4 @@
+import { csvFile } from '../../api/csvFile'
 import type { LineDraft } from './types'
 
 export type DraftRow = LineDraft['lines'][number]
@@ -12,14 +13,12 @@ const TITLES: Record<RowField, string> = {
   taxRate: 'gst',
 }
 
-const quoted = (text: string) => `"${text.replaceAll('"', '""')}"`
-
-/** The checked rows as the file of lines the server reads and checks like any other. */
+/** The checked rows as the file of lines the server reads. */
 export function lineCsv(rows: DraftRow[], fileName: string): File {
   const fields = Object.keys(TITLES) as RowField[]
-  const lines = [
-    Object.values(TITLES).join(','),
-    ...rows.map((row) => fields.map((field) => quoted(row[field].trim())).join(',')),
-  ]
-  return new File([lines.join('\n')], fileName, { type: 'text/csv' })
+  return csvFile(
+    Object.values(TITLES),
+    rows.map((row) => fields.map((field) => row[field].trim())),
+    fileName,
+  )
 }

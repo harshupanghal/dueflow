@@ -93,7 +93,7 @@ export function MaterialsPanel({ signals, onChanged }: SignalsProps) {
       title="Material"
       list="stock count"
       dateLabel="Stock counted on"
-      fileHint="The first row names the columns: item and quantity. Unit, description and location are read when present."
+      fileHint="A CSV whose first row names the columns: item and quantity (unit, description and location are read when present), or Tally’s Stock Summary, item by item, exported as XML."
       imported={signals.stock}
       onChanged={onChanged}
     >
