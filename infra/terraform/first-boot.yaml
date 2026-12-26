@@ -1,0 +1,19 @@
+#cloud-config
+package_update: true
+packages: [docker.io, docker-compose-v2, cron, unzip, curl]
+swap:
+  filename: /swapfile
+  size: 2G
+write_files:
+  - path: /opt/dueflow/server.conf
+    content: |
+      AWS_REGION='${region}'
+      PARAMETER_PATH='${parameter_path}'
+      BACKUP_BUCKET='${backup_bucket}'
+runcmd:
+  - curl -fsS --retry 5 -o /tmp/aws.zip https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip
+  - unzip -q /tmp/aws.zip -d /tmp
+  - /tmp/aws/install
+  - rm -rf /tmp/aws /tmp/aws.zip
+  - mkdir -p /opt/dueflow/releases
+  - systemctl enable --now docker cron

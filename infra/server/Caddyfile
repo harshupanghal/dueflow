@@ -1,0 +1,6 @@
+# Gets and renews the HTTPS certificate for the domain by itself, and sends http to https.
+{$DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8000
+}

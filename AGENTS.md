@@ -36,6 +36,7 @@ aidlc/                   AI-DLC records, audit log and memory. Governance files:
 .claude/                 AI-DLC framework, agents, skills, project instructions
 Dockerfile               production image (frontend build + backend); see docs/deploy.md
 render.yaml              Render blueprint; see docs/deploy.md
+infra/terraform, infra/server, .github/workflows/release.yml   AWS server, its services, releases; see docs/deploy-aws.md
 ```
 
 Frontend and backend stay separate. They talk only through the API contract.

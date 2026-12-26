@@ -341,6 +341,15 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Delivery on AWS (2026-12-26, no migration, no API change)
+
+- Written, not yet used on a real account: Terraform for one server in Mumbai (`infra/terraform/`),
+  its services and scripts (`infra/server/`), and a release workflow that builds once, waits for
+  approval, backs up, releases and goes back by itself (`.github/workflows/release.yml`). It does
+  nothing until its GitHub variables are set. Steps: `docs/deploy-aws.md`; reasons:
+  `docs/decisions/2026-12-26-aws-delivery.md`.
+- The production image now runs as an ordinary user, which also applies to Render.
+
 ## Interface (2026-12-25, no migration, no API change)
 
 The app was hard to read: every part sat in its own card, long pages held everything at once, and forms were always open. What changed:

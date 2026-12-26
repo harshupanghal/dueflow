@@ -14,6 +14,7 @@ ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 RUN npm run build
 
 FROM python:3.12-slim AS backend
+LABEL app=dueflow
 
 # Tesseract (English and Hindi) and poppler for scanned/image documents (AGENTS.md prerequisites);
 # without them text PDFs still work and a scan fails with ocr_unavailable.
@@ -29,6 +30,12 @@ RUN pip install --no-cache-dir --no-deps -e backend
 COPY --from=frontend-build /src/frontend/dist frontend/dist
 COPY infra/start-prod.sh /app/start-prod.sh
 RUN chmod +x /app/start-prod.sh
+# The scripts that run this image on a server travel with it, so they always match (docs/deploy-aws.md).
+COPY infra/server infra/server
+
+# Nothing here needs root. Only the data folder is writable.
+RUN useradd --create-home --uid 10001 dueflow && install -d -o dueflow -g dueflow /app/data
+USER dueflow
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000

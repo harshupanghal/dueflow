@@ -41,3 +41,22 @@ jobs:
             backend/.coverage
             docs/contracts/openapi.json
           if-no-files-found: ignore
+
+  # The AWS side (docs/deploy-aws.md): written correctly, and keeping its promises. No AWS account needed.
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+      - name: Terraform format, validate and test
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+          terraform test
+      - name: Shell scripts
+        run: shellcheck -x -P SCRIPTDIR infra/server/*.sh infra/terraform/*.sh infra/start-prod.sh

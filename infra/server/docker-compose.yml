@@ -1,0 +1,83 @@
+# DueFlow on one server (docs/deploy-aws.md): the web server with HTTPS, the app (API, worker and
+# web pages in one container, as on Render) and its database. Only ports 80 and 443 are open.
+# deploy.sh writes the two files the values come from: .env (settings and secrets, from AWS
+# Parameter Store) and release.env (which image runs).
+name: dueflow
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      app: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging: *logs
+
+  app:
+    image: ${APP_IMAGE:?}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      # Synthetic documents only, as on Render, until someone decides otherwise (docs/deploy.md).
+      DATA_CLASS: synthetic
+      APP_ORIGIN: https://${DOMAIN}
+      DATABASE_URL: postgresql://dueflow:${POSTGRES_PASSWORD}@db:5432/dueflow?sslmode=require
+      DOCUMENT_ROOT: /app/data/documents
+      MAILBOX_ROOT: /app/data/mailbox
+      SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-}
+      # Believe the visitor address the web server reports, or every visitor would share one
+      # sign-up limit. Safe because nothing but the web server can reach this container.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - files:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+    logging: *logs
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    # The app insists on an encrypted connection to any database that is not on localhost.
+    command: >-
+      -c ssl=on
+      -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
+      -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+    environment:
+      POSTGRES_USER: dueflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: dueflow
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dueflow -d dueflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logs
+
+volumes:
+  database:
+  files:
+  certificates:

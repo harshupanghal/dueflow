@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (Git ignores it) and fill in. Nothing here is secret.
+domain           = "dueflow.duckdns.org"
+alert_email      = "you@example.com"
+google_client_id = ""
+gmail_address    = ""
+ai_provider      = ""
+ai_model         = ""

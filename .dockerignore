@@ -14,3 +14,4 @@ frontend/coverage
 aidlc
 .claude
 .git
+**/.env

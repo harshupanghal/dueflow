@@ -44,3 +44,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+
+# Terraform: downloaded providers, its record of what exists, and your own answers
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/backend.conf

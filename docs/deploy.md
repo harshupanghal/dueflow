@@ -1,5 +1,8 @@
 # Deploying DueFlow
 
+This is the Render setup. The AWS setup is in `docs/deploy-aws.md`; the parts below about email,
+Google sign-in and synthetic data hold for both.
+
 Status: not yet deployed. This is the procedure for the first live deployment, decided
 2026-12-21: Render (managed PaaS), Neon (managed Postgres), synthetic/demo data only for now.
 `docs/STATUS.md` records when a real deployment exists and what changed since this was written.

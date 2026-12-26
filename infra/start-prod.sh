@@ -5,7 +5,9 @@
 set -euo pipefail
 cd /app/backend
 
-python -m alembic upgrade head
+# Set only when a failed release goes back to the version before it (infra/server/deploy.sh): the
+# database may be ahead of this version, which Alembic refuses.
+[ -n "${SKIP_MIGRATIONS:-}" ] || python -m alembic upgrade head
 
 trap 'kill 0' EXIT
 python -m uvicorn app.main:app_factory --factory --host 0.0.0.0 --port "${PORT:-8000}" &
