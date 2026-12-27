@@ -56,6 +56,7 @@ AUDIT_ACTIONS = frozenset(
         "send-result",
         "state-changed",
         "payment-statement-ingested",
+        "payment-statement-rechecked",
         "payment-match-resolved",
         "adjustment-recorded",
         "adjustment-removed",

@@ -11,14 +11,15 @@ export function usePaymentStatement(statementId: string) {
   const [error, setError] = useState<string | null>(null)
   const resolveAction = useAction()
 
+  const path = `/v1/payments/statements/${statementId}`
   const load = useCallback(() => {
     setLoading(true)
     api
-      .get<PaymentStatementDetail>(`/v1/payments/statements/${statementId}`)
+      .get<PaymentStatementDetail>(path)
       .then(setDetail)
       .catch((e) => setError(errorText(e)))
       .finally(() => setLoading(false))
-  }, [statementId])
+  }, [path])
 
   useEffect(() => load(), [load])
 
@@ -46,8 +47,14 @@ export function usePaymentStatement(statementId: string) {
   const split = (transactionId: string, allocations: SplitPart[]) =>
     change(transactionId, 'allocations', { allocations })
 
+  const recheck = () =>
+    resolveAction.run(async () =>
+      setDetail(await api.post<PaymentStatementDetail>(`${path}/recheck`)),
+    )
+
   return {
     detail,
+    recheck,
     loading,
     error,
     resolve,

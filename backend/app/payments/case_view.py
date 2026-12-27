@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.payments.adjustments import active_adjustments
 from app.payments.case_status import payment_status
-from app.payments.service import invoice_totals_and_dates
+from app.payments.invoice_values import invoice_totals_and_dates
 from app.platform.context import WorkspaceContext
 from app.platform.db import scoped
 from app.platform.models import (

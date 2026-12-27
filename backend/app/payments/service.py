@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import hashlib
 from collections import Counter
-from datetime import date
-from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import select
@@ -20,71 +18,18 @@ from sqlalchemy.orm import Session
 from app.audit.recorder import record
 from app.documents.service import clean_name
 from app.payments import allocations, csv_parse, reconcile
+from app.payments.invoice_values import invoice_totals_and_dates, match_candidates
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import conflict, validation_failed
 from app.platform.models import (
     BankTransaction,
     Case,
-    ConfirmedValue,
     PaymentMatch,
     PaymentStatement,
 )
-from app.values.readiness import CONFIRMED_STATUSES
 
 _STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")
-
-
-def invoice_totals_and_dates(
-    session: Session, ctx: WorkspaceContext, case_ids: list[str]
-) -> tuple[dict[str, Decimal], dict[str, date]]:
-    """Totals only once a person confirmed them; a total AI read is no amount owed yet."""
-    if not case_ids:
-        return {}, {}
-    confirmed = session.execute(
-        select(ConfirmedValue).where(
-            ConfirmedValue.workspace_id == ctx.workspace_id,
-            ConfirmedValue.case_id.in_(case_ids),
-            ConfirmedValue.field_key.in_(("invoice.invoiceTotal", "invoice.invoiceDate")),
-        )
-    ).scalars()
-    totals: dict[str, Decimal] = {}
-    dates: dict[str, date] = {}
-    for v in confirmed:
-        if not v.current_value:
-            continue
-        if v.field_key == "invoice.invoiceTotal":
-            if v.status not in CONFIRMED_STATUSES:
-                continue
-            try:
-                totals[v.case_id] = Decimal(v.current_value)
-            except InvalidOperation:
-                continue
-        else:
-            try:
-                dates[v.case_id] = date.fromisoformat(v.current_value)
-            except ValueError:
-                continue
-    return totals, dates
-
-
-def _candidates(session: Session, ctx: WorkspaceContext) -> list[reconcile.CaseCandidate]:
-    cases = list(
-        session.execute(select(Case).where(Case.workspace_id == ctx.workspace_id)).scalars()
-    )
-    if not cases:
-        return []
-    totals, dates = invoice_totals_and_dates(session, ctx, [c.case_id for c in cases])
-    return [
-        reconcile.CaseCandidate(
-            case_id=c.case_id,
-            case_number=c.case_number,
-            invoice_number=c.invoice_number,
-            invoice_total=totals.get(c.case_id),
-            invoice_date=dates.get(c.case_id),
-        )
-        for c in cases
-    ]
 
 
 def ingest_statement(
@@ -116,7 +61,7 @@ def ingest_statement(
             )
         )
         session.flush()
-        candidates = _candidates(session, ctx)
+        candidates = match_candidates(session, ctx)
         counts = dict.fromkeys(_STATUSES, 0)
         for txn in txns:
             transaction_id = new_id()
@@ -161,7 +106,7 @@ def ingest_statement(
     return {"statementId": statement_id, "rowCount": len(txns), "counts": counts}
 
 
-def _rows_for(session: Session, ctx: WorkspaceContext, statement_id: str) -> list[Any]:
+def statement_rows(session: Session, ctx: WorkspaceContext, statement_id: str) -> list[Any]:
     return list(
         session.execute(
             select(BankTransaction, PaymentMatch)
@@ -284,7 +229,7 @@ def list_statements(session: Session, ctx: WorkspaceContext) -> list[dict[str, A
     )
     views = []
     for statement in statements:
-        rows = _rows_for(session, ctx, statement.statement_id)
+        rows = statement_rows(session, ctx, statement.statement_id)
         views.append(_statement_view(statement, Counter(m.status for _, m in rows)))
     return views
 
@@ -293,7 +238,7 @@ def get_statement(session: Session, ctx: WorkspaceContext, statement_id: str) ->
     statement = scoped(session, ctx, PaymentStatement, "statement_id").require(
         statement_id, what="The statement"
     )
-    rows = _rows_for(session, ctx, statement_id)
+    rows = statement_rows(session, ctx, statement_id)
     view = _statement_view(statement, Counter(m.status for _, m in rows))
     shares = allocations.shares(session, ctx, [t.transaction_id for t, _ in rows])
     view["transactions"] = [_transaction_view(t, m, shares.get(t.transaction_id)) for t, m in rows]

@@ -10629,6 +10629,47 @@
         "summary": "Get Payment Statement"
       }
     },
+    "/v1/payments/statements/{statement_id}/recheck": {
+      "post": {
+        "operationId": "recheck_payment_statement_v1_payments_statements__statement_id__recheck_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "title": "Statement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Recheck Payment Statement V1 Payments Statements  Statement Id  Recheck Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recheck Payment Statement"
+      }
+    },
     "/v1/payments/transactions/{transaction_id}/allocations": {
       "put": {
         "operationId": "split_payment_v1_payments_transactions__transaction_id__allocations_put",

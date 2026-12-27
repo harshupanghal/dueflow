@@ -91,3 +91,23 @@ def reconcile(
     case = pool[0]
     status, status_shown = status_for_case(amount, case.invoice_total)
     return MatchResult(status, case.case_id, status_shown)
+
+
+def recheck(
+    amount: Decimal,
+    txn_date: date,
+    reference: str | None,
+    current: MatchResult,
+    candidates: Sequence[CaseCandidate],
+    *,
+    decided: bool,
+) -> MatchResult:
+    """What a credit's match would be with today's invoices. A case a person chose stays, and only
+    its amount is compared again; a match they cleared or a receipt they split is never touched."""
+    if not decided:
+        return reconcile(amount, txn_date, reference, candidates)
+    chosen = [c for c in candidates if c.case_id == current.case_id]
+    if not chosen:  # cleared or split by a person, or the case is being deleted
+        return current
+    status, shown = status_for_case(amount, chosen[0].invoice_total)
+    return MatchResult(status, current.case_id, shown)

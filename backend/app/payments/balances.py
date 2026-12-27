@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.payments.case_status import PaymentStatus, payment_status
-from app.payments.service import invoice_totals_and_dates
+from app.payments.invoice_values import invoice_totals_and_dates
 from app.platform.context import WorkspaceContext
 from app.platform.models import (
     BankTransaction,

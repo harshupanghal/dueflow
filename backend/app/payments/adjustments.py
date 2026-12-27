@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.audit.recorder import record
 from app.case import service as case_service
 from app.payments.adjustment_rules import KIND_LABELS, exceeds_total
-from app.payments.service import invoice_totals_and_dates
+from app.payments.invoice_values import invoice_totals_and_dates
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import scoped
 from app.platform.errors import conflict, not_found, validation_failed

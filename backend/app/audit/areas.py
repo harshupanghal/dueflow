@@ -34,6 +34,7 @@ _ACTIONS: dict[str, tuple[str, ...]] = {
     ),
     "payments": (
         "payment-statement-ingested",
+        "payment-statement-rechecked",
         "payment-match-resolved",
         "adjustment-recorded",
         "adjustment-removed",

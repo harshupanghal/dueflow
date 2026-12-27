@@ -76,6 +76,31 @@ describe('payment statement page', () => {
     expect(screen.getByRole('button', { name: 'Clear match' })).toBeInTheDocument()
   })
 
+  it('says when invoices changed since, and matches again when asked', async () => {
+    const matched = {
+      ...ambiguousTxn(),
+      match: {
+        ...ambiguousTxn().match,
+        status: 'matched' as const,
+        caseId: 'c1',
+        comparedValues: { transactionAmount: '500.00', invoiceTotal: '500.00' },
+      },
+    }
+    mockApi({
+      'GET /v1/payments/statements/s1': () =>
+        jsonResponse({ ...STATEMENT, outdated: 1, transactions: [ambiguousTxn()] }),
+      'POST /v1/payments/statements/s1/recheck': () =>
+        jsonResponse({ ...STATEMENT, outdated: 0, transactions: [matched] }),
+    })
+    page()
+    expect(await screen.findByTestId('matches-outdated')).toHaveTextContent(
+      '1 receipt would be matched differently now',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Match again' }))
+    await waitFor(() => expect(screen.getByTestId('transaction-row')).toHaveTextContent('Matched'))
+    expect(screen.queryByTestId('matches-outdated')).toBeNull()
+  })
+
   it('assigns a case through the picker search', async () => {
     const txn = {
       ...ambiguousTxn(),

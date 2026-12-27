@@ -14,6 +14,7 @@ from app.payments import service
 from app.payments.adjustments import record_adjustment, remove_adjustment
 from app.payments.case_view import case_payments
 from app.payments.receivables import receivables
+from app.payments.recheck import outdated, recheck_statement
 from app.rules.dates import india_today
 
 router = APIRouter()
@@ -126,7 +127,14 @@ def upload_statement(
 @router.get("/payments/statements/{statement_id}", name="get_payment_statement")
 def get_statement(statement_id: str, auth: Authed, db: DbDep) -> dict[str, Any]:
     with db.begin() as s:
-        return service.get_statement(s, auth.ctx, statement_id)
+        view = service.get_statement(s, auth.ctx, statement_id)
+        return {**view, "outdated": outdated(s, auth.ctx, statement_id)}
+
+
+@router.post("/payments/statements/{statement_id}/recheck", name="recheck_payment_statement")
+def post_recheck(statement_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
+    recheck_statement(db, auth.ctx, statement_id, now=clock)
+    return get_statement(statement_id, auth, db)
 
 
 @router.put("/payments/transactions/{transaction_id}/match", name="resolve_payment_match")

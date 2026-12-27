@@ -5,7 +5,13 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from app.payments.reconcile import CaseCandidate, reconcile, status_for_case
+from app.payments.reconcile import (
+    CaseCandidate,
+    MatchResult,
+    recheck,
+    reconcile,
+    status_for_case,
+)
 
 C1 = CaseCandidate("c1", "C-000001", "INV-100", Decimal("50000.00"), date(2026, 1, 1))
 C2 = CaseCandidate("c2", "C-000002", "INV-200", Decimal("75000.00"), date(2026, 1, 10))
@@ -95,3 +101,24 @@ def test_status_for_case_with_unknown_invoice_total_is_amount_mismatch() -> None
     status, shown = status_for_case(Decimal("499.00"), None)
     assert status == "amount-mismatch"
     assert shown == {"transactionAmount": "499.00", "invoiceTotal": "unknown"}
+
+
+def test_recheck_leaves_what_a_person_decided_but_compares_the_amount_again() -> None:
+    now = CaseCandidate("c1", "C-1", "INV-1", Decimal("70.00"), date(2026, 1, 1))
+    day = date(2026, 1, 5)
+    old = MatchResult("matched", "c1", {"transactionAmount": "50.00", "invoiceTotal": "50.00"})
+
+    def again(current: MatchResult, *, decided: bool, reference: str = "x") -> MatchResult:
+        return recheck(Decimal("50.00"), day, reference, current, [now], decided=decided)
+
+    chosen = again(old, decided=True)
+    assert (chosen.status, chosen.case_id) == ("amount-mismatch", "c1")
+    assert chosen.compared_values["invoiceTotal"] == "70.00"
+    assert again(old, decided=False).status == "unmatched"  # nothing names or equals the invoice
+    assert again(old, decided=False, reference="INV-1").status == "amount-mismatch"
+    for kept in (
+        MatchResult("unmatched", None, {}),
+        MatchResult("split", None, {"unallocated": "0.00"}),
+        MatchResult("matched", "being-deleted", {}),
+    ):
+        assert again(kept, decided=True, reference="INV-1") == kept

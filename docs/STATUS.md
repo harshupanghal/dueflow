@@ -40,10 +40,13 @@ total: shown as unknown, never guessed), computed by the pure money rule
 floor). Several part payments, across statements, add up. Read-only: it never links, unlinks or
 changes a case state. The route was added to `contract-summary.md` like the other payment routes.
 
-Not yet built: re-matching when a case's invoice is edited after a statement was reconciled (no
-staleness tracking; the case and receivables views always recompute from the current confirmed
-total, but the statement page keeps the status computed at the time), multi-currency, and any
-bank/API connector (CSV upload only).
+**Matching again (2026-12-27).** A stored match keeps the status it had when it was made. When cases or
+invoices change later, the statement page says how many receipts would be matched differently now and
+"Match again" (`POST /v1/payments/statements/{id}/recheck`, audited) applies it. A case a person chose
+stays and only its amount is compared again; a match they cleared or a receipt they split is not
+touched. Rule: `recheck` in `payments/reconcile.py`. Nothing changes until a person asks.
+
+Not yet built: multi-currency, and any bank/API connector (CSV upload only).
 
 **Receivables (2026-12-22).** `GET /v1/payments/receivables` and a Receivables panel at the top of
 the Payments page: every case with its buyer, invoice, total, received, outstanding and payment

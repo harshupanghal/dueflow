@@ -65,6 +65,8 @@ export interface PaymentTransaction {
 }
 
 export interface PaymentStatementDetail extends PaymentStatement {
+  /** Credits that would be matched differently with the invoices as they are now. */
+  outdated?: number
   transactions: PaymentTransaction[]
 }
 

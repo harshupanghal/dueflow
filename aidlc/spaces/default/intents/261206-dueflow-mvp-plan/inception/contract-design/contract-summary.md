@@ -386,6 +386,11 @@ paths:
       responses: { '201': { description: Ingested, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatementResult' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /payments/statements/{statementId}:
     get: { summary: A statement's transactions with each one's reconciliation outcome, parameters: [{ $ref: '#/components/parameters/StatementId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatementDetail' } } } }, '404': { $ref: '#/components/responses/NotFound' } } }
+  /payments/statements/{statementId}/recheck:
+    post:
+      summary: "Match the statement's credits again with the cases and invoices as they are now (added 2026-12-27). A case a person chose stays and only its amount is compared again; a cleared match and a split receipt are not touched. PaymentStatementDetail.outdated says beforehand how many credits would change."
+      parameters: [{ $ref: '#/components/parameters/StatementId' }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatementDetail' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
   /payments/transactions/{transactionId}/match:
     put:
       summary: Assign, reassign or clear (null) the case on a credit transaction; the match status is recomputed from the chosen case's confirmed invoice total, never chosen by the caller. Refused for a debit.
