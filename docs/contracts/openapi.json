@@ -1969,6 +1969,20 @@
         "title": "CustomerView",
         "type": "object"
       },
+      "DailyBody": {
+        "additionalProperties": false,
+        "properties": {
+          "daily": {
+            "title": "Daily",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "daily"
+        ],
+        "title": "DailyBody",
+        "type": "object"
+      },
       "DeleteBody": {
         "additionalProperties": false,
         "properties": {
@@ -6317,6 +6331,10 @@
       },
       "Source": {
         "properties": {
+          "daily": {
+            "title": "Daily",
+            "type": "boolean"
+          },
           "host": {
             "title": "Host",
             "type": "string"
@@ -6365,7 +6383,8 @@
           "kind",
           "host",
           "lastReadAt",
-          "lastOutcome"
+          "lastOutcome",
+          "daily"
         ],
         "title": "Source",
         "type": "object"
@@ -12164,6 +12183,55 @@
           }
         },
         "summary": "Remove Source"
+      }
+    },
+    "/v1/sources/{source_id}/daily": {
+      "put": {
+        "operationId": "set_source_daily_v1_sources__source_id__daily_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Source Daily"
       }
     },
     "/v1/sources/{source_id}/read": {

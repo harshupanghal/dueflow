@@ -41,6 +41,7 @@ const sheet = {
   lastReadAt: '2026-12-25T06:00:00Z',
   lastOutcome: 'imported',
   lastDetail: null,
+  daily: false,
 }
 const none = { 'GET /v1/sources': () => jsonResponse({ sources: [] }) }
 const fill = (testId: string, value: string) =>
@@ -165,6 +166,18 @@ describe('data sources', () => {
       kind: 'stock',
       url: 'https://docs.google.com/x',
     })
+  })
+
+  it('is read every morning only once an Owner turns that on', async () => {
+    const { calls } = await open('/settings?part=sources', {
+      'GET /v1/sources': () => jsonResponse({ sources: [sheet] }),
+      'PUT /v1/sources/s1/daily': () => jsonResponse({ sources: [{ ...sheet, daily: true }] }),
+    })
+    const daily = await screen.findByRole('switch', { name: 'Read Store room every morning' })
+    expect(daily).not.toBeChecked()
+    await userEvent.click(daily)
+    await waitFor(() => expect(daily).toBeChecked())
+    expect(body(calls.at(-1))).toEqual({ daily: true })
   })
 
   it('reads one again, says why that failed, and removes it after asking', async () => {

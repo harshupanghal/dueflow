@@ -97,6 +97,7 @@ AUDIT_ACTIONS = frozenset(
         "workspace-restored",
         "source-added",
         "source-read",
+        "source-daily-set",
         "source-removed",
     }
 )

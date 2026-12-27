@@ -23,7 +23,7 @@ Not covered: copies in a database provider's own backups live as long as that pr
 ## Linked sheets
 
 - An Owner links a Google Sheet or any CSV file on the public web, as the stock count or the work hours. Everyone in the workspace can press Refresh.
-- The rows go through the same import and the same checks as an uploaded file. Nothing is read on its own, and nothing is written to the sheet.
+- The rows go through the same import and the same checks as an uploaded file. Nothing is written to the sheet. Since 2026-12-27 an Owner can have a link read once a day; it is off until then.
 - If the sheet says the same as last time, nothing is imported, so an old count does not start to look new. A failed reading says why, and the rows from before still count.
 - Whoever holds such a link can open the sheet. It is therefore never sent back to the browser, logged or audited; the page shows only the host.
 

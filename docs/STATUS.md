@@ -290,8 +290,9 @@ Decision note: `docs/decisions/2026-12-25-settings-deletion-sources.md`.
   once, an Owner can restore it for 7 days, and then its files and every row of it are erased by the
   worker's maintenance, so the worker must be running.
 - **Data sources:** an Owner links a Google Sheet or a CSV file on the public web as the stock count
-  or the work hours. Anyone there presses Refresh to read it again. Not built: reading on a
-  schedule, sheets that need a sign-in, bank statements from a link, databases and ERP systems.
+  or the work hours. Anyone there presses Refresh to read it again. "Read every morning" (2026-12-27,
+  migration `0023`) is off until an Owner turns it on for a link: the worker then reads that sheet
+  once a day from 06:00 India time, and a failure shows on its line. Not built: sheets that need a sign-in, bank statements from a link, databases and ERP systems.
 
 ## Import from Tally (2026-12-25, no migration)
 

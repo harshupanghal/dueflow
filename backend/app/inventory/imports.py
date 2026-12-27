@@ -67,6 +67,7 @@ def _save(
     rows: Callable[[str], Iterable[Any]],
     action: str,
     now: Clock,
+    on_behalf_of: str | None = None,
 ) -> str:
     day = parse_date(as_of, india_today(now()))
     if day is None:
@@ -76,7 +77,7 @@ def _save(
         workspace_id=ctx.workspace_id,
         as_of=day,
         original_name=clean_name(filename),
-        added_by=ctx.user_id or "",
+        added_by=ctx.user_id or on_behalf_of or "",
         added_at=now(),
     )
     session.add(source)
@@ -95,6 +96,7 @@ def import_stock(
     data: bytes,
     as_of: str,
     now: Clock = utc_now,
+    on_behalf_of: str | None = None,
 ) -> str:
     lines = _read(read_stock, data)
 
@@ -114,7 +116,7 @@ def import_stock(
         )
 
     return _save(session, ctx, StockList, filename=filename, as_of=as_of, rows=rows,
-          action="stock-imported", now=now)  # fmt: skip
+          action="stock-imported", now=now, on_behalf_of=on_behalf_of)  # fmt: skip
 
 
 def import_work(
@@ -125,6 +127,7 @@ def import_work(
     data: bytes,
     as_of: str,
     now: Clock = utc_now,
+    on_behalf_of: str | None = None,
 ) -> str:
     lines = _read(read_work, data)
 
@@ -143,7 +146,7 @@ def import_work(
         )
 
     return _save(session, ctx, WorkList, filename=filename, as_of=as_of, rows=rows,
-          action="work-imported", now=now)  # fmt: skip
+          action="work-imported", now=now, on_behalf_of=on_behalf_of)  # fmt: skip
 
 
 def set_hours(

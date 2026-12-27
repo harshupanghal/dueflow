@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.platform.models.base import Base, _in
@@ -28,6 +38,9 @@ class DataSource(Base):
     last_detail: Mapped[str | None] = mapped_column(String(300), nullable=True)
     last_hash: Mapped[str] = mapped_column(String(64))
     last_list_id: Mapped[str] = mapped_column(String(36))
+    # Read once a day without anyone asking, because an Owner turned that on for this sheet.
+    daily: Mapped[bool] = mapped_column(Boolean, server_default=false(), default=False)
+    daily_tried_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     __table_args__ = (
         CheckConstraint(_in("kind", SOURCE_KINDS), name="ck_source_kind"),
         CheckConstraint(_in("last_outcome", SOURCE_OUTCOMES), name="ck_source_outcome"),

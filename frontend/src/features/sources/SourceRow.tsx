@@ -1,5 +1,7 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,12 +22,12 @@ const OUTCOMES: Record<Source['lastOutcome'], string> = {
 
 interface Props {
   source: Source
-  mayRemove: boolean
+  mayManage: boolean
   onChanged: (sources: Sources) => void
 }
 
 /** One linked sheet: what it fills, how the last reading went, and reading it again. */
-export function SourceRow({ source: s, mayRemove, onChanged }: Props) {
+export function SourceRow({ source: s, mayManage, onChanged }: Props) {
   const { busy, error, run } = useAction()
   const [removing, setRemoving] = useState(false)
   const { label, to } = KINDS[s.kind as SourceKind]
@@ -33,6 +35,11 @@ export function SourceRow({ source: s, mayRemove, onChanged }: Props) {
 
   async function read() {
     const next = await run(() => api.post<Sources>(`/v1/sources/${s.sourceId}/read`))
+    if (next) onChanged(next)
+  }
+
+  async function setDaily(daily: boolean) {
+    const next = await run(() => api.put<Sources>(`/v1/sources/${s.sourceId}/daily`, { daily }))
     if (next) onChanged(next)
   }
 
@@ -71,6 +78,28 @@ export function SourceRow({ source: s, mayRemove, onChanged }: Props) {
           {OUTCOMES[s.lastOutcome]}, {new Date(s.lastReadAt).toLocaleString()}.
           {s.lastDetail && ` ${s.lastDetail} The rows from before still count.`}
         </Typography>
+        {mayManage ? (
+          <FormControlLabel
+            sx={{ mt: 1 }}
+            control={
+              <Switch
+                size="small"
+                checked={s.daily}
+                disabled={busy}
+                onChange={(e) => void setDaily(e.target.checked)}
+                slotProps={{ input: { 'aria-label': `Read ${s.name} every morning` } }}
+              />
+            }
+            label="Read every morning"
+            slotProps={{ typography: { variant: 'body2' } }}
+          />
+        ) : (
+          s.daily && (
+            <Typography variant="body2" color="textSecondary">
+              Read every morning
+            </Typography>
+          )
+        )}
       </Box>
       <Button
         size="small"
@@ -82,7 +111,7 @@ export function SourceRow({ source: s, mayRemove, onChanged }: Props) {
       >
         {busy ? 'Reading…' : 'Refresh'}
       </Button>
-      {mayRemove && (
+      {mayManage && (
         <QuietButton aria-label={`Remove ${s.name}`} onClick={() => setRemoving(true)}>
           Remove
         </QuietButton>

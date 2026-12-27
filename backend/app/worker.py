@@ -122,6 +122,7 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     from app.lifecycle.maintenance import run_maintenance
     from app.platform.db import create_database
     from app.settings import load_settings
+    from app.sources import daily
 
     configure_logging()
     settings = load_settings()
@@ -132,11 +133,18 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     store = LocalEncryptedStore(
         settings.document_root, settings.file_key_current, settings.file_key_bytes
     )
+
+    def maintenance() -> None:
+        try:
+            run_maintenance(db, store)
+        finally:  # a problem there must not keep the sheets waiting
+            daily.read_next(db)
+
     Worker(
         db,
         build_handlers(settings, db),
         f"worker-{uuid.uuid4().hex[:8]}",
-        maintenance=lambda: run_maintenance(db, store),
+        maintenance=maintenance,
     ).run_forever(stop)
 
 

@@ -1,4 +1,4 @@
-"""Data source routes: list, link, read again, take off."""
+"""Data source routes: list, link, read again, read every day, take off."""
 
 from __future__ import annotations
 
@@ -22,6 +22,11 @@ class SourceBody(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
 
 
+class DailyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    daily: bool
+
+
 class Source(BaseModel):
     sourceId: str  # noqa: N815 - contract field names
     name: str
@@ -30,6 +35,7 @@ class Source(BaseModel):
     lastReadAt: datetime  # noqa: N815
     lastOutcome: Literal["imported", "unchanged", "failed"]  # noqa: N815
     lastDetail: str | None = None  # noqa: N815
+    daily: bool  # read once a day without anyone asking
 
 
 class SourcesView(BaseModel):
@@ -51,6 +57,14 @@ def add_source(body: SourceBody, auth: Authed, db: DbDep, clock: ClockDep) -> di
 @router.post("/sources/{source_id}/read", response_model=SourcesView, name="read_source")
 def read_source(source_id: str, auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
     return service.refresh(db, auth.ctx, source_id, now=clock)
+
+
+@router.put("/sources/{source_id}/daily", response_model=SourcesView, name="set_source_daily")
+def set_source_daily(
+    source_id: str, body: DailyBody, auth: Authed, db: DbDep, clock: ClockDep
+) -> dict[str, Any]:
+    authorize(db, auth.ctx, "manage-sources", now=clock)
+    return service.set_daily(db, auth.ctx, source_id, body.daily, now=clock)
 
 
 @router.delete("/sources/{source_id}", response_model=SourcesView, name="remove_source")

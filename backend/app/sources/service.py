@@ -1,7 +1,8 @@
 """Link a sheet, read it again, take it off. What it holds goes through the same import as a file.
 
-A sheet is read when somebody asks, never on its own. If it says the same as last time, nothing is
-imported, so an old count does not look new. A reading that fails changes nothing but its own line.
+A sheet is read when somebody asks, or once a day when an Owner turned that on (``daily.py``). If it
+says the same as last time, nothing is imported, so an old count does not look new. A reading that
+fails changes nothing but its own line.
 """
 
 from __future__ import annotations
@@ -40,10 +41,17 @@ def _clean(name: str) -> str:
 
 
 def _import(
-    session: Session, ctx: WorkspaceContext, kind: str, name: str, data: bytes, now: Clock
+    session: Session,
+    ctx: WorkspaceContext,
+    kind: str,
+    name: str,
+    data: bytes,
+    now: Clock,
+    linked_by: str | None = None,
 ) -> str:
     today = india_today(now()).isoformat()  # a live sheet is counted as of the day it is read
-    return IMPORTERS[kind](session, ctx, filename=name, data=data, as_of=today, now=now)
+    return IMPORTERS[kind](session, ctx, filename=name, data=data, as_of=today, now=now,
+                           on_behalf_of=linked_by)  # fmt: skip
 
 
 def _in_use(session: Session, ctx: WorkspaceContext, kind: str) -> str | None:
@@ -61,6 +69,7 @@ def _view(row: DataSource) -> dict[str, Any]:
         "lastReadAt": row.last_read_at,
         "lastOutcome": row.last_outcome,
         "lastDetail": row.last_detail,
+        "daily": row.daily,
     }
 
 
@@ -111,9 +120,17 @@ def refresh(
     db: Database, ctx: WorkspaceContext, source_id: str, *, now: Clock = utc_now
 ) -> dict[str, Any]:
     with db.begin() as session:
+        scoped(session, ctx, DataSource, "source_id").require(source_id, what="The source")
+    rate_limit.enforce(db, f"source:workspace:{ctx.workspace_id}", READS_PER_HOUR, HOUR, now)
+    return read_now(db, ctx, source_id, now=now)
+
+
+def read_now(
+    db: Database, ctx: WorkspaceContext, source_id: str, *, now: Clock = utc_now
+) -> dict[str, Any]:
+    with db.begin() as session:
         row = scoped(session, ctx, DataSource, "source_id").require(source_id, what="The source")
         link = row.url
-    rate_limit.enforce(db, f"source:workspace:{ctx.workspace_id}", READS_PER_HOUR, HOUR, now)
     try:
         data = fetch.read(link)
         problem = None
@@ -150,11 +167,23 @@ def _take(session: Session, ctx: WorkspaceContext, source_id: str, data: bytes, 
     if digest == row.last_hash and _in_use(session, ctx, row.kind) == row.last_list_id:
         row.last_outcome = "unchanged"
     else:
-        row.last_list_id = _import(session, ctx, row.kind, row.name, data, now)
+        row.last_list_id = _import(session, ctx, row.kind, row.name, data, now, row.added_by)
         row.last_hash, row.last_outcome = digest, "imported"
     row.last_detail, row.last_read_at = None, now()
     session.flush()
     record(session, ctx, "source-read", ref=("data_source", source_id), now=now)
+
+
+def set_daily(
+    db: Database, ctx: WorkspaceContext, source_id: str, daily: bool, *, now: Clock = utc_now
+) -> dict[str, Any]:
+    with db.begin() as session:
+        row = _locked(session, ctx, source_id)
+        if row.daily != daily:
+            row.daily = daily
+            session.flush()
+            record(session, ctx, "source-daily-set", ref=("data_source", source_id), now=now)
+        return listing(session, ctx)
 
 
 def remove(

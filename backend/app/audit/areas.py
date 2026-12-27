@@ -56,6 +56,7 @@ _ACTIONS: dict[str, tuple[str, ...]] = {
         "work-hours-set",
         "source-added",
         "source-read",
+        "source-daily-set",
         "source-removed",
     ),
     "procurement": (

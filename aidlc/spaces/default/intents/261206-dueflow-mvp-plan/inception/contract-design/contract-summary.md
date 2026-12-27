@@ -606,6 +606,12 @@ paths:
       summary: "Owner only. Remove the link; what was imported from it stays"
       parameters: [{ name: sourceId, in: path, required: true, schema: { type: string } }]
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
+  /sources/{sourceId}/daily:
+    put:
+      summary: "Owner only. Read this sheet once a day, from 06:00 India time, or stop doing so (added 2026-12-27). Off until turned on. A reading by itself follows the same rules as one somebody asked for, and is audited without an actor"
+      parameters: [{ name: sourceId, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [daily], properties: { daily: { type: boolean } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '404': { $ref: '#/components/responses/NotFound' } }
   /sources/{sourceId}/read:
     post:
       summary: "Read the sheet again. Unchanged rows are not imported again, so an old count does not look new. A failed reading is said in lastDetail and changes nothing else"
@@ -738,7 +744,7 @@ components:
       properties: { userId: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, workspaceId: { type: string }, aiProcessingEnabled: { type: boolean }, csrfToken: { type: string }, workspaceName: { type: string }, name: { type: string, nullable: true }, signInMethods: { type: array, items: { type: string, enum: [password, google] } }, erasedAt: { type: string, format: date-time, nullable: true }, allowedActions: { type: array, items: { type: string, enum: [manage-workspace, manage-sources] } }, workspaces: { type: array, items: { $ref: '#/components/schemas/WorkspaceChoice' } }, invitations: { type: array, items: { $ref: '#/components/schemas/Invitation' } } }
     WorkspaceChoice: { type: object, required: [workspaceId, name, role], properties: { workspaceId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' }, erasedAt: { type: string, format: date-time, nullable: true }, mayRestore: { type: boolean } } }
     SourcesView: { type: object, required: [sources], properties: { sources: { type: array, items: { $ref: '#/components/schemas/Source' } } } }
-    Source: { type: object, required: [sourceId, name, kind, host, lastReadAt, lastOutcome], properties: { sourceId: { type: string }, name: { type: string }, kind: { type: string, enum: [stock, work] }, host: { type: string }, lastReadAt: { type: string, format: date-time }, lastOutcome: { type: string, enum: [imported, unchanged, failed] }, lastDetail: { type: string, nullable: true } } }
+    Source: { type: object, required: [sourceId, name, kind, host, lastReadAt, lastOutcome, daily], properties: { daily: { type: boolean }, sourceId: { type: string }, name: { type: string }, kind: { type: string, enum: [stock, work] }, host: { type: string }, lastReadAt: { type: string, format: date-time }, lastOutcome: { type: string, enum: [imported, unchanged, failed] }, lastDetail: { type: string, nullable: true } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

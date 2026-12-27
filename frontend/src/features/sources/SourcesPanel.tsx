@@ -29,7 +29,7 @@ export function SourcesPanel() {
         id="sources-title"
         title="Data sources"
         underTab
-        hint="Link a Google Sheet or a CSV file, and bring in its newest rows with one press. DueFlow only reads it."
+        hint="Link a Google Sheet or a CSV file, and bring in its newest rows with one press or every morning. DueFlow only reads it."
         action={
           mayManage && (
             <Button variant="contained" data-testid="source-add" onClick={() => setAdding(true)}>
@@ -53,7 +53,7 @@ export function SourcesPanel() {
         ) : (
           <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
             {rows.map((s) => (
-              <SourceRow key={s.sourceId} source={s} mayRemove={mayManage} onChanged={setSources} />
+              <SourceRow key={s.sourceId} source={s} mayManage={mayManage} onChanged={setSources} />
             ))}
           </Box>
         )}
