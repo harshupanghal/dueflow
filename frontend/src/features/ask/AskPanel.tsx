@@ -54,7 +54,7 @@ export function AskPanel() {
             variant="contained"
             disabled={busy || !question.trim()}
             data-testid="ask"
-            sx={{ mt: { sm: '30px !important' }, flexShrink: 0 }}
+            sx={{ mt: { sm: '38px !important' }, flexShrink: 0 }}
           >
             {busy ? 'Looking…' : 'Ask'}
           </Button>

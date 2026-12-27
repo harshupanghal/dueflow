@@ -41,6 +41,9 @@ EXPECTED = {
     "app/compliance/case_checks.py",
     "app/insights/patterns.py",
     "app/insights/margin.py",
+    "app/insights/periods.py",
+    "app/ask/kinds.py",
+    "app/ask/understand.py",
     "app/knowledge/words.py",
     "app/knowledge/ranking.py",
     # U14 golden-set checks

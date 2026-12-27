@@ -50,7 +50,7 @@ export function AnswerView({ answer }: { answer: Answer }) {
     })
   return (
     <Box data-testid="answer" sx={{ mt: 8 }}>
-      <Typography variant="h2" sx={{ maxWidth: '60ch' }}>
+      <Typography variant="h6" component="h2" sx={{ maxWidth: '60ch' }}>
         {sentence}
       </Typography>
       {notes.map((note) => (

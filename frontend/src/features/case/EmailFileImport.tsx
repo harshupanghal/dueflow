@@ -79,7 +79,7 @@ export function EmailFileImport({ caseId, textLabel, longest, onAddText, onDone 
 
   return (
     <>
-      <Button data-testid="email-file-open" sx={{ ml: -4, mt: 2 }} onClick={start}>
+      <Button data-testid="email-file-open" sx={{ ml: -4, mt: 4 }} onClick={start}>
         Read a saved email
       </Button>
       <SidePanel

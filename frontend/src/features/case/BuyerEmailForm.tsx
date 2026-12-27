@@ -31,7 +31,7 @@ export function BuyerEmailForm({ caseId, onDone }: Props) {
       </Button>
     )
   return (
-    <Box sx={{ mt: 6, maxWidth: 720 }}>
+    <Box sx={{ mt: 6, width: '100%', maxWidth: 720 }}>
       <Field
         label="Buyer's email about this invoice"
         testId="buyer-email-text"

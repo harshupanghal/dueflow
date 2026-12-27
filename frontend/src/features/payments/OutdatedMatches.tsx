@@ -16,7 +16,13 @@ export function OutdatedMatches({ count, busy, onRecheck }: Props) {
       data-testid="matches-outdated"
       sx={{ mb: 6 }}
       action={
-        <Button size="small" color="inherit" disabled={busy} onClick={onRecheck}>
+        <Button
+          size="small"
+          color="inherit"
+          disabled={busy}
+          onClick={onRecheck}
+          sx={{ whiteSpace: 'nowrap' }}
+        >
           Match again
         </Button>
       }

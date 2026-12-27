@@ -125,22 +125,24 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
           <DocumentLink documentId={d.documentId} label={`Download ${d.name}`} />
         </Box>
       ))}
-      {caseData.allowedActions.includes('add-buyer-email') && !email && (
-        <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
-      )}
-      {canUpload && (
-        <EmailFileImport
-          caseId={caseData.caseId}
-          textLabel="Buyer's email about this invoice"
-          longest={20000}
-          onAddText={
-            caseData.allowedActions.includes('add-buyer-email') && !email
-              ? (text) => api.post(`/v1/cases/${caseData.caseId}/buyer-email`, { text })
-              : undefined
-          }
-          onDone={onChanged}
-        />
-      )}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 8 }}>
+        {caseData.allowedActions.includes('add-buyer-email') && !email && (
+          <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
+        )}
+        {canUpload && (
+          <EmailFileImport
+            caseId={caseData.caseId}
+            textLabel="Buyer's email about this invoice"
+            longest={20000}
+            onAddText={
+              caseData.allowedActions.includes('add-buyer-email') && !email
+                ? (text) => api.post(`/v1/cases/${caseData.caseId}/buyer-email`, { text })
+                : undefined
+            }
+            onDone={onChanged}
+          />
+        )}
+      </Box>
     </section>
   )
 }
