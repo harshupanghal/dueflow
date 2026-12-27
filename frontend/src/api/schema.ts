@@ -72,6 +72,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Question
+         * @description A POST, so what a person asks stays out of addresses and server logs.
+         */
+        post: operations["ask_question_v1_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ask/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Question Examples */
+        get: operations["list_question_examples_v1_ask_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/audit-log": {
         parameters: {
             query?: never;
@@ -1851,6 +1888,50 @@ export interface components {
             /** Caseid */
             caseId: string;
         };
+        /** Answer */
+        Answer: {
+            /** Kind */
+            kind: string;
+            /** Notes */
+            notes: string[];
+            /** Page */
+            page: string;
+            /** Rows */
+            rows: components["schemas"]["AnswerRow"][];
+            /** Sentence */
+            sentence: string;
+            /** Total */
+            total: number;
+        };
+        /**
+         * AnswerRow
+         * @description One record the answer was read from.
+         */
+        AnswerRow: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: components["schemas"]["AttentionReason"][];
+            standing?: components["schemas"]["RowStanding"] | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "case" | "order" | "purchase" | "statement" | "record" | "buyer" | "stock";
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value?: string | null;
+            /** Who */
+            who?: string | null;
+        };
         /** ApproveBody */
         ApproveBody: {
             /**
@@ -1864,6 +1945,20 @@ export interface components {
             contentHash: string;
             /** Selectedcontactid */
             selectedContactId: string;
+        };
+        /** AskBody */
+        AskBody: {
+            /** Question */
+            question: string;
+        };
+        /** AskView */
+        AskView: {
+            answer: components["schemas"]["Answer"] | null;
+            /** Examples */
+            examples: string[];
+            notUnderstood: components["schemas"]["NotUnderstoodView"] | null;
+            /** Today */
+            today: string;
         };
         /** Assignee */
         Assignee: {
@@ -2487,6 +2582,11 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** ExamplesView */
+        ExamplesView: {
+            /** Examples */
+            examples: string[];
+        };
         /** ExceptionStatus */
         ExceptionStatus: {
             /** Exceptionid */
@@ -2941,6 +3041,13 @@ export interface components {
             reference: string;
             /** Vendorname */
             vendorName: string;
+        };
+        /** NotUnderstoodView */
+        NotUnderstoodView: {
+            /** Which */
+            which: string[];
+            /** Words */
+            words: string[];
         };
         /** OrderFinding */
         OrderFinding: {
@@ -3482,6 +3589,18 @@ export interface components {
              * @enum {string}
              */
             role: "accounts-executive" | "owner";
+        };
+        /** RowStanding */
+        RowStanding: {
+            /** Days */
+            days: number | null;
+            /** On */
+            on: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "expired" | "not-started" | "unknown" | "expiring" | "valid";
         };
         /** SalesOrderLine */
         SalesOrderLine: {
@@ -4157,6 +4276,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_question_v1_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_question_examples_v1_ask_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamplesView"];
                 };
             };
         };

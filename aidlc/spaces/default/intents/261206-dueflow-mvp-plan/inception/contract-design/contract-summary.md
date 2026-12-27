@@ -627,6 +627,15 @@ paths:
       summary: "Find the passage of an approved document this person may open, or the past resolution of a case, that holds more than half of the words asked for. Quotes the source word for word with its page, names the words found nowhere and says how much was searched; nothing found is said as such. No AI."
       requestBody: { content: { application/json: { schema: { type: object, required: [question], properties: { question: { type: string, maxLength: 200 } } } } } }
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SearchView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /ask:
+    post:
+      summary: "Answer a question in plain words from the records of this workspace (added 2026-12-27). A closed set of questions recognised by fixed rules, no AI and nothing sent outside: every word must be accounted for, else answer is null and notUnderstood names the words, or the records that all fit. An answer is a sentence, notes on what is unknown or not covered, and up to 20 of the records behind it."
+      requestBody: { content: { application/json: { schema: { type: object, required: [question], properties: { question: { type: string, minLength: 1, maxLength: 200 } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AskView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /ask/examples:
+    get:
+      summary: "The questions that can be asked, with names from this workspace's records"
+      responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { examples: { type: array, items: { type: string } } } } } } } }
   /insights/inbox:
     get:
       summary: "What waits for a person in every module (business intelligence added 2026-12-25): customer orders with their reasons, cases with an open exception of the last check run, a message to approve or a send with no known result, bank credits without an invoice that nobody decided about, overdue supplier orders and records that are not valid. No score across them."

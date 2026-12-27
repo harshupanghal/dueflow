@@ -9,7 +9,7 @@ import pytest
 
 from app.payments.adjustment_rules import exceeds_total
 from app.rules.dates import parse_date
-from app.rules.money import parse_amount
+from app.rules.money import grouped, parse_amount
 
 TODAY = date(2026, 3, 1)
 
@@ -54,3 +54,9 @@ def test_adjustments_may_reach_the_invoice_total_but_not_pass_it() -> None:
     assert not exceeds_total([Decimal("1000.00")], Decimal("180.00"), total)
     assert exceeds_total([Decimal("1000.00")], Decimal("180.01"), total)
     assert not exceeds_total([], Decimal("99999.00"), None)  # unknown total: nothing to compare
+
+
+def test_amounts_in_a_sentence_are_grouped_the_indian_way() -> None:
+    shown = {"0": "0.00", "999.5": "999.50", "1000": "1,000.00", "1020700": "10,20,700.00",
+             "123456789": "12,34,56,789.00", "-1500": "-1,500.00"}  # fmt: skip
+    assert {text: grouped(Decimal(text)) for text in shown} == shown

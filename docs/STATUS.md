@@ -344,6 +344,18 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Questions in plain words (2026-12-27, no migration, no AI)
+
+Tab "Ask a question" on `/overview` (`app/ask`, `POST /v1/ask`). A closed set of 16 kinds of question
+(who owes what and for how long, late or short orders, one order, late suppliers, waiting approvals,
+open differences, records that end, stock and last price of an item, invoiced and received in a period)
+is recognised by fixed rules in `ask/understand.py` and answered with the same functions the screens
+use, each answer with its records and with what is not known. Every word of the question must be
+accounted for; one unexpected word, such as "not", gives no answer but names the word and offers the
+questions that can be asked. Nothing leaves DueFlow and nothing is stored. See
+`docs/decisions/2026-12-27-questions-without-ai.md`. Not covered: free questions, other languages,
+follow-up questions.
+
 ## Overview by period and month (2026-12-27, no migration)
 
 `/overview` can show one period (this or last month, last 3 months, this or last financial year, April

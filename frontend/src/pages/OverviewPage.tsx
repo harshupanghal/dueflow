@@ -1,5 +1,6 @@
 import { PageHeader } from '../components/PageHeader'
 import { PageTabs } from '../components/PageTabs'
+import { AskPanel } from '../features/ask/AskPanel'
 import { CustomersPanel } from '../features/overview/CustomersPanel'
 import { InboxPanel } from '../features/overview/InboxPanel'
 import { MarginPanel } from '../features/overview/MarginPanel'
@@ -26,6 +27,7 @@ export default function OverviewPage() {
               </PatternsRegion>
             ),
           },
+          { id: 'ask', label: 'Ask a question', content: <AskPanel /> },
           { id: 'months', label: 'Month by month', content: <TrendsPanel /> },
           {
             id: 'costs',

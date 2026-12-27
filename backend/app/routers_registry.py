@@ -81,4 +81,7 @@ def all_routers() -> list[APIRouter]:
     from app.sources.router import router as sources_router
 
     routers.append(sources_router)
+    from app.ask.router import router as ask_router
+
+    routers.append(ask_router)
     return routers

@@ -93,6 +93,7 @@ function open(
     'GET /v1/insights/inbox': () => (inbox instanceof Response ? inbox : jsonResponse(inbox)),
     'GET /v1/insights/patterns': () => jsonResponse(patterns),
     'GET /v1/insights/trends': () => jsonResponse(trends),
+    'GET /v1/ask/examples': () => jsonResponse({ examples: [] }),
   })
   render(
     <MemoryRouter>

@@ -201,6 +201,145 @@
         "title": "AllocationPart",
         "type": "object"
       },
+      "Answer": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "sentence",
+          "notes",
+          "rows",
+          "total",
+          "page"
+        ],
+        "title": "Answer",
+        "type": "object"
+      },
+      "AnswerRow": {
+        "description": "One record the answer was read from.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AttentionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "standing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RowStanding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": [
+              "case",
+              "order",
+              "purchase",
+              "statement",
+              "record",
+              "buyer",
+              "stock"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "label"
+        ],
+        "title": "AnswerRow",
+        "type": "object"
+      },
       "ApproveBody": {
         "additionalProperties": false,
         "properties": {
@@ -232,6 +371,65 @@
           "caseContentVersion"
         ],
         "title": "ApproveBody",
+        "type": "object"
+      },
+      "AskBody": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskBody",
+        "type": "object"
+      },
+      "AskView": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Answer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "notUnderstood": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotUnderstoodView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "answer",
+          "notUnderstood",
+          "examples"
+        ],
+        "title": "AskView",
         "type": "object"
       },
       "Assignee": {
@@ -2135,6 +2333,22 @@
         "title": "EditDraftBody",
         "type": "object"
       },
+      "ExamplesView": {
+        "properties": {
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "array"
+          }
+        },
+        "required": [
+          "examples"
+        ],
+        "title": "ExamplesView",
+        "type": "object"
+      },
       "ExceptionStatus": {
         "properties": {
           "exceptionId": {
@@ -3507,6 +3721,30 @@
           "quantity"
         ],
         "title": "NotLinkedOrder",
+        "type": "object"
+      },
+      "NotUnderstoodView": {
+        "properties": {
+          "which": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Which",
+            "type": "array"
+          },
+          "words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "words",
+          "which"
+        ],
+        "title": "NotUnderstoodView",
         "type": "object"
       },
       "OrderFinding": {
@@ -5230,6 +5468,51 @@
           "role"
         ],
         "title": "RoleBody",
+        "type": "object"
+      },
+      "RowStanding": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "expired",
+              "not-started",
+              "unknown",
+              "expiring",
+              "valid"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "on",
+          "days"
+        ],
+        "title": "RowStanding",
         "type": "object"
       },
       "SalesOrderLine": {
@@ -7155,6 +7438,63 @@
           }
         },
         "summary": "Reject"
+      }
+    },
+    "/v1/ask": {
+      "post": {
+        "description": "A POST, so what a person asks stays out of addresses and server logs.",
+        "operationId": "ask_question_v1_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Question"
+      }
+    },
+    "/v1/ask/examples": {
+      "get": {
+        "operationId": "list_question_examples_v1_ask_examples_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamplesView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Question Examples"
       }
     },
     "/v1/audit-log": {

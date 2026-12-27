@@ -31,6 +31,8 @@ app/insights/margin.py
 app/insights/periods.py
 app/knowledge/words.py
 app/knowledge/ranking.py
+app/ask/kinds.py
+app/ask/understand.py
 # U14 golden-set checks (the pure modules of backend/fixture_checks/)
 fixture_checks/money.py
 fixture_checks/dates.py

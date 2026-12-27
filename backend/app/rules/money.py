@@ -36,3 +36,13 @@ def parse_amount(text: str, *, places: int = 2, allow_zero: bool = False) -> Dec
         return None
     amount = Decimal(cleaned)
     return amount if amount > 0 or allow_zero else None
+
+
+def grouped(amount: Decimal) -> str:
+    """For a sentence: two decimals, digits grouped the Indian way (1020700 becomes 10,20,700.00)."""
+    sign, (whole, cents) = "-" if amount < 0 else "", f"{abs(amount):.2f}".split(".")
+    groups, head = [whole[-3:]], whole[:-3]
+    while head:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    return f"{sign}{','.join(groups)}.{cents}"
