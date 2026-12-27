@@ -30,6 +30,9 @@ class EditDraftBody(StrictModel):
     body: str = Field(max_length=20000)
     proposedContactId: str | None = Field(default=None, max_length=36)  # noqa: N815
     draftVersion: int = Field(ge=0, le=1_000_000)  # noqa: N815
+    attachmentDocumentIds: list[Annotated[str, Field(max_length=36)]] | None = Field(  # noqa: N815
+        default=None, max_length=20
+    )
 
 
 class ApproveBody(StrictModel):
@@ -72,6 +75,7 @@ def edit_draft(
             body.body,
             body.proposedContactId,
             body.draftVersion,
+            attachment_ids=body.attachmentDocumentIds,
             now=clock,
         )
 
@@ -120,7 +124,9 @@ def approve(
         case_content_version=body.caseContentVersion,
         address_checked=body.addressChecked,
     )
-    return send_flow.approve_and_send(db, get_mail(request), auth.ctx, inp, now=clock)
+    return send_flow.approve_and_send(
+        db, get_mail(request), request.app.state.read_original, auth.ctx, inp, now=clock
+    )
 
 
 @router.post("/approvals/{approval_id}/reject", name="reject")

@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
+from app.approval import attachments
 from app.approval.approve import ApproveInput, claim_approval
 from app.approval.views import approval_view
 from app.audit.gate import authorize
@@ -18,36 +18,15 @@ from app.platform.context import Clock, WorkspaceContext, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, approval_blocked
 from app.platform.logging import log_error
-from app.platform.models import ApprovalRequest, Document, Draft
+from app.platform.models import ApprovalRequest, Draft
 
 _OUTCOME = {"sent": "sent", "failed": "failed", "unknown": "unknown"}
-
-
-def attachment_snapshot(
-    session: Session, ctx: WorkspaceContext, draft: Draft
-) -> list[dict[str, str]]:
-    """The draft's attachments with their content hashes, as the claim hashed them (R-04, BR7.4).
-
-    Fails closed: an id that is not a document of this workspace and case refuses the approval, so a
-    message is never sent without an attachment the Owner approved.
-    """
-    ids = list(dict.fromkeys(draft.attachment_document_ids))
-    if not ids:
-        return []
-    found = {
-        d.document_id: d
-        for d in scoped(session, ctx, Document, "document_id").list(
-            Document.document_id.in_(ids), Document.case_id == draft.case_id
-        )
-    }
-    if any(i not in found for i in ids):
-        raise approval_blocked(["content_changed"])
-    return [{"documentId": i, "contentHash": found[i].content_hash} for i in ids]
 
 
 def approve_and_send(
     db: Database,
     mail: MailProvider,
+    read: attachments.ReadOriginal,
     ctx: WorkspaceContext,
     inp: ApproveInput,
     *,
@@ -63,7 +42,7 @@ def approve_and_send(
         snapshot = MessageSnapshot(
             subject=claim.draft.subject,
             body=claim.draft.body,
-            attachments=attachment_snapshot(session, ctx, claim.draft),
+            attachments=attachments.load(session, ctx, read, claim.draft),
             citations=list(claim.draft.citations),
             recipient_contact_id=claim.contact.contact_id,
         )

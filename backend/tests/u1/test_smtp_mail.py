@@ -5,6 +5,7 @@ from __future__ import annotations
 import smtplib
 import ssl
 from email.message import EmailMessage
+from typing import Any
 
 import pytest
 
@@ -32,7 +33,7 @@ def _mail(server: FakeServer, monkeypatch: pytest.MonkeyPatch) -> SmtpMail:
     return mail
 
 
-def _send(mail: SmtpMail, attachments: list[dict[str, str]] | None = None) -> str:
+def _send(mail: SmtpMail, attachments: list[dict[str, Any]] | None = None) -> str:
     return mail.send_approved_message(
         to="buyer@example.test",
         subject="S",
@@ -84,12 +85,22 @@ def test_any_address_is_sent_to(monkeypatch: pytest.MonkeyPatch) -> None:
     assert [m["To"] for m in server.sent] == ["someone@bravealias.com", "buyer@another.example"]
 
 
-def test_attachments_are_refused_not_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_attachments_travel_as_files_with_their_names(monkeypatch: pytest.MonkeyPatch) -> None:
     server = FakeServer()
-    with pytest.raises(MailError) as caught:
-        _send(_mail(server, monkeypatch), [{"documentId": "d"}])
-    assert caught.value.reason == "attachments_unsupported"
-    assert server.sent == []
+    files = [
+        {"name": "Invoice \u0967.pdf", "mimeType": "application/pdf", "data": b"%PDF-1"},
+        {"name": "lines.csv", "mimeType": "text/csv", "data": b"a,b\n"},
+    ]
+    _send(_mail(server, monkeypatch), files)
+    [message] = server.sent
+    parts = list(message.iter_attachments())
+    assert [(p.get_filename(), p.get_content_type()) for p in parts] == [
+        ("Invoice \u0967.pdf", "application/pdf"),
+        ("lines.csv", "text/csv"),
+    ]
+    assert [p.get_payload(decode=True) for p in parts] == [b"%PDF-1", b"a,b\n"]
+    body = message.get_body()
+    assert body is not None and body.get_content().strip() == "B"
 
 
 @pytest.mark.parametrize(

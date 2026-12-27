@@ -190,6 +190,22 @@ def download(
         raise AppError("server_error", "The file could not be read.") from exc
 
 
+def original_reader(store: DocumentStore) -> Callable[[Document], bytes | None]:
+    """For other modules: the bytes of a document they may already see, or None if unreadable."""
+
+    def read(doc: Document) -> bytes | None:
+        try:
+            return store.get(
+                doc.workspace_id,
+                doc.document_id,
+                StoredFile(doc.storage_key, doc.key_id, doc.nonce),
+            )
+        except StoreError:
+            return None
+
+    return read
+
+
 def sweep_orphans(
     db: Database, store: DocumentStore, *, now: Clock = utc_now, grace: timedelta = ORPHAN_GRACE
 ) -> int:

@@ -11,6 +11,7 @@ import { Columns } from '../../components/Columns'
 import { ErrorLine, Field } from '../../components/Field'
 import { MessageRules } from './MessageRules'
 import { ApproveDialog } from './ApproveDialog'
+import { DraftEditor } from './DraftEditor'
 import { useDraft } from './useDraft'
 
 interface Props {
@@ -19,7 +20,8 @@ interface Props {
 }
 
 export function ApprovalPanel({ caseData, onChanged }: Props) {
-  const { draft, subject, setSubject, body, setBody, contacts, load } = useDraft(caseData)
+  const text = useDraft(caseData)
+  const { draft, contacts, load } = text
   const [contactId, setContactId] = useState('')
   const [approvalId, setApprovalId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -62,8 +64,9 @@ export function ApprovalPanel({ caseData, onChanged }: Props) {
   const saveDraft = (current: Draft) =>
     saved(() =>
       api.put<Draft>(`/v1/drafts/${current.draftId}`, {
-        subject,
-        body,
+        subject: text.subject,
+        body: text.body,
+        attachmentDocumentIds: text.attached,
         draftVersion: current.draftVersion,
         ...(current.proposedContactId ? { proposedContactId: current.proposedContactId } : {}),
       }),
@@ -121,46 +124,35 @@ export function ApprovalPanel({ caseData, onChanged }: Props) {
               </div>
             )}
             {draft && (
-              <div data-testid="draft">
-                <Field
-                  label="Subject"
-                  testId="draft-subject"
-                  value={subject}
-                  disabled={awaiting || busy}
-                  onChange={(e) => setSubject(e.target.value)}
-                />
-                <Field
-                  label="Message"
-                  testId="draft-body"
-                  multiline
-                  minRows={12}
-                  value={body}
-                  disabled={awaiting || busy}
-                  onChange={(e) => setBody(e.target.value)}
-                />
-                {!awaiting && caseData.state !== 'sent' && (
-                  <Stack direction="row" spacing={1}>
-                    <Button
-                      variant="outlined"
-                      data-testid="save-draft-button"
-                      disabled={busy || (subject === draft.subject && body === draft.body)}
-                      onClick={() => void saveDraft(draft)}
-                    >
-                      Save changes
-                    </Button>
-                    {actions.includes('request-approval') && (
+              <DraftEditor
+                text={text}
+                documents={caseData.documents ?? []}
+                locked={awaiting || busy}
+                actions={
+                  !awaiting && caseData.state !== 'sent' ? (
+                    <Stack direction="row" spacing={1}>
                       <Button
-                        variant="contained"
-                        data-testid="request-approval-button"
-                        disabled={busy}
-                        onClick={() => void requestApproval(draft)}
+                        variant="outlined"
+                        data-testid="save-draft-button"
+                        disabled={busy || !text.changed}
+                        onClick={() => void saveDraft(draft)}
                       >
-                        Request approval
+                        Save changes
                       </Button>
-                    )}
-                  </Stack>
-                )}
-              </div>
+                      {actions.includes('request-approval') && (
+                        <Button
+                          variant="contained"
+                          data-testid="request-approval-button"
+                          disabled={busy || text.changed}
+                          onClick={() => void requestApproval(draft)}
+                        >
+                          Request approval
+                        </Button>
+                      )}
+                    </Stack>
+                  ) : null
+                }
+              />
             )}
             {awaiting && !canApprove && (
               <Alert severity="info" role="status" data-testid="waiting-for-owner">

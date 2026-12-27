@@ -10,6 +10,7 @@ sending domain) for the log; Resend's message text is never kept, since it can n
 
 from __future__ import annotations
 
+import base64
 from collections.abc import Sequence
 from email.utils import formataddr
 from typing import Any
@@ -52,6 +53,7 @@ class ResendMail:
         html: str | None = None,
         name: str = "",
         idempotency_key: str | None = None,
+        attachments: Sequence[dict[str, Any]] = (),
     ) -> str:
         payload: dict[str, Any] = {
             "from": formataddr((name, self.from_address)) if name else self.from_address,
@@ -61,6 +63,11 @@ class ResendMail:
         }
         if html:
             payload["html"] = html
+        if attachments:
+            payload["attachments"] = [
+                {"filename": a["name"], "content": base64.b64encode(a["data"]).decode()}
+                for a in attachments
+            ]
         headers = {"Authorization": f"Bearer {self._api_key}"}
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
@@ -101,9 +108,9 @@ class ResendMail:
         attachments: Sequence[dict[str, Any]],
         idempotency_key: str,
     ) -> str:
-        if attachments:  # file contents are not passed here: refuse rather than send without them
-            raise MailError("rejected", "attachments_unsupported")
-        return self._deliver(to, subject, body, idempotency_key=idempotency_key)
+        return self._deliver(
+            to, subject, body, idempotency_key=idempotency_key, attachments=attachments
+        )
 
     def send_system_mail(self, *, to: str, template: str, variables: dict[str, str]) -> str:
         subject, body = SYSTEM_TEMPLATES[template]

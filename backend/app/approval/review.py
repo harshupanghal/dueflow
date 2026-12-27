@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.approval import approve as approve_module
+from app.approval import attachments
 from app.approval.approve import contact_needs_address_check, message_hash
 from app.approval.drafts import saved_contact
 from app.approval.views import approval_view
@@ -60,7 +61,9 @@ def preview(
         warnings.append({"code": "checks_stale", "effect": "blocks"})
     if not approve_module.cited_values_confirmed(session, ctx, draft, case):
         warnings.append({"code": "cited_value_unconfirmed", "effect": "blocks"})
-    if approval.case_content_version != case.content_version:
+    if approval.case_content_version != case.content_version or attachments.missing(
+        session, ctx, draft
+    ):
         warnings.append({"code": "content_changed", "effect": "withdraws"})
     if contact is not None and contact_needs_address_check(session, contact):
         warnings.append(
@@ -74,7 +77,7 @@ def preview(
     view.update(
         subject=draft.subject,
         body=draft.body,
-        attachments=[],
+        attachments=attachments.view(session, ctx, draft),
         citations=draft.citations,
         contentHash=message_hash(session, draft, contact) if contact is not None else "",
         caseContentVersion=approval.case_content_version,

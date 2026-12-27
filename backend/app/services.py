@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from app.delivery.mail import FileMailbox, MailProvider
 from app.delivery.resend_mail import ResendMail
 from app.delivery.smtp_mail import SmtpMail
+from app.documents.service import original_reader
 from app.documents.store import LocalEncryptedStore
 from app.identity.google import GoogleVerifier
 from app.platform.logging import log_error, log_event
@@ -63,3 +64,4 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
     )
     for name, value in injected.items():
         setattr(app.state, name, value)
+    app.state.read_original = original_reader(app.state.store)

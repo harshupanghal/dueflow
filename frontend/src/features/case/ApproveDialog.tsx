@@ -1,4 +1,5 @@
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -9,7 +10,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import type { ApprovalPreview } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { DocumentLink } from '../../components/DocumentLink'
 import { ErrorLine, Field } from '../../components/Field'
+import { Icon } from '../../components/Icon'
+import { fileSize } from './labels'
 
 const BLOCK_TEXT: Record<string, string> = {
   checks_stale: 'The checks are out of date. Run them again before approving.',
@@ -89,6 +93,19 @@ export function ApproveDialog({ approvalId, onDone }: Props) {
       <Typography data-testid="preview-body" sx={{ whiteSpace: 'pre-wrap', my: 1 }}>
         {preview.body}
       </Typography>
+      {(preview.attachments ?? []).length > 0 && (
+        <Box component="ul" aria-label="Attached files" sx={{ listStyle: 'none', p: 0, my: 4 }}>
+          {preview.attachments!.map((file) => (
+            <Box component="li" key={file.documentId} sx={{ display: 'flex', gap: 3, py: 1 }}>
+              <Icon name="file" sx={{ color: 'text.secondary' }} />
+              <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                {file.name}, {fileSize(file.sizeBytes)}
+              </Typography>
+              <DocumentLink documentId={file.documentId} label={`Download ${file.name}`} />
+            </Box>
+          ))}
+        </Box>
+      )}
       <Field
         select
         label="Send to"

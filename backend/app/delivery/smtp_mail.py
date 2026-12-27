@@ -89,7 +89,14 @@ class SmtpMail:
         server.auth("PLAIN", server.auth_plain)
 
     def _deliver(
-        self, to: str, subject: str, body: str, *, html: str | None = None, name: str = ""
+        self,
+        to: str,
+        subject: str,
+        body: str,
+        *,
+        html: str | None = None,
+        name: str = "",
+        attachments: Sequence[dict[str, Any]] = (),
     ) -> str:
         message = EmailMessage()
         sender = formataddr((name, self.from_address)) if name else self.from_address
@@ -98,6 +105,11 @@ class SmtpMail:
         message.set_content(body)
         if html:
             message.add_alternative(html, subtype="html")
+        for file in attachments:
+            maintype, _, subtype = file["mimeType"].partition("/")
+            message.add_attachment(
+                file["data"], maintype=maintype, subtype=subtype, filename=file["name"]
+            )
         server = self._connect()
         try:
             server.send_message(message)
@@ -127,9 +139,7 @@ class SmtpMail:
         attachments: Sequence[dict[str, Any]],
         idempotency_key: str,
     ) -> str:
-        if attachments:  # file contents are not passed here: refuse rather than send without them
-            raise MailError("rejected", "attachments_unsupported")
-        return self._deliver(to, subject, body)
+        return self._deliver(to, subject, body, attachments=attachments)
 
     def send_system_mail(self, *, to: str, template: str, variables: dict[str, str]) -> str:
         subject, body = SYSTEM_TEMPLATES[template]

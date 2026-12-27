@@ -156,6 +156,7 @@ export interface Draft {
   draftVersion: number
   status: string
   proposedContactId?: string
+  attachmentDocumentIds?: string[]
 }
 
 export interface Approval {
@@ -177,5 +178,6 @@ export interface ApprovalPreview extends Approval {
   caseContentVersion: number
   selectedContactId: string | null
   candidateContacts: Contact[]
+  attachments?: { documentId: string; name: string; sizeBytes: number }[]
   warnings: ApprovalWarning[]
 }

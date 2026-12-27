@@ -570,7 +570,8 @@ def _case_document_ids(env: Env) -> list[str]:
 def test_r04_draft_with_attachments_has_equal_claim_and_send_hashes(env: Env) -> None:
     contact = env.add_contact()
     draft = env.draft(contact)
-    _attach(env, draft["draftId"], _case_document_ids(env)[:1])
+    (chosen, *_) = env.case()["documents"]
+    _attach(env, draft["draftId"], [chosen["documentId"]])
     aid = env.request(draft["draftId"])["approvalId"]
     r = env.owner.post(
         f"/v1/approvals/{aid}/approve",
@@ -579,7 +580,7 @@ def test_r04_draft_with_attachments_has_equal_claim_and_send_hashes(env: Env) ->
     )
     assert r.status_code == 202 and r.json()["sendResult"] == "sent", r.text
     (message,) = read_mailbox(env.mailbox.root)
-    assert message["attachments"] == 1
+    assert message["attachments"] == [chosen["name"]]
     with env.db.begin() as s:
         assert [a.status for a in s.execute(select(SendAttempt)).scalars()] == ["sent"]
 
@@ -632,3 +633,90 @@ def test_r04_attachment_of_another_case_is_refused(env: Env) -> None:
         headers={"Idempotency-Key": "k"},
     )
     assert r.status_code == 409 and read_mailbox(env.mailbox.root) == []
+
+
+# --- choosing attachments (FR10.3) ---------------------------------------------------------------
+
+
+def _edit(env: Env, draft: dict, ids: list[str] | None = None, **over):
+    body = {"subject": draft["subject"], "body": draft["body"], "draftVersion": 1, **over}
+    if ids is not None:
+        body["attachmentDocumentIds"] = ids
+    return env.exec_.put(f"/v1/drafts/{draft['draftId']}", json=body)
+
+
+def test_chosen_documents_are_shown_to_the_owner_and_sent(env: Env) -> None:
+    contact = env.add_contact()
+    draft = env.draft(contact)
+    first, second = _case_document_ids(env)[:2]
+    saved = _edit(env, draft, [second, first, second], proposedContactId=contact)
+    assert saved.status_code == 200 and saved.json()["attachmentDocumentIds"] == [second, first]
+    aid = env.request(draft["draftId"])["approvalId"]
+    shown = env.owner.get(f"/v1/approvals/{aid}").json()["attachments"]
+    assert [a["documentId"] for a in shown] == [second, first]
+    assert all(a["name"] and a["sizeBytes"] > 0 and len(a["contentHash"]) == 64 for a in shown)
+    r = env.owner.post(
+        f"/v1/approvals/{aid}/approve",
+        json=env.approve_body(aid, contact),
+        headers={"Idempotency-Key": "k"},
+    )
+    assert r.json()["sendResult"] == "sent"
+    (message,) = read_mailbox(env.mailbox.root)
+    assert message["attachments"] == [a["name"] for a in shown]
+
+
+def test_attachments_left_out_of_an_edit_stay_and_an_empty_list_removes_them(env: Env) -> None:
+    draft = env.draft()
+    (one, *_) = _case_document_ids(env)
+    assert _edit(env, draft, [one]).status_code == 200
+    kept = _edit(env, draft, None, draftVersion=2)
+    assert kept.json()["attachmentDocumentIds"] == [one]
+    assert _edit(env, draft, [], draftVersion=3).json()["attachmentDocumentIds"] == []
+
+
+def test_changing_the_attachments_withdraws_an_open_request(env: Env) -> None:
+    draft = env.draft(env.add_contact())
+    aid = env.request(draft["draftId"])["approvalId"]
+    assert _edit(env, draft, _case_document_ids(env)[:1]).status_code == 200
+    with env.db.begin() as s:
+        assert s.get(ApprovalRequest, aid).status == "voided"
+    assert env.case()["state"] == "checks-complete"
+
+
+def test_refused_attachments(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.approval import attachments
+
+    draft, ids = env.draft(), _case_document_ids(env)
+    assert _edit(env, draft, ["no-such-document"]).status_code == 422
+    assert _edit(env, draft, [f"d{i}" for i in range(6)]).status_code == 422
+    assert _edit(env, draft, ["x" * 37]).status_code == 422
+    monkeypatch.setattr(attachments, "MAX_TOTAL_BYTES", 10)
+    refused = _edit(env, draft, ids[:1])
+    assert refused.status_code == 422 and "15 MB" in refused.text
+    listed = env.owner.get(f"/v1/cases/{env.case_id}/drafts").json()["items"][0]
+    assert listed["attachmentDocumentIds"] == [] and listed["draftVersion"] == 1
+
+
+def test_an_attachment_that_cannot_be_read_stops_the_send(env: Env, tmp_path: Path) -> None:
+    contact = env.add_contact()
+    draft = env.draft(contact)
+    (one, *_) = _case_document_ids(env)
+    _edit(env, draft, [one], proposedContactId=contact)
+    aid = env.request(draft["draftId"])["approvalId"]
+    body = env.approve_body(aid, contact)
+    (stored,) = Path(env.settings.document_root).glob(f"*/{one}.bin")
+    stored.write_bytes(b"damaged" * 10)
+    r = env.owner.post(f"/v1/approvals/{aid}/approve", json=body, headers={"Idempotency-Key": "k"})
+    assert r.status_code == 409 and r.json()["error"]["details"]["reasons"] == ["content_changed"]
+    assert read_mailbox(env.mailbox.root) == []
+    assert env.case()["state"] == "awaiting-approval"  # nothing was claimed or sent
+
+
+def test_the_owner_is_told_when_an_attachment_is_gone(env: Env) -> None:
+    contact = env.add_contact()
+    draft = env.draft(contact)
+    _attach(env, draft["draftId"], ["no-such-document"])
+    aid = env.request(draft["draftId"])["approvalId"]
+    shown = env.owner.get(f"/v1/approvals/{aid}").json()
+    assert shown["attachments"] == []
+    assert {"code": "content_changed", "effect": "withdraws"} in shown["warnings"]

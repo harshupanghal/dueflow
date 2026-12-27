@@ -169,7 +169,9 @@ def test_unknown_send_blocks_deletion_until_the_owner_settles_it(
     settings, migrated_db, tmp_path, action: str, state: str, attempt: str
 ) -> None:
     world = seed_approval(migrated_db)
-    send_flow.approve_and_send(migrated_db, FailingMail("unknown"), world.owner, world.good_input())
+    send_flow.approve_and_send(
+        migrated_db, FailingMail("unknown"), lambda _: None, world.owner, world.good_input()
+    )
     with migrated_db.begin() as s:
         email = s.execute(
             text("select email from app_user where user_id = :u"), {"u": world.owner.user_id}

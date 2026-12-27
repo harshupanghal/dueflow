@@ -83,3 +83,8 @@ export function summaryLabel(summary: string): string {
   if (change) return `${labelFor(change[1])} ${VERBS[change[2]]}`
   return summary.replace(RECORD_ID, '').replace(/^Check run$/, 'Checks run')
 }
+
+export function fileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}

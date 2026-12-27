@@ -311,7 +311,7 @@ paths:
     put:
       summary: Edit a draft; refused with the newer draft if draftVersion is old; voids any open approval request
       parameters: [{ $ref: '#/components/parameters/DraftId' }]
-      requestBody: { content: { application/json: { schema: { type: object, required: [subject, body, draftVersion], properties: { subject: { type: string }, body: { type: string }, proposedContactId: { type: string }, draftVersion: { type: integer } } } } } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [subject, body, draftVersion], properties: { subject: { type: string }, body: { type: string }, proposedContactId: { type: string }, draftVersion: { type: integer }, attachmentDocumentIds: { type: array, maxItems: 5, items: { type: string }, description: Added 2026-12-27. Documents of the case that go with the message; left out keeps the present ones } } } } } }
       responses: { '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }, '409': { $ref: '#/components/responses/VersionConflict' } }
   /drafts/{draftId}/approval-requests:
     post:
@@ -792,7 +792,7 @@ components:
           properties:
             subject: { type: string }
             body: { type: string }
-            attachments: { type: array, items: { type: object, required: [documentId, name, contentHash], properties: { documentId: { type: string }, name: { type: string }, contentHash: { type: string } } } }
+            attachments: { type: array, items: { type: object, required: [documentId, name, contentHash], properties: { documentId: { type: string }, name: { type: string }, contentHash: { type: string }, sizeBytes: { type: integer } } } }
             citations: { type: array, items: { $ref: '#/components/schemas/Source' } }
             contentHash: { type: string, description: Hash for the selected recipient }
             caseContentVersion: { type: integer }

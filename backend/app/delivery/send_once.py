@@ -40,7 +40,9 @@ class SendRefused(Exception):
 class MessageSnapshot:
     subject: str
     body: str
-    attachments: list[dict[str, str]]
+    attachments: list[
+        dict[str, Any]
+    ]  # documentId, name, mimeType, contentHash and data (the bytes)
     citations: list[dict[str, Any]]
     recipient_contact_id: str
 

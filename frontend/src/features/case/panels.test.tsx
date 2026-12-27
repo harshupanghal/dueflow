@@ -292,6 +292,58 @@ describe('approval panel', () => {
     expect(screen.getByTestId('approve-button')).toBeDisabled()
   })
 
+  it('shows the Owner each attached file, with a way to open it', async () => {
+    mockApi(
+      routes({
+        ...PREVIEW,
+        attachments: [{ documentId: 'd2', name: 'invoice.pdf', sizeBytes: 2_621_440 }],
+      }),
+    )
+    render(<ApprovalPanel caseData={awaiting} onChanged={() => undefined} />)
+    await userEvent.click(await screen.findByTestId('open-approval-button'))
+    const files = await screen.findByRole('list', { name: 'Attached files' })
+    expect(files).toHaveTextContent('invoice.pdf, 2.5 MB')
+    expect(within(files).getByRole('link', { name: 'Download invoice.pdf' })).toHaveAttribute(
+      'href',
+      '/v1/documents/d2',
+    )
+  })
+
+  it('attaches the documents a person ticks, and asks to save before requesting approval', async () => {
+    let draft: Record<string, unknown> = DRAFT
+    const { calls } = mockApi({
+      'GET /v1/cases/c1/drafts': () => jsonResponse({ items: [draft] }),
+      'GET /v1/buyers': () => jsonResponse({ items: [] }),
+      'PUT /v1/drafts/dr1': () => {
+        draft = { ...DRAFT, draftVersion: 2, attachmentDocumentIds: ['d2'] }
+        return jsonResponse(draft)
+      },
+    })
+    const file = { documentType: 'po', pageCount: 1, sizeBytes: 900 }
+    render(
+      <ApprovalPanel
+        caseData={makeCase({
+          state: 'checks-complete',
+          allowedActions: ['create-draft', 'request-approval'],
+          documents: [
+            { ...file, documentId: 'd1', name: 'po.pdf' },
+            { ...file, documentId: 'd2', name: 'invoice.pdf' },
+          ],
+        })}
+        onChanged={() => undefined}
+      />,
+    )
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('checkbox', { name: 'invoice.pdf, 1 KB' }))
+    expect(screen.getByTestId('request-approval-button')).toBeDisabled()
+    await user.click(screen.getByTestId('save-draft-button'))
+    await waitFor(() => expect(screen.getByTestId('request-approval-button')).toBeEnabled())
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(JSON.parse(put.init.body as string)).toMatchObject({ attachmentDocumentIds: ['d2'] })
+    expect(screen.getByRole('checkbox', { name: 'invoice.pdf, 1 KB' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'po.pdf, 1 KB' })).not.toBeChecked()
+  })
+
   it('rejects with a reason', async () => {
     const { calls } = mockApi({
       ...routes(),

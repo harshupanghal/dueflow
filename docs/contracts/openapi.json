@@ -2082,6 +2082,22 @@
       "EditDraftBody": {
         "additionalProperties": false,
         "properties": {
+          "attachmentDocumentIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 36,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachmentdocumentids"
+          },
           "body": {
             "maxLength": 20000,
             "title": "Body",

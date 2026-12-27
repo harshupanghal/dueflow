@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.approval import attachments
 from app.approval.message import body, subject
 from app.approval.views import approval_view, draft_view
 from app.audit.recorder import record
@@ -139,6 +140,7 @@ def edit_draft(
     proposed_contact_id: str | None,
     draft_version: int,
     *,
+    attachment_ids: list[str] | None = None,
     now: Clock = utc_now,
 ) -> dict[str, Any]:
     draft = scoped(session, ctx, Draft, "draft_id").require(
@@ -156,7 +158,11 @@ def edit_draft(
         raise validation_failed("body", "Enter 1 to 10000 characters.")
     if proposed_contact_id is not None:
         saved_contact(session, ctx, case, proposed_contact_id)
+    if attachment_ids is not None:  # left out by a caller that does not change them
+        attachment_ids = attachments.chosen(session, ctx, case.case_id, attachment_ids)
     _void_open_approval(session, ctx, case, draft, now)
+    if attachment_ids is not None:
+        draft.attachment_document_ids = attachment_ids
     draft.subject, draft.body, draft.proposed_contact_id = subject, body, proposed_contact_id
     draft.status, draft.version, draft.updated_at = "draft", draft.version + 1, now()
     record(

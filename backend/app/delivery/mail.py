@@ -22,7 +22,7 @@ class MailError(Exception):
     The rest says why, for the log only: ``reason`` is a short fixed word (``connect_failed``,
     ``timeout``, ``tls_failed``, ``auth_failed``, ``recipient_refused``, ``sender_refused``,
     ``data_refused``, ``send_interrupted``, ``provider_refused``, ``provider_error``,
-    ``bad_response``, ``attachments_unsupported``, ``write_failed``); ``smtp_code`` and
+    ``bad_response``, ``write_failed``); ``smtp_code`` and
     ``provider_status`` are the server's numeric answer; ``provider_error`` is the provider's own
     error name; ``exception_type`` names the underlying exception. None of them can hold an
     address or message text: SMTP and provider message strings are never kept.
@@ -76,6 +76,8 @@ def run_now(task: Callable[..., None], *args: Any, **kwargs: Any) -> None:
 
 
 class MailProvider(Protocol):
+    """An attachment is a file's ``name``, ``mimeType`` and ``data`` (its bytes)."""
+
     def send_approved_message(
         self,
         *,
@@ -146,7 +148,7 @@ class FileMailbox:
                 "to": to,
                 "subject": subject,
                 "body": body,
-                "attachments": len(attachments),
+                "attachments": [a["name"] for a in attachments],
                 "idempotencyKey": idempotency_key,
             }
         )

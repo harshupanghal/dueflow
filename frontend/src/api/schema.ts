@@ -2442,6 +2442,8 @@ export interface components {
         };
         /** EditDraftBody */
         EditDraftBody: {
+            /** Attachmentdocumentids */
+            attachmentDocumentIds?: string[] | null;
             /** Body */
             body: string;
             /** Draftversion */

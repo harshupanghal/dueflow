@@ -341,6 +341,14 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Files with a message (2026-12-27, no migration)
+
+A draft can carry up to 5 of its case's documents, 15 MB together (FR10.3). Nothing is attached unless
+a person ticks it. The Owner sees each file's name and size and can open it before approving; the
+approval is bound to the files' content, so a file that is gone, damaged or from another case stops the
+send. `approval/attachments.py` owns this. New optional field `attachmentDocumentIds` on
+`PUT /v1/drafts/{draftId}`; `ApprovalPreview.attachments` was already in the contract.
+
 ## Delivery on AWS (2026-12-26, no migration, no API change)
 
 - Written, not yet used on a real account: Terraform for one server in Mumbai (`infra/terraform/`),
@@ -390,7 +398,6 @@ Limits: it follows the approved colours and typeface, but the page layouts diffe
 | Gap | Note |
 |---|---|
 | Evaluation of the synthetic packs (FR14.3, NFR4) | Harness built (`backend/evals/`, 2026-12-19); not yet run for real. No accuracy figures exist: it needs a real `AI_API_KEY` and the packs are still `review-pending` (no sign-off) |
-| Message attachments (FR10.3) | Drafts carry none; the SMTP sender refuses if any appear. Backlog F4 |
 | Scanned and Hindi documents | OCR is built; barely tried on real scans |
 | Deployment | Image and Render blueprint built (`Dockerfile`, `render.yaml`, 2026-12-21; see `docs/deploy.md`), but never actually deployed — no live URL, database or domain exist yet. Still no backups or monitoring once it is |
 | Independent code and security review | Not run on the quick-build work |

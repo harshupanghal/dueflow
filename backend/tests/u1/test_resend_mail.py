@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 
 import httpx
@@ -58,13 +59,19 @@ def test_approved_message_is_plain_text_and_carries_the_idempotency_key() -> Non
     assert seen[0].headers["Idempotency-Key"] == "k-1"
 
 
-def test_attachments_are_refused() -> None:
-    mail = _mail(lambda r: httpx.Response(200, json={"id": "x"}))
-    with pytest.raises(MailError) as caught:
-        mail.send_approved_message(
-            to="a@b.test", subject="S", body="B", attachments=[{"x": "y"}], idempotency_key="k"
-        )
-    assert (caught.value.kind, caught.value.reason) == ("rejected", "attachments_unsupported")
+def test_attachments_travel_with_their_names_and_content() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"id": "x"})
+
+    file = {"name": "invoice.pdf", "mimeType": "application/pdf", "data": b"%PDF-1"}
+    _mail(handler).send_approved_message(
+        to="a@b.test", subject="S", body="B", attachments=[file], idempotency_key="k"
+    )
+    [sent] = json.loads(seen[0].content)["attachments"]
+    assert sent["filename"] == "invoice.pdf" and base64.b64decode(sent["content"]) == b"%PDF-1"
 
 
 @pytest.mark.parametrize(

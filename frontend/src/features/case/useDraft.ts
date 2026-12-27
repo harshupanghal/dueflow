@@ -7,6 +7,7 @@ export function useDraft(caseData: CaseSummary) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
+  const [attached, setAttached] = useState<string[]>([])
   const [contacts, setContacts] = useState<Buyer['contacts']>([])
 
   const load = useCallback(async () => {
@@ -16,6 +17,7 @@ export function useDraft(caseData: CaseSummary) {
     if (latest) {
       setSubject(latest.subject)
       setBody(latest.body)
+      setAttached(latest.attachmentDocumentIds ?? [])
     }
   }, [caseData.caseId])
 
@@ -30,5 +32,24 @@ export function useDraft(caseData: CaseSummary) {
       .catch(() => setContacts([]))
   }, [caseData.buyerId])
 
-  return { draft, subject, setSubject, body, setBody, contacts: contacts ?? [], load }
+  const before = draft?.attachmentDocumentIds ?? []
+  const changed =
+    draft !== null &&
+    (subject !== draft.subject ||
+      body !== draft.body ||
+      attached.length !== before.length ||
+      attached.some((id) => !before.includes(id)))
+
+  return {
+    draft,
+    subject,
+    setSubject,
+    body,
+    setBody,
+    attached,
+    setAttached,
+    changed,
+    contacts: contacts ?? [],
+    load,
+  }
 }
