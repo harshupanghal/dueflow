@@ -341,6 +341,14 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Overview by period and month (2026-12-27, no migration)
+
+`/overview` can show one period (this or last month, last 3 months, this or last financial year, April
+to March) instead of all history, and has a tab "Month by month" with the last twelve months: invoiced,
+received, and supplier and customer orders due and late. Rules in `insights/periods.py`: each thing
+belongs to the period of its own date; a case without a confirmed invoice date belongs to none, and the
+page says how many there are. What is owed is always as of today.
+
 ## Files with a message (2026-12-27, no migration)
 
 A draft can carry up to 5 of its case's documents, 15 MB together (FR10.3). Nothing is attached unless

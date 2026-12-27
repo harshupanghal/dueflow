@@ -5,6 +5,7 @@ import { InboxPanel } from '../features/overview/InboxPanel'
 import { MarginPanel } from '../features/overview/MarginPanel'
 import { PatternsRegion } from '../features/overview/PatternsRegion'
 import { RepeatsPanel } from '../features/overview/RepeatsPanel'
+import { TrendsPanel } from '../features/overview/TrendsPanel'
 import { usePatterns } from '../features/overview/usePatterns'
 
 export default function OverviewPage() {
@@ -25,6 +26,7 @@ export default function OverviewPage() {
               </PatternsRegion>
             ),
           },
+          { id: 'months', label: 'Month by month', content: <TrendsPanel /> },
           {
             id: 'costs',
             label: 'Costs and margin',

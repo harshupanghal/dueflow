@@ -23,13 +23,18 @@ export function CustomersPanel({ patterns }: { patterns: Patterns }) {
   const { cash, customers, minHistory } = patterns
   const [opened, setOpened] = useState<Customer | null>(null)
   const [open, setOpen] = useState(false)
+  const whole = patterns.period.name === 'all'
   if (customers.length === 0)
     return (
       <EmptyState
         icon="team"
         testId="customers-none"
-        title="No invoice case yet."
-        hint="Figures appear once a case has a confirmed invoice total."
+        title={whole ? 'No invoice case yet.' : 'No invoice is dated in this period.'}
+        hint={
+          whole
+            ? 'Figures appear once a case has a confirmed invoice total.'
+            : 'Choose a longer period to see more.'
+        }
       />
     )
   const columns: Column<Customer>[] = [
@@ -98,8 +103,9 @@ export function CustomersPanel({ patterns }: { patterns: Patterns }) {
         ]}
       />
       <Typography variant="body2" color="textSecondary" sx={{ mt: 3, mb: 8, maxWidth: '75ch' }}>
-        From every case and bank statement in DueFlow, confirmed invoice totals only. The usual time
-        to pay is the middle one of all fully paid invoices, shown from {minHistory} on.{' '}
+        These three are as of today. The table counts the invoices dated in the period, confirmed
+        totals only, and what is still due on them. The usual time to pay is the middle one of all
+        fully paid invoices, shown from {minHistory} on.{' '}
         <Link to="/payments">See what is owed</Link>
       </Typography>
       <Records

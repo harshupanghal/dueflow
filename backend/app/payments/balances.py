@@ -74,6 +74,26 @@ def _received_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, _Rec
     return received
 
 
+def linked_receipts(session: Session, ctx: WorkspaceContext) -> list[tuple[date, Decimal]]:
+    """Money the bank received for a case, by the day it came in; the same rows as in a balance."""
+    live = (Case.workspace_id == ctx.workspace_id, Case.deletion_status == "none")
+    whole = (
+        select(BankTransaction.txn_date, func.sum(BankTransaction.amount))
+        .join(PaymentMatch, PaymentMatch.transaction_id == BankTransaction.transaction_id)
+        .join(Case, Case.case_id == PaymentMatch.case_id)
+        .where(BankTransaction.direction == "credit", *live)
+        .group_by(BankTransaction.txn_date)
+    )
+    shares = (
+        select(BankTransaction.txn_date, func.sum(PaymentAllocation.amount))
+        .join(PaymentAllocation, PaymentAllocation.transaction_id == BankTransaction.transaction_id)
+        .join(Case, Case.case_id == PaymentAllocation.case_id)
+        .where(*live)
+        .group_by(BankTransaction.txn_date)
+    )
+    return [(day, amount) for q in (whole, shares) for day, amount in session.execute(q)]
+
+
 def _adjusted_by_case(session: Session, ctx: WorkspaceContext) -> dict[str, Decimal]:
     rows = session.execute(
         select(CaseAdjustment.case_id, func.sum(CaseAdjustment.amount))

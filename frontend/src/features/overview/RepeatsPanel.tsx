@@ -14,7 +14,7 @@ export function RepeatsPanel({ repeats }: { repeats: Repeat[] }) {
       <EmptyState
         icon="success"
         testId="repeats-none"
-        title="No check, supplier or step has gone wrong twice so far."
+        title="No check, supplier or step has gone wrong twice."
       />
     )
   return (

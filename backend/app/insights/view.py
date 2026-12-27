@@ -18,6 +18,7 @@ from app.insights.history import (
 )
 from app.insights.margin import order_margins
 from app.insights.patterns import MIN_HISTORY, Customer, Event, Pattern, customers, repeats
+from app.insights.periods import Span, span_of
 from app.payments.receivables import receivables
 from app.platform.context import WorkspaceContext
 from app.procurement.stored import money, plain
@@ -53,15 +54,15 @@ def _customer(customer: Customer, numbers: dict[str, tuple[str, str | None]]) ->
     }
 
 
-def _price_moves(history: History) -> list[dict[str, Any]]:
-    """Items whose last purchase order has another price than the one before, largest rise first."""
+def _price_moves(history: History, span: Span) -> list[dict[str, Any]]:
+    """Items whose last purchase order of the period changed the price, largest rise first."""
     placed = history.workspace.placed
     rows: list[dict[str, Any]] = []
     for item in history.prices:
-        last = item.points[0]
-        if not last.change:
+        recent = [n for n, p in enumerate(item.points) if span.holds(p.quoted_on)]
+        if not recent or not (last := item.points[recent[0]]).change:
             continue
-        before = next(p for p in item.points[1:] if p.line.unit == last.line.unit)
+        before = next(p for p in item.points[recent[0] + 1 :] if p.line.unit == last.line.unit)
         extra = line_total(last.line.quantity, last.line.unit_price) - line_total(
             last.line.quantity, before.line.unit_price
         )
@@ -89,9 +90,9 @@ def _priced(placed: PlacedOrder, price: Decimal) -> dict[str, Any]:
     }
 
 
-def _margins(history: History) -> dict[str, Any]:
+def _margins(history: History, span: Span) -> dict[str, Any]:
     names = {o.id: (o.order.reference, o.buyer_name) for o in history.workspace.orders}
-    found, left_out = order_margins(order_figures(history), last_prices(history))
+    found, left_out = order_margins(order_figures(history, span), last_prices(history))
 
     def order(order_id: str) -> dict[str, Any]:
         reference, buyer_name = names[order_id]
@@ -134,17 +135,33 @@ def _repeat(pattern: Pattern, history: History) -> dict[str, Any]:
     }
 
 
-def patterns_view(session: Session, ctx: WorkspaceContext, *, today: date) -> dict[str, Any]:
+def patterns_view(
+    session: Session, ctx: WorkspaceContext, *, today: date, period: str = "all"
+) -> dict[str, Any]:
+    """Of one period; what is owed is always as of today, whatever the period."""
+    span = span_of(period, today)
     history = load_history(session, ctx, today)
     numbers = {
         b.case.case_id: (b.case.case_number, b.case.invoice_number) for b in history.balances
     }
+    facts = invoice_facts(history)
+    events = [e for e in pattern_events(history, today) if span.holds(e.on)]
     return {
         "today": today.isoformat(),
+        "period": {
+            "name": period,
+            "first": span.first.isoformat() if span.first else None,
+            "last": span.last.isoformat() if span.last else None,
+        },
+        # Without a confirmed invoice date nobody can say which period a case belongs to.
+        "undated": sum(not span.holds(f.invoice_date) for f in facts if f.invoice_date is None),
         "minHistory": MIN_HISTORY,
         "cash": receivables(session, ctx, today=today)["summary"],
-        "customers": [_customer(c, numbers) for c in customers(invoice_facts(history))],
-        "prices": _price_moves(history),
-        "margins": _margins(history),
-        "repeats": [_repeat(p, history) for p in repeats(pattern_events(history, today))],
+        "customers": [
+            _customer(c, numbers)
+            for c in customers([f for f in facts if span.holds(f.invoice_date)])
+        ],
+        "prices": _price_moves(history, span),
+        "margins": _margins(history, span),
+        "repeats": [_repeat(p, history) for p in repeats(events)],
     }

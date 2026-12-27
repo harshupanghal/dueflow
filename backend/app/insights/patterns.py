@@ -64,6 +64,7 @@ class Event:
     record_id: str
     label: str  # how people know the record
     happened: bool
+    on: date | None = None  # when it was due, or the date of the invoice
 
 
 @dataclass(frozen=True)

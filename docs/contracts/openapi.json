@@ -3316,6 +3316,54 @@
         "title": "MilestoneView",
         "type": "object"
       },
+      "MonthView": {
+        "properties": {
+          "dispatchDue": {
+            "title": "Dispatchdue",
+            "type": "integer"
+          },
+          "dispatchLate": {
+            "title": "Dispatchlate",
+            "type": "integer"
+          },
+          "invoiced": {
+            "title": "Invoiced",
+            "type": "string"
+          },
+          "invoices": {
+            "title": "Invoices",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "received": {
+            "title": "Received",
+            "type": "string"
+          },
+          "supplierDue": {
+            "title": "Supplierdue",
+            "type": "integer"
+          },
+          "supplierLate": {
+            "title": "Supplierlate",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "invoiced",
+          "invoices",
+          "received",
+          "supplierDue",
+          "supplierLate",
+          "dispatchDue",
+          "dispatchLate"
+        ],
+        "title": "MonthView",
+        "type": "object"
+      },
       "NeededItem": {
         "properties": {
           "coming": {
@@ -3720,6 +3768,9 @@
             "title": "Minhistory",
             "type": "integer"
           },
+          "period": {
+            "$ref": "#/components/schemas/PeriodView"
+          },
           "prices": {
             "items": {
               "$ref": "#/components/schemas/PriceMove"
@@ -3737,10 +3788,16 @@
           "today": {
             "title": "Today",
             "type": "string"
+          },
+          "undated": {
+            "title": "Undated",
+            "type": "integer"
           }
         },
         "required": [
           "today",
+          "period",
+          "undated",
           "minHistory",
           "cash",
           "customers",
@@ -3749,6 +3806,51 @@
           "repeats"
         ],
         "title": "PatternsView",
+        "type": "object"
+      },
+      "PeriodView": {
+        "properties": {
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          },
+          "name": {
+            "enum": [
+              "all",
+              "this-month",
+              "last-month",
+              "last-3-months",
+              "this-year",
+              "last-year"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "first",
+          "last"
+        ],
+        "title": "PeriodView",
         "type": "object"
       },
       "PlacedOrderList": {
@@ -5998,6 +6100,32 @@
           "quantity"
         ],
         "title": "TallyOrderLine",
+        "type": "object"
+      },
+      "TrendsView": {
+        "properties": {
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthView"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          },
+          "undatedInvoices": {
+            "title": "Undatedinvoices",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "today",
+          "undatedInvoices",
+          "months"
+        ],
+        "title": "TrendsView",
         "type": "object"
       },
       "Unknowns": {
@@ -9300,6 +9428,26 @@
     "/v1/insights/patterns": {
       "get": {
         "operationId": "get_patterns_v1_insights_patterns_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "this-month",
+                "last-month",
+                "last-3-months",
+                "this-year",
+                "last-year"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -9310,9 +9458,37 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Get Patterns"
+      }
+    },
+    "/v1/insights/trends": {
+      "get": {
+        "operationId": "get_trends_v1_insights_trends_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Trends"
       }
     },
     "/v1/invites": {

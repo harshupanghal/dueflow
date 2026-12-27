@@ -10,6 +10,10 @@ from app.compliance.schemas import Standing
 from app.fulfilment.schemas import AttentionReason
 from app.payments.router import ReceivablesSummary
 
+PeriodName = Literal[
+    "all", "this-month", "last-month", "last-3-months", "this-year", "last-year"
+]  # fmt: skip
+
 
 class OrderRef(BaseModel):
     salesOrderId: str  # noqa: N815
@@ -139,11 +143,36 @@ class RepeatView(BaseModel):
     records: list[RecordRef]
 
 
+class PeriodView(BaseModel):
+    name: PeriodName
+    first: str | None  # null for all time
+    last: str | None
+
+
 class PatternsView(BaseModel):
     today: str
+    period: PeriodView
+    undated: int  # cases left out of the period because their invoice date is not confirmed
     minHistory: int  # noqa: N815 - paid invoices needed before a typical time to pay is given
     cash: ReceivablesSummary
     customers: list[CustomerView]
     prices: list[PriceMove]
     margins: MarginsView
     repeats: list[RepeatView]
+
+
+class MonthView(BaseModel):
+    month: str  # YYYY-MM
+    invoiced: str
+    invoices: int
+    received: str
+    supplierDue: int  # noqa: N815 - supplier orders whose date came in this month
+    supplierLate: int  # noqa: N815
+    dispatchDue: int  # noqa: N815
+    dispatchLate: int  # noqa: N815
+
+
+class TrendsView(BaseModel):
+    today: str
+    undatedInvoices: int  # noqa: N815 - no confirmed total or date, so in no month
+    months: list[MonthView]

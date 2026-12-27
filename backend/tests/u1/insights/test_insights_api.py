@@ -157,6 +157,52 @@ def test_customers_show_their_share_and_time_to_pay_with_every_invoice(env) -> N
     assert body["cash"] == client.get("/v1/payments/receivables").json()["summary"]
 
 
+def test_a_period_keeps_only_what_happened_in_it(env) -> None:
+    client, _, _, buyer = env
+    _case(env, "NEW", "100.00", days=0)
+    _case(env, "OLD", "900.00", days=-800)
+    _case(env, "UNDATED")
+    _order_rod(client, "Alpha", "60", -800)
+    _order_rod(client, "Beta", "66", -790)
+    for n in range(2):
+        added = _add(client, buyer, f"LATE-{n}", _day(-600 - n), orderedOn=_day(-700))
+        assert added.status_code == 201, added.text
+
+    def of(period: str) -> dict:
+        answer = client.get(f"/v1/insights/patterns?period={period}")
+        assert answer.status_code == 200, answer.text
+        return answer.json()
+
+    whole, month = of("all"), of("this-month")
+    assert whole == _patterns(client)
+    assert whole["period"] == {"name": "all", "first": None, "last": None}
+    assert (len(whole["customers"][0]["invoices"]), whole["undated"]) == (3, 0)
+    assert month["period"]["last"] == month["today"]
+    assert [i["invoiceNumber"] for i in month["customers"][0]["invoices"]] == ["NEW"]
+    assert (month["customers"][0]["invoiced"], month["undated"]) == ("100.00", 1)
+    assert (len(whole["prices"]), month["prices"]) == (1, [])
+    assert [r["kind"] for r in whole["repeats"]] == ["sent-late"]
+    assert (month["repeats"], month["margins"]["leftOut"]) == ([], [])
+    assert month["cash"] == whole["cash"]  # what is owed is always as of today
+    assert client.get("/v1/insights/patterns?period=ever").status_code == 422
+
+
+def test_months_show_invoiced_received_and_lateness(env) -> None:
+    client, _, _, buyer = env
+    case_id = _case(env, "INV-1", "100.00", days=0)
+    _case(env, "UNDATED")
+    _receive(client, f"{_day(0)},NEFT INV-1,,40.00", f"{_day(0)},NEFT nobody,,7.00")
+    _add(client, buyer, "LATE", _day(-1))
+    body = client.get("/v1/insights/trends").json()
+    assert (len(body["months"]), body["undatedInvoices"]) == (12, 1)
+    now = body["months"][-1]
+    assert now["month"] == body["today"][:7]
+    # Only money linked to a case counts, as in the case's own balance.
+    assert (now["invoiced"], now["invoices"], now["received"]) == ("100.00", 1, "40.00")
+    assert client.get(f"/v1/cases/{case_id}/payments").json()["received"] == "40.00"
+    assert sum(m["dispatchLate"] for m in body["months"]) == 1
+
+
 def _order_rod(client, vendor: str, rate: str, day: int, unit: str = "kg") -> None:
     csv = f"item,unit,qty,rate\nrod,{unit},50,{rate}\n"
     purchase = _purchase(client, f"Rod from {vendor}")
@@ -270,7 +316,7 @@ def test_another_workspace_sees_none_of_it_and_queries_do_not_grow(
         _checked_case(env)
 
     add(0)
-    paths = ("/v1/insights/inbox", "/v1/insights/patterns")
+    paths = ("/v1/insights/inbox", "/v1/insights/patterns", "/v1/insights/trends")
     few = [queries(p) for p in paths]
     for n in range(1, 4):
         add(n)

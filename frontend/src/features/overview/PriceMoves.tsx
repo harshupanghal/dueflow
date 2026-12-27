@@ -60,7 +60,7 @@ export function PriceMoves({ moves }: { moves: PriceMove[] }) {
       <SectionHeader id="prices-title" title="Purchase prices that moved" />
       {moves.length === 0 ? (
         <Typography color="textSecondary" data-testid="prices-none">
-          No item was ordered twice at different prices in the same unit.
+          No order changed the price of an item bought before in the same unit.
         </Typography>
       ) : (
         <Records

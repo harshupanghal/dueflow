@@ -14,6 +14,7 @@ from app.exceptions.service import checked_cases
 from app.fulfilment.records import OrderRecord, Workspace, load_workspace
 from app.insights.margin import Item, OrderFigures
 from app.insights.patterns import Event, InvoiceFact
+from app.insights.periods import Span
 from app.payments.balances import Balance, case_balances
 from app.platform.context import WorkspaceContext
 from app.platform.models import CaseException
@@ -79,12 +80,13 @@ def _case_events(history: History) -> list[Event]:
     for file in files:
         case_id, number = file.case.case_id, file.case.case_number
         held = {d.document_type for d in file.documents}
+        day = file.invoice_date
         events += [
-            Event("exception", c, file.buyer_name, case_id, number, c in found[case_id])
+            Event("exception", c, file.buyer_name, case_id, number, c in found[case_id], day)
             for c in categories
         ]
         events += [
-            Event("missing-document", kind, None, case_id, number, kind not in held)
+            Event("missing-document", kind, None, case_id, number, kind not in held, day)
             for kind in history.cases.required
         ]
     return events
@@ -99,7 +101,11 @@ def _step_events(order: OrderRecord, today: date) -> list[Event]:
         if step.due_on is None or done is None or (step.done_on is None and step.due_on >= today):
             continue
         late = done > step.due_on
-        events.append(Event("step-late", step.kind, None, order.id, order.order.reference, late))
+        events.append(
+                Event(
+                    "step-late", step.kind, None, order.id, order.order.reference, late, step.due_on
+                )
+            )  # fmt: skip
     return events
 
 
@@ -111,6 +117,7 @@ def pattern_events(history: History, today: date) -> list[Event]:
                 Event(
                     "supplier-late", "delivery", placed.vendor_name, placed.order.order_id,
                     placed.order.reference, placed.delivery.timing != "on-time",
+                    placed.delivery.expected_on,
                 )
             )  # fmt: skip
     for order in history.workspace.orders:
@@ -118,8 +125,11 @@ def pattern_events(history: History, today: date) -> list[Event]:
         if order.dispatched.timing in _DATED:
             late = order.dispatched.timing != "on-time"
             events.append(
-                Event("sent-late", "dispatch", None, order.id, order.order.reference, late)
-            )
+                Event(
+                    "sent-late", "dispatch", None, order.id, order.order.reference, late,
+                    order.dispatched.expected_on,
+                )
+            )  # fmt: skip
     return events
 
 
@@ -132,7 +142,8 @@ def last_prices(history: History) -> dict[Item, Decimal]:
     return prices
 
 
-def order_figures(history: History) -> list[OrderFigures]:
+def order_figures(history: History, span: Span) -> list[OrderFigures]:
+    """Orders sent in the period; one not sent yet belongs to all time only."""
     invoiced: dict[tuple[str, str], list[Decimal | None]] = defaultdict(list)
     for file in history.cases.files:
         amount = file.amount("invoice.taxableTotal")
@@ -146,4 +157,5 @@ def order_figures(history: History) -> list[OrderFigures]:
             invoiced=invoiced[o.order.buyer_id, o.order.reference.lower()],
         )
         for o in history.workspace.orders
+        if span.holds(o.dispatched.completed_on)
     ]

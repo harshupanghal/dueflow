@@ -64,6 +64,8 @@ export const series = {
   held: '#1D4ED8',
   coming: '#5B8BEA',
   short: '#C9382E',
+  /** Beside `held` when two amounts stand side by side: money that came in. */
+  received: '#C2610C',
   /** Older money is darker. */
   ages: ['#5B8BEA', '#3A66D0', '#23479F', '#122A63'],
 } as const

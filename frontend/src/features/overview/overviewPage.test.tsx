@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SessionProvider } from '../../api/session'
 import OverviewPage from '../../pages/OverviewPage'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
-import type { Customer, Inbox, Patterns } from './types'
+import type { Customer, Inbox, Month, Patterns, Trends } from './types'
 import { repeatText } from './words'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -20,6 +20,8 @@ const NO_INBOX: Inbox = {
 }
 const NOTHING: Patterns = {
   today: '2026-03-01',
+  period: { name: 'all', first: null, last: null },
+  undated: 0,
   minHistory: 5,
   cash: {
     invoiced: '0.00',
@@ -36,6 +38,17 @@ const NOTHING: Patterns = {
   margins: { orders: [], leftOut: [] },
   repeats: [],
 }
+const MONTH: Month = {
+  month: '2026-02',
+  invoiced: '0.00',
+  invoices: 0,
+  received: '0.00',
+  supplierDue: 0,
+  supplierLate: 0,
+  dispatchDue: 0,
+  dispatchLate: 0,
+}
+const NO_MONTHS: Trends = { today: '2026-03-01', undatedInvoices: 0, months: [MONTH] }
 const ZENITH: Customer = {
   buyerId: 'b1',
   name: 'Zenith',
@@ -70,11 +83,16 @@ const ZENITH: Customer = {
   ],
 }
 
-function open(inbox: Inbox | Response = NO_INBOX, patterns: Patterns = NOTHING) {
-  mockApi({
+function open(
+  inbox: Inbox | Response = NO_INBOX,
+  patterns: Patterns = NOTHING,
+  trends: Trends = NO_MONTHS,
+) {
+  const api = mockApi({
     'GET /v1/me': () => jsonResponse(ME),
     'GET /v1/insights/inbox': () => (inbox instanceof Response ? inbox : jsonResponse(inbox)),
     'GET /v1/insights/patterns': () => jsonResponse(patterns),
+    'GET /v1/insights/trends': () => jsonResponse(trends),
   })
   render(
     <MemoryRouter>
@@ -83,6 +101,7 @@ function open(inbox: Inbox | Response = NO_INBOX, patterns: Patterns = NOTHING) 
       </SessionProvider>
     </MemoryRouter>,
   )
+  return api
 }
 
 describe('overview page', () => {
@@ -91,6 +110,7 @@ describe('overview page', () => {
     expect(await screen.findByTestId('inbox-clear')).toBeVisible()
     for (const [part, id] of [
       ['customers', 'customers-none'],
+      ['months', 'months-none'],
       ['costs', 'prices-none'],
       ['costs', 'margins-none'],
       ['repeats', 'repeats-none'],
@@ -209,6 +229,50 @@ describe('overview page', () => {
     expect(cheaper).toHaveTextContent('20.00 less')
     expect(screen.getByTestId('order-margin')).toHaveTextContent('600.0040%1,500.00900.00')
     expect(screen.getByTestId('margin-left-out')).toHaveTextContent('no purchase-order price')
+  })
+
+  it('asks for the chosen period and says what it leaves out', async () => {
+    const api = open(NO_INBOX, {
+      ...NOTHING,
+      period: { name: 'this-month', first: '2026-03-01', last: '2026-03-01' },
+      undated: 2,
+    })
+    fireEvent.click(screen.getByTestId('tab-customers'))
+    expect(await screen.findByText('No invoice is dated in this period.')).toBeVisible()
+    const panel = screen.getByRole('tabpanel')
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'Period' }), {
+      target: { value: 'last-3-months' },
+    })
+    expect(await within(panel).findByTestId('period-days')).toHaveTextContent(
+      '1 March 2026 to 1 March 2026. 2 cases without a confirmed invoice date are not in it.',
+    )
+    expect(api.calls.some((c) => c.path.endsWith('patterns?period=last-3-months'))).toBe(true)
+  })
+
+  it('shows each month as bars and as figures', async () => {
+    open(NO_INBOX, NOTHING, {
+      ...NO_MONTHS,
+      undatedInvoices: 1,
+      months: [
+        MONTH,
+        {
+          ...MONTH,
+          month: '2026-03',
+          invoiced: '120000.00',
+          invoices: 2,
+          received: '40000.00',
+          supplierDue: 3,
+          supplierLate: 1,
+        },
+      ],
+    })
+    fireEvent.click(screen.getByTestId('tab-months'))
+    const chart = await screen.findByRole('list', { name: 'Invoiced and received by month' })
+    expect(within(chart).getAllByRole('listitem')).toHaveLength(2)
+    const [march, february] = screen.getAllByTestId('month')
+    expect(march).toHaveTextContent('March 20261,20,000.002 invoices40,000.001 of 3 late')
+    expect(february).toHaveTextContent('None due')
+    expect(screen.getByText(/1 case without a confirmed total or date/)).toBeVisible()
   })
 
   it('lists repeats with the records they were counted from', async () => {

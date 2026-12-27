@@ -628,8 +628,13 @@ paths:
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/InboxView' } } } } }
   /insights/patterns:
     get:
-      summary: "What the recorded history shows, each figure with its records: per customer the confirmed totals, share, amount due, median days from invoice to full payment (null below minHistory paid invoices) and invoices with exceptions; items whose last two purchase-order prices differ; bought material at the last price against the confirmed taxable value of orders dispatched in full, or why an order has no figure; and what went wrong in two or more records, out of how many. No AI and no prediction."
-      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PatternsView' } } } } }
+      summary: "What the recorded history shows, each figure with its records: per customer the confirmed totals, share, amount due, median days from invoice to full payment (null below minHistory paid invoices) and invoices with exceptions; items whose last two purchase-order prices differ; bought material at the last price against the confirmed taxable value of orders dispatched in full, or why an order has no figure; and what went wrong in two or more records, out of how many. No AI and no prediction. Since 2026-12-27 a period narrows it: invoices by their date, prices by the order that changed them, margins by the day the order was sent in full, repeats by the day due (or the invoice's date); cash is always as of today, and undated counts the cases no period can claim. The financial year is April to March."
+      parameters: [{ name: period, in: query, required: false, schema: { type: string, enum: [all, this-month, last-month, last-3-months, this-year, last-year], default: all } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PatternsView' } } } }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /insights/trends:
+    get:
+      summary: "The last twelve months, oldest first (added 2026-12-27): confirmed totals by invoice date, bank receipts linked to a case by the day they came in, and how many supplier and customer orders came due and were late. No AI and no prediction."
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TrendsView' } } } } }
   /procurement/orders:
     get:
       summary: "Every purchase order with its vendor and how its delivery stands, newest first"

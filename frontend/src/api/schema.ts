@@ -813,6 +813,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/insights/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trends */
+        get: operations["get_trends_v1_insights_trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/invites": {
         parameters: {
             query?: never;
@@ -2846,6 +2863,25 @@ export interface components {
              */
             kind: "material-ready" | "production-done" | "inspection-done";
         };
+        /** MonthView */
+        MonthView: {
+            /** Dispatchdue */
+            dispatchDue: number;
+            /** Dispatchlate */
+            dispatchLate: number;
+            /** Invoiced */
+            invoiced: string;
+            /** Invoices */
+            invoices: number;
+            /** Month */
+            month: string;
+            /** Received */
+            received: string;
+            /** Supplierdue */
+            supplierDue: number;
+            /** Supplierlate */
+            supplierLate: number;
+        };
         /** NeededItem */
         NeededItem: {
             /** Coming */
@@ -2971,12 +3007,27 @@ export interface components {
             margins: components["schemas"]["MarginsView"];
             /** Minhistory */
             minHistory: number;
+            period: components["schemas"]["PeriodView"];
             /** Prices */
             prices: components["schemas"]["PriceMove"][];
             /** Repeats */
             repeats: components["schemas"]["RepeatView"][];
             /** Today */
             today: string;
+            /** Undated */
+            undated: number;
+        };
+        /** PeriodView */
+        PeriodView: {
+            /** First */
+            first: string | null;
+            /** Last */
+            last: string | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "all" | "this-month" | "last-month" | "last-3-months" | "this-year" | "last-year";
         };
         /** PlacedOrderList */
         PlacedOrderList: {
@@ -3677,6 +3728,15 @@ export interface components {
             quantity: string;
             /** Unit */
             unit: string;
+        };
+        /** TrendsView */
+        TrendsView: {
+            /** Months */
+            months: components["schemas"]["MonthView"][];
+            /** Today */
+            today: string;
+            /** Undatedinvoices */
+            undatedInvoices: number;
         };
         /** Unknowns */
         Unknowns: {
@@ -5785,7 +5845,9 @@ export interface operations {
     };
     get_patterns_v1_insights_patterns_get: {
         parameters: {
-            query?: never;
+            query?: {
+                period?: "all" | "this-month" | "last-month" | "last-3-months" | "this-year" | "last-year";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5799,6 +5861,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatternsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trends_v1_insights_trends_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsView"];
                 };
             };
         };

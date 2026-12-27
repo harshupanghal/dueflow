@@ -1,6 +1,6 @@
 import { STEP_NAMES } from '../../components/orderReasons'
 import { DOCUMENTS } from '../../components/recordWords'
-import type { Margins, Repeat } from './types'
+import type { Margins, PeriodName, Repeat } from './types'
 
 const EXCEPTIONS: Record<string, string> = {
   'quantity-mismatch': 'Quantity does not agree',
@@ -39,4 +39,21 @@ export const RECORD_PATHS: Record<Repeat['records'][number]['type'], string> = {
   case: '/cases',
   order: '/orders',
   purchase: '/procurement',
+}
+
+export const PERIODS: { value: PeriodName; label: string }[] = [
+  { value: 'all', label: 'All time' },
+  { value: 'this-month', label: 'This month' },
+  { value: 'last-month', label: 'Last month' },
+  { value: 'last-3-months', label: 'Last 3 months' },
+  { value: 'this-year', label: 'This financial year' },
+  { value: 'last-year', label: 'Last financial year' },
+]
+
+/** A month of the backend (2026-03) as a person writes it. */
+export function monthName(month: string, style: 'long' | 'short'): string {
+  return new Date(`${month}-01T00:00:00`).toLocaleDateString('en-IN', {
+    month: style,
+    ...(style === 'long' && { year: 'numeric' }),
+  })
 }
