@@ -23,6 +23,9 @@ def all_routers() -> list[APIRouter]:
     from app.documents.router import router as documents_router
 
     routers.append(documents_router)
+    from app.documents.email_router import router as email_router
+
+    routers.append(email_router)
     from app.platform.jobs_router import router as jobs_router
 
     routers.append(jobs_router)

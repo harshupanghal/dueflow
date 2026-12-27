@@ -349,6 +349,18 @@ paths:
       responses: { '200': { description: Rejected }, '403': { $ref: '#/components/responses/Forbidden' } }
   /cases/{caseId}/timeline:
     get: { summary: Timeline events, parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/TimelineEvent' } } } } } } } } }
+  /cases/{caseId}/email-file:
+    post:
+      summary: "Show what a saved email (.eml, up to 10 MB) holds: sender, date, subject, what was written apart from the messages it answers, and its files with the reason one cannot be a case document (added 2026-12-27). Fixed code, no AI; nothing is stored. senderIsContact compares the address the file claims with this buyer's contacts and proves nothing."
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EmailView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /cases/{caseId}/email-file/documents:
+    post:
+      summary: "Add the chosen files of a saved email to the case, each with its document type, through the same checks as any upload. The text is added separately as a reply or a buyer email."
+      parameters: [{ $ref: '#/components/parameters/CaseId' }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, required: [file, index, documentType], properties: { file: { type: string, format: binary }, index: { type: array, items: { type: integer } }, documentType: { type: array, items: { type: string, enum: [po, invoice, delivery-evidence, buyer-receipt, other] } } } } } } }
+      responses: { '207': { description: Per-file result, content: { application/json: { schema: { $ref: '#/components/schemas/UploadResult' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
   /cases/{caseId}/replies:
     get: { summary: List the case's buyer replies, oldest first (added 2026-12-10 with the user's approval), parameters: [{ $ref: '#/components/parameters/CaseId' }], responses: { '200': { description: OK, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Reply' } } } } } } } } }
     post:

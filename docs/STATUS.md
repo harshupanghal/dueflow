@@ -344,6 +344,17 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## A saved email into a case (2026-12-27, no migration, no AI)
+
+"Read a saved email" on a case's Documents and Replies tabs opens an `.eml` file: who sent it, when, the
+text without the messages it answers, and its files. Nothing is stored until a person edits the text,
+gives each wanted file a type and adds it. The page says when the sender is not a contact of the buyer,
+and that a saved email proves nothing about who sent it. HTML is reduced to text, an email inside the
+email stays closed, Outlook `.msg` files are refused in words. Reader: `documents/email_file.py`.
+
+Not covered: reading a mailbox or forwarded mail by itself. It needs the user's choice of mailbox and
+its access rights.
+
 ## Questions in plain words (2026-12-27, no migration, no AI)
 
 Tab "Ask a question" on `/overview` (`app/ask`, `POST /v1/ask`). A closed set of 16 kinds of question

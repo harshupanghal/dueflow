@@ -8,6 +8,7 @@ import type { CaseSummary } from '../../api/types'
 import { readOnlyByScreenReader } from '../../theme/tokens'
 import { Columns } from '../../components/Columns'
 import { EmptyState } from '../../components/EmptyState'
+import { EmailFileImport } from './EmailFileImport'
 import { ReplyCard } from './ReplyCard'
 import { useReplies } from './useReplies'
 
@@ -19,7 +20,10 @@ interface Props {
 /** Paste what the buyer wrote back, then confirm what kind of reply it is. */
 export function RepliesPanel({ caseData, onChanged }: Props) {
   const [text, setText] = useState('')
-  const { replies, error, suggesting, add, confirm } = useReplies(caseData.caseId, onChanged)
+  const { replies, error, suggesting, add, addOrFail, confirm } = useReplies(
+    caseData.caseId,
+    onChanged,
+  )
   const submit = async () => {
     if (await add(text)) setText('')
   }
@@ -58,6 +62,13 @@ export function RepliesPanel({ caseData, onChanged }: Props) {
             <Button variant="contained" onClick={submit} disabled={!text.trim()}>
               Add reply
             </Button>
+            <EmailFileImport
+              caseId={caseData.caseId}
+              textLabel="The buyer's reply"
+              longest={5000}
+              onAddText={addOrFail}
+              onDone={onChanged}
+            />
           </Stack>
         }
       />

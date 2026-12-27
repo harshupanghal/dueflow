@@ -63,14 +63,28 @@ export function useReplies(caseId: string, onChanged: () => void) {
     }
   }
 
-  const add = (text: string) =>
-    change(async () => {
-      const made = await api.post<{ job: Job | null }>(`/v1/cases/${caseId}/replies`, { text })
-      setJob(made.job)
-    })
+  const post = async (text: string) => {
+    const made = await api.post<{ job: Job | null }>(`/v1/cases/${caseId}/replies`, { text })
+    setJob(made.job)
+  }
+
+  const add = (text: string) => change(() => post(text))
+
+  /** For a form with its own place for the error. */
+  const addOrFail = async (text: string) => {
+    await post(text)
+    await load()
+  }
 
   const confirm = (replyId: string, classification: string) =>
     change(() => api.put(`/v1/replies/${replyId}/classification`, { classification }))
 
-  return { replies, error, suggesting: !!job && WAITING.includes(job.status), add, confirm }
+  return {
+    replies,
+    error,
+    suggesting: !!job && WAITING.includes(job.status),
+    add,
+    addOrFail,
+    confirm,
+  }
 }

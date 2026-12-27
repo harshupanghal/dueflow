@@ -455,6 +455,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/email-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Email File
+         * @description Reads the file and keeps nothing: a person decides what of it belongs to the case.
+         */
+        post: operations["read_email_file_v1_cases__case_id__email_file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/email-file/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Email Documents
+         * @description The chosen attachments, each with its type, through the same checks as any upload.
+         */
+        post: operations["add_email_documents_v1_cases__case_id__email_file_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exceptions": {
         parameters: {
             query?: never;
@@ -1850,6 +1890,20 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** AddedFile */
+        AddedFile: {
+            /** Documentid */
+            documentId: string;
+            /** Name */
+            name: string;
+        };
+        /** AddedFiles */
+        AddedFiles: {
+            /** Accepted */
+            accepted: components["schemas"]["AddedFile"][];
+            /** Refused */
+            refused: components["schemas"]["RefusedFile"][];
+        };
         /** AdjustmentBody */
         AdjustmentBody: {
             /** Amount */
@@ -2053,6 +2107,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Body_add_email_documents_v1_cases__case_id__email_file_documents_post */
+        Body_add_email_documents_v1_cases__case_id__email_file_documents_post: {
+            /** Documenttype */
+            documentType: ("po" | "invoice" | "delivery-evidence" | "buyer-receipt" | "other")[];
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Index */
+            index: number[];
+        };
         /** Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post */
         Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post: {
             /**
@@ -2165,6 +2231,14 @@ export interface components {
         Body_import_work_list_v1_signals_work_post: {
             /** Asof */
             asOf: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_read_email_file_v1_cases__case_id__email_file_post */
+        Body_read_email_file_v1_cases__case_id__email_file_post: {
             /**
              * File
              * Format: binary
@@ -2581,6 +2655,36 @@ export interface components {
             proposedContactId?: string | null;
             /** Subject */
             subject: string;
+        };
+        /** EmailAttachment */
+        EmailAttachment: {
+            /** Index */
+            index: number;
+            /** Name */
+            name: string;
+            /** Refused */
+            refused: string | null;
+            /** Sizebytes */
+            sizeBytes: number;
+        };
+        /** EmailView */
+        EmailView: {
+            /** Attachments */
+            attachments: components["schemas"]["EmailAttachment"][];
+            /** Earlier */
+            earlier: string;
+            /** Senderaddress */
+            senderAddress: string;
+            /** Senderiscontact */
+            senderIsContact: boolean;
+            /** Sendername */
+            senderName: string;
+            /** Sentat */
+            sentAt: string | null;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
         };
         /** ExamplesView */
         ExamplesView: {
@@ -3497,6 +3601,13 @@ export interface components {
             records: components["schemas"]["RecordView"][];
             /** Today */
             today: string;
+        };
+        /** RefusedFile */
+        RefusedFile: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
         };
         /** RejectBody */
         RejectBody: {
@@ -5181,6 +5292,76 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_email_file_v1_cases__case_id__email_file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_email_file_v1_cases__case_id__email_file_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_email_documents_v1_cases__case_id__email_file_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_email_documents_v1_cases__case_id__email_file_documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            207: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedFiles"];
                 };
             };
             /** @description Validation Error */

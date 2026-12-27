@@ -6,11 +6,7 @@ import { api } from '../../api/client'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 import { readOnlyByScreenReader } from '../../theme/tokens'
-
-const REASONS: Record<string, string> = {
-  duplicate: 'this file is already in the case',
-  unsupported: 'this file type is not accepted here',
-}
+import { refusalText } from './labels'
 
 interface Props {
   caseId: string
@@ -38,11 +34,7 @@ export function UploadRow({ caseId, type, label, disabled, onDone }: Props) {
       ),
     )
     if (result) {
-      setRefused(
-        result.refused.map(
-          (r) => `${r.name ?? 'The file'}: ${REASONS[r.reason ?? ''] ?? r.reason ?? 'refused'}`,
-        ),
-      )
+      setRefused(result.refused.map((r) => `${r.name ?? 'The file'}: ${refusalText(r.reason)}`))
       onDone()
     }
   }

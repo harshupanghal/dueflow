@@ -43,6 +43,10 @@ def contact_view(contact: BuyerContact) -> dict[str, Any]:
     )
 
 
+def buyer_contacts(session: Session, ctx: WorkspaceContext, buyer_id: str) -> list[BuyerContact]:
+    return scoped(session, ctx, BuyerContact, "contact_id").list(BuyerContact.buyer_id == buyer_id)
+
+
 def buyer_view(buyer: Buyer, contacts: list[BuyerContact]) -> dict[str, Any]:
     return {
         "buyerId": buyer.buyer_id,

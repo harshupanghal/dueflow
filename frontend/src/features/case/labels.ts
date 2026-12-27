@@ -88,3 +88,17 @@ export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+
+const REFUSALS: Record<string, string> = {
+  duplicate: 'this file is already in the case',
+  unsupported: 'this file type is not accepted here',
+  empty: 'the file is empty',
+  too_large: 'the file is larger than 10 MB',
+  password_protected: 'the file is protected by a password', // pragma: allowlist secret
+  corrupted: 'the file cannot be opened',
+  too_many_files: 'the case has as many files as it can hold',
+}
+
+export function refusalText(reason?: string | null): string {
+  return REFUSALS[reason ?? ''] ?? reason ?? 'refused'
+}

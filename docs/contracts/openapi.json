@@ -57,6 +57,48 @@
         "title": "ActionBody",
         "type": "object"
       },
+      "AddedFile": {
+        "properties": {
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "name"
+        ],
+        "title": "AddedFile",
+        "type": "object"
+      },
+      "AddedFiles": {
+        "properties": {
+          "accepted": {
+            "items": {
+              "$ref": "#/components/schemas/AddedFile"
+            },
+            "title": "Accepted",
+            "type": "array"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/RefusedFile"
+            },
+            "title": "Refused",
+            "type": "array"
+          }
+        },
+        "required": [
+          "accepted",
+          "refused"
+        ],
+        "title": "AddedFiles",
+        "type": "object"
+      },
       "AdjustmentBody": {
         "additionalProperties": false,
         "properties": {
@@ -721,6 +763,46 @@
         "title": "Body_add_company_document_v1_knowledge_documents_post",
         "type": "object"
       },
+      "Body_add_email_documents_v1_cases__case_id__email_file_documents_post": {
+        "properties": {
+          "documentType": {
+            "items": {
+              "enum": [
+                "po",
+                "invoice",
+                "delivery-evidence",
+                "buyer-receipt",
+                "other"
+              ],
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Documenttype",
+            "type": "array"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "index": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Index",
+            "type": "array"
+          }
+        },
+        "required": [
+          "file",
+          "index",
+          "documentType"
+        ],
+        "title": "Body_add_email_documents_v1_cases__case_id__email_file_documents_post",
+        "type": "object"
+      },
       "Body_add_quotation_v1_procurement_purchases__purchase_id__quotations_post": {
         "properties": {
           "deliveryDays": {
@@ -937,6 +1019,21 @@
           "asOf"
         ],
         "title": "Body_import_work_list_v1_signals_work_post",
+        "type": "object"
+      },
+      "Body_read_email_file_v1_cases__case_id__email_file_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_email_file_v1_cases__case_id__email_file_post",
         "type": "object"
       },
       "Body_read_line_draft_v1_procurement_line_drafts_post": {
@@ -2331,6 +2428,99 @@
           "draftVersion"
         ],
         "title": "EditDraftBody",
+        "type": "object"
+      },
+      "EmailAttachment": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "refused": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused"
+          },
+          "sizeBytes": {
+            "title": "Sizebytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "sizeBytes",
+          "refused"
+        ],
+        "title": "EmailAttachment",
+        "type": "object"
+      },
+      "EmailView": {
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/EmailAttachment"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "earlier": {
+            "title": "Earlier",
+            "type": "string"
+          },
+          "senderAddress": {
+            "title": "Senderaddress",
+            "type": "string"
+          },
+          "senderIsContact": {
+            "title": "Senderiscontact",
+            "type": "boolean"
+          },
+          "senderName": {
+            "title": "Sendername",
+            "type": "string"
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentat"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "senderName",
+          "senderAddress",
+          "senderIsContact",
+          "subject",
+          "sentAt",
+          "text",
+          "earlier",
+          "attachments"
+        ],
+        "title": "EmailView",
         "type": "object"
       },
       "ExamplesView": {
@@ -5185,6 +5375,24 @@
           "records"
         ],
         "title": "RecordsView",
+        "type": "object"
+      },
+      "RefusedFile": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "RefusedFile",
         "type": "object"
       },
       "RejectBody": {
@@ -8686,6 +8894,106 @@
           }
         },
         "summary": "Create Draft"
+      }
+    },
+    "/v1/cases/{case_id}/email-file": {
+      "post": {
+        "description": "Reads the file and keeps nothing: a person decides what of it belongs to the case.",
+        "operationId": "read_email_file_v1_cases__case_id__email_file_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_email_file_v1_cases__case_id__email_file_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Email File"
+      }
+    },
+    "/v1/cases/{case_id}/email-file/documents": {
+      "post": {
+        "description": "The chosen attachments, each with its type, through the same checks as any upload.",
+        "operationId": "add_email_documents_v1_cases__case_id__email_file_documents_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_email_documents_v1_cases__case_id__email_file_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "207": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedFiles"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Email Documents"
       }
     },
     "/v1/cases/{case_id}/exceptions": {

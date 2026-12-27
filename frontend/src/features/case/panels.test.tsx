@@ -453,7 +453,9 @@ describe('documents panel', () => {
     const file = new File(['%PDF-1.4'], 'a.pdf', { type: 'application/pdf' })
     await user.upload(screen.getByTestId('upload-input-po'), file)
     await user.click(screen.getByTestId('upload-button-po'))
-    expect(await screen.findByTestId('upload-refused-po')).toHaveTextContent('password_protected')
+    expect(await screen.findByTestId('upload-refused-po')).toHaveTextContent(
+      'protected by a password',
+    )
     const form = calls[0].init.body as FormData
     expect(form.get('documentType')).toBe('po')
     expect((form.get('files') as File).name).toBe('a.pdf')

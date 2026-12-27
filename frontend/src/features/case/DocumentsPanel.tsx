@@ -11,6 +11,7 @@ import { ErrorLine } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { SectionHeader } from '../../components/SectionHeader'
 import { BuyerEmailForm } from './BuyerEmailForm'
+import { EmailFileImport } from './EmailFileImport'
 import { DocumentSlot } from './DocumentSlot'
 
 const TYPES = [
@@ -126,6 +127,19 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
       ))}
       {caseData.allowedActions.includes('add-buyer-email') && !email && (
         <BuyerEmailForm caseId={caseData.caseId} onDone={onChanged} />
+      )}
+      {canUpload && (
+        <EmailFileImport
+          caseId={caseData.caseId}
+          textLabel="Buyer's email about this invoice"
+          longest={20000}
+          onAddText={
+            caseData.allowedActions.includes('add-buyer-email') && !email
+              ? (text) => api.post(`/v1/cases/${caseData.caseId}/buyer-email`, { text })
+              : undefined
+          }
+          onDone={onChanged}
+        />
       )}
     </section>
   )
