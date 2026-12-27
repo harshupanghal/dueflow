@@ -18,8 +18,11 @@ from app.documents.csv_table import LineFileError
 from app.rules.quantity import Quantity, QuantityError, canonical, parse_quantity
 
 NOT_READABLE = "This Tally file could not be read. Export it again as XML (Data Interchange)."
-_START = re.compile(r"\s*(?:<\?xml[^>]*\?>)?\s*(?=<ENVELOPE\b)", re.IGNORECASE)
-_CONTROL = re.compile(r"&#(?:x[0-9a-f]+|[0-9]+);|[\x00-\x08\x0b\x0c\x0e-\x1f]", re.IGNORECASE)
+_DECLARED = re.compile(r"<\?xml[^>]*\?>", re.IGNORECASE)
+_START = re.compile(r"<ENVELOPE\b", re.IGNORECASE)
+_CONTROL = re.compile(
+    r"&#(?:x[0-9a-f]{1,6}|[0-9]{1,7});|[\x00-\x08\x0b\x0c\x0e-\x1f]", re.IGNORECASE
+)
 _PREFIX = re.compile(r"(</?)[A-Za-z][\w.-]*:")  # Tally's own fields: a prefix it never declares
 _QUANTITY = re.compile(
     r"(-|\(-\))?\s*(\d{1,3}(?:,\d{2})*,\d{3}|\d+)(\.\d+)?(?:\s+([^\d\s=][^\d=]*?))?\s*(?:=.*)?"
@@ -52,9 +55,18 @@ def _text(data: bytes) -> str | None:
         return None
 
 
+def _envelope(data: bytes) -> str | None:
+    """The file from its root on, or None when it is not Tally's.
+
+    Written without one pattern for all of it: that took hours on a large file of only spaces."""
+    text = (_text(data) or "").lstrip()
+    if declared := _DECLARED.match(text):
+        text = text[declared.end() :].lstrip()
+    return text if _START.match(text) else None
+
+
 def is_tally(data: bytes) -> bool:
-    text = _text(data)
-    return text is not None and _START.match(text) is not None
+    return _envelope(data) is not None
 
 
 def _printable(match: re.Match[str]) -> str:
@@ -68,11 +80,10 @@ def _printable(match: re.Match[str]) -> str:
 
 
 def _root(data: bytes) -> ElementTree.Element:
-    text = _text(data)
-    start = _START.match(text) if text is not None else None
-    if text is None or start is None:
+    text = _envelope(data)
+    if text is None:
         raise LineFileError(NOT_READABLE)
-    text = _PREFIX.sub(r"\1", _CONTROL.sub(_printable, text[start.end() :]))
+    text = _PREFIX.sub(r"\1", _CONTROL.sub(_printable, text))
     try:
         return ElementTree.fromstring(text)  # noqa: S314 - it starts at the root, so no entity can be defined
     except (ElementTree.ParseError, ValueError):

@@ -15,6 +15,7 @@ from itertools import pairwise
 from app.documents.csv_table import columns_of
 
 GAP = 0.9  # of a word's height: a wider gap starts a new cell
+LONGEST_TITLE = 200  # characters looked at; a pattern on a page-long "title" would take minutes
 _ASIDE = re.compile(r"\(.*?\)|\bin (?:rs|inr)\b\.?|₹", re.IGNORECASE)
 
 
@@ -86,7 +87,7 @@ def lines_of(words: Sequence[Word]) -> list[Line]:
 
 def _named(cell: Cell, known: Mapping[str, tuple[str, ...]]) -> list[Column]:
     """One column for a title; several when each of its words is a title of its own."""
-    [name] = columns_of([_ASIDE.sub("", cell_text(cell))], known)
+    [name] = columns_of([_ASIDE.sub("", cell_text(cell)[:LONGEST_TITLE])], known)
     if name is None and len(cell) > 1:
         apart = columns_of([word.text for word in cell], known)
         if all(apart):

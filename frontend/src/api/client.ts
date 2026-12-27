@@ -48,14 +48,24 @@ export class ApiError extends Error {
 }
 
 /** The plain message a person sees for a failed request. */
-export function messageFor(status: number, serverMessage?: string): string {
+export function messageFor(
+  status: number,
+  serverMessage?: string,
+  retryAfter?: string | null,
+): string {
   if (status === 401) return 'Please sign in again.'
   if (status === 403) return 'You do not have permission to do that.'
   if (status === 404) return 'We could not find that. It may have been removed.'
   if (status === 409)
     return serverMessage || 'This changed since you loaded it. Reload and try again.'
+  if (status === 413) return serverMessage || 'That is too large. A file can have up to 10 MB.'
   if (status === 422) return serverMessage || 'Some values are not valid. Check them and try again.'
-  if (status === 429) return 'Too many attempts. Wait a moment and try again.'
+  if (status === 429) {
+    const minutes = Math.ceil(Number(retryAfter) / 60)
+    return minutes > 1
+      ? `That was done too often. Try again in ${minutes} minutes.`
+      : 'Too many attempts. Wait a moment and try again.'
+  }
   if (status >= 500) return 'Something went wrong on our side. Try again in a moment.'
   return serverMessage || 'The request could not be completed.'
 }
@@ -124,7 +134,8 @@ export async function request<T>(method: string, path: string, options: Options 
     throw new ApiError(
       response.status,
       typeof envelope?.code === 'string' ? envelope.code : 'error',
-      authMessage(response.status, path, envelope) ?? messageFor(response.status, serverMessage),
+      authMessage(response.status, path, envelope) ??
+        messageFor(response.status, serverMessage, response.headers.get('Retry-After')),
       (envelope?.details as Record<string, unknown> | undefined) ?? {},
       typeof envelope?.requestId === 'string' ? envelope.requestId : null,
     )

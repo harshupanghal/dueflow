@@ -35,6 +35,7 @@ _NUMBER = re.compile(
     r"(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2})*,\d{3}|\d+)(\.\d+)?\s*(?:/-)?\s*%?\s*(?:/?\s*([a-z]+)\.?)?",
     re.IGNORECASE,
 )
+LONGEST_NUMBER = 60
 _TOTAL = re.compile(r"(?:sub|grand|net)?[ -]?total\b", re.IGNORECASE)
 _DIGIT = re.compile(r"\d")
 
@@ -61,7 +62,8 @@ class Found:
 
 def _number(words: Sequence[Word]) -> tuple[str, str]:
     """A figure in plain digits and the unit written after it; blank when either is in doubt."""
-    match = _NUMBER.fullmatch(cell_text(words))
+    text = " ".join(cell_text(words).split())  # single spaces: the pattern is slow on many
+    match = _NUMBER.fullmatch(text) if len(text) <= LONGEST_NUMBER else None
     if match is None or not all(word.sure for word in words):
         return "", ""
     return match[1].replace(",", "") + (match[2] or ""), (match[3] or "").casefold()

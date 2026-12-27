@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.documents import pdf_check, service
 from app.documents.store import DocumentStore
+from app.documents.upload import SEVERAL_FILES
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.errors import validation_failed
 
@@ -28,7 +29,12 @@ def list_documents(case_id: str, auth: Authed, db: DbDep) -> dict[str, Any]:
         return {"items": service.list_documents(s, auth.ctx, case_id)}
 
 
-@router.post("/cases/{case_id}/documents", status_code=207, name="upload_documents")
+@router.post(
+    "/cases/{case_id}/documents",
+    status_code=207,
+    name="upload_documents",
+    max_body_size=SEVERAL_FILES,
+)
 def upload_documents(
     case_id: str,
     request: Request,

@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import re
 import secrets
+import threading
 
 from argon2 import PasswordHasher
 from argon2 import exceptions as argon2_exceptions
@@ -19,19 +20,23 @@ VERIFICATION_HOURS = 24
 PASSWORD_MIN, PASSWORD_MAX = 10, 128
 
 _hasher = PasswordHasher.from_parameters(RFC_9106_LOW_MEMORY)
+# One check takes 64 MB, so a burst of sign-ins must wait instead of filling the server's memory.
+_at_once = threading.BoundedSemaphore(4)
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 # A real hash of a throwaway password, verified when the address is unknown so timing does not leak.
 _DUMMY_HASH = _hasher.hash("dueflow-dummy-password-for-timing")
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _at_once:
+        return _hasher.hash(password)
 
 
 def verify_password(stored_hash: str | None, password: str) -> bool:
     """Constant-work check: an unknown account is verified against a dummy hash and always fails."""
     try:
-        return _hasher.verify(stored_hash or _DUMMY_HASH, password) and stored_hash is not None
+        with _at_once:
+            return _hasher.verify(stored_hash or _DUMMY_HASH, password) and stored_hash is not None
     except (argon2_exceptions.VerifyMismatchError, argon2_exceptions.InvalidHashError):
         return False
 

@@ -14,12 +14,17 @@ from app.case import service as case_service
 from app.delivery.mail import MailProvider
 from app.delivery.send_once import MessageSnapshot, SendRefused, send
 from app.exceptions.service import mark_addressed
+from app.platform import rate_limit
 from app.platform.context import Clock, WorkspaceContext, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, approval_blocked
 from app.platform.logging import log_error
 from app.platform.models import ApprovalRequest, Draft
 
+# Every workspace sends from the same mailbox, and anyone can open a workspace: without a limit one of
+# them could use DueFlow to mail strangers, and get everybody's mail refused.
+SENDS_PER_HOUR = 30
+HOUR = 60 * 60
 _OUTCOME = {"sent": "sent", "failed": "failed", "unknown": "unknown"}
 
 
@@ -35,6 +40,7 @@ def approve_and_send(
 ) -> dict[str, Any]:
     """T1 claim, then the send, then the outcome. A repeat of the same request returns the first result."""
     authorize(db, ctx, "approve-send", now=now)
+    rate_limit.enforce(db, f"send:workspace:{ctx.workspace_id}", SENDS_PER_HOUR, HOUR, now)
     with db.begin() as session:
         claim = claim_approval(session, ctx, inp, now=now)
         case_id, draft_id = claim.case.case_id, claim.draft.draft_id

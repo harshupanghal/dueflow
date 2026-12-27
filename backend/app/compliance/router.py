@@ -15,7 +15,7 @@ from app.compliance.pack import build_pack
 from app.compliance.schemas import CaseDocumentsBody, CasesView, RecordBody, RecordsView
 from app.compliance.view import cases_view, records_view
 from app.documents.router import get_store
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.errors import validation_failed
 from app.rules.dates import india_today, parse_date
@@ -87,6 +87,7 @@ def delete_record(
     status_code=201,
     response_model=RecordsView,
     name="add_record_copy",
+    max_body_size=ONE_FILE,
 )
 def post_copy(
     required_id: str,

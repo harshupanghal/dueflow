@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, UploadFile
 
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.inventory import imports
 from app.rules.dates import india_today
@@ -26,7 +26,11 @@ def get_signals(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
 
 
 @router.post(
-    "/signals/stock", status_code=201, response_model=SignalsView, name="import_stock_count"
+    "/signals/stock",
+    status_code=201,
+    response_model=SignalsView,
+    name="import_stock_count",
+    max_body_size=ONE_FILE,
 )
 def post_stock(
     auth: Authed,
@@ -43,7 +47,13 @@ def post_stock(
         return signals_view(s, auth.ctx, today=india_today(clock()))
 
 
-@router.post("/signals/work", status_code=201, response_model=SignalsView, name="import_work_list")
+@router.post(
+    "/signals/work",
+    status_code=201,
+    response_model=SignalsView,
+    name="import_work_list",
+    max_body_size=ONE_FILE,
+)
 def post_work(
     auth: Authed,
     db: DbDep,

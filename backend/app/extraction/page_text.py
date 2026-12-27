@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import subprocess
 import tempfile
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -22,15 +23,18 @@ OCR_BELOW_CHARACTERS = 20  # a page with less text than this is treated as a sca
 MAX_OCR_PAGES = 20
 TIMEOUT_SECONDS = 60
 DPI = "300"
+LONGEST_SIDE = 7_000  # pixels: A3 at full sharpness; a larger page is drawn smaller, not refused
+_at_once = threading.BoundedSemaphore(2)  # reading scans takes a processor and much memory each
 
 
 def run_program(
     command: list[str], data: bytes | None = None
 ) -> subprocess.CompletedProcess[bytes]:
     try:
-        return subprocess.run(  # noqa: S603 - fixed program names, no shell, no user text in arguments
-            command, input=data, capture_output=True, timeout=TIMEOUT_SECONDS, check=False
-        )
+        with _at_once:
+            return subprocess.run(  # noqa: S603 - fixed program names, no shell, no user text in arguments
+                command, input=data, capture_output=True, timeout=TIMEOUT_SECONDS, check=False
+            )
     except FileNotFoundError:
         raise JobFailure("ocr_unavailable") from None
     except subprocess.TimeoutExpired:
@@ -46,8 +50,20 @@ def ocr_image(image: bytes, *output: str) -> str:
     raise JobFailure("document_unreadable")
 
 
+def _sharpness(pdf: Path, page: int) -> list[str]:
+    """A PDF may name any page size, and a few bytes could ask for a picture of many gigabytes."""
+    try:
+        found = PdfReader(pdf).pages[page - 1]
+        inches = max(found.mediabox.width, found.mediabox.height) * found.user_unit / 72
+    except Exception:  # noqa: BLE001 - as in _pdf_pages
+        raise JobFailure("document_unreadable") from None
+    return ["-scale-to", str(LONGEST_SIDE)] if inches * int(DPI) > LONGEST_SIDE else ["-r", DPI]
+
+
 def render_page(pdf: Path, page: int) -> bytes:
-    done = run_program(["pdftoppm", "-r", DPI, "-png", "-f", str(page), "-l", str(page), str(pdf)])
+    done = run_program(
+        ["pdftoppm", *_sharpness(pdf, page), "-png", "-f", str(page), "-l", str(page), str(pdf)]
+    )
     if done.returncode != 0 or not done.stdout:
         raise JobFailure("document_unreadable")
     return done.stdout

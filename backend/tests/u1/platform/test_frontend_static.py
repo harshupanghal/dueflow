@@ -41,6 +41,7 @@ def test_a_built_frontend_is_served_from_the_same_origin(
 
     root = client.get("/")
     assert root.status_code == 200 and "app shell" in root.text
+    assert root.headers["content-security-policy"] == main_module.PAGE_POLICY
 
     deep_link = client.get("/cases/123")  # a client-side route: the SPA's own router handles it
     assert deep_link.status_code == 200 and "app shell" in deep_link.text

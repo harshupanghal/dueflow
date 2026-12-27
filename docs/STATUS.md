@@ -226,8 +226,8 @@ prediction, no score, and every figure opens the records it was counted from.
 - **What keeps happening**: a check failing for one buyer, a document missing, a supplier late or a
   step late in two or more records, out of how many.
 
-Rules: `app/insights/patterns.py` and `margin.py`, on the 100% floor. Not covered: choosing a period
-(it is all history), trends over time, forecasts, and the material price on the day it was used.
+Rules: `app/insights/patterns.py` and `margin.py`, on the 100% floor. Not covered:
+forecasts, and the material price on the day it was used.
 
 **Fixed on the way:** receivables, the case's payment status and bank matching used an invoice total AI
 had read even when nobody had confirmed it. They now use confirmed totals only, as the contract says;
@@ -345,6 +345,34 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Security review (2026-12-27, no migration)
+
+The whole backend, the web server settings and the release pipeline were read once for: who may do
+what, one workspace seeing another, files made to do harm, sign-in, and costs a stranger could cause.
+Every query was checked for its workspace; none was found that could show another workspace's records.
+
+Found and fixed:
+
+- **A file could freeze the server.** A 10 MB file of spaces, uploaded as a stock list, would have kept
+  the Tally check busy for days. Two other patterns had the same weakness on hostile PDFs.
+- **A request had no size limit**, even before sign-in. Now 1 MB, and what the files need on the
+  routes that take files (`max_body_size`, part of FastAPI; a test names any route that forgets it).
+- **Password checks could use up the memory** (64 MB each, 40 at once). Now four at a time, and a
+  made-up reset link is refused before one is made.
+- **A page or picture could claim a giant size.** Scans are drawn at most 7,000 pixels long, a JPEG is
+  held to the same 50 megapixels as a PNG, and two scans are read at a time.
+- **Anyone can open a workspace, and all share one mailbox and one AI account.** Per workspace and
+  hour: 30 approved messages, 60 readings of documents, 60 replies. The page says when to try again.
+- **Pages could be shown inside another site.** They no longer can, and a content policy limits what
+  they load to their own files and Google's sign-in. The API's own pages (`/docs`) are local only.
+
+Known and left:
+
+- The test tools (`vitest`, `jsdom`) have published weaknesses; they are not part of the product, and
+  the repaired versions are a large upgrade. Nothing the product itself installs from npm has any.
+- `pillow` has one with no repaired version yet, in a function DueFlow does not use.
+- Not done: an attempt to break in from outside, and a review by another person.
+
 ## A saved email into a case (2026-12-27, no migration, no AI)
 
 "Read a saved email" on a case's Documents and Replies tabs opens an `.eml` file: who sent it, when, the
@@ -386,7 +414,7 @@ send. `approval/attachments.py` owns this. New optional field `attachmentDocumen
 
 ## Delivery on AWS (2026-12-26, no migration, no API change)
 
-- Written, not yet used on a real account: Terraform for one server in Mumbai (`infra/terraform/`),
+- Live since 2026-12-27 at https://duefloww.duckdns.org: Terraform for one server in Mumbai (`infra/terraform/`),
   its services and scripts (`infra/server/`), and a release workflow that builds once, waits for
   approval, backs up, releases and goes back by itself (`.github/workflows/release.yml`). It does
   nothing until its GitHub variables are set. Steps: `docs/deploy-aws.md`; reasons:
@@ -434,8 +462,8 @@ Limits: it follows the approved colours and typeface, but the page layouts diffe
 |---|---|
 | Evaluation of the synthetic packs (FR14.3, NFR4) | Harness built (`backend/evals/`, 2026-12-19); not yet run for real. No accuracy figures exist: it needs a real `AI_API_KEY` and the packs are still `review-pending` (no sign-off) |
 | Scanned and Hindi documents | OCR is built; barely tried on real scans |
-| Deployment | Image and Render blueprint built (`Dockerfile`, `render.yaml`, 2026-12-21; see `docs/deploy.md`), but never actually deployed — no live URL, database or domain exist yet. Still no backups or monitoring once it is |
-| Independent code and security review | Not run on the quick-build work |
+| Deployment | Live on AWS (see "Delivery on AWS"). Restoring a backup has not been tried on the real server |
+| Independent code and security review | A security review was made by the same assistant that wrote the code (2026-12-27, see "Security review"). Nobody else has reviewed it |
 
 ## Changes against the approved documents
 

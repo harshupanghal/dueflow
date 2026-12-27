@@ -10,8 +10,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.case import replies
 from app.extraction import reply_job
 from app.identity.deps import Authed, ClockDep, DbDep
+from app.platform import rate_limit
 
 router = APIRouter()
+REPLIES_PER_HOUR = 60  # each may be one question to the AI account all workspaces share
+HOUR = 60 * 60
 
 
 class ReplyBody(BaseModel):
@@ -28,6 +31,9 @@ class ClassificationBody(BaseModel):
 def add_reply(
     case_id: str, body: ReplyBody, auth: Authed, db: DbDep, clock: ClockDep
 ) -> dict[str, Any]:
+    rate_limit.enforce(
+        db, f"reply:workspace:{auth.ctx.workspace_id}", REPLIES_PER_HOUR, HOUR, clock
+    )
     with db.begin() as s:
         reply = replies.save_reply(s, auth.ctx, case_id, body.text, now=clock)
         job = reply_job.enqueue_if_on(s, auth.ctx, case_id, now=clock)

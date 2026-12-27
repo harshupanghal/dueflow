@@ -75,8 +75,12 @@ def confirm_reset(
         raise validation_failed(
             "newPassword", f"Use {sec.PASSWORD_MIN} to {sec.PASSWORD_MAX} characters."
         )
-    password_hash = sec.hash_password(new_password)
     refusal = validation_failed("token", "This link is not valid or has expired.")
+    with db.begin() as session:  # nobody without a link makes the server do the slow part
+        known = PasswordResetToken.token_hash == sec.sha256_hex(token)
+        if session.execute(select(PasswordResetToken.token_id).where(known)).first() is None:
+            raise refusal
+    password_hash = sec.hash_password(new_password)
     with db.begin() as session:
         row = session.execute(
             select(PasswordResetToken)

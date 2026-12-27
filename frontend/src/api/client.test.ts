@@ -72,5 +72,8 @@ describe('api client', () => {
     expect(errorText(new Error('boom'))).toContain('could not be completed')
     expect(messageFor(418, 'teapot')).toBe('teapot')
     expect(messageFor(422)).toContain('not valid')
+    expect(messageFor(413)).toContain('10 MB')
+    expect(messageFor(429, '', '1500')).toBe('That was done too often. Try again in 25 minutes.')
+    expect(messageFor(429, '', null)).toContain('Wait a moment')
   })
 })

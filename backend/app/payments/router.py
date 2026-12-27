@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, File, Query, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.payments import service
 from app.payments.adjustments import record_adjustment, remove_adjustment
@@ -117,7 +117,9 @@ def list_statements(auth: Authed, db: DbDep) -> dict[str, Any]:
         return {"items": service.list_statements(s, auth.ctx)}
 
 
-@router.post("/payments/statements", status_code=201, name="upload_payment_statement")
+@router.post(
+    "/payments/statements", status_code=201, name="upload_payment_statement", max_body_size=ONE_FILE
+)
 def upload_statement(
     auth: Authed, db: DbDep, clock: ClockDep, file: Annotated[UploadFile, File()]
 ) -> dict[str, Any]:

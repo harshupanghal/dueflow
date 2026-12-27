@@ -13,7 +13,7 @@ from app.documents import service
 from app.documents.email_file import EmailFile, EmailFileError, read_email
 from app.documents.pdf_check import check_file
 from app.documents.router import get_store
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.platform.errors import validation_failed
 
@@ -63,7 +63,12 @@ def _email(file: UploadFile) -> EmailFile:
         raise validation_failed("file", str(exc)) from exc
 
 
-@router.post("/cases/{case_id}/email-file", response_model=EmailView, name="read_email_file")
+@router.post(
+    "/cases/{case_id}/email-file",
+    response_model=EmailView,
+    name="read_email_file",
+    max_body_size=ONE_FILE,
+)
 def post_email_file(
     case_id: str, auth: Authed, db: DbDep, file: Annotated[UploadFile, File()]
 ) -> dict[str, Any]:
@@ -97,6 +102,7 @@ def post_email_file(
     status_code=207,
     response_model=AddedFiles,
     name="add_email_documents",
+    max_body_size=ONE_FILE,
 )
 def post_email_documents(
     case_id: str,

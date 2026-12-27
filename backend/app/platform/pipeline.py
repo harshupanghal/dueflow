@@ -23,6 +23,14 @@ from app.platform.logging import log_error, log_event
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
+# Nothing of DueFlow may be shown inside another site, where a click could be meant for something
+# else. Links in mails carry a token, so other sites are told our address without the path.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
 
 def request_id_of(request: Request) -> str:
     return str(getattr(request.state, "request_id", "unknown"))
@@ -99,7 +107,7 @@ def install_pipeline(app: FastAPI) -> None:
         started = time.perf_counter()
         response: Response = await call_next(request)
         response.headers["X-Request-Id"] = request.state.request_id
-        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers.update(SECURITY_HEADERS)
         if request.url.path.startswith("/v1"):
             response.headers["Cache-Control"] = "no-store"
         route = request.scope.get("route")

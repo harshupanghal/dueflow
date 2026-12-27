@@ -64,6 +64,18 @@ def _accepted(data: bytes, mime_type: str) -> Checked:
     return Checked(ok=True, reason=None, page_count=1, content_hash=digest, mime_type=mime_type)
 
 
+def _jpeg_pixels(data: bytes) -> int | None:
+    """Width times height as the picture itself says, or None when it does not say."""
+    at = 2
+    while at + 9 <= len(data) and data[at] == 0xFF:
+        marker, length = data[at + 1], int.from_bytes(data[at + 2 : at + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = data[at + 5 : at + 7], data[at + 7 : at + 9]
+            return int.from_bytes(height, "big") * int.from_bytes(width, "big")
+        at += 2 + max(length, 2)
+    return None
+
+
 def check_file(data: bytes) -> Checked:
     """A PDF, a PNG or JPEG image, or a CSV file of lines."""
     if 0 < len(data) <= MAX_BYTES and not data.startswith((MAGIC, PNG_MAGIC, JPEG_MAGIC)):
@@ -72,6 +84,8 @@ def check_file(data: bytes) -> Checked:
     if len(data) > MAX_BYTES or not data.startswith((PNG_MAGIC, JPEG_MAGIC)):
         return check_pdf(data)
     if data.startswith(JPEG_MAGIC):
+        if (_jpeg_pixels(data) or 0) > MAX_IMAGE_PIXELS:
+            return Checked(ok=False, reason="corrupted")
         return _accepted(data, "image/jpeg")
     width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
     if not 0 < width * height <= MAX_IMAGE_PIXELS:

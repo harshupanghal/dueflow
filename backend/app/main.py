@@ -25,6 +25,24 @@ from app.routers_registry import all_routers
 from app.settings import Settings, load_settings
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+TEXT_BYTES = 1024 * 1024  # of a request; the routes that take files say so themselves
+_GOOGLE = "https://accounts.google.com/gsi/"
+# What the web pages may load: their own files, and Google's sign-in button. Styles are written into
+# the page while it runs (MUI), so those cannot be limited to files.
+PAGE_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        f"script-src 'self' {_GOOGLE}client",
+        f"style-src 'self' 'unsafe-inline' {_GOOGLE}style",
+        "img-src 'self' data:",
+        f"connect-src 'self' {_GOOGLE}",
+        f"frame-src {_GOOGLE}",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
 _RESERVED_PREFIXES = ("v1/", "docs", "openapi.json", "health")
 
 
@@ -37,7 +55,15 @@ def create_app(
 ) -> FastAPI:
     """Build the app. ``services`` may carry ``mail``, ``extractor`` and ``store`` doubles."""
     settings = settings or load_settings()
-    app = FastAPI(title="DueFlow API", version="1.0.0", docs_url="/docs", redoc_url=None)
+    local = settings.environment == "local"  # the API's own pages are for people who build it
+    app = FastAPI(
+        title="DueFlow API",
+        version="1.0.0",
+        docs_url="/docs" if local else None,
+        openapi_url="/openapi.json" if local else None,
+        redoc_url=None,
+        max_body_size=TEXT_BYTES,
+    )
     app.state.settings = settings
     app.state.db = db or create_database(settings)
     app.state.clock = clock
@@ -66,7 +92,9 @@ def create_app(
             """Any route the API itself did not match: the SPA's own router handles it client-side."""
             if full_path.startswith(_RESERVED_PREFIXES):
                 raise HTTPException(status_code=404)
-            return FileResponse(FRONTEND_DIST / "index.html")
+            return FileResponse(
+                FRONTEND_DIST / "index.html", headers={"Content-Security-Policy": PAGE_POLICY}
+            )
 
     return app
 

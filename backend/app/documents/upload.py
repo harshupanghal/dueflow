@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from fastapi import UploadFile
 
-from app.documents.pdf_check import MAX_BYTES, Checked, check_file
+from app.documents.pdf_check import MAX_BYTES, MAX_FILES_PER_CASE, Checked, check_file
 from app.platform.errors import AppError, validation_failed
+
+# How large a request may be on the routes that take files. Every other route has the app's default.
+_FIELDS = 1024 * 1024  # what stands around the files
+ONE_FILE = MAX_BYTES + _FIELDS
+SEVERAL_FILES = MAX_BYTES * MAX_FILES_PER_CASE + _FIELDS
 
 _FILE_PROBLEMS = dict(
     [  # pairs, since the secret scan reads a password key with a text value as a secret

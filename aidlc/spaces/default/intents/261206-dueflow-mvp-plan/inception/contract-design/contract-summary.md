@@ -54,6 +54,8 @@ The single source for every transition, its guard and its refusals is the "Case 
 | Awaiting approval to Sent, or marker pending then unknown | `POST /approvals/{id}/approve` outcome, or the sweeper |
 | Sent to Accepted or Closed, Closed to Ready for checks, unknown send resolved | `POST /cases/{id}/actions/{action}` |
 
+Since 2026-12-27: a request may hold 1 MB, and on routes that take files 11 MB (`POST /cases/{caseId}/documents`: 101 MB); more is answered 413, in plain text. Per workspace and hour: 30 approvals that send, 60 extractions, 60 replies; more is answered 429 with `Retry-After`.
+
 ## C1. Web API (OpenAPI)
 
 ```yaml
@@ -258,7 +260,7 @@ paths:
     post:
       summary: Start extraction for the case's documents; refused when AI processing is off
       parameters: [{ $ref: '#/components/parameters/CaseId' }]
-      responses: { '202': { description: Job started, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }, '409': { description: AI processing is off } }
+      responses: { '202': { description: Job started, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }, '409': { description: AI processing is off }, '429': { $ref: '#/components/responses/RateLimited' } }
   /jobs/{jobId}:
     get: { summary: Poll a job, parameters: [{ $ref: '#/components/parameters/JobId' }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } } } }
   /cases/{caseId}/values:
@@ -340,7 +342,7 @@ paths:
         - { $ref: '#/components/parameters/ApprovalId' }
         - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ApproveRequest' } } } }
-      responses: { '202': { description: Send started; poll the case for Sent, Failed or Unknown, content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/ApprovalBlocked' } }
+      responses: { '202': { description: Send started; poll the case for Sent, Failed or Unknown, content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/ApprovalBlocked' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /approvals/{approvalId}/reject:
     post:
       summary: Owner rejects with a reason; the case returns to Checks complete

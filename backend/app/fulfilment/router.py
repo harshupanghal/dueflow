@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, Form, UploadFile
 
 from app.audit.gate import authorize
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.fulfilment import dispatches, orders, tally_draft
 from app.fulfilment.schemas import (
     AssigneeBody,
@@ -42,7 +42,13 @@ def get_orders(auth: Authed, db: DbDep, clock: ClockDep) -> dict[str, Any]:
         return list_orders(s, auth.ctx, today=_today(clock))
 
 
-@router.post("/orders", status_code=201, response_model=SalesOrderView, name="add_sales_order")
+@router.post(
+    "/orders",
+    status_code=201,
+    response_model=SalesOrderView,
+    name="add_sales_order",
+    max_body_size=ONE_FILE,
+)
 def add_order(
     auth: Authed,
     db: DbDep,
@@ -62,7 +68,12 @@ def add_order(
         return order_view(s, auth.ctx, order_id, today=_today(clock))
 
 
-@router.post("/orders/tally-drafts", response_model=TallyDraft, name="read_tally_orders")
+@router.post(
+    "/orders/tally-drafts",
+    response_model=TallyDraft,
+    name="read_tally_orders",
+    max_body_size=ONE_FILE,
+)
 def read_tally_orders(auth: Authed, db: DbDep, clock: ClockDep, file: Upload) -> dict[str, Any]:
     data = file_bytes(file)
     with db.begin() as s:
@@ -162,6 +173,7 @@ def delete_dispatch(
     status_code=201,
     response_model=SalesOrderView,
     name="import_materials",
+    max_body_size=ONE_FILE,
 )
 def post_materials(
     sales_order_id: str,

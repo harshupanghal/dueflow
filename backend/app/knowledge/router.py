@@ -10,7 +10,7 @@ from fastapi.responses import Response
 
 from app.audit.gate import authorize
 from app.documents.router import get_store
-from app.documents.upload import file_bytes
+from app.documents.upload import ONE_FILE, file_bytes
 from app.identity.deps import Authed, ClockDep, DbDep
 from app.knowledge import library
 from app.knowledge.schemas import Audience, Kind, LibraryView, SearchBody, SearchView
@@ -30,7 +30,11 @@ def get_documents(auth: Authed, db: DbDep) -> dict[str, Any]:
 
 
 @router.post(
-    "/knowledge/documents", status_code=201, response_model=LibraryView, name="add_company_document"
+    "/knowledge/documents",
+    status_code=201,
+    response_model=LibraryView,
+    name="add_company_document",
+    max_body_size=ONE_FILE,
 )
 def post_document(
     request: Request,
