@@ -1,14 +1,9 @@
-"""Ingest a bank statement and reconcile it against the workspace's cases (BR-Payment1).
+"""Read stored bank statements, and let a person decide which case a receipt belongs to.
 
-All in one transaction: validate bytes (pure) -> dedupe by content hash -> insert the statement
-and every transaction row -> run ``reconcile`` against the workspace's cases -> insert one
-``PaymentMatch`` per transaction. A debit (money going out) is never matched: reconciliation is
-against invoices the workspace raised on its buyers, which are paid by a credit coming in.
-"""
+How rows get in is in ``ingest.py``."""
 
 from __future__ import annotations
 
-import hashlib
 from collections import Counter
 from typing import Any
 
@@ -16,94 +11,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit.recorder import record
-from app.documents.service import clean_name
-from app.payments import allocations, csv_parse, reconcile
-from app.payments.invoice_values import invoice_totals_and_dates, match_candidates
-from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
+from app.payments import allocations, reconcile
+from app.payments.ingest import STATUSES
+from app.payments.invoice_values import invoice_totals_and_dates
+from app.platform.context import Clock, WorkspaceContext, utc_now
 from app.platform.db import Database, scoped
-from app.platform.errors import conflict, validation_failed
+from app.platform.errors import validation_failed
 from app.platform.models import (
     BankTransaction,
     Case,
     PaymentMatch,
     PaymentStatement,
 )
-
-_STATUSES = ("matched", "amount-mismatch", "unmatched", "ambiguous", "split")
-
-
-def ingest_statement(
-    db: Database, ctx: WorkspaceContext, filename: str, data: bytes, *, now: Clock = utc_now
-) -> dict[str, Any]:
-    txns = csv_parse.read(data)
-    if txns is None:
-        raise validation_failed("file", "The file is not a recognised bank-statement CSV.")
-    content_hash = hashlib.sha256(data).hexdigest()
-    with db.begin() as session:
-        existing = session.execute(
-            select(PaymentStatement.statement_id).where(
-                PaymentStatement.workspace_id == ctx.workspace_id,
-                PaymentStatement.content_hash == content_hash,
-            )
-        ).scalar_one_or_none()
-        if existing is not None:
-            raise conflict("duplicate", "This statement was already uploaded.")
-        statement_id = new_id()
-        session.add(
-            PaymentStatement(
-                statement_id=statement_id,
-                workspace_id=ctx.workspace_id,
-                original_name=clean_name(filename),
-                content_hash=content_hash,
-                row_count=len(txns),
-                uploaded_by=ctx.user_id or "",
-                uploaded_at=now(),
-            )
-        )
-        session.flush()
-        candidates = match_candidates(session, ctx)
-        counts = dict.fromkeys(_STATUSES, 0)
-        for txn in txns:
-            transaction_id = new_id()
-            session.add(
-                BankTransaction(
-                    transaction_id=transaction_id,
-                    workspace_id=ctx.workspace_id,
-                    statement_id=statement_id,
-                    line_ref=txn.line_ref,
-                    txn_date=txn.txn_date,
-                    amount=txn.amount,
-                    direction=txn.direction,
-                    reference=txn.reference,
-                    raw_row=txn.raw_row,
-                )
-            )
-            if txn.direction == "credit":
-                result = reconcile.reconcile(txn.amount, txn.txn_date, txn.reference, candidates)
-            else:
-                result = reconcile.MatchResult(
-                    "unmatched", None, {"transactionAmount": f"{txn.amount:.2f}", "reason": "debit"}
-                )
-            session.add(
-                PaymentMatch(
-                    match_id=new_id(),
-                    workspace_id=ctx.workspace_id,
-                    transaction_id=transaction_id,
-                    case_id=result.case_id,
-                    status=result.status,
-                    compared_values=result.compared_values,
-                    created_at=now(),
-                )
-            )
-            counts[result.status] += 1
-        record(
-            session,
-            ctx,
-            "payment-statement-ingested",
-            ref=("payment_statement", statement_id),
-            now=now,
-        )
-    return {"statementId": statement_id, "rowCount": len(txns), "counts": counts}
 
 
 def statement_rows(session: Session, ctx: WorkspaceContext, statement_id: str) -> list[Any]:
@@ -219,7 +138,7 @@ def _statement_view(statement: PaymentStatement, counts: dict[str, int]) -> dict
         "originalName": statement.original_name,
         "rowCount": statement.row_count,
         "uploadedAt": statement.uploaded_at.isoformat(),
-        "counts": {status: counts.get(status, 0) for status in _STATUSES},
+        "counts": {status: counts.get(status, 0) for status in STATUSES},
     }
 
 

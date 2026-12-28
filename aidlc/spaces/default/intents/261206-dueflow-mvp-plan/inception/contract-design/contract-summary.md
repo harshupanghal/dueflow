@@ -680,6 +680,21 @@ paths:
       parameters: [{ name: invoiceId, in: path, required: true, schema: { type: string } }]
       requestBody: { content: { application/json: { schema: { type: object, required: [buyerId, poReference], properties: { buyerId: { type: string }, poReference: { type: string } } } } } }
       responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideCaseAdded' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/razorpay:
+    post:
+      summary: "Owner only. Connect Razorpay with a key made in its dashboard. The key is tried first and kept, encrypted, only when Razorpay takes it"
+      requestBody: { content: { application/json: { schema: { type: object, required: [keyId, keySecret], properties: { keyId: { type: string }, keySecret: { type: string, format: password } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /connections/{kind}/receipts:
+    parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [zoho, razorpay] } }]
+    get:
+      summary: "Money received in one month according to the account. state says whether a receipt is here already, or one of the same amount from about that day is. Nothing is saved"
+      parameters: [{ name: month, in: query, required: true, schema: { type: string, example: 2026-12 } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideReceipts' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+    post:
+      summary: "Add the chosen ones, read again from the account, beside the bank statements and compared with the cases in the same way. A receipt that is here already is never added twice"
+      requestBody: { content: { application/json: { schema: { type: object, required: [month, receiptIds], properties: { month: { type: string }, receiptIds: { type: array, minItems: 1, maxItems: 500, items: { type: string } } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideReceiptsAdded' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -818,6 +833,8 @@ components:
     OutsideCompaniesAdded: { type: object, required: [added, skipped], properties: { added: { type: integer }, skipped: { type: array, items: { type: string } } } }
     OutsideInvoices: { type: object, required: [invoices, more], properties: { invoices: { type: array, items: { type: object, properties: { invoiceId: { type: string }, invoiceNumber: { type: string }, party: { type: string }, buyerId: { type: string, nullable: true }, poReference: { type: string }, date: { type: string, format: date, nullable: true }, total: { type: string, nullable: true }, currency: { type: string }, alreadyAdded: { type: boolean } } } }, more: { type: boolean } } }
     OutsideCaseAdded: { type: object, required: [caseId], properties: { caseId: { type: string } } }
+    OutsideReceipts: { type: object, required: [receipts, leftOut, complete], properties: { receipts: { type: array, items: { type: object, properties: { receiptId: { type: string }, date: { type: string, format: date }, amount: { type: string }, direction: { type: string, enum: [credit, debit] }, party: { type: string }, reference: { type: string }, state: { type: string, enum: [new, added, maybe] } } } }, leftOut: { type: integer }, complete: { type: boolean } } }
+    OutsideReceiptsAdded: { type: object, required: [statementId, rowCount, counts], properties: { statementId: { type: string }, rowCount: { type: integer }, counts: { type: object, additionalProperties: { type: integer } } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

@@ -7,17 +7,17 @@ from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.audit.gate import authorize
-from app.connections import service, zoho, zoho_sign_in
+from app.connections import razorpay, service, zoho, zoho_sign_in
 from app.identity.deps import Authed, ClockDep, DbDep, SettingsDep
 from app.platform.context import WorkspaceContext
 from app.platform.db import Database
 from app.settings import Settings
 
 router = APIRouter()
-Kind = Literal["zoho"]
+Kind = Literal["zoho", "razorpay"]
 
 
 class StrictModel(BaseModel):
@@ -34,6 +34,11 @@ class ZohoAnswerBody(StrictModel):
 
 class CompanyBody(StrictModel):
     organisationId: str = Field(min_length=1, max_length=30)  # noqa: N815 - contract field names
+
+
+class RazorpayBody(StrictModel):
+    keyId: str = Field(min_length=1, max_length=60)  # noqa: N815
+    keySecret: SecretStr = Field(min_length=1, max_length=100)  # noqa: N815
 
 
 class Connection(BaseModel):
@@ -64,7 +69,7 @@ class Companies(BaseModel):
 
 def _view(db: Database, ctx: WorkspaceContext, settings: Settings) -> dict[str, Any]:
     with db.begin() as s:
-        available = ["zoho"] if zoho_sign_in.configured(settings) else []
+        available = [*(["zoho"] if zoho_sign_in.configured(settings) else []), "razorpay"]
         return {"connections": service.listing(s, ctx), "available": available}
 
 
@@ -125,4 +130,19 @@ def choose_organisation(
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "manage-sources", now=clock)
     zoho.choose_company(db, auth.ctx, settings, body.organisationId, now=clock)
+    return _view(db, auth.ctx, settings)
+
+
+@router.post(
+    "/connections/razorpay",
+    status_code=201,
+    response_model=ConnectionsView,
+    name="connect_razorpay",
+)
+def connect_razorpay(
+    body: RazorpayBody, auth: Authed, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> dict[str, Any]:
+    authorize(db, auth.ctx, "manage-sources", now=clock)
+    secret = body.keySecret.get_secret_value()
+    razorpay.connect(db, auth.ctx, settings, body.keyId, secret, now=clock)
     return _view(db, auth.ctx, settings)

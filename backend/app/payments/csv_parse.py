@@ -34,6 +34,7 @@ class TxnRow:
     direction: str  # credit | debit
     reference: str | None
     raw_row: str
+    external_id: str | None = None  # the record in the account it came from, if not from a file
 
 
 def _amount(text: str) -> Decimal | None:

@@ -804,6 +804,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connections/razorpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Razorpay */
+        post: operations["connect_razorpay_v1_connections_razorpay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/connections/zoho": {
         parameters: {
             query?: never;
@@ -987,6 +1004,24 @@ export interface paths {
         post?: never;
         /** Remove Connection */
         delete: operations["remove_connection_v1_connections__kind__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/{kind}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Outside Receipts */
+        get: operations["list_outside_receipts_v1_connections__kind__receipts_get"];
+        put?: never;
+        /** Add Outside Receipts */
+        post: operations["add_outside_receipts_v1_connections__kind__receipts_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2710,9 +2745,9 @@ export interface components {
             addedAt: string;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "zoho";
+            kind: "zoho" | "razorpay";
             /** Label */
             label: string;
             /** Lastproblem */
@@ -2723,7 +2758,7 @@ export interface components {
         /** ConnectionsView */
         ConnectionsView: {
             /** Available */
-            available: "zoho"[];
+            available: ("zoho" | "razorpay")[];
             /** Connections */
             connections: components["schemas"]["Connection"][];
         };
@@ -3565,6 +3600,38 @@ export interface components {
             /** Orders */
             orders: components["schemas"]["OutsideOrder"][];
         };
+        /** OutsideReceipt */
+        OutsideReceipt: {
+            /** Amount */
+            amount: string;
+            /** Date */
+            date: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "credit" | "debit";
+            /** Party */
+            party: string;
+            /** Receiptid */
+            receiptId: string;
+            /** Reference */
+            reference: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "added" | "maybe";
+        };
+        /** OutsideReceipts */
+        OutsideReceipts: {
+            /** Complete */
+            complete: boolean;
+            /** Leftout */
+            leftOut: number;
+            /** Receipts */
+            receipts: components["schemas"]["OutsideReceipt"][];
+        };
         /** PassageFound */
         PassageFound: {
             /** Approvedon */
@@ -3816,6 +3883,16 @@ export interface components {
             /** Unitprice */
             unitPrice: string;
         };
+        /** RazorpayBody */
+        RazorpayBody: {
+            /** Keyid */
+            keyId: string;
+            /**
+             * Keysecret
+             * Format: password
+             */
+            keySecret: string;
+        };
         /** ReceiptBody */
         ReceiptBody: {
             /** Lines */
@@ -3842,6 +3919,24 @@ export interface components {
             receivedOn: string;
             /** Reference */
             reference: string | null;
+        };
+        /** ReceiptsAdded */
+        ReceiptsAdded: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Rowcount */
+            rowCount: number;
+            /** Statementid */
+            statementId: string;
+        };
+        /** ReceiptsBody */
+        ReceiptsBody: {
+            /** Month */
+            month: string;
+            /** Receiptids */
+            receiptIds: string[];
         };
         /** ReceivableItem */
         ReceivableItem: {
@@ -6440,6 +6535,39 @@ export interface operations {
             };
         };
     };
+    connect_razorpay_v1_connections_razorpay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RazorpayBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     connect_zoho_v1_connections_zoho_post: {
         parameters: {
             query?: never;
@@ -6745,7 +6873,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "zoho";
+                kind: "zoho" | "razorpay";
             };
             cookie?: never;
         };
@@ -6758,6 +6886,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_outside_receipts_v1_connections__kind__receipts_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path: {
+                kind: "zoho" | "razorpay";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsideReceipts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_outside_receipts_v1_connections__kind__receipts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "zoho" | "razorpay";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptsAdded"];
                 };
             };
             /** @description Validation Error */

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -76,3 +78,31 @@ class OutsideInvoices(BaseModel):
 
 class CaseAdded(BaseModel):
     caseId: str  # noqa: N815
+
+
+class ReceiptsBody(StrictModel):
+    month: str = Field(max_length=10)  # YYYY-MM
+    receiptIds: list[str] = Field(min_length=1, max_length=500)  # noqa: N815
+
+
+class OutsideReceipt(BaseModel):
+    receiptId: str  # noqa: N815
+    date: str
+    amount: str
+    direction: Literal["credit", "debit"]
+    party: str
+    reference: str
+    # maybe: a receipt of the same amount is here from about the same day
+    state: Literal["new", "added", "maybe"]
+
+
+class OutsideReceipts(BaseModel):
+    receipts: list[OutsideReceipt]
+    leftOut: int  # noqa: N815 - rows that are not a receipt in rupees
+    complete: bool  # the account may hold more receipts of this month
+
+
+class ReceiptsAdded(BaseModel):
+    statementId: str  # noqa: N815
+    rowCount: int  # noqa: N815
+    counts: dict[str, int]

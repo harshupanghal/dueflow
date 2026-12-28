@@ -113,3 +113,31 @@ it.each([
   expect(await screen.findByRole('alert')).toHaveTextContent(words)
   expect(screen.getByRole('link', { name: 'Back to Settings' })).toBeInTheDocument()
 })
+
+it('tries the typed keys and keeps the form after a refusal', async () => {
+  const answers = [
+    errorResponse(422, 'validation_failed', 'Razorpay did not accept this key.'),
+    jsonResponse(
+      view({ connections: [{ ...zoho, kind: 'razorpay', label: 'the test account' }] }),
+      201,
+    ),
+  ]
+  const { calls } = mockApi({
+    'GET /v1/connections': () => jsonResponse(view({ connections: [], available: ['razorpay'] })),
+    'POST /v1/connections/razorpay': () => answers.shift()!,
+  })
+  render(<ConnectionsPanel />)
+  fireEvent.click(await screen.findByTestId('connect-razorpay'))
+  expect(await screen.findByTestId('key-save')).toBeDisabled()
+  fireEvent.change(screen.getByTestId('key-keyId'), { target: { value: 'rzp_test_x' } })
+  fireEvent.change(screen.getByTestId('key-keySecret'), { target: { value: 's' } })
+  expect(screen.getByTestId('key-keySecret')).toHaveAttribute('type', 'password')
+  fireEvent.click(screen.getByTestId('key-save'))
+  expect(await screen.findByText('Razorpay did not accept this key.')).toBeInTheDocument()
+  fireEvent.click(screen.getByTestId('key-save'))
+  expect(await screen.findByText(/Connected to the test account/)).toBeInTheDocument()
+  expect(sentBody(calls.find((c) => c.method === 'POST')!.init)).toEqual({
+    keyId: 'rzp_test_x',
+    keySecret: 's',
+  })
+})

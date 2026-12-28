@@ -27,6 +27,7 @@ HOUR = 60 * 60
 USES_PER_HOUR = 120
 NAMES = {
     "zoho": "Zoho Books",
+    "razorpay": "Razorpay",
 }
 
 

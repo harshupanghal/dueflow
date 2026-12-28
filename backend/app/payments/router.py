@@ -13,6 +13,7 @@ from app.identity.deps import Authed, ClockDep, DbDep
 from app.payments import service
 from app.payments.adjustments import record_adjustment, remove_adjustment
 from app.payments.case_view import case_payments
+from app.payments.ingest import ingest_statement
 from app.payments.receivables import receivables
 from app.payments.recheck import outdated, recheck_statement
 from app.rules.dates import india_today
@@ -123,7 +124,7 @@ def list_statements(auth: Authed, db: DbDep) -> dict[str, Any]:
 def upload_statement(
     auth: Authed, db: DbDep, clock: ClockDep, file: Annotated[UploadFile, File()]
 ) -> dict[str, Any]:
-    return service.ingest_statement(db, auth.ctx, file.filename or "", file_bytes(file), now=clock)
+    return ingest_statement(db, auth.ctx, file.filename or "", file_bytes(file), now=clock)
 
 
 @router.get("/payments/statements/{statement_id}", name="get_payment_statement")

@@ -1802,7 +1802,10 @@
             "type": "string"
           },
           "kind": {
-            "const": "zoho",
+            "enum": [
+              "zoho",
+              "razorpay"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -1848,7 +1851,10 @@
         "properties": {
           "available": {
             "items": {
-              "const": "zoho",
+              "enum": [
+                "zoho",
+                "razorpay"
+              ],
               "type": "string"
             },
             "title": "Available",
@@ -4549,6 +4555,84 @@
         "title": "OutsideOrders",
         "type": "object"
       },
+      "OutsideReceipt": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "credit",
+              "debit"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "receiptId": {
+            "title": "Receiptid",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "new",
+              "added",
+              "maybe"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptId",
+          "date",
+          "amount",
+          "direction",
+          "party",
+          "reference",
+          "state"
+        ],
+        "title": "OutsideReceipt",
+        "type": "object"
+      },
+      "OutsideReceipts": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "leftOut": {
+            "title": "Leftout",
+            "type": "integer"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/OutsideReceipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "receipts",
+          "leftOut",
+          "complete"
+        ],
+        "title": "OutsideReceipts",
+        "type": "object"
+      },
       "PassageFound": {
         "properties": {
           "approvedOn": {
@@ -5348,6 +5432,31 @@
         "title": "QuotedPrice",
         "type": "object"
       },
+      "RazorpayBody": {
+        "additionalProperties": false,
+        "properties": {
+          "keyId": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Keyid",
+            "type": "string"
+          },
+          "keySecret": {
+            "format": "password",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Keysecret",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "keyId",
+          "keySecret"
+        ],
+        "title": "RazorpayBody",
+        "type": "object"
+      },
       "ReceiptBody": {
         "additionalProperties": false,
         "properties": {
@@ -5438,6 +5547,57 @@
           "lines"
         ],
         "title": "ReceiptView",
+        "type": "object"
+      },
+      "ReceiptsAdded": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "rowCount": {
+            "title": "Rowcount",
+            "type": "integer"
+          },
+          "statementId": {
+            "title": "Statementid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statementId",
+          "rowCount",
+          "counts"
+        ],
+        "title": "ReceiptsAdded",
+        "type": "object"
+      },
+      "ReceiptsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "maxLength": 10,
+            "title": "Month",
+            "type": "string"
+          },
+          "receiptIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Receiptids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "receiptIds"
+        ],
+        "title": "ReceiptsBody",
         "type": "object"
       },
       "ReceivableItem": {
@@ -10368,6 +10528,44 @@
         "summary": "List Connections"
       }
     },
+    "/v1/connections/razorpay": {
+      "post": {
+        "operationId": "connect_razorpay_v1_connections_razorpay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RazorpayBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Razorpay"
+      }
+    },
     "/v1/connections/zoho": {
       "post": {
         "operationId": "connect_zoho_v1_connections_zoho_post",
@@ -10724,7 +10922,10 @@
             "name": "kind",
             "required": true,
             "schema": {
-              "const": "zoho",
+              "enum": [
+                "zoho",
+                "razorpay"
+              ],
               "title": "Kind",
               "type": "string"
             }
@@ -10753,6 +10954,110 @@
           }
         },
         "summary": "Remove Connection"
+      }
+    },
+    "/v1/connections/{kind}/receipts": {
+      "get": {
+        "operationId": "list_outside_receipts_v1_connections__kind__receipts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "zoho",
+                "razorpay"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "maxLength": 10,
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsideReceipts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Outside Receipts"
+      },
+      "post": {
+        "operationId": "add_outside_receipts_v1_connections__kind__receipts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "zoho",
+                "razorpay"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptsAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Outside Receipts"
       }
     },
     "/v1/documents/{document_id}": {

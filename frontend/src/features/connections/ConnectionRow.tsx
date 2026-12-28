@@ -10,6 +10,8 @@ import { day } from '../../components/day'
 import { ErrorLine } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { QuietButton } from '../../components/QuietButton'
+import { SidePanel } from '../../components/SidePanel'
+import { KeyForm } from './KeyForm'
 import { KINDS } from './kinds'
 import { leaveFor } from './leaveFor'
 import { ZohoCompanyChoice } from './ZohoCompanyChoice'
@@ -25,9 +27,11 @@ interface Props {
 export function ConnectionRow({ kind, connection, mayManage, onChanged }: Props) {
   const { busy, error, run } = useAction()
   const [removing, setRemoving] = useState(false)
-  const { name, brings } = KINDS[kind]
+  const [typing, setTyping] = useState(false)
+  const { name, brings, fields } = KINDS[kind]
 
   async function connect() {
+    if (fields) return setTyping(true)
     const page = await run(() => api.post<{ url: string }>('/v1/connections/zoho/sign-in'))
     if (page) leaveFor(page.url)
   }
@@ -88,6 +92,15 @@ export function ConnectionRow({ kind, connection, mayManage, onChanged }: Props)
           )}
         </Box>
       )}
+      <SidePanel open={typing} title={`Connect ${name}`} onClose={() => setTyping(false)}>
+        <KeyForm
+          kind={kind}
+          onConnected={(view) => {
+            setTyping(false)
+            onChanged(view)
+          }}
+        />
+      </SidePanel>
       <ConfirmDialog
         open={removing}
         title={`Remove ${name}?`}

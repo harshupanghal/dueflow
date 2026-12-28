@@ -24,7 +24,7 @@ def _row(db) -> Connection:
 
 def test_an_owner_connects_and_no_key_is_shown_or_kept_in_the_open(owner, zoho, migrated_db):
     before = owner.get("/v1/connections").json()
-    assert before == {"connections": [], "available": ["zoho"]}
+    assert before["connections"] == [] and "zoho" in before["available"]
 
     said = connect(owner)
 
@@ -161,9 +161,9 @@ def test_uses_are_limited_by_the_hour(owner, zoho, monkeypatch):
     assert owner.get("/v1/connections/zoho/orders").status_code == 429
 
 
-def test_a_server_without_the_setting_offers_nothing(settings, migrated_db, tmp_path):
+def test_a_server_without_the_setting_does_not_offer_zoho(settings, migrated_db, tmp_path):
     client, _, _ = signed_in(settings, migrated_db, tmp_path, "o@bare.example.test", "Bare")
-    assert client.get("/v1/connections").json()["available"] == []
+    assert client.get("/v1/connections").json()["available"] == ["razorpay"]
     assert client.post("/v1/connections/zoho/sign-in").status_code == 409
 
 

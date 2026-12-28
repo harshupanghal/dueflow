@@ -53,7 +53,10 @@ class BankTransaction(Base):
     direction: Mapped[str] = mapped_column(String(6))
     reference: Mapped[str | None] = mapped_column(String(200), nullable=True)
     raw_row: Mapped[str] = mapped_column(String(500))
+    # The same receipt read twice from a connected account stays one receipt.
+    external_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     __table_args__ = (
+        UniqueConstraint("workspace_id", "external_id", name="uq_transaction_external_id"),
         UniqueConstraint("statement_id", "line_ref", name="uq_transaction_statement_line"),
         CheckConstraint(_in("direction", ("credit", "debit")), name="ck_transaction_direction"),
         CheckConstraint("amount > 0", name="ck_transaction_amount"),

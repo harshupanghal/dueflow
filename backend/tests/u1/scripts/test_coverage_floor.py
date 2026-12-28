@@ -34,6 +34,7 @@ EXPECTED = {
     "app/documents/word_table.py",
     "app/documents/tally.py",
     "app/imports/zoho_records.py",
+    "app/imports/receipt_rows.py",
     "app/fulfilment/materials.py",
     "app/fulfilment/attention.py",
     "app/inventory/capacity.py",
