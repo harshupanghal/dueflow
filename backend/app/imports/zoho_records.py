@@ -26,6 +26,7 @@ class Company:
     name: str
     contact_name: str
     email: str
+    gst_number: str
 
 
 def words(row: dict[str, Any], *keys: str) -> str:
@@ -128,4 +129,4 @@ def company(row: dict[str, Any]) -> Company:
     person = main or row
     full = " ".join(w for w in (words(person, "first_name"), words(person, "last_name")) if w)
     name = words(row, "company_name", "contact_name")
-    return Company(name, full or name, words(person, "email"))
+    return Company(name, full or name, words(person, "email"), words(row, "gst_no"))

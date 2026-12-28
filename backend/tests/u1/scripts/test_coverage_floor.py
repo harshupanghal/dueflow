@@ -26,6 +26,7 @@ EXPECTED = {
     "app/payments/receivables_rules.py",
     "app/rules/money.py",
     "app/rules/dates.py",
+    "app/rules/gstin.py",
     "app/procurement/compare.py",
     "app/procurement/order_check.py",
     "app/procurement/delivery.py",

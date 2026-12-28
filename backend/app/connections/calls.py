@@ -37,7 +37,7 @@ def _read(response: httpx.Response, name: str) -> bytes:
     return bytes(body)
 
 
-def _words(name: str, status: int) -> str:
+def refusal(name: str, status: int) -> str:
     if status in (401, 403):
         return f"{name} did not accept the connection. An Owner can connect it again in Settings."
     if status == 429:
@@ -64,7 +64,7 @@ def fetch(name: str, method: str, url: str, **request: Any) -> bytes:
     status, body = send(name, method, url, **request)
     if status != 200:
         log_error("provider_refused", provider=name, provider_status=status)
-        raise ProviderError(_words(name, status), status)
+        raise ProviderError(refusal(name, status), status)
     return body
 
 

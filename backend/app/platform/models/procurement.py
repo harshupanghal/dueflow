@@ -24,11 +24,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.platform.models.base import Base
+from app.platform.models.gst import GstColumns
 
 _LIVE = text("removed_at is null")
 
 
-class Vendor(Base):
+class Vendor(GstColumns, Base):
     __tablename__ = "vendor"
     vendor_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))

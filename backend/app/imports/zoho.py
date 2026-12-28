@@ -17,6 +17,7 @@ from app.documents.csv_table import LineFileError
 from app.documents.service import upload
 from app.documents.store import DocumentStore
 from app.fulfilment.tally_draft import order_drafts
+from app.gst.numbers import keep_number
 from app.identity.security import is_valid_email, normalise_email
 from app.imports import zoho_records as records
 from app.inventory.imports import import_stock
@@ -27,6 +28,7 @@ from app.platform.models import Buyer, Case, Vendor
 from app.procurement.line_file import item_key
 from app.procurement.purchases import vendor_named
 from app.rules.dates import india_today
+from app.rules.gstin import read_gstin
 from app.settings import Settings
 
 ITEM_PAGES = 25  # 5,000 items, the most a stock count holds
@@ -128,12 +130,13 @@ def companies(
     return {"companies": found, "more": more}
 
 
-def _add_buyer(session: Session, ctx: WorkspaceContext, found: records.Company, now: Clock) -> None:
+def _add_buyer(session: Session, ctx: WorkspaceContext, found: records.Company, now: Clock) -> str:
     buyer = directory.create_buyer(session, ctx, found.name, now=now)
     if is_valid_email(normalise_email(found.email)):
         directory.add_contact(
             session, ctx, buyer["buyerId"], found.contact_name[:160], found.email, now=now
         )
+    return str(buyer["buyerId"])
 
 
 def add_companies(
@@ -156,9 +159,11 @@ def add_companies(
                 skipped.append(company.name[:160])
                 continue
             if kind == "customer":
-                _add_buyer(session, ctx, company, now)
+                which, company_id = "buyer", _add_buyer(session, ctx, company, now)
             else:
-                vendor_named(session, ctx, company.name, now)
+                which, company_id = "vendor", vendor_named(session, ctx, company.name, now)
+            if read_gstin(company.gst_number):  # one that cannot be right is left out
+                keep_number(session, ctx, which, company_id, company.gst_number, now=now)
             here.add(item_key(company.name))
             added += 1
     return {"added": added, "skipped": skipped}

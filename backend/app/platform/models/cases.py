@@ -20,9 +20,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.platform.models.base import CASE_STATES, Base, _in
+from app.platform.models.gst import GstColumns
 
 
-class Buyer(Base):
+class Buyer(GstColumns, Base):
     __tablename__ = "buyer"
     buyer_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))

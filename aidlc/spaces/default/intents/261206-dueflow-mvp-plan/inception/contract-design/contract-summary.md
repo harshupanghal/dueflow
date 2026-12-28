@@ -695,6 +695,22 @@ paths:
       summary: "Add the chosen ones, read again from the account, beside the bank statements and compared with the cases in the same way. A receipt that is here already is never added twice"
       requestBody: { content: { application/json: { schema: { type: object, required: [month, receiptIds], properties: { month: { type: string }, receiptIds: { type: array, minItems: 1, maxItems: 500, items: { type: string } } } } } } }
       responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideReceiptsAdded' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/gst-check:
+    post:
+      summary: "Owner only. Connect the business's own Cashfree account, which checks GST numbers. The keys are kept encrypted and first tried with the first check, because every check costs money"
+      requestBody: { content: { application/json: { schema: { type: object, required: [clientId, clientSecret], properties: { clientId: { type: string }, clientSecret: { type: string, format: password } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /gst-numbers/{kind}/{companyId}:
+    parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [buyer, vendor] } }, { name: companyId, in: path, required: true, schema: { type: string } }]
+    put:
+      summary: "Keep a GST number whose check character fits; an empty one takes it away. What the register said about the number before goes with it"
+      requestBody: { content: { application/json: { schema: { type: object, required: [gstNumber], properties: { gstNumber: { type: string } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/GstNumberView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /gst-numbers/{kind}/{companyId}/check:
+    parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [buyer, vendor] } }, { name: companyId, in: path, required: true, schema: { type: string } }]
+    post:
+      summary: "Ask the GST register about the number, through the connected Cashfree account. Only the number is sent"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/GstNumberView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -835,12 +851,14 @@ components:
     OutsideCaseAdded: { type: object, required: [caseId], properties: { caseId: { type: string } } }
     OutsideReceipts: { type: object, required: [receipts, leftOut, complete], properties: { receipts: { type: array, items: { type: object, properties: { receiptId: { type: string }, date: { type: string, format: date }, amount: { type: string }, direction: { type: string, enum: [credit, debit] }, party: { type: string }, reference: { type: string }, state: { type: string, enum: [new, added, maybe] } } } }, leftOut: { type: integer }, complete: { type: boolean } } }
     OutsideReceiptsAdded: { type: object, required: [statementId, rowCount, counts], properties: { statementId: { type: string }, rowCount: { type: integer }, counts: { type: object, additionalProperties: { type: integer } } } }
+    GstNumber: { type: object, nullable: true, required: [number, status, legalName, checkedAt], properties: { number: { type: string }, status: { type: string, nullable: true, enum: [active, not-active, not-found, null] }, legalName: { type: string, nullable: true }, checkedAt: { type: string, format: date-time, nullable: true } } }
+    GstNumberView: { type: object, required: [gst], properties: { gst: { $ref: '#/components/schemas/GstNumber' } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }
     DocumentType: { type: string, enum: [po, invoice, delivery-evidence, buyer-receipt, buyer-email, other] }
     Money: { type: object, required: [amount, currency], properties: { amount: { type: string, pattern: '^-?[0-9]+(\.[0-9]+)?$' }, currency: { type: string, example: INR } } }
-    Buyer: { type: object, required: [buyerId, name], properties: { buyerId: { type: string }, name: { type: string }, contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } } } }
+    Buyer: { type: object, required: [buyerId, name], properties: { buyerId: { type: string }, name: { type: string }, gst: { $ref: '#/components/schemas/GstNumber' }, contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } } } }
     Contact: { type: object, required: [contactId, name, email], properties: { contactId: { type: string }, name: { type: string }, email: { type: string }, addedAt: { type: string, format: date-time }, changedAt: { type: string, format: date-time } } }
     Case:
       type: object
@@ -975,7 +993,7 @@ components:
     TallyDraft: { type: object, properties: { fileName: { type: string }, orders: { type: array, items: { type: object, properties: { party: { type: string }, buyerId: { type: string, nullable: true }, reference: { type: string }, orderedOn: { type: string, format: date, nullable: true }, dueOn: { type: string, format: date, nullable: true }, lines: { type: array, items: { type: object, properties: { item: { type: string }, unit: { type: string }, quantity: { type: string } } } }, alreadyAdded: { type: boolean }, problem: { type: string, nullable: true } } } } } }
     PurchaseList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/PurchaseSummary' } } } }
     VendorList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/VendorItem' } } } }
-    VendorItem: { type: object, required: [vendorId, name, quotationCount, orderCount, deliveries], properties: { vendorId: { type: string }, name: { type: string }, quotationCount: { type: integer }, orderCount: { type: integer }, deliveries: { type: object, required: [on-time, late, overdue, due, no-date], additionalProperties: { type: integer } } } }
+    VendorItem: { type: object, required: [vendorId, name, gst, quotationCount, orderCount, deliveries], properties: { vendorId: { type: string }, name: { type: string }, gst: { $ref: '#/components/schemas/GstNumber' }, quotationCount: { type: integer }, orderCount: { type: integer }, deliveries: { type: object, required: [on-time, late, overdue, due, no-date], additionalProperties: { type: integer } } } }
     VendorView: { allOf: [{ $ref: '#/components/schemas/VendorItem' }, { type: object, required: [orders, items], properties: { orders: { type: array, items: { $ref: '#/components/schemas/VendorOrder' } }, items: { type: array, items: { type: object, required: [item, prices], properties: { item: { type: string }, prices: { type: array, description: newest first, items: { $ref: '#/components/schemas/VendorPrice' } } } } } } }] }
     VendorOrder: { type: object, required: [orderId, purchaseId, purchaseTitle, reference, orderedOn, status, timing, expectedOn, completedOn, daysLate, differences], properties: { orderId: { type: string }, purchaseId: { type: string }, purchaseTitle: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date }, status: { type: string, enum: [waiting, part-received, received] }, timing: { type: string, enum: [on-time, late, overdue, due, no-date] }, expectedOn: { type: string, nullable: true }, completedOn: { type: string, nullable: true }, daysLate: { type: integer, nullable: true, description: negative when early }, differences: { type: integer } } }
     VendorPrice: { type: object, required: [quotationId, purchaseId, reference, quotedOn, quantity, unit, unitPrice, change, changePercent], properties: { quotationId: { type: string }, purchaseId: { type: string }, reference: { type: string }, quotedOn: { type: string, format: date }, quantity: { type: string }, unit: { type: string, nullable: true }, unitPrice: { type: string }, change: { type: string, nullable: true, description: against the previous quotation in the same unit }, changePercent: { type: string, nullable: true } } }

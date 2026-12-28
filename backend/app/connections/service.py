@@ -28,6 +28,7 @@ USES_PER_HOUR = 120
 NAMES = {
     "zoho": "Zoho Books",
     "razorpay": "Razorpay",
+    "gst-check": "GST number check",
 }
 
 
@@ -158,7 +159,7 @@ def in_use(
             raise conflict(
                 "not_connected",
                 f"{NAMES[kind]} is not connected. An Owner can connect it under Settings, "
-                "Data sources.",
+                "Connected accounts.",
             )
         opened = _opened(row, settings)
     key = f"connection:{kind}:workspace:{ctx.workspace_id}"

@@ -87,6 +87,7 @@ export interface Buyer {
   buyerId: string
   name: string
   contacts?: Contact[]
+  gst?: components['schemas']['GstNumberView']['gst']
 }
 
 export interface Source {

@@ -1,10 +1,13 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { Buyer } from '../../api/types'
+import { useConnections } from '../../api/useConnections'
 import { EmptyState } from '../../components/EmptyState'
+import { GstNumber } from '../../components/GstNumber'
 import { Initials } from '../../components/Initials'
 
 export function BuyerList({ buyers }: { buyers: Buyer[] }) {
+  const { has } = useConnections()
   if (buyers.length === 0)
     return (
       <EmptyState
@@ -44,6 +47,13 @@ export function BuyerList({ buyers }: { buyers: Buyer[] }) {
                 No contact yet
               </Typography>
             )}
+            <GstNumber
+              kind="buyer"
+              companyId={b.buyerId}
+              companyName={b.name}
+              gst={b.gst}
+              canCheck={has('gst-check')}
+            />
           </Box>
         </Box>
       ))}

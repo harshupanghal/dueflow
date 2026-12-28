@@ -10,14 +10,15 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.audit.gate import authorize
-from app.connections import razorpay, service, zoho, zoho_sign_in
+from app.connections import cashfree, razorpay, service, zoho, zoho_sign_in
 from app.identity.deps import Authed, ClockDep, DbDep, SettingsDep
 from app.platform.context import WorkspaceContext
 from app.platform.db import Database
 from app.settings import Settings
 
 router = APIRouter()
-Kind = Literal["zoho", "razorpay"]
+Kind = Literal["zoho", "razorpay", "gst-check"]
+ALWAYS = ("razorpay", "gst-check")  # they need nothing of this server
 
 
 class StrictModel(BaseModel):
@@ -39,6 +40,11 @@ class CompanyBody(StrictModel):
 class RazorpayBody(StrictModel):
     keyId: str = Field(min_length=1, max_length=60)  # noqa: N815
     keySecret: SecretStr = Field(min_length=1, max_length=100)  # noqa: N815
+
+
+class CashfreeBody(StrictModel):
+    clientId: str = Field(min_length=1, max_length=100)  # noqa: N815
+    clientSecret: SecretStr = Field(min_length=1, max_length=200)  # noqa: N815
 
 
 class Connection(BaseModel):
@@ -69,7 +75,7 @@ class Companies(BaseModel):
 
 def _view(db: Database, ctx: WorkspaceContext, settings: Settings) -> dict[str, Any]:
     with db.begin() as s:
-        available = [*(["zoho"] if zoho_sign_in.configured(settings) else []), "razorpay"]
+        available = [*(["zoho"] if zoho_sign_in.configured(settings) else []), *ALWAYS]
         return {"connections": service.listing(s, ctx), "available": available}
 
 
@@ -145,4 +151,19 @@ def connect_razorpay(
     authorize(db, auth.ctx, "manage-sources", now=clock)
     secret = body.keySecret.get_secret_value()
     razorpay.connect(db, auth.ctx, settings, body.keyId, secret, now=clock)
+    return _view(db, auth.ctx, settings)
+
+
+@router.post(
+    "/connections/gst-check",
+    status_code=201,
+    response_model=ConnectionsView,
+    name="connect_gst_check",
+)
+def connect_gst_check(
+    body: CashfreeBody, auth: Authed, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> dict[str, Any]:
+    authorize(db, auth.ctx, "manage-sources", now=clock)
+    secret = body.clientSecret.get_secret_value()
+    cashfree.connect(db, auth.ctx, settings, body.clientId, secret, now=clock)
     return _view(db, auth.ctx, settings)

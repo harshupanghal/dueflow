@@ -88,10 +88,12 @@ def all_routers() -> list[APIRouter]:
 
     routers.append(ask_router)
     from app.connections.router import router as connections_router
+    from app.gst.router import router as gst_router
     from app.imports.receipts_router import router as outside_receipts_router
     from app.imports.zoho_router import router as zoho_router
 
     routers.append(connections_router)
     routers.append(zoho_router)
+    routers.append(gst_router)
     routers.append(outside_receipts_router)
     return routers

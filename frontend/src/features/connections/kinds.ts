@@ -33,4 +33,14 @@ export const KINDS: Record<ConnectionKind, Kind> = {
     ],
     help: 'In the Razorpay dashboard: Account and settings, API keys, Generate key.',
   },
+  'gst-check': {
+    name: 'GST number check',
+    brings:
+      'Says whether a GST number is in use and whose it is, through your own Cashfree account. Only the number is sent.',
+    fields: [
+      { name: 'clientId', label: 'Client id' },
+      { name: 'clientSecret', label: 'Client secret', secret: true },
+    ],
+    help: 'In the Cashfree dashboard: Secure ID, Developers, API keys. Allow the address of this server there. Cashfree charges your account for each check, so these keys are first tried with your first check.',
+  },
 }

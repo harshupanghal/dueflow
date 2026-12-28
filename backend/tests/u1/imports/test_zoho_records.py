@@ -96,6 +96,6 @@ def test_a_company_comes_with_its_main_contact():
     found = records.company(
         {"contact_name": "K", "company_name": "Kaveri", "contact_persons": people}
     )
-    assert found == records.Company("Kaveri", "Asha Rao", "a@x.example.test")
+    assert found == records.Company("Kaveri", "Asha Rao", "a@x.example.test", "")
     alone = records.company({"contact_name": "Kaveri", "email": "k@x.example.test"})
-    assert alone == records.Company("Kaveri", "Kaveri", "k@x.example.test")
+    assert alone == records.Company("Kaveri", "Kaveri", "k@x.example.test", "")

@@ -1540,6 +1540,31 @@
         "title": "CasesView",
         "type": "object"
       },
+      "CashfreeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Clientid",
+            "type": "string"
+          },
+          "clientSecret": {
+            "format": "password",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Clientsecret",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "title": "CashfreeBody",
+        "type": "object"
+      },
       "CentreOrder": {
         "properties": {
           "availableHours": {
@@ -1804,7 +1829,8 @@
           "kind": {
             "enum": [
               "zoho",
-              "razorpay"
+              "razorpay",
+              "gst-check"
             ],
             "title": "Kind",
             "type": "string"
@@ -1853,7 +1879,8 @@
             "items": {
               "enum": [
                 "zoho",
-                "razorpay"
+                "razorpay",
+                "gst-check"
               ],
               "type": "string"
             },
@@ -2879,6 +2906,94 @@
           "idToken"
         ],
         "title": "GoogleBody",
+        "type": "object"
+      },
+      "GstNumber": {
+        "properties": {
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedat"
+          },
+          "legalName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legalname"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "active",
+                  "not-active",
+                  "not-found"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "legalName",
+          "checkedAt"
+        ],
+        "title": "GstNumber",
+        "type": "object"
+      },
+      "GstNumberBody": {
+        "additionalProperties": false,
+        "properties": {
+          "gstNumber": {
+            "maxLength": 30,
+            "title": "Gstnumber",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gstNumber"
+        ],
+        "title": "GstNumberBody",
+        "type": "object"
+      },
+      "GstNumberView": {
+        "properties": {
+          "gst": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GstNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "gst"
+        ],
+        "title": "GstNumberView",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -7450,6 +7565,16 @@
           "deliveries": {
             "$ref": "#/components/schemas/DeliveryCounts"
           },
+          "gst": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GstNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -7470,6 +7595,7 @@
         "required": [
           "vendorId",
           "name",
+          "gst",
           "quotationCount",
           "orderCount",
           "deliveries"
@@ -7689,6 +7815,16 @@
           "deliveries": {
             "$ref": "#/components/schemas/DeliveryCounts"
           },
+          "gst": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GstNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/VendorPriceHistory"
@@ -7723,6 +7859,7 @@
         "required": [
           "vendorId",
           "name",
+          "gst",
           "quotationCount",
           "orderCount",
           "deliveries",
@@ -10528,6 +10665,44 @@
         "summary": "List Connections"
       }
     },
+    "/v1/connections/gst-check": {
+      "post": {
+        "operationId": "connect_gst_check_v1_connections_gst_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashfreeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Gst Check"
+      }
+    },
     "/v1/connections/razorpay": {
       "post": {
         "operationId": "connect_razorpay_v1_connections_razorpay_post",
@@ -10924,7 +11099,8 @@
             "schema": {
               "enum": [
                 "zoho",
-                "razorpay"
+                "razorpay",
+                "gst-check"
               ],
               "title": "Kind",
               "type": "string"
@@ -11273,6 +11449,120 @@
           }
         },
         "summary": "Resolve Exception"
+      }
+    },
+    "/v1/gst-numbers/{kind}/{company_id}": {
+      "put": {
+        "operationId": "set_gst_number_v1_gst_numbers__kind___company_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "buyer",
+                "vendor"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GstNumberBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GstNumberView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Gst Number"
+      }
+    },
+    "/v1/gst-numbers/{kind}/{company_id}/check": {
+      "post": {
+        "operationId": "check_gst_number_v1_gst_numbers__kind___company_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "buyer",
+                "vendor"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GstNumberView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Gst Number"
       }
     },
     "/v1/insights/inbox": {

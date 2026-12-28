@@ -804,6 +804,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connections/gst-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Gst Check */
+        post: operations["connect_gst_check_v1_connections_gst_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/connections/razorpay": {
         parameters: {
             query?: never;
@@ -1091,6 +1108,40 @@ export interface paths {
         post?: never;
         /** Reopen Exception */
         delete: operations["reopen_exception_v1_exceptions__exception_id__resolution_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gst-numbers/{kind}/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Gst Number */
+        put: operations["set_gst_number_v1_gst_numbers__kind___company_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gst-numbers/{kind}/{company_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Gst Number */
+        post: operations["check_gst_number_v1_gst_numbers__kind___company_id__check_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2663,6 +2714,16 @@ export interface components {
             /** Undatedcount */
             undatedCount: number;
         };
+        /** CashfreeBody */
+        CashfreeBody: {
+            /** Clientid */
+            clientId: string;
+            /**
+             * Clientsecret
+             * Format: password
+             */
+            clientSecret: string;
+        };
         /** CentreOrder */
         CentreOrder: {
             /** Availablehours */
@@ -2747,7 +2808,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "zoho" | "razorpay";
+            kind: "zoho" | "razorpay" | "gst-check";
             /** Label */
             label: string;
             /** Lastproblem */
@@ -2758,7 +2819,7 @@ export interface components {
         /** ConnectionsView */
         ConnectionsView: {
             /** Available */
-            available: ("zoho" | "razorpay")[];
+            available: ("zoho" | "razorpay" | "gst-check")[];
             /** Connections */
             connections: components["schemas"]["Connection"][];
         };
@@ -3050,6 +3111,26 @@ export interface components {
             inviteId?: string | null;
             /** Workspacename */
             workspaceName?: string | null;
+        };
+        /** GstNumber */
+        GstNumber: {
+            /** Checkedat */
+            checkedAt: string | null;
+            /** Legalname */
+            legalName: string | null;
+            /** Number */
+            number: string;
+            /** Status */
+            status: ("active" | "not-active" | "not-found") | null;
+        };
+        /** GstNumberBody */
+        GstNumberBody: {
+            /** Gstnumber */
+            gstNumber: string;
+        };
+        /** GstNumberView */
+        GstNumberView: {
+            gst: components["schemas"]["GstNumber"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -4525,6 +4606,7 @@ export interface components {
         /** VendorItem */
         VendorItem: {
             deliveries: components["schemas"]["DeliveryCounts"];
+            gst: components["schemas"]["GstNumber"] | null;
             /** Name */
             name: string;
             /** Ordercount */
@@ -4601,6 +4683,7 @@ export interface components {
         /** VendorView */
         VendorView: {
             deliveries: components["schemas"]["DeliveryCounts"];
+            gst: components["schemas"]["GstNumber"] | null;
             /** Items */
             items: components["schemas"]["VendorPriceHistory"][];
             /** Name */
@@ -6535,6 +6618,39 @@ export interface operations {
             };
         };
     };
+    connect_gst_check_v1_connections_gst_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashfreeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     connect_razorpay_v1_connections_razorpay_post: {
         parameters: {
             query?: never;
@@ -6873,7 +6989,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "zoho" | "razorpay";
+                kind: "zoho" | "razorpay" | "gst-check";
             };
             cookie?: never;
         };
@@ -7121,6 +7237,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExceptionStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_gst_number_v1_gst_numbers__kind___company_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "buyer" | "vendor";
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GstNumberBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GstNumberView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_gst_number_v1_gst_numbers__kind___company_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "buyer" | "vendor";
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GstNumberView"];
                 };
             };
             /** @description Validation Error */

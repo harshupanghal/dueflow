@@ -70,6 +70,7 @@ def _summary(vendor: Vendor, quotation_count: int, deliveries: list[Delivery]) -
     return {
         "vendorId": vendor.vendor_id,
         "name": vendor.name,
+        "gst": vendor.gst_view(),
         "quotationCount": quotation_count,
         "orderCount": len(deliveries),
         "deliveries": tally(deliveries),

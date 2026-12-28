@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.gst.schemas import GstNumber
+
 
 class PurchaseSummary(BaseModel):
     purchaseId: str  # noqa: N815 - contract field name
@@ -33,6 +35,7 @@ class DeliveryCounts(BaseModel):
 class VendorItem(BaseModel):
     vendorId: str  # noqa: N815
     name: str
+    gst: GstNumber | None
     quotationCount: int  # noqa: N815
     orderCount: int  # noqa: N815
     deliveries: DeliveryCounts

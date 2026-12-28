@@ -102,6 +102,8 @@ AUDIT_ACTIONS = frozenset(
         "connection-added",
         "connection-changed",
         "connection-removed",
+        "gst-number-set",
+        "gst-number-checked",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})

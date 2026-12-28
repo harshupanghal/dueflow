@@ -14,6 +14,7 @@ const ME = { userId: 'u1', email: 'o@a.test', role: 'owner', workspaceId: 'w1', 
 const VENDOR: Vendor = {
   vendorId: 'v1',
   name: 'Alpha',
+  gst: null,
   quotationCount: 1,
   orderCount: 0,
   deliveries: { 'on-time': 0, late: 0, overdue: 0, due: 0, 'no-date': 0 },

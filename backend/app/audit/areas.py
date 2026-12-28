@@ -7,6 +7,8 @@ _ACTIONS: dict[str, tuple[str, ...]] = {
         "buyer-created",
         "contact-added",
         "contact-changed",
+        "gst-number-set",
+        "gst-number-checked",
         "case-created",
         "document-uploaded",
         "document-viewed",

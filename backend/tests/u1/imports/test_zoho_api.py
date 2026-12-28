@@ -76,13 +76,18 @@ def test_stock_that_cannot_be_used_changes_nothing(owner, books, monkeypatch):
     assert "5,000" in owner.post(f"{BASE}/stock").json()["error"]["message"]
 
 
+GST = {"Kaveri Pumps": "27AAPFU0939F1ZV", "No Mail": "27AAPFU0939F1ZZ"}
+
+
 def _companies(books) -> None:
     for number, kind, name in (("1", "customer", "Kaveri Pumps"), ("2", "customer", "Old Buyer"),
                                ("3", "vendor", "Steel House"), ("4", "customer", "No Mail")):  # fmt: skip
         row = {"contact_id": number, "contact_type": kind, "company_name": name}
         books.lists["contacts"].append(row)
         people = PEOPLE if name == "Kaveri Pumps" else []
-        books.records[f"contacts/{number}"] = {**row, "contact_persons": people}
+        books.records[f"contacts/{number}"] = {
+            **row, "contact_persons": people, "gst_no": GST.get(name, ""),
+        }  # fmt: skip
 
 
 def test_customers_become_buyers_once_with_their_main_contact(owner, books):
@@ -99,6 +104,9 @@ def test_customers_become_buyers_once_with_their_main_contact(owner, books):
     [contact] = buyers["Kaveri Pumps"]
     assert (contact["name"], contact["email"]) == ("Asha Rao", "asha@kaveri.example.test")
     assert buyers["No Mail"] == []
+    gst = {b["name"]: b["gst"] for b in owner.get("/v1/buyers").json()["items"]}
+    assert gst["Kaveri Pumps"]["number"] == GST["Kaveri Pumps"]
+    assert gst["No Mail"] is None  # what Zoho has there cannot be a GST number
 
 
 def test_vendors_become_suppliers(owner, books):

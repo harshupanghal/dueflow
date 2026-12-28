@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import and_, func, or_, select, update
@@ -52,6 +53,7 @@ def buyer_view(buyer: Buyer, contacts: list[BuyerContact]) -> dict[str, Any]:
         "buyerId": buyer.buyer_id,
         "name": buyer.name,
         "contacts": [contact_view(c) for c in contacts],
+        "gst": buyer.gst_view(),
     }
 
 
@@ -248,8 +250,6 @@ def _encode_cursor(case: Case) -> str:
 
 
 def _decode_cursor(cursor: str) -> tuple[Any, str]:
-    from datetime import datetime
-
     try:
         stamp, case_id = base64.urlsafe_b64decode(cursor.encode()).decode().split("|", 1)
         return datetime.fromisoformat(stamp), case_id

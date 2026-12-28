@@ -14,7 +14,7 @@ interface Props {
   onConnected: (view: Connections) => void
 }
 
-/** The keys of an outside account. They are tried at once, and only keys that work are kept. */
+/** The keys of an outside account. Where trying them is free, only keys that work are kept. */
 export function KeyForm({ kind, onConnected }: Props) {
   const { name, fields = [], help } = KINDS[kind]
   const { busy, error, run } = useAction()
@@ -43,7 +43,7 @@ export function KeyForm({ kind, onConnected }: Props) {
         />
       ))}
       <Button type="submit" variant="contained" data-testid="key-save" disabled={busy || !complete}>
-        {busy ? `Asking ${name}…` : `Connect ${name}`}
+        {busy ? 'Connecting…' : `Connect ${name}`}
       </Button>
       <ErrorLine message={error} />
       <Typography variant="body2" color="textSecondary">
