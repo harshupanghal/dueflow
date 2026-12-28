@@ -43,4 +43,15 @@ export const KINDS: Record<ConnectionKind, Kind> = {
     ],
     help: 'In the Cashfree dashboard: Secure ID, Developers, API keys. Allow the address of this server there. Cashfree charges your account for each check, so these keys are first tried with your first check.',
   },
+  mailbox: {
+    name: 'Mailbox',
+    brings:
+      'In a case, the emails your saved contacts of that buyer sent. DueFlow looks for no others, changes nothing in the mailbox and stores nothing until you add it.',
+    fields: [
+      { name: 'address', label: 'Email address' },
+      { name: 'host', label: 'IMAP server', hint: 'For example imap.gmail.com or imap.zoho.in.' },
+      { name: 'password', label: 'App password', secret: true },
+    ],
+    help: 'Make an app password in the security settings of your mail provider and use it here, never your own password. Outlook.com and Microsoft 365 no longer allow this way in: save those emails as files instead.',
+  },
 }

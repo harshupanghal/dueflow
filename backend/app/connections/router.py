@@ -17,8 +17,8 @@ from app.platform.db import Database
 from app.settings import Settings
 
 router = APIRouter()
-Kind = Literal["zoho", "razorpay", "gst-check"]
-ALWAYS = ("razorpay", "gst-check")  # they need nothing of this server
+Kind = Literal["zoho", "razorpay", "gst-check", "mailbox"]
+ALWAYS = ("razorpay", "gst-check", "mailbox")  # they need nothing of this server
 
 
 class StrictModel(BaseModel):
@@ -73,7 +73,7 @@ class Companies(BaseModel):
     companies: list[Company]
 
 
-def _view(db: Database, ctx: WorkspaceContext, settings: Settings) -> dict[str, Any]:
+def connections_view(db: Database, ctx: WorkspaceContext, settings: Settings) -> dict[str, Any]:
     with db.begin() as s:
         available = [*(["zoho"] if zoho_sign_in.configured(settings) else []), *ALWAYS]
         return {"connections": service.listing(s, ctx), "available": available}
@@ -81,7 +81,7 @@ def _view(db: Database, ctx: WorkspaceContext, settings: Settings) -> dict[str, 
 
 @router.get("/connections", response_model=ConnectionsView, name="list_connections")
 def list_connections(auth: Authed, db: DbDep, settings: SettingsDep) -> dict[str, Any]:
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)
 
 
 @router.delete("/connections/{kind}", response_model=ConnectionsView, name="remove_connection")
@@ -92,7 +92,7 @@ def remove_connection(
     values = service.remove(db, auth.ctx, settings, kind, now=clock)
     if kind == "zoho":
         zoho_sign_in.revoke(values)
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)
 
 
 @router.post("/connections/zoho/sign-in", response_model=SignInPage, name="start_zoho_sign_in")
@@ -112,7 +112,7 @@ def connect_zoho(
         db, auth.ctx, settings,
         code=body.code, state=body.state, location=body.location, now=clock,
     )  # fmt: skip
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)
 
 
 @router.get(
@@ -136,7 +136,7 @@ def choose_organisation(
 ) -> dict[str, Any]:
     authorize(db, auth.ctx, "manage-sources", now=clock)
     zoho.choose_company(db, auth.ctx, settings, body.organisationId, now=clock)
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)
 
 
 @router.post(
@@ -151,7 +151,7 @@ def connect_razorpay(
     authorize(db, auth.ctx, "manage-sources", now=clock)
     secret = body.keySecret.get_secret_value()
     razorpay.connect(db, auth.ctx, settings, body.keyId, secret, now=clock)
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)
 
 
 @router.post(
@@ -166,4 +166,4 @@ def connect_gst_check(
     authorize(db, auth.ctx, "manage-sources", now=clock)
     secret = body.clientSecret.get_secret_value()
     cashfree.connect(db, auth.ctx, settings, body.clientId, secret, now=clock)
-    return _view(db, auth.ctx, settings)
+    return connections_view(db, auth.ctx, settings)

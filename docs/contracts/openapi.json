@@ -1830,7 +1830,8 @@
             "enum": [
               "zoho",
               "razorpay",
-              "gst-check"
+              "gst-check",
+              "mailbox"
             ],
             "title": "Kind",
             "type": "string"
@@ -1880,7 +1881,8 @@
               "enum": [
                 "zoho",
                 "razorpay",
-                "gst-check"
+                "gst-check",
+                "mailbox"
               ],
               "type": "string"
             },
@@ -3846,6 +3848,92 @@
           "password"
         ],
         "title": "LoginBody",
+        "type": "object"
+      },
+      "MailboxBody": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "title": "Host",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "host",
+          "address",
+          "password"
+        ],
+        "title": "MailboxBody",
+        "type": "object"
+      },
+      "MailboxMessage": {
+        "properties": {
+          "messageId": {
+            "title": "Messageid",
+            "type": "integer"
+          },
+          "senderAddress": {
+            "title": "Senderaddress",
+            "type": "string"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "tooLarge": {
+            "title": "Toolarge",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messageId",
+          "senderAddress",
+          "subject",
+          "sent",
+          "tooLarge"
+        ],
+        "title": "MailboxMessage",
+        "type": "object"
+      },
+      "MailboxMessages": {
+        "properties": {
+          "hasContacts": {
+            "title": "Hascontacts",
+            "type": "boolean"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxMessage"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "messages",
+          "hasContacts"
+        ],
+        "title": "MailboxMessages",
         "type": "object"
       },
       "MarginView": {
@@ -10121,6 +10209,93 @@
         "summary": "Put Line Match"
       }
     },
+    "/v1/cases/{case_id}/mailbox": {
+      "get": {
+        "operationId": "list_mailbox_messages_v1_cases__case_id__mailbox_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxMessages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Mailbox Messages"
+      }
+    },
+    "/v1/cases/{case_id}/mailbox/{message_id}": {
+      "get": {
+        "operationId": "get_mailbox_message_v1_cases__case_id__mailbox__message_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "exclusiveMaximum": 4294967296,
+              "minimum": 1,
+              "title": "Message Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Mailbox Message"
+      }
+    },
     "/v1/cases/{case_id}/payments": {
       "get": {
         "operationId": "get_case_payments_v1_cases__case_id__payments_get",
@@ -10849,6 +11024,44 @@
         "summary": "Connect Gst Check"
       }
     },
+    "/v1/connections/mailbox": {
+      "post": {
+        "operationId": "connect_mailbox_v1_connections_mailbox_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Mailbox"
+      }
+    },
     "/v1/connections/razorpay": {
       "post": {
         "operationId": "connect_razorpay_v1_connections_razorpay_post",
@@ -11246,7 +11459,8 @@
               "enum": [
                 "zoho",
                 "razorpay",
-                "gst-check"
+                "gst-check",
+                "mailbox"
               ],
               "title": "Kind",
               "type": "string"

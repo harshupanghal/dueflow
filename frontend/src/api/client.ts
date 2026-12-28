@@ -99,6 +99,8 @@ interface Options {
   json?: unknown
   form?: FormData
   headers?: Record<string, string>
+  /** The answer is a file, not JSON. */
+  file?: boolean
 }
 
 export async function request<T>(method: string, path: string, options: Options = {}): Promise<T> {
@@ -120,6 +122,7 @@ export async function request<T>(method: string, path: string, options: Options 
     throw new ApiError(0, 'network', 'We could not reach the server. Check your connection.')
   }
   if (response.status === 204) return undefined as T
+  if (options.file && response.ok) return (await response.blob()) as T
   let payload: unknown = null
   try {
     payload = await response.json()
@@ -145,6 +148,7 @@ export async function request<T>(method: string, path: string, options: Options 
 
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
+  file: (path: string) => request<Blob>('GET', path, { file: true }),
   post: <T>(path: string, json?: unknown, headers?: Record<string, string>) =>
     request<T>('POST', path, { json, headers }),
   put: <T>(path: string, json: unknown) => request<T>('PUT', path, { json }),

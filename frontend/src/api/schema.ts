@@ -547,6 +547,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mailbox Messages */
+        get: operations["list_mailbox_messages_v1_cases__case_id__mailbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/mailbox/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mailbox Message */
+        get: operations["get_mailbox_message_v1_cases__case_id__mailbox__message_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/payments": {
         parameters: {
             query?: never;
@@ -815,6 +849,23 @@ export interface paths {
         put?: never;
         /** Connect Gst Check */
         post: operations["connect_gst_check_v1_connections_gst_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Mailbox */
+        post: operations["connect_mailbox_v1_connections_mailbox_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2825,7 +2876,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "zoho" | "razorpay" | "gst-check";
+            kind: "zoho" | "razorpay" | "gst-check" | "mailbox";
             /** Label */
             label: string;
             /** Lastproblem */
@@ -2836,7 +2887,7 @@ export interface components {
         /** ConnectionsView */
         ConnectionsView: {
             /** Available */
-            available: ("zoho" | "razorpay" | "gst-check")[];
+            available: ("zoho" | "razorpay" | "gst-check" | "mailbox")[];
             /** Connections */
             connections: components["schemas"]["Connection"][];
         };
@@ -3425,6 +3476,38 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MailboxBody */
+        MailboxBody: {
+            /** Address */
+            address: string;
+            /** Host */
+            host: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+        };
+        /** MailboxMessage */
+        MailboxMessage: {
+            /** Messageid */
+            messageId: number;
+            /** Senderaddress */
+            senderAddress: string;
+            /** Sent */
+            sent: string;
+            /** Subject */
+            subject: string;
+            /** Toolarge */
+            tooLarge: boolean;
+        };
+        /** MailboxMessages */
+        MailboxMessages: {
+            /** Hascontacts */
+            hasContacts: boolean;
+            /** Messages */
+            messages: components["schemas"]["MailboxMessage"][];
         };
         /** MarginView */
         MarginView: {
@@ -6136,6 +6219,69 @@ export interface operations {
             };
         };
     };
+    list_mailbox_messages_v1_cases__case_id__mailbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxMessages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mailbox_message_v1_cases__case_id__mailbox__message_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_case_payments_v1_cases__case_id__payments_get: {
         parameters: {
             query?: never;
@@ -6704,6 +6850,39 @@ export interface operations {
             };
         };
     };
+    connect_mailbox_v1_connections_mailbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     connect_razorpay_v1_connections_razorpay_post: {
         parameters: {
             query?: never;
@@ -7042,7 +7221,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "zoho" | "razorpay" | "gst-check";
+                kind: "zoho" | "razorpay" | "gst-check" | "mailbox";
             };
             cookie?: never;
         };

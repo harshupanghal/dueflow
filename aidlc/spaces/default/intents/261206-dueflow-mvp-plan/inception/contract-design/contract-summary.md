@@ -716,6 +716,21 @@ paths:
     get:
       summary: "Read the signed QR code of an e-invoice from its PDF, say whether the government signed it, and set it beside what the case holds. Nothing is saved. code is null when the PDF has none"
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EInvoiceReading' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/mailbox:
+    post:
+      summary: "Owner only. Connect a mailbox over encrypted IMAP (port 993, public servers only) with an app password. It is opened once first and kept, encrypted, only when that works"
+      requestBody: { content: { application/json: { schema: { type: object, required: [host, address, password], properties: { host: { type: string }, address: { type: string, format: email }, password: { type: string, format: password } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /cases/{caseId}/mailbox:
+    parameters: [{ $ref: '#/components/parameters/CaseId' }]
+    get:
+      summary: "The newest messages in the inbox of the last 180 days sent by the saved contacts of this case's buyer, and no others. The mailbox is only read and nothing is saved"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MailboxMessages' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /cases/{caseId}/mailbox/{messageId}:
+    parameters: [{ $ref: '#/components/parameters/CaseId' }, { name: messageId, in: path, required: true, schema: { type: integer } }]
+    get:
+      summary: "One such message as an email file, for the routes that read a saved email. 404 when somebody else sent it"
+      responses: { '200': { description: The message, content: { application/octet-stream: { schema: { type: string, format: binary } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -859,6 +874,7 @@ components:
     GstNumber: { type: object, nullable: true, required: [number, status, legalName, checkedAt], properties: { number: { type: string }, status: { type: string, nullable: true, enum: [active, not-active, not-found, null] }, legalName: { type: string, nullable: true }, checkedAt: { type: string, format: date-time, nullable: true } } }
     GstNumberView: { type: object, required: [gst], properties: { gst: { $ref: '#/components/schemas/GstNumber' } } }
     EInvoiceReading: { type: object, required: [code, checks], properties: { code: { type: object, nullable: true, required: [signature, irn, kind, sellerGstNumber, lineCount], properties: { signature: { type: string, enum: [valid, broken, unknown-key] }, irn: { type: string }, kind: { type: string, nullable: true, enum: [invoice, credit-note, debit-note, null] }, sellerGstNumber: { type: string, nullable: true }, lineCount: { type: integer, nullable: true } } }, checks: { type: array, items: { type: object, required: [key, onCode, inCase, same], properties: { key: { type: string, enum: [invoice-number, invoice-date, invoice-total, buyer-gst-number] }, onCode: { type: string, nullable: true }, inCase: { type: string, nullable: true, description: a total only once a person confirmed it }, same: { type: boolean, nullable: true } } } } } }
+    MailboxMessages: { type: object, required: [messages, hasContacts], properties: { messages: { type: array, description: newest first, items: { type: object, required: [messageId, senderAddress, subject, sent, tooLarge], properties: { messageId: { type: integer }, senderAddress: { type: string }, subject: { type: string }, sent: { type: string }, tooLarge: { type: boolean } } } }, hasContacts: { type: boolean } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

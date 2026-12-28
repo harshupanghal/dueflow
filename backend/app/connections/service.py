@@ -29,6 +29,7 @@ NAMES = {
     "zoho": "Zoho Books",
     "razorpay": "Razorpay",
     "gst-check": "GST number check",
+    "mailbox": "The mailbox",
 }
 
 

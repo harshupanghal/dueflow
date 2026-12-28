@@ -7,6 +7,7 @@ import type { components } from '../../api/schema'
 import { useAction } from '../../api/useAction'
 import { ErrorLine, Field } from '../../components/Field'
 import { SidePanel } from '../../components/SidePanel'
+import { MailboxMessages } from './MailboxMessages'
 import { EmailReview } from './EmailReview'
 import { refusalText } from './labels'
 
@@ -39,9 +40,7 @@ export function EmailFileImport({ caseId, textLabel, longest, onAddText, onDone 
     setOpen(true)
   }
 
-  async function read(e: ChangeEvent<HTMLInputElement>) {
-    const chosen = e.target.files?.[0]
-    if (!chosen) return
+  async function read(chosen: File) {
     setFile(chosen)
     setEmail(null)
     setRefused([])
@@ -80,12 +79,12 @@ export function EmailFileImport({ caseId, textLabel, longest, onAddText, onDone 
   return (
     <>
       <Button data-testid="email-file-open" sx={{ ml: -4, mt: 4 }} onClick={start}>
-        Read a saved email
+        Read an email
       </Button>
       <SidePanel
         roomy
         open={open}
-        title="Read a saved email"
+        title="Read an email"
         hint="Save the email from your mail program as an .eml file. Nothing is added until you say so."
         onClose={() => setOpen(false)}
       >
@@ -98,8 +97,12 @@ export function EmailFileImport({ caseId, textLabel, longest, onAddText, onDone 
             htmlInput: { 'data-testid': 'email-file', accept: '.eml,message/rfc822' },
             inputLabel: { shrink: true },
           }}
-          onChange={(e) => void read(e as ChangeEvent<HTMLInputElement>)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
+            const chosen = e.target.files?.[0]
+            if (chosen) void read(chosen)
+          }}
         />
+        <MailboxMessages caseId={caseId} busy={busy} onOpened={(opened) => void read(opened)} />
         <ErrorLine message={error} />
         {refused.map((r) => (
           <Alert key={r} severity="warning" role="alert" sx={{ mt: 3 }}>

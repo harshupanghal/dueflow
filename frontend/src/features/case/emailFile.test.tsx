@@ -2,9 +2,11 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errorResponse, jsonResponse, mockApi } from '../../test/mockApi'
+import type { Call } from '../../test/mockApi'
 import { EmailFileImport } from './EmailFileImport'
 import type { EmailView } from './EmailFileImport'
 
+vi.mock('../../api/session', () => ({ useSession: () => ({ sessionKey: 0 }) }))
 afterEach(() => vi.unstubAllGlobals())
 
 const EMAIL: EmailView = {
@@ -24,6 +26,7 @@ const FILE = new File(['x'], 'mail.eml')
 
 function open(email: EmailView | Response, added: unknown, longest = 5000) {
   const api = mockApi({
+    'GET /v1/connections': () => jsonResponse({ connections: [], available: [] }),
     'POST /v1/cases/c1/email-file': () => (email instanceof Response ? email : jsonResponse(email)),
     'POST /v1/cases/c1/email-file/documents': () => jsonResponse(added, 207),
   })
@@ -40,6 +43,8 @@ function open(email: EmailView | Response, added: unknown, longest = 5000) {
   )
   return { ...api, onAddText, onDone }
 }
+
+const posted = (calls: Call[]) => calls.filter((c) => c.method === 'POST')
 
 const choose = async () => {
   await userEvent.click(screen.getByTestId('email-file-open'))
@@ -60,7 +65,7 @@ describe('reading a saved email', () => {
     await userEvent.click(screen.getByTestId('email-add'))
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(onAddText.mock.calls[0][0]).toContain('The quantity is wrong.')
-    const sent = calls[1].init.body as FormData
+    const sent = posted(calls)[1].init.body as FormData
     expect(sent.getAll('index')).toEqual(['0'])
     expect(sent.getAll('documentType')).toEqual(['buyer-receipt'])
     await waitFor(() => expect(screen.queryByTestId('email-review')).toBeNull())
@@ -74,7 +79,7 @@ describe('reading a saved email', () => {
     await userEvent.click(screen.getByTestId('email-add'))
     await waitFor(() => expect(onAddText).toHaveBeenCalled())
     expect(onAddText.mock.calls[0][0]).toContain('> Hello')
-    expect(calls).toHaveLength(1)
+    expect(posted(calls)).toHaveLength(1)
   })
 
   it('refuses text that is too long and says why a file or an email was refused', async () => {
