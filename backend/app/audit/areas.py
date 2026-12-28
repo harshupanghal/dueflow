@@ -101,6 +101,9 @@ _ACTIONS: dict[str, tuple[str, ...]] = {
         "workspace-renamed",
         "workspace-closed",
         "workspace-restored",
+        "connection-added",
+        "connection-changed",
+        "connection-removed",
     ),
 }
 AREAS = tuple(_ACTIONS)

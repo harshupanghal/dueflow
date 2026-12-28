@@ -621,6 +621,65 @@ paths:
       summary: "Read the sheet again. Unchanged rows are not imported again, so an old count does not look new. A failed reading is said in lastDetail and changes nothing else"
       parameters: [{ name: sourceId, in: path, required: true, schema: { type: string } }]
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SourcesView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections:
+    get:
+      summary: "Accounts outside DueFlow this workspace is connected to (added 2026-12-28), and which kinds this server can connect. The keys are kept encrypted and are never sent back"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } } }
+  /connections/{kind}:
+    delete:
+      summary: "Owner only. Forget the keys; what was imported stays. Zoho is told that its key is no longer needed"
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /connections/zoho/sign-in:
+    post:
+      summary: "Owner only. The page at Zoho where the person agrees that DueFlow may read. Only read permissions are asked for"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SignInPage' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' } }
+  /connections/zoho:
+    post:
+      summary: "Owner only. The code Zoho sent the person back with. The state must be the one made for this person and workspace within the last 15 minutes"
+      requestBody: { content: { application/json: { schema: { type: object, required: [code, state], properties: { code: { type: string }, state: { type: string }, location: { type: string, default: in } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /connections/zoho/organisations:
+    get:
+      summary: "Owner only. The companies this Zoho account can open"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideCompaniesOfAccount' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/organisation:
+    put:
+      summary: "Owner only. Read from another company of the same account"
+      requestBody: { content: { application/json: { schema: { type: object, required: [organisationId], properties: { organisationId: { type: string } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ConnectionsView' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/orders:
+    get:
+      summary: "The newest 200 sales orders in Zoho Books, without drafts and cancelled ones. Nothing is saved"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideOrders' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/orders/drafts:
+    post:
+      summary: "Up to 20 of them with their lines, read again from Zoho, in the form a Tally file is read into. Nothing is saved: each is added through POST /orders"
+      requestBody: { content: { application/json: { schema: { type: object, required: [orderIds], properties: { orderIds: { type: array, minItems: 1, maxItems: 20, items: { type: string } } } } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TallyDraft' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/stock:
+    post:
+      summary: "Import the stock on hand of every active item as a new stock count, true today. An item Zoho keeps no count of is left out and counted, never taken as zero"
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideStockAdded' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/companies/{kind}:
+    parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [customer, vendor] } }]
+    get:
+      summary: "Customers or vendors in Zoho Books, and which are buyers or suppliers here already"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideCompanies' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+    post:
+      summary: "Add up to 50 of them as buyers (with the main contact Zoho names) or as suppliers. A name that is here already is skipped and said"
+      requestBody: { content: { application/json: { schema: { type: object, required: [contactIds], properties: { contactIds: { type: array, minItems: 1, maxItems: 50, items: { type: string } } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideCompaniesAdded' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/invoices:
+    get:
+      summary: "The newest 200 invoices in Zoho Books, without drafts and cancelled ones"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideInvoices' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/zoho/invoices/{invoiceId}/case:
+    post:
+      summary: "Create a case for one of them with the invoice's own PDF in it. Its values are read and confirmed as for any upload. An invoice number the buyer has a case for is refused"
+      parameters: [{ name: invoiceId, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [buyerId, poReference], properties: { buyerId: { type: string }, poReference: { type: string } } } } } }
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/OutsideCaseAdded' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -749,6 +808,16 @@ components:
     WorkspaceChoice: { type: object, required: [workspaceId, name, role], properties: { workspaceId: { type: string }, name: { type: string }, role: { $ref: '#/components/schemas/Role' }, erasedAt: { type: string, format: date-time, nullable: true }, mayRestore: { type: boolean } } }
     SourcesView: { type: object, required: [sources], properties: { sources: { type: array, items: { $ref: '#/components/schemas/Source' } } } }
     Source: { type: object, required: [sourceId, name, kind, host, lastReadAt, lastOutcome, daily], properties: { daily: { type: boolean }, sourceId: { type: string }, name: { type: string }, kind: { type: string, enum: [stock, work] }, host: { type: string }, lastReadAt: { type: string, format: date-time }, lastOutcome: { type: string, enum: [imported, unchanged, failed] }, lastDetail: { type: string, nullable: true } } }
+    ConnectionsView: { type: object, required: [connections, available], properties: { connections: { type: array, items: { $ref: '#/components/schemas/Connection' } }, available: { type: array, items: { type: string } } } }
+    Connection: { type: object, required: [kind, label, addedAt, lastUsedAt, lastProblem], properties: { kind: { type: string }, label: { type: string }, addedAt: { type: string, format: date-time }, lastUsedAt: { type: string, format: date-time, nullable: true }, lastProblem: { type: string, nullable: true } } }
+    SignInPage: { type: object, required: [url], properties: { url: { type: string } } }
+    OutsideCompaniesOfAccount: { type: object, required: [companies], properties: { companies: { type: array, items: { type: object, required: [organisationId, name], properties: { organisationId: { type: string }, name: { type: string } } } } } }
+    OutsideOrders: { type: object, required: [orders, more], properties: { orders: { type: array, items: { type: object, properties: { orderId: { type: string }, party: { type: string }, reference: { type: string }, orderedOn: { type: string, format: date, nullable: true }, status: { type: string } } } }, more: { type: boolean } } }
+    OutsideStockAdded: { type: object, required: [items, leftOut], properties: { items: { type: integer }, leftOut: { type: integer } } }
+    OutsideCompanies: { type: object, required: [companies, more], properties: { companies: { type: array, items: { type: object, properties: { contactId: { type: string }, name: { type: string }, email: { type: string, nullable: true }, alreadyAdded: { type: boolean } } } }, more: { type: boolean } } }
+    OutsideCompaniesAdded: { type: object, required: [added, skipped], properties: { added: { type: integer }, skipped: { type: array, items: { type: string } } } }
+    OutsideInvoices: { type: object, required: [invoices, more], properties: { invoices: { type: array, items: { type: object, properties: { invoiceId: { type: string }, invoiceNumber: { type: string }, party: { type: string }, buyerId: { type: string, nullable: true }, poReference: { type: string }, date: { type: string, format: date, nullable: true }, total: { type: string, nullable: true }, currency: { type: string }, alreadyAdded: { type: boolean } } } }, more: { type: boolean } } }
+    OutsideCaseAdded: { type: object, required: [caseId], properties: { caseId: { type: string } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

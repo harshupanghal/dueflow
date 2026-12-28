@@ -34,7 +34,7 @@ def test_action_list_is_br10_4_plus_member_events() -> None:
         "user-removed",
     }
     assert members <= AUDIT_ACTIONS
-    assert len(AUDIT_ACTIONS - members) == 74
+    assert len(AUDIT_ACTIONS - members) == 77
     assert {"sign-in-changed", "workspace-renamed"} <= AUDIT_ACTIONS
     assert {"workspace-closed", "workspace-restored"} <= AUDIT_ACTIONS
     assert {"source-added", "source-read", "source-daily-set", "source-removed"} <= AUDIT_ACTIONS

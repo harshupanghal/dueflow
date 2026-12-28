@@ -99,6 +99,9 @@ AUDIT_ACTIONS = frozenset(
         "source-read",
         "source-daily-set",
         "source-removed",
+        "connection-added",
+        "connection-changed",
+        "connection-removed",
     }
 )
 OUTCOMES = frozenset({"success", "refused", "failed"})
@@ -137,6 +140,7 @@ REF_TYPES = frozenset(
         "record_copy",
         "company_document",
         "data_source",
+        "connection",
     }
 )
 _ID_PATTERN = re.compile(r"^[0-9a-fA-F-]{1,64}$")

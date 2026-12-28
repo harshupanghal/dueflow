@@ -787,6 +787,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections_v1_connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Zoho */
+        post: operations["connect_zoho_v1_connections_zoho_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/companies/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Zoho Companies */
+        get: operations["list_zoho_companies_v1_connections_zoho_companies__kind__get"];
+        put?: never;
+        /** Add Zoho Companies */
+        post: operations["add_zoho_companies_v1_connections_zoho_companies__kind__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Zoho Invoices */
+        get: operations["list_zoho_invoices_v1_connections_zoho_invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/invoices/{invoice_id}/case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Zoho Invoice Case */
+        post: operations["add_zoho_invoice_case_v1_connections_zoho_invoices__invoice_id__case_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Zoho Orders */
+        get: operations["list_zoho_orders_v1_connections_zoho_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/orders/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Zoho Orders */
+        post: operations["read_zoho_orders_v1_connections_zoho_orders_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/organisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose Zoho Company */
+        put: operations["choose_zoho_company_v1_connections_zoho_organisation_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Zoho Companies Of Account */
+        get: operations["list_zoho_companies_of_account_v1_connections_zoho_organisations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Zoho Sign In */
+        post: operations["start_zoho_sign_in_v1_connections_zoho_sign_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/zoho/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Zoho Stock */
+        post: operations["import_zoho_stock_v1_connections_zoho_stock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Connection */
+        delete: operations["remove_connection_v1_connections__kind__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/documents/{document_id}": {
         parameters: {
             query?: never;
@@ -2306,6 +2511,11 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** CaseAdded */
+        CaseAdded: {
+            /** Caseid */
+            caseId: string;
+        };
         /** CaseAdjustment */
         CaseAdjustment: {
             /** Adjustmentid */
@@ -2442,6 +2652,35 @@ export interface components {
             /** Classification */
             classification: string;
         };
+        /** Companies */
+        Companies: {
+            /** Companies */
+            companies: components["schemas"]["Company"][];
+        };
+        /** CompaniesAdded */
+        CompaniesAdded: {
+            /** Added */
+            added: number;
+            /** Skipped */
+            skipped: string[];
+        };
+        /** CompaniesBody */
+        CompaniesBody: {
+            /** Contactids */
+            contactIds: string[];
+        };
+        /** Company */
+        Company: {
+            /** Name */
+            name: string;
+            /** Organisationid */
+            organisationId: string;
+        };
+        /** CompanyBody */
+        CompanyBody: {
+            /** Organisationid */
+            organisationId: string;
+        };
         /** ComparedItem */
         ComparedItem: {
             /** Description */
@@ -2461,6 +2700,32 @@ export interface components {
             value?: string | null;
             /** Valueversion */
             valueVersion: number;
+        };
+        /** Connection */
+        Connection: {
+            /**
+             * Addedat
+             * Format: date-time
+             */
+            addedAt: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "zoho";
+            /** Label */
+            label: string;
+            /** Lastproblem */
+            lastProblem: string | null;
+            /** Lastusedat */
+            lastUsedAt: string | null;
+        };
+        /** ConnectionsView */
+        ConnectionsView: {
+            /** Available */
+            available: "zoho"[];
+            /** Connections */
+            connections: components["schemas"]["Connection"][];
         };
         /** ContactBody */
         ContactBody: {
@@ -2853,6 +3118,13 @@ export interface components {
             /** State */
             state: string;
         };
+        /** InvoiceCaseBody */
+        InvoiceCaseBody: {
+            /** Buyerid */
+            buyerId: string;
+            /** Poreference */
+            poReference: string;
+        };
         /** ItemOrder */
         ItemOrder: {
             /** Buyername */
@@ -3221,6 +3493,77 @@ export interface components {
             quotationId: string;
             /** Reference */
             reference: string;
+        };
+        /** OrdersBody */
+        OrdersBody: {
+            /** Orderids */
+            orderIds: string[];
+        };
+        /** OutsideCompanies */
+        OutsideCompanies: {
+            /** Companies */
+            companies: components["schemas"]["OutsideCompany"][];
+            /** More */
+            more: boolean;
+        };
+        /** OutsideCompany */
+        OutsideCompany: {
+            /** Alreadyadded */
+            alreadyAdded: boolean;
+            /** Contactid */
+            contactId: string;
+            /** Email */
+            email: string | null;
+            /** Name */
+            name: string;
+        };
+        /** OutsideInvoice */
+        OutsideInvoice: {
+            /** Alreadyadded */
+            alreadyAdded: boolean;
+            /** Buyerid */
+            buyerId: string | null;
+            /** Currency */
+            currency: string;
+            /** Date */
+            date: string | null;
+            /** Invoiceid */
+            invoiceId: string;
+            /** Invoicenumber */
+            invoiceNumber: string;
+            /** Party */
+            party: string;
+            /** Poreference */
+            poReference: string;
+            /** Total */
+            total: string | null;
+        };
+        /** OutsideInvoices */
+        OutsideInvoices: {
+            /** Invoices */
+            invoices: components["schemas"]["OutsideInvoice"][];
+            /** More */
+            more: boolean;
+        };
+        /** OutsideOrder */
+        OutsideOrder: {
+            /** Orderid */
+            orderId: string;
+            /** Orderedon */
+            orderedOn: string | null;
+            /** Party */
+            party: string;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+        };
+        /** OutsideOrders */
+        OutsideOrders: {
+            /** More */
+            more: boolean;
+            /** Orders */
+            orders: components["schemas"]["OutsideOrder"][];
         };
         /** PassageFound */
         PassageFound: {
@@ -3873,6 +4216,11 @@ export interface components {
             /** Quantity */
             quantity: string;
         };
+        /** SignInPage */
+        SignInPage: {
+            /** Url */
+            url: string;
+        };
         /** SignalOrder */
         SignalOrder: {
             /** Buyername */
@@ -3951,6 +4299,13 @@ export interface components {
         SplitBody: {
             /** Allocations */
             allocations: components["schemas"]["AllocationPart"][];
+        };
+        /** StockAdded */
+        StockAdded: {
+            /** Items */
+            items: number;
+            /** Leftout */
+            leftOut: number;
         };
         /** SuppliesBody */
         SuppliesBody: {
@@ -4272,6 +4627,21 @@ export interface components {
             role: string;
             /** Workspaceid */
             workspaceId: string;
+        };
+        /**
+         * ZohoAnswerBody
+         * @description What Zoho put into the address it sent the person back to.
+         */
+        ZohoAnswerBody: {
+            /** Code */
+            code: string;
+            /**
+             * Location
+             * @default in
+             */
+            location: string;
+            /** State */
+            state: string;
         };
     };
     responses: never;
@@ -6037,6 +6407,357 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connections_v1_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+        };
+    };
+    connect_zoho_v1_connections_zoho_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ZohoAnswerBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_zoho_companies_v1_connections_zoho_companies__kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "customer" | "vendor";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsideCompanies"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_zoho_companies_v1_connections_zoho_companies__kind__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "customer" | "vendor";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompaniesBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompaniesAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_zoho_invoices_v1_connections_zoho_invoices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsideInvoices"];
+                };
+            };
+        };
+    };
+    add_zoho_invoice_case_v1_connections_zoho_invoices__invoice_id__case_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCaseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_zoho_orders_v1_connections_zoho_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutsideOrders"];
+                };
+            };
+        };
+    };
+    read_zoho_orders_v1_connections_zoho_orders_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdersBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallyDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_zoho_company_v1_connections_zoho_organisation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_zoho_companies_of_account_v1_connections_zoho_organisations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Companies"];
+                };
+            };
+        };
+    };
+    start_zoho_sign_in_v1_connections_zoho_sign_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInPage"];
+                };
+            };
+        };
+    };
+    import_zoho_stock_v1_connections_zoho_stock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdded"];
+                };
+            };
+        };
+    };
+    remove_connection_v1_connections__kind__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "zoho";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsView"];
                 };
             };
             /** @description Validation Error */

@@ -23,6 +23,7 @@ from app.platform.models import (
     BuyerContact,
     Case,
     CompanyDocument,
+    Connection,
     DataSource,
     Document,
     MaterialList,
@@ -94,6 +95,7 @@ _KINDS: dict[str, _Kind] = {
     ),
     "company_document": _Kind(CompanyDocument.document_id, CompanyDocument.title),
     "data_source": _Kind(DataSource.source_id, DataSource.name),
+    "connection": _Kind(Connection.connection_id, Connection.label),
     "user": _Kind(AppUser.user_id, AppUser.email),
     "invite": _Kind(Invite.invite_id, Invite.email),
 }

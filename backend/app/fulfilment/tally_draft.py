@@ -1,7 +1,9 @@
-"""Sales orders in a Tally export, shown to a person who chooses which to add. Nothing is saved."""
+"""Sales orders from Tally or a connected account, shown to a person who chooses which to add.
+Nothing is saved here."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
@@ -41,6 +43,16 @@ def read(
         raise validation_failed(
             "file", f"The file has {len(orders)} sales orders. Export up to {MAX_ORDERS} at a time."
         )
+    return {
+        "fileName": clean_name(filename),
+        "orders": order_drafts(session, ctx, orders, today=today),
+    }
+
+
+def order_drafts(
+    session: Session, ctx: WorkspaceContext, orders: Sequence[tally.TallyOrder], *, today: date
+) -> list[dict[str, Any]]:
+    """Each order with the buyer of that name and whether it is here already."""
     buyers = {item_key(b.name): b.buyer_id for b in scoped(session, ctx, Buyer, "buyer_id").list()}
     added = {
         (o.buyer_id, item_key(o.reference))
@@ -68,4 +80,4 @@ def read(
                 "problem": _problem(order, today),
             }
         )
-    return {"fileName": clean_name(filename), "orders": items}
+    return items

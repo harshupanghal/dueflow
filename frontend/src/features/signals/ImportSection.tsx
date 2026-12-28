@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -18,6 +19,8 @@ interface Props {
   fileHint: string
   imported: ImportInfo | null
   onChanged: (signals: Signals) => void
+  /** Another way to bring it in, beside the file. */
+  otherWay?: ReactNode
   children: ReactNode
 }
 
@@ -39,9 +42,16 @@ export function ImportSection(props: Props) {
         id={`${kind}-title`}
         title={title}
         action={
-          <Button variant="outlined" data-testid={`${kind}-add`} onClick={() => setImporting(true)}>
-            {imported ? `Import a newer ${list}` : `Import a ${list}`}
-          </Button>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            {props.otherWay}
+            <Button
+              variant="outlined"
+              data-testid={`${kind}-add`}
+              onClick={() => setImporting(true)}
+            >
+              {imported ? `Import a newer ${list}` : `Import a ${list}`}
+            </Button>
+          </Stack>
         }
       />
       <SidePanel open={importing} title={`Import a ${list}`} onClose={() => setImporting(false)}>

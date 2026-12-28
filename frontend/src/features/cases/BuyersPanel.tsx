@@ -5,8 +5,10 @@ import type { FormEvent } from 'react'
 import { api } from '../../api/client'
 import type { Buyer, Contact } from '../../api/types'
 import { useAction } from '../../api/useAction'
+import { ConnectedImport } from '../../components/ConnectedImport'
 import { ErrorLine, Field } from '../../components/Field'
 import { SectionHeader } from '../../components/SectionHeader'
+import { ZohoCompanies } from '../../components/ZohoCompanies'
 import { BuyerList } from './BuyerList'
 
 /** Who invoices go to, and the people there who receive messages. */
@@ -51,7 +53,15 @@ export function BuyersPanel({ buyers, onChanged }: { buyers: Buyer[]; onChanged:
         title="Buyers and contacts"
         hint="A contact is the person who receives the message about an invoice."
         action={
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <ConnectedImport
+              kind="zoho"
+              title="Add from Zoho Books"
+              hint="Your customers there, each with its main contact."
+              testId="zoho-customers"
+            >
+              {() => <ZohoCompanies kind="customer" one="buyer" onAdded={onChanged} />}
+            </ConnectedImport>
             {(['buyer', 'contact'] as const).map((kind) => (
               <Button
                 key={kind}

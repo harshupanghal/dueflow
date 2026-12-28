@@ -154,7 +154,7 @@ def _entries(voucher: ElementTree.Element) -> Iterator[ElementTree.Element]:
     yield from voucher.iterfind("INVENTORYENTRIES.LIST")
 
 
-def _add_line(order: TallyOrder, item: str, quantity: str, unit: str) -> None:
+def add_line(order: TallyOrder, item: str, quantity: str, unit: str) -> None:
     """An item split over several lines is one line with their sum, when the unit is the same."""
     same = next((x for x in order.lines if x.item.casefold() == item.casefold()), None)
     if same is None:
@@ -179,7 +179,7 @@ def _order(voucher: ElementTree.Element) -> TallyOrder:
         if not item or read is None or read[0].startswith("-") or read[0] == "0":
             order.problems.append(f"{item or 'A line'}: the quantity could not be read.")
             continue
-        _add_line(order, item, *read)
+        add_line(order, item, *read)
         due |= {_day(" ".join((x.text or "").split())) for x in entry.iter("ORDERDUEDATE")}
     if len(due) == 1:  # lines due on different days leave the order without one date
         [order.due_on] = due

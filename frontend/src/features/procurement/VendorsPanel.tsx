@@ -1,10 +1,12 @@
 import Box from '@mui/material/Box'
 import { api } from '../../api/client'
 import { useResource } from '../../api/useResource'
+import { ConnectedImport } from '../../components/ConnectedImport'
 import { DataRegion } from '../../components/DataRegion'
 import { EmptyState } from '../../components/EmptyState'
 import { Records } from '../../components/Records'
 import { RowLink } from '../../components/RowLink'
+import { ZohoCompanies } from '../../components/ZohoCompanies'
 import type { Column, View } from '../../components/useRows'
 import { TIMING_LABELS, TIMINGS } from './timings'
 import type { VendorList } from './types'
@@ -72,28 +74,42 @@ export function VendorsPanel() {
     [],
   )
   return (
-    <DataRegion
-      state={state}
-      error={error}
-      onRetry={reload}
-      emptyPrompt={
-        <EmptyState
-          icon="procurement"
-          title="No suppliers yet."
-          hint="A supplier appears here with the first quotation you add."
-          testId="vendors-empty"
+    <>
+      <Box
+        sx={{ display: 'flex', justifyContent: 'flex-end', mb: 4, '&:empty': { display: 'none' } }}
+      >
+        <ConnectedImport
+          kind="zoho"
+          title="Add from Zoho Books"
+          hint="Your vendors there become suppliers here."
+          testId="zoho-vendors"
+        >
+          {() => <ZohoCompanies kind="vendor" one="supplier" onAdded={reload} />}
+        </ConnectedImport>
+      </Box>
+      <DataRegion
+        state={state}
+        error={error}
+        onRetry={reload}
+        emptyPrompt={
+          <EmptyState
+            icon="procurement"
+            title="No suppliers yet."
+            hint="A supplier appears here with the first quotation you add."
+            testId="vendors-empty"
+          />
+        }
+      >
+        <Records
+          label="Suppliers"
+          rows={data?.items ?? []}
+          columns={COLUMNS}
+          rowKey={(v) => v.vendorId}
+          rowTestId="vendor-row"
+          search={{ hint: 'Supplier', text: (v) => v.name }}
+          views={VIEWS}
         />
-      }
-    >
-      <Records
-        label="Suppliers"
-        rows={data?.items ?? []}
-        columns={COLUMNS}
-        rowKey={(v) => v.vendorId}
-        rowTestId="vendor-row"
-        search={{ hint: 'Supplier', text: (v) => v.name }}
-        views={VIEWS}
-      />
-    </DataRegion>
+      </DataRegion>
+    </>
   )
 }

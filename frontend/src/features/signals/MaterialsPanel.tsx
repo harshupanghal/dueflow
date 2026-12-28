@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { ConnectedImport } from '../../components/ConnectedImport'
 import { count } from '../../components/count'
 import { Records } from '../../components/Records'
 import { RowLink } from '../../components/RowLink'
@@ -12,6 +13,7 @@ import { ImportSection } from './ImportSection'
 import { ItemDetail } from './ItemDetail'
 import type { NeededItem, SignalsProps } from './types'
 import { itemName } from './words'
+import { ZohoStock } from './ZohoStock'
 
 const waits = (item: NeededItem, status: string) => item.orders.some((o) => o.status === status)
 
@@ -96,6 +98,11 @@ export function MaterialsPanel({ signals, onChanged }: SignalsProps) {
       fileHint="A CSV whose first row names the columns: item and quantity (unit, description and location are read when present), or Tally’s Stock Summary, item by item, exported as XML."
       imported={signals.stock}
       onChanged={onChanged}
+      otherWay={
+        <ConnectedImport kind="zoho" title="Import from Zoho Books" testId="zoho-stock">
+          {() => <ZohoStock onChanged={onChanged} />}
+        </ConnectedImport>
+      }
     >
       {signals.materials.length === 0 ? (
         <Typography data-testid="signals-no-materials">

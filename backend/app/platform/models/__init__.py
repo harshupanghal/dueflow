@@ -16,6 +16,7 @@ from app.platform.models.checks import (
     RuleSet,
 )
 from app.platform.models.compliance import CaseDocumentChoice, RecordCopy, RequiredRecord
+from app.platform.models.connections import Connection
 from app.platform.models.data_sources import DataSource
 from app.platform.models.extraction import (
     ConfirmedValue,
@@ -120,4 +121,5 @@ __all__ = [
     "DocumentPassage",
     "RequiredRecord",
     "DataSource",
+    "Connection",
 ]

@@ -164,4 +164,10 @@ if (routeRegistry.length === 0) {
     protected: true,
     component: later('AuditPage'),
   })
+  registerRoute({
+    path: '/connect/zoho',
+    label: 'Connect Zoho Books',
+    protected: true,
+    component: later('ZohoReturnPage'),
+  })
 }

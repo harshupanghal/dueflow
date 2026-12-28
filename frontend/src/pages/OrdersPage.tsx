@@ -2,17 +2,20 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ConnectedImport } from '../components/ConnectedImport'
 import { PageHeader } from '../components/PageHeader'
 import { SidePanel } from '../components/SidePanel'
 import { NewOrderForm } from '../features/orders/NewOrderForm'
 import { OrdersTable } from '../features/orders/OrdersTable'
 import { TallyImport } from '../features/orders/TallyImport'
+import { ZohoOrders } from '../features/orders/ZohoOrders'
 
 export default function OrdersPage() {
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const [importing, setImporting] = useState(false)
   const [imports, setImports] = useState(0) // a new one shows the list again
+  const added = () => setImports((n) => n + 1)
   return (
     <>
       <PageHeader
@@ -20,6 +23,14 @@ export default function OrdersPage() {
         description="Which customer orders need attention, and why."
         actions={
           <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <ConnectedImport
+              kind="zoho"
+              title="Import from Zoho Books"
+              hint="Nothing is added until you choose the orders."
+              testId="zoho-orders"
+            >
+              {(close) => <ZohoOrders onAdded={added} onClose={close} />}
+            </ConnectedImport>
             <Button
               variant="outlined"
               data-testid="tally-import"
@@ -51,7 +62,7 @@ export default function OrdersPage() {
         hint="Nothing is added until you choose the orders."
         onClose={() => setImporting(false)}
       >
-        <TallyImport onAdded={() => setImports((n) => n + 1)} onClose={() => setImporting(false)} />
+        <TallyImport onAdded={added} onClose={() => setImporting(false)} />
       </SidePanel>
     </>
   )

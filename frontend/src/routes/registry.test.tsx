@@ -57,6 +57,7 @@ describe('route registry', () => {
       '/team',
       '/settings',
       '/audit-log',
+      '/connect/zoho',
     ])
   })
 

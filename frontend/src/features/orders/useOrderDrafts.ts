@@ -10,15 +10,16 @@ import type { SalesOrder, TallyDraft, TallyOrder } from './types'
 export interface Choice {
   order: TallyOrder
   chosen: boolean
-  buyerId: string // blank: a new buyer with the name Tally has
+  buyerId: string // blank: a new buyer with the name in the order
   result: 'added' | string | null // or why it was refused
 }
 
 export const canAdd = ({ order, result }: Choice) =>
   !order.alreadyAdded && !order.problem && result !== 'added'
 
-/** Reads a Tally export, then adds the chosen orders one by one, each like an order from a CSV. */
-export function useTallyImport(onAdded: () => void) {
+/** Orders read from Tally or a connected account, of which the chosen ones are added one by one,
+ *  each like an order from a CSV. */
+export function useOrderDrafts(onAdded: () => void) {
   const { busy, error, run } = useAction()
   const buyers = useResource(() => api.get<{ items: Buyer[] }>('/v1/buyers'), [])
   const [choices, setChoices] = useState<Choice[] | null>(null)
@@ -27,12 +28,9 @@ export function useTallyImport(onAdded: () => void) {
   const change = (at: number, over: Partial<Choice>) =>
     setChoices((now) => now && now.map((c, i) => (i === at ? { ...c, ...over } : c)))
 
-  async function read(file: File | null) {
+  async function read(drafts: () => Promise<TallyDraft>) {
     setChoices(null)
-    if (!file) return
-    const form = new FormData()
-    form.set('file', file)
-    const draft = await run(() => api.upload<TallyDraft>('/v1/orders/tally-drafts', form))
+    const draft = await run(drafts)
     if (!draft) return
     setFileName(draft.fileName)
     setChoices(
@@ -77,5 +75,6 @@ export function useTallyImport(onAdded: () => void) {
     onAdded()
   }
 
-  return { buyers: buyers.data?.items ?? [], choices, busy, error, read, change, add }
+  const forget = () => setChoices(null)
+  return { buyers: buyers.data?.items ?? [], choices, busy, error, read, forget, change, add }
 }

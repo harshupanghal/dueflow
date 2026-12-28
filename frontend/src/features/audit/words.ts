@@ -29,6 +29,7 @@ const PAGES: Record<string, (id: string) => string> = {
   required_record: () => '/records',
   company_document: () => '/knowledge',
   data_source: () => '/settings?part=sources',
+  connection: () => '/settings?part=accounts',
   user: () => '/team',
   invite: () => '/team',
 }

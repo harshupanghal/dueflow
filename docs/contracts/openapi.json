@@ -1134,6 +1134,19 @@
         "title": "BuyerEmailBody",
         "type": "object"
       },
+      "CaseAdded": {
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "title": "CaseAdded",
+        "type": "object"
+      },
       "CaseAdjustment": {
         "properties": {
           "adjustmentId": {
@@ -1611,6 +1624,96 @@
         "title": "ClassificationBody",
         "type": "object"
       },
+      "Companies": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/Company"
+            },
+            "title": "Companies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "title": "Companies",
+        "type": "object"
+      },
+      "CompaniesAdded": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "skipped"
+        ],
+        "title": "CompaniesAdded",
+        "type": "object"
+      },
+      "CompaniesBody": {
+        "additionalProperties": false,
+        "properties": {
+          "contactIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Contactids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contactIds"
+        ],
+        "title": "CompaniesBody",
+        "type": "object"
+      },
+      "Company": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organisationId": {
+            "title": "Organisationid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisationId",
+          "name"
+        ],
+        "title": "Company",
+        "type": "object"
+      },
+      "CompanyBody": {
+        "additionalProperties": false,
+        "properties": {
+          "organisationId": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Organisationid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisationId"
+        ],
+        "title": "CompanyBody",
+        "type": "object"
+      },
       "ComparedItem": {
         "properties": {
           "description": {
@@ -1689,6 +1792,81 @@
           "valueVersion"
         ],
         "title": "ConfirmValueBody",
+        "type": "object"
+      },
+      "Connection": {
+        "properties": {
+          "addedAt": {
+            "format": "date-time",
+            "title": "Addedat",
+            "type": "string"
+          },
+          "kind": {
+            "const": "zoho",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lastProblem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastproblem"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastusedat"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "addedAt",
+          "lastUsedAt",
+          "lastProblem"
+        ],
+        "title": "Connection",
+        "type": "object"
+      },
+      "ConnectionsView": {
+        "properties": {
+          "available": {
+            "items": {
+              "const": "zoho",
+              "type": "string"
+            },
+            "title": "Available",
+            "type": "array"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "title": "Connections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connections",
+          "available"
+        ],
+        "title": "ConnectionsView",
         "type": "object"
       },
       "ContactBody": {
@@ -2974,6 +3152,27 @@
         "title": "InvoiceCase",
         "type": "object"
       },
+      "InvoiceCaseBody": {
+        "additionalProperties": false,
+        "properties": {
+          "buyerId": {
+            "maxLength": 36,
+            "title": "Buyerid",
+            "type": "string"
+          },
+          "poReference": {
+            "maxLength": 200,
+            "title": "Poreference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "buyerId",
+          "poReference"
+        ],
+        "title": "InvoiceCaseBody",
+        "type": "object"
+      },
       "ItemOrder": {
         "properties": {
           "buyerName": {
@@ -4117,6 +4316,237 @@
           "delivery"
         ],
         "title": "OrderView",
+        "type": "object"
+      },
+      "OrdersBody": {
+        "additionalProperties": false,
+        "properties": {
+          "orderIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Orderids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orderIds"
+        ],
+        "title": "OrdersBody",
+        "type": "object"
+      },
+      "OutsideCompanies": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/OutsideCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "companies",
+          "more"
+        ],
+        "title": "OutsideCompanies",
+        "type": "object"
+      },
+      "OutsideCompany": {
+        "properties": {
+          "alreadyAdded": {
+            "title": "Alreadyadded",
+            "type": "boolean"
+          },
+          "contactId": {
+            "title": "Contactid",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "name",
+          "email",
+          "alreadyAdded"
+        ],
+        "title": "OutsideCompany",
+        "type": "object"
+      },
+      "OutsideInvoice": {
+        "properties": {
+          "alreadyAdded": {
+            "title": "Alreadyadded",
+            "type": "boolean"
+          },
+          "buyerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyerid"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "invoiceId": {
+            "title": "Invoiceid",
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "title": "Invoicenumber",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "poReference": {
+            "title": "Poreference",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "invoiceNumber",
+          "party",
+          "buyerId",
+          "poReference",
+          "date",
+          "total",
+          "currency",
+          "alreadyAdded"
+        ],
+        "title": "OutsideInvoice",
+        "type": "object"
+      },
+      "OutsideInvoices": {
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/OutsideInvoice"
+            },
+            "title": "Invoices",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invoices",
+          "more"
+        ],
+        "title": "OutsideInvoices",
+        "type": "object"
+      },
+      "OutsideOrder": {
+        "properties": {
+          "orderId": {
+            "title": "Orderid",
+            "type": "string"
+          },
+          "orderedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderedon"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "party",
+          "reference",
+          "orderedOn",
+          "status"
+        ],
+        "title": "OutsideOrder",
+        "type": "object"
+      },
+      "OutsideOrders": {
+        "properties": {
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OutsideOrder"
+            },
+            "title": "Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orders",
+          "more"
+        ],
+        "title": "OutsideOrders",
         "type": "object"
       },
       "PassageFound": {
@@ -6212,6 +6642,19 @@
         "title": "SentLine",
         "type": "object"
       },
+      "SignInPage": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SignInPage",
+        "type": "object"
+      },
       "SignalOrder": {
         "properties": {
           "buyerName": {
@@ -6452,6 +6895,24 @@
           "allocations"
         ],
         "title": "SplitBody",
+        "type": "object"
+      },
+      "StockAdded": {
+        "properties": {
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "leftOut": {
+            "title": "Leftout",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "leftOut"
+        ],
+        "title": "StockAdded",
         "type": "object"
       },
       "SuppliesBody": {
@@ -7460,6 +7921,36 @@
           "role"
         ],
         "title": "WorkspaceChoice",
+        "type": "object"
+      },
+      "ZohoAnswerBody": {
+        "additionalProperties": false,
+        "description": "What Zoho put into the address it sent the person back to.",
+        "properties": {
+          "code": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "location": {
+            "default": "in",
+            "maxLength": 10,
+            "title": "Location",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "ZohoAnswerBody",
         "type": "object"
       }
     }
@@ -9857,6 +10348,411 @@
           }
         },
         "summary": "Add Record Copy"
+      }
+    },
+    "/v1/connections": {
+      "get": {
+        "operationId": "list_connections_v1_connections_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Connections"
+      }
+    },
+    "/v1/connections/zoho": {
+      "post": {
+        "operationId": "connect_zoho_v1_connections_zoho_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZohoAnswerBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Zoho"
+      }
+    },
+    "/v1/connections/zoho/companies/{kind}": {
+      "get": {
+        "operationId": "list_zoho_companies_v1_connections_zoho_companies__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "customer",
+                "vendor"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsideCompanies"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Zoho Companies"
+      },
+      "post": {
+        "operationId": "add_zoho_companies_v1_connections_zoho_companies__kind__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "customer",
+                "vendor"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompaniesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompaniesAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Zoho Companies"
+      }
+    },
+    "/v1/connections/zoho/invoices": {
+      "get": {
+        "operationId": "list_zoho_invoices_v1_connections_zoho_invoices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsideInvoices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Zoho Invoices"
+      }
+    },
+    "/v1/connections/zoho/invoices/{invoice_id}/case": {
+      "post": {
+        "operationId": "add_zoho_invoice_case_v1_connections_zoho_invoices__invoice_id__case_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceCaseBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Zoho Invoice Case"
+      }
+    },
+    "/v1/connections/zoho/orders": {
+      "get": {
+        "operationId": "list_zoho_orders_v1_connections_zoho_orders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutsideOrders"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Zoho Orders"
+      }
+    },
+    "/v1/connections/zoho/orders/drafts": {
+      "post": {
+        "operationId": "read_zoho_orders_v1_connections_zoho_orders_drafts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdersBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallyDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Zoho Orders"
+      }
+    },
+    "/v1/connections/zoho/organisation": {
+      "put": {
+        "operationId": "choose_zoho_company_v1_connections_zoho_organisation_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Zoho Company"
+      }
+    },
+    "/v1/connections/zoho/organisations": {
+      "get": {
+        "operationId": "list_zoho_companies_of_account_v1_connections_zoho_organisations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Companies"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Zoho Companies Of Account"
+      }
+    },
+    "/v1/connections/zoho/sign-in": {
+      "post": {
+        "operationId": "start_zoho_sign_in_v1_connections_zoho_sign_in_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start Zoho Sign In"
+      }
+    },
+    "/v1/connections/zoho/stock": {
+      "post": {
+        "operationId": "import_zoho_stock_v1_connections_zoho_stock_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Import Zoho Stock"
+      }
+    },
+    "/v1/connections/{kind}": {
+      "delete": {
+        "operationId": "remove_connection_v1_connections__kind__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "const": "zoho",
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Connection"
       }
     },
     "/v1/documents/{document_id}": {

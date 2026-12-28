@@ -5,8 +5,8 @@ import Typography from '@mui/material/Typography'
 import type { Buyer } from '../../api/types'
 import { count } from '../../components/count'
 import { Field } from '../../components/Field'
-import { canAdd } from './useTallyImport'
-import type { Choice } from './useTallyImport'
+import { canAdd } from './useOrderDrafts'
+import type { Choice } from './useOrderDrafts'
 
 interface Props {
   choice: Choice
@@ -22,8 +22,8 @@ function outcome({ order, result }: Choice): string | null {
   return result ?? order.problem ?? (order.alreadyAdded ? 'Already added.' : null)
 }
 
-/** One sales order of the file: who, when and what, and whether it can be added. */
-export function TallyOrderRow({ choice, buyers, busy, onChange }: Props) {
+/** One sales order that was read: who, when and what, and whether it can be added. */
+export function OrderDraftRow({ choice, buyers, busy, onChange }: Props) {
   const { order } = choice
   const open = canAdd(choice)
   const said = outcome(choice)

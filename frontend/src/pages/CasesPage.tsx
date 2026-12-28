@@ -1,7 +1,9 @@
 import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorText } from '../api/client'
 import type { Buyer } from '../api/types'
+import { ConnectedImport } from '../components/ConnectedImport'
 import { ErrorLine } from '../components/Field'
 import { PageHeader } from '../components/PageHeader'
 import { PageTabs } from '../components/PageTabs'
@@ -9,6 +11,7 @@ import { SidePanel } from '../components/SidePanel'
 import { BuyersPanel } from '../features/cases/BuyersPanel'
 import { CaseList } from '../features/cases/CaseList'
 import { NewCaseForm } from '../features/cases/NewCaseForm'
+import { ZohoInvoices } from '../features/cases/ZohoInvoices'
 
 export default function CasesPage() {
   const [buyers, setBuyers] = useState<Buyer[]>([])
@@ -32,9 +35,19 @@ export default function CasesPage() {
         title="Cases"
         description="One case per invoice, from its documents to the buyer’s answer."
         actions={
-          <Button variant="contained" data-testid="case-add" onClick={() => setAdding(true)}>
-            New case
-          </Button>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+            <ConnectedImport
+              kind="zoho"
+              title="New case from Zoho Books"
+              hint="Choose the invoice the case is about."
+              testId="zoho-invoices"
+            >
+              {() => <ZohoInvoices buyers={buyers} />}
+            </ConnectedImport>
+            <Button variant="contained" data-testid="case-add" onClick={() => setAdding(true)}>
+              New case
+            </Button>
+          </Stack>
         }
       />
       <ErrorLine message={error} />

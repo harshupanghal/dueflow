@@ -52,6 +52,9 @@ class Settings(BaseModel):
     resend_api_key: SecretStr = SecretStr("")  # set: mail goes over Resend's HTTPS API, not SMTP
     google_client_id: str = ""  # set: POST /auth/google accepts ID tokens issued for this client
 
+    zoho_client_id: str = ""  # set with its secret: an Owner can connect Zoho Books
+    zoho_client_secret: SecretStr = SecretStr("")
+
     @property
     def secure_cookie(self) -> bool:
         return self.environment != "local"
@@ -139,6 +142,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     return Settings(
         resend_api_key=SecretStr(resend_api_key),
         google_client_id=source.get("GOOGLE_CLIENT_ID", "").strip(),
+        zoho_client_id=source.get("ZOHO_CLIENT_ID", "").strip(),
+        zoho_client_secret=SecretStr(source.get("ZOHO_CLIENT_SECRET", "").strip()),
         smtp_host=smtp_host,
         smtp_port=int(source.get("SMTP_PORT", "").strip() or "587"),
         smtp_user=smtp_user,
