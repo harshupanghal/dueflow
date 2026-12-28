@@ -40,11 +40,12 @@ case "${1:-}" in
     make FILE_KEY_k1 "$(python3 -c 'import secrets, base64; print(base64.b64encode(secrets.token_bytes(32)).decode())')"
     ask SMTP_PASSWORD "Gmail App Password"
     ask AI_API_KEY "AI key"
+    ask ZOHO_CLIENT_SECRET "Zoho client secret"
     ;;
-  SMTP_PASSWORD | AI_API_KEY | SESSION_SECRET)
+  SMTP_PASSWORD | AI_API_KEY | SESSION_SECRET | ZOHO_CLIENT_SECRET)
     read -rsp "New $1 (not shown): " value; echo
     put "$1" "$value" --overwrite
     echo "It takes effect at the next release."
     ;;
-  *) echo "Change only SMTP_PASSWORD, AI_API_KEY or SESSION_SECRET here: see docs/deploy-aws.md." >&2; exit 1 ;;
+  *) echo "Change only SMTP_PASSWORD, AI_API_KEY, SESSION_SECRET or ZOHO_CLIENT_SECRET here: see docs/deploy-aws.md." >&2; exit 1 ;;
 esac

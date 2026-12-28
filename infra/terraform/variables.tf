@@ -43,6 +43,18 @@ variable "google_client_id" {
   default     = ""
 }
 
+variable "google_api_key" {
+  description = "Google API key for choosing files from Drive (public by nature); empty turns it off"
+  type        = string
+  default     = ""
+}
+
+variable "zoho_client_id" {
+  description = "Client ID from api-console.zoho.in (not a secret); empty turns Zoho Books off"
+  type        = string
+  default     = ""
+}
+
 variable "gmail_address" {
   description = "Gmail address the app sends from; empty turns email off"
   type        = string

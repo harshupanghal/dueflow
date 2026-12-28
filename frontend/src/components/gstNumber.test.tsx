@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { BUYER_GST } from '../test/gstNumbers'
 import { errorResponse, jsonResponse, mockApi } from '../test/mockApi'
 import { GstNumber } from './GstNumber'
 
 afterEach(() => vi.unstubAllGlobals())
 const PATH = '/v1/gst-numbers/buyer/b1'
-const kept = { number: '27AAPFU0939F1ZV', status: null, legalName: null, checkedAt: null }
+const kept = { number: BUYER_GST, status: null, legalName: null, checkedAt: null }
 const props = { kind: 'buyer' as const, companyId: 'b1', companyName: 'Kaveri' }
 
 it('keeps what was typed after a refusal, then shows the number', async () => {
@@ -22,7 +23,7 @@ it('keeps what was typed after a refusal, then shows the number', async () => {
   expect(await screen.findByText('This is not a GST number.')).toBeInTheDocument()
   expect(screen.getByTestId('gst-input')).toHaveValue('27aapfu')
   fireEvent.click(screen.getByTestId('gst-save'))
-  expect(await screen.findByText('GST number 27AAPFU0939F1ZV')).toBeInTheDocument()
+  expect(await screen.findByText(`GST number ${BUYER_GST}`)).toBeInTheDocument()
   expect(JSON.parse(calls[0].init.body as string)).toEqual({ gstNumber: '27aapfu' })
 })
 

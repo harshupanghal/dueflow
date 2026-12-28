@@ -184,6 +184,8 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | Who may do what | `platform/authz.py` (one action list), refused and audited by `audit/gate.py` (`authorize`) | the UI never infers permission from `role` or `state`; it uses `allowedActions` and `useCan` |
 | One address, several workspaces | `identity/accounts.py` | the only code that reads or changes memberships, passwords and the verified state by address, under a lock on the address |
 | Erasing a deleted workspace | `lifecycle/erase.py` | finds the tables from the models; a new table needs a `workspace_id` or a foreign key to a table that has one |
+| Accounts outside DueFlow | `connections/service.py` (add, remove, use), `connections/vault.py` (sealing keys), `connections/calls.py` (the calls) | one file per provider beside them; what a provider says is never repeated |
+| Rows from an outside account | `imports/` | shown and chosen by a person, then through the import that files use; no second way in |
 | Reading an address a person typed | `sources/fetch.py` | the only code that opens a link given by a person; public https addresses only, each redirect checked |
 | Case state transitions | `case/transitions.py` | pure; the allowed-actions table must be derived from or tested against it |
 | Audit entries | `audit/recorder.py` (`record`) | every state change and refusal; a new action goes in `audit/areas.py` too, a new kind of record in `audit/subjects.py` |
@@ -192,6 +194,7 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | Transactions | opened at the edge (router or worker) and passed down as a `Session`; a service opens its own only when a refusal must be kept (see `authorize`) | |
 | API calls from the browser | `api/client.ts` | no `fetch` elsewhere; no per-component retry loops |
 | Loading, error and empty UI | `api/useResource`, `api/usePolling`, shared `DataRegion` / `ErrorMessage` | |
+| Google's scripts | `components/googleIdentity.ts` | sign-in and `components/googleDrive.ts`; `PAGE_POLICY` in `app/main.py` names what they may load |
 | Files and documents | `documents/store.py`, `documents/pdf_check.py` | get the store from `documents/open_store.py`: S3 or a folder, as the settings say |
 | Page parts, add forms, headings | `components/PageTabs`, `SidePanel`, `SectionHeader` | no card boxes; an add form opens in the side panel |
 | Lists of records | `components/Records` (search, parts, sort, pages) over `DataTable`; `RowLink` opens the row | few columns; detail goes in the record or a side panel |

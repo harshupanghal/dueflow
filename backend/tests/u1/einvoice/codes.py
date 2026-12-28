@@ -14,9 +14,10 @@ from fpdf import FPDF
 from PIL import Image
 
 from app.einvoice.signed_code import TrustedKey
+from tests.u1.gst.numbers import BUYER, SELLER
 
 DATA = {
-    "SellerGstin": "29AAICP2912R1ZR", "BuyerGstin": "27AAPFU0939F1ZV", "DocNo": "INV-9",
+    "SellerGstin": SELLER, "BuyerGstin": BUYER, "DocNo": "INV-9",
     "DocTyp": "INV", "DocDt": "05/12/2026", "TotInvVal": 11800.5, "ItemCnt": 2,
     "MainHsnCode": "7306", "Irn": "a" * 64, "IrnDt": "2026-12-05 10:00:00",
 }  # fmt: skip

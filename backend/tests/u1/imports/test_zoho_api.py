@@ -6,6 +6,7 @@ import pytest
 
 from tests.u1.apihelp import new_case
 from tests.u1.connections.fake_zoho import PEOPLE, connect
+from tests.u1.gst.numbers import BUYER
 
 pytestmark = pytest.mark.db
 BASE = "/v1/connections/zoho"
@@ -76,7 +77,7 @@ def test_stock_that_cannot_be_used_changes_nothing(owner, books, monkeypatch):
     assert "5,000" in owner.post(f"{BASE}/stock").json()["error"]["message"]
 
 
-GST = {"Kaveri Pumps": "27AAPFU0939F1ZV", "No Mail": "27AAPFU0939F1ZZ"}
+GST = {"Kaveri Pumps": BUYER, "No Mail": f"{BUYER[:14]}Z"}
 
 
 def _companies(books) -> None:

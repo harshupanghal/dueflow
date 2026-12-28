@@ -55,7 +55,7 @@ def test_a_mailbox_is_kept_only_when_it_opens(owner, server):
     assert wrong.status_code == 422 and "did not accept" in wrong.text
     for bad in (
         {**BOX, "host": "imap example"}, {**BOX, "host": "127.0.0.1"}, {**BOX, "host": "mail"},
-        {**BOX, "address": "office"}, {**BOX, "password": "a\nb"}, {**BOX, "password": "пароль"},
+        {**BOX, "address": "office"}, *({**BOX, "password": typed} for typed in ("a\nb", "пароль")),
     ):  # fmt: skip
         assert owner.post("/v1/connections/mailbox", json=bad).status_code == 422
     assert owner.get("/v1/connections").json()["connections"] == []

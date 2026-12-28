@@ -7,6 +7,7 @@ locals {
     FILE_KEY_CURRENT   = "k1"
     AWS_DEFAULT_REGION = var.region
     GOOGLE_CLIENT_ID   = var.google_client_id
+    ZOHO_CLIENT_ID     = var.zoho_client_id
     SMTP_HOST          = var.gmail_address == "" ? "" : "smtp.gmail.com"
     SMTP_USER          = var.gmail_address
     AI_PROVIDER        = var.ai_provider

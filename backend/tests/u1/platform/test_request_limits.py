@@ -35,7 +35,8 @@ def test_every_route_that_takes_a_file_says_how_much_and_no_other_does() -> None
     routes = [r for router in all_routers() for r in router.routes if isinstance(r, APIRoute)]
     assert len(routes) > 80
     for route in routes:
-        takes_file = any("UploadFile" in str(p.field_info.annotation) for p in _body(route))
+        kinds = [p.field_info.annotation for p in _body(route)]
+        takes_file = any("UploadFile" in str(kind) or kind is bytes for kind in kinds)
         assert (route.max_body_size is not None) == takes_file, route.path
 
 

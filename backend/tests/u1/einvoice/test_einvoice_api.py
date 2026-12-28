@@ -10,6 +10,7 @@ from sqlalchemy import text
 
 from app.einvoice import reading
 from tests.u1.einvoice.codes import pdf_with, token, trusted
+from tests.u1.gst.numbers import BUYER, SELLER
 
 pytestmark = pytest.mark.db
 
@@ -29,7 +30,7 @@ def _document(client, data: bytes, name: str = "invoice.pdf") -> str:
         data={"documentType": "invoice"},
     )
     assert said.json()["refused"] == [], said.text
-    client.put(f"/v1/gst-numbers/buyer/{buyer}", json={"gstNumber": "29AAICP2912R1ZR"})
+    client.put(f"/v1/gst-numbers/buyer/{buyer}", json={"gstNumber": SELLER})
     return str(said.json()["accepted"][0]["documentId"])
 
 
@@ -38,13 +39,13 @@ def test_the_code_is_found_and_set_beside_the_case(owner):
     said = owner.get(f"/v1/documents/{document}/e-invoice")
     assert said.status_code == 200, said.text
     code = said.json()["code"]
-    assert (code["signature"], code["sellerGstNumber"]) == ("valid", "29AAICP2912R1ZR")
+    assert (code["signature"], code["sellerGstNumber"]) == ("valid", SELLER)
     checks = {c["key"]: (c["onCode"], c["inCase"], c["same"]) for c in said.json()["checks"]}
     assert checks == {
         "invoice-number": ("INV-9", "inv-9", True),
         "invoice-date": ("2026-12-05", None, None),
         "invoice-total": ("11800.50", None, None),
-        "buyer-gst-number": ("27AAPFU0939F1ZV", "29AAICP2912R1ZR", False),
+        "buyer-gst-number": (BUYER, SELLER, False),
     }
 
 

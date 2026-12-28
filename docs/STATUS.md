@@ -1,6 +1,6 @@
 # Project status and changes since the AI-DLC documents
 
-Last updated 2026-12-25. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
+Last updated 2026-12-28. AI-DLC is paused. The approved documents under `aidlc/` were **not** edited;
 where they differ from this file, this file and the code describe what exists.
 
 ## What works
@@ -46,7 +46,8 @@ invoices change later, the statement page says how many receipts would be matche
 stays and only its amount is compared again; a match they cleared or a receipt they split is not
 touched. Rule: `recheck` in `payments/reconcile.py`. Nothing changes until a person asks.
 
-Not yet built: multi-currency, and any bank/API connector (CSV upload only).
+Not yet built: multi-currency, and a direct line to a bank. Receipts also come from Razorpay and Zoho Books
+(see "Data from other programs").
 
 **Receivables (2026-12-22).** `GET /v1/payments/receivables` and a Receivables panel at the top of
 the Payments page: every case with its buyer, invoice, total, received, outstanding and payment
@@ -386,16 +387,34 @@ Known and left:
 - `pillow` has one with no repaired version yet, in a function DueFlow does not use.
 - Not done: an attempt to break in from outside, and a review by another person.
 
+## Data from other programs (2026-12-28, migrations 0024 to 0027, no AI)
+
+On local branches, not merged or released. Setting up: `docs/data-imports.md`; reasons and limits:
+`docs/decisions/2026-12-28-data-imports.md`. **No import was tried with a real account.**
+
+- **Connected accounts** (a part of Settings): an Owner connects, renews or removes one. Keys are
+  sealed (`connections/vault.py`) and never come back to the browser.
+- **Zoho Books:** sales orders, stock, customers, vendors, invoices (as cases) and customer payments.
+- **Razorpay:** payments and refunds by month. A receipt has the provider's own number, so it is never
+  added twice; one that looks like a bank receipt already there is marked "maybe" and left unticked.
+- **Tally:** a program people download (`imports/program/dueflow_tally.py`, standard library only) sends
+  stock and sales orders with a key that can only hand in. The newest of each waits, encrypted.
+- **Mailbox:** in a case, the emails of that buyer's saved contacts. Nothing is stored until it is added.
+- **GST numbers** on buyers and suppliers: form and check digit always, the register through the
+  workspace's own Cashfree account, each time a person asks.
+- **E-invoice:** the signed code in an uploaded PDF, proven with the government's keys and shown beside
+  the values of the case. It changes no value.
+- **Google Drive:** an icon in every file field, where the server is set up for it.
+
 ## A saved email into a case (2026-12-27, no migration, no AI)
 
-"Read a saved email" on a case's Documents and Replies tabs opens an `.eml` file: who sent it, when, the
+"Read an email" on a case's Documents and Replies tabs opens an `.eml` file: who sent it, when, the
 text without the messages it answers, and its files. Nothing is stored until a person edits the text,
 gives each wanted file a type and adds it. The page says when the sender is not a contact of the buyer,
 and that a saved email proves nothing about who sent it. HTML is reduced to text, an email inside the
 email stays closed, Outlook `.msg` files are refused in words. Reader: `documents/email_file.py`.
 
-Not covered: reading a mailbox or forwarded mail by itself. It needs the user's choice of mailbox and
-its access rights.
+Since 2026-12-28 the same panel can read a connected mailbox (next part).
 
 ## Questions in plain words (2026-12-27, no migration, no AI)
 

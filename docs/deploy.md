@@ -166,6 +166,11 @@ With either value empty there is no Google button (or the API answers 404). A Go
 matches an existing account signs into it, verifying it if it was not yet verified; a new address
 is asked for the workspace name on the next screen, or offered the invitations waiting for it.
 
+## Zoho Books and files from Google Drive
+
+`ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and `VITE_GOOGLE_API_KEY`: see `docs/data-imports.md`. Enter them
+by hand under Environment, then redeploy. Left empty, neither is offered.
+
 ## Moving off synthetic data
 
 `DATA_CLASS=synthetic` is a deliberate, code-enforced gate (`app/settings.py`, NFR3.3), not

@@ -8,9 +8,10 @@ import httpx
 import pytest
 
 from app.connections import calls
+from tests.u1.gst.numbers import BUYER, SELLER
 
 pytestmark = pytest.mark.db
-NUMBER, OTHER = "29AAICP2912R1ZR", "27AAPFU0939F1ZV"
+NUMBER, OTHER = SELLER, BUYER
 KEY = {"clientId": "CF10abcd", "clientSecret": "cfsk_ma_prod_x"}  # pragma: allowlist secret
 FOUND = {
     "reference_id": 1, "GSTIN": NUMBER, "legal_name_of_business": "PRACHI  TEST LTD",
@@ -116,7 +117,8 @@ def test_a_refusal_changes_nothing(owner, register, status, body, words):
 
 def test_test_keys_go_to_the_test_system(owner, register):
     buyer = _buyer(owner)
-    test_key = {**KEY, "clientSecret": "cfsk_ma_test_x"}
+    made_up = "cfsk_ma_test_x"
+    test_key = {**KEY, "clientSecret": made_up}
     [view] = owner.post("/v1/connections/gst-check", json=test_key).json()["connections"]
     assert view["label"] == "the test Cashfree account with the key ending in abcd"
     owner.post(f"/v1/gst-numbers/buyer/{buyer}/check")

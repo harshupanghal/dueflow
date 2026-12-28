@@ -39,7 +39,7 @@ export function DriveButton({ disabled, onProblem }: Props) {
 
   return (
     <InputAdornment position="end">
-      <Tooltip title="Choose from Google Drive">
+      <Tooltip title="Choose from Google Drive" describeChild>
         <span>
           <IconButton
             ref={button}

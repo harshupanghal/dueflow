@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from app.einvoice.signed_code import TrustedKey, read_signed_code
 from app.einvoice.trusted_keys import trusted_keys
 from tests.u1.einvoice.codes import part, token, trusted
+from tests.u1.gst.numbers import BUYER, SELLER
 
 
 @pytest.mark.parametrize("held_as_text", [True, False])
@@ -20,7 +21,7 @@ def test_a_genuine_code_is_read(held_as_text) -> None:
     assert (code.signature, code.kind, code.invoice_number) == ("valid", "invoice", "INV-9")
     assert (code.invoice_date, code.total) == (date(2026, 12, 5), Decimal("11800.50"))
     assert (code.seller_gst_number, code.buyer_gst_number) == (
-        "29AAICP2912R1ZR", "27AAPFU0939F1ZV",
+        SELLER, BUYER,
     )  # fmt: skip
     assert (code.irn, code.line_count) == ("a" * 64, 2)
 
@@ -73,5 +74,6 @@ def test_the_kept_keys_are_the_portals_own() -> None:
     keys = trusted_keys()
     assert len(keys) == 9
     assert all(k.key.key_size == 2048 for k in keys)
+    assert [len(k.key_id) for k in keys if k.key_id] == [40] * 8  # as a code names its key
     sandbox = "EDC57DE1358B300BA9F79340A6696831F3C85047"  # pragma: allowlist secret
     assert sandbox not in {k.key_id for k in keys}

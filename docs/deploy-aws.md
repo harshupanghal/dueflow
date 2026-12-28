@@ -118,7 +118,8 @@ Neon is not copied over.
   without the site while versions change.
 - **Undo a release:** `git revert` the commit and release again.
 - **Change a setting:** edit `terraform.tfvars` and `terraform apply`, or
-  `bash put-secrets.sh SMTP_PASSWORD` for a secret; then `gh workflow run release`. Never change
+  `bash put-secrets.sh SMTP_PASSWORD` for a secret; then `gh workflow run release`. Zoho Books and
+  Google Drive: `docs/data-imports.md`. Never change
   `POSTGRES_PASSWORD` or `FILE_KEY_k1` by hand: the database and the stored documents depend on them.
 - **A shell on the server:** EC2 console → the server → **Connect → Session Manager**. No SSH port is open.
 - **Logs:** in that shell, `cd /opt/dueflow/current && sudo docker compose --env-file .env --env-file release.env logs app --since 1h`.

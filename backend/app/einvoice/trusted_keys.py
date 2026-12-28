@@ -22,8 +22,9 @@ FILE = Path(__file__).with_name("keys.json")
 def trusted_keys() -> tuple[TrustedKey, ...]:
     found = []
     for entry in json.loads(FILE.read_text())["keys"]:
+        name = entry["kid"]  # a fingerprint, written in pairs; the oldest key has none
         key = load_pem_public_key(entry["publicKey"].encode())
         if not isinstance(key, RSAPublicKey):
             raise ValueError("an e-invoice key that is not an RSA key")
-        found.append(TrustedKey(entry["kid"], key))
+        found.append(TrustedKey(name and name.replace(":", ""), key))
     return tuple(found)

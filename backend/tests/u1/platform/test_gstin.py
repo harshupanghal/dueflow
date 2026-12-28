@@ -5,8 +5,9 @@ from __future__ import annotations
 import pytest
 
 from app.rules.gstin import read_gstin
+from tests.u1.gst.numbers import BUYER, SELLER
 
-GOOD = ["27AAPFU0939F1ZV", "29AAICP2912R1ZR", "29AAGCB7383J1Z4"]
+GOOD = [BUYER, SELLER, "29" + "SYNTH0003C" + "1Z9"]
 
 
 @pytest.mark.parametrize("number", GOOD)
@@ -23,8 +24,6 @@ def test_one_wrong_character_is_noticed(number) -> None:
                 assert read_gstin(number[:at] + sign + number[at + 1 :]) is None
 
 
-@pytest.mark.parametrize(
-    "text", ["", "27AAPFU0939F1Z", "27AAPFU0939F1ZVV", "ABAPFU0939F1ZVA", "२7AAPFU0939F1ZV"]
-)
+@pytest.mark.parametrize("text", ["", BUYER[:14], f"{BUYER}J", f"AB{BUYER[2:]}", f"२{BUYER[1:]}"])
 def test_what_has_not_the_form_is_refused(text) -> None:
     assert read_gstin(text) is None

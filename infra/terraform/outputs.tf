@@ -10,6 +10,7 @@ output "github_settings" {
     gh variable set AWS_INSTANCE_ID --body '${aws_instance.server.id}'
     gh variable set SITE_DOMAIN --body '${var.domain}'
     ${var.google_client_id == "" ? "# Google sign-in is off" : "gh variable set GOOGLE_CLIENT_ID --body '${var.google_client_id}'"}
+    ${var.google_api_key == "" ? "# Choosing files from Google Drive is off" : "gh variable set GOOGLE_API_KEY --body '${var.google_api_key}'"}
     gh variable set AWS_DEPLOY_ROLE_ARN --body '${aws_iam_role.release.arn}'
   TEXT
 }

@@ -10,56 +10,56 @@
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjo1FvyiKcQ9hDR2+vH0+\nO2XazuLbo2bPfRiiUnpaPhE3ly+Pwh05gvEuzo2UhUIDg98cX4E0vbfWOF1po2wW\nTBxb8jMY1nAJ8fz1xyHc1Wa7KZ0CeTvAGeifkMux7c22pMu6pBGJN8f3q7MnIW/u\nSJloJF6+x4DZcgvnDUlgZD3Pcoi3GJF1THbWQi5pDQ8U9hZsSJfpsuGKnz41QRsK\ns7Dz7qmcKT2WwN3ULWikgCzywfuuREWb4TVE2p3e9WuoDNPUziLZFeUfMP0NqYsi\nGVYHs1tVI25G42AwIVJoIxOWys8Zym9AMaIBV6EMVOtQUBbNIZufix/TwqTlxNPQ\nVwIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "115F4426617A7938BE1BA06DBEE91A427584EDAB",
+      "kid": "11:5F:44:26:61:7A:79:38:BE:1B:A0:6D:BE:E9:1A:42:75:84:ED:AB",
       "validFrom": "2018-09-12",
       "validTo": "2020-09-12",
       "file": "prodpubkey1.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArxd93uLDs8HTPqcSPpxZ\nrf0Dc29r3iPp0a8filjAyeX4RAH6lWm9qFt26CcE8ESYtmo1sVtswvs7VH4Bjg/F\nDlRpd+MnAlXuxChij8/vjyAwE71ucMrmZhxM8rOSfPML8fniZ8trr3I4R2o4xWh6\nno/xTUtZ02/yUEXbphw3DEuefzHEQnEF+quGji9pvGnPO6Krmnri9H4WPY0ysPQQ\nQd82bUZCk9XdhSZcW/am8wBulYokITRMVHlbRXqu1pOFmQMO5oSpyZU3pXbsx+Ox\nIOc4EDX0WMa9aH4+snt18WAXVGwF2B4fmBk7AtmkFzrTmbpmyVqA3KO2IjzMZPw0\nhQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "247EBBCBE931277CD0BCCEB00CB021D98E886DAC",
+      "kid": "24:7E:BB:CB:E9:31:27:7C:D0:BC:CE:B0:0C:B0:21:D9:8E:88:6D:AC",
       "validFrom": "2020-09-09",
       "validTo": "2022-09-09",
       "file": "prodpubkey2.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7lJd64G3zd4WgfbiL26K\nTLjY5MuXjPsGSsfONmwX9Z1HbITKeFEaXKJYCe/2WLNvrcWefyk2sP3TitWmXFTR\nJrAvzlm/F9tKfGlHiEFzh65osolGE/KdOIvBvLXFwJ29ul3zSm17X1/clqxa6Mov\niys73hDxHbZZ/mpYLDatb66zzge/IzsOjfz4zyUE2Vus6sihUJZw2a7BpIPWOPoM\n0TGSkf9/dq9OPzKBakYfXZvL/hU8WYY9wOIS79GOqyTcMo7cAbstTp/dRZlsetmE\nP+f1Pyi8Cmm6ReKU0G3muTTPgWtM5r9Sz/tKf47xsFLAe69Q2WOmblFRYMi3tGIQ\nHQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "B8D63ECB58EA5E6F4AAC3D524543B2246669B0F8",
+      "kid": "B8:D6:3E:CB:58:EA:5E:6F:4A:AC:3D:52:45:43:B2:24:66:69:B0:F8",
       "validFrom": "2022-09-09",
       "validTo": "2024-09-09",
       "file": "einvpublickey4.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA35ECb3t4DSCq3Wo4LONh\n3/jF+1k/S0MEareXFww+mm4AgymHheAWqhIGFQV6fbw2t/ZnG4TULXgYwBUCUffj\n+bqYAsvo2QyF9hbieGY2SDSieToUmyh8gtJZn0MG04d0NgFjunmnM/7ROkEAOXFv\nNDizO1NiKiOPbuLIOCrDvQdu48HNUR8Yg0pcMaOnBGVwasv4UIfMZXbBzjwngbwz\nK8M9jhp4y6xqsmF+wmFZhVpRhIa6nRDkedgroU5IlR/ntqDAhzk/p7zu2btAzA47\nHltfsGratEqFIBsj/ug+YFZh+8QOzbp2fizOo6DUdbYyJL7lxtEOdOI7ibKccnvl\nnQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "6C9E76A15241484CBBFC0CB81A5F3F0E5D489918",
+      "kid": "6C:9E:76:A1:52:41:48:4C:BB:FC:0C:B8:1A:5F:3F:0E:5D:48:99:18",
       "validFrom": "2022-09-09",
       "validTo": "2024-09-09",
       "file": "einv2publickey1.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqb8chQFJqFCbtNCF0uof\nH6r0M3H30YL4CeV7giZ3KU/VmAzywuSOSk7ZsLMf/JrNv+nHTj1Z575OUbiFWosj\ne7+PTB/C4hBF3IqFa/n3R/8HG9ff6v9ulxrNT3R5OjOEGuHzTsYw+XHEYJzBd9XA\nqeU958dgs0r/JHJV+NFF80x9U236c7v+EtlMNOk9rErKZKjUqWp97KQgIp6nQDEe\nQa0mMQ8XVMWcT6v4NzUnEZmaJRv9NJ0YYbAFOn2EOrBSLkA7Y2N0b3DqLNsTz57c\n6YW9Tm1ng9AMi55RBbDYc/FAy1XTb45b9G7yF/MFBSdCGUIaxGuRVM34l+xMkg/0\nDQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "4DE1544AE695BDC84EC7BC12F2F57F813F44E301",
+      "kid": "4D:E1:54:4A:E6:95:BD:C8:4E:C7:BC:12:F2:F5:7F:81:3F:44:E3:01",
       "validFrom": "2024-06-03",
       "validTo": "2026-06-03",
       "file": "einvpublickey5.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6SyVxBs9q+Ikl+ecYgi7\npLmqDtdG/o70eYC/yEIuHUnqipNabilOGpDVmd2vfpAYq+fQp1EK3MEFp43uv/nz\nzQNN+nsp40XRQT155pAnjSglfdkLuIooLlP4ip9pPDnAMhHDGvsoDMDPpgY/XQyh\nNtuVxZ+P55+LsKE6vVCCggAT7lCwvMHoyuKlPLIKt3FZqo0JvnuMf6udXFDU/pOF\njLTkUvkMzmhUK5v3oTfFKi3ztfYaldroI6fbgpBvuMbAtaBMKidqsAxKVfDiisw2\n+Q+RvBjSb8DEDss85yLzjfshZlzAPCoVZ7kKPq3ad5Jd0c8Z/qK/A6B9qtW78urb\nYQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "DEB2031A279F203BBDDF3538E77D4122ACB4D07D",
+      "kid": "DE:B2:03:1A:27:9F:20:3B:BD:DF:35:38:E7:7D:41:22:AC:B4:D0:7D",
       "validFrom": "2024-06-20",
       "validTo": "2026-06-20",
       "file": "einv2publickey2024.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn9HFkxyt9PoKrFlI/OBF\nlplfBouxX3hsjRmaNrtKXY19oL0kgZVMOfTDauJ+Ial60N6jiLzc3aD/WAKtOMrL\nFu/RLLcjbH4rGP6Fg3kU21dh0//IhJmX45/2hEetHAJYkvgUyALwBiTYoOXDu5sb\nMWvWqDsd6jva/RyXjKLTOp1XyjIa9LSQNfb/rh37uLVxIazE88q/RbW3pB+clAsu\nBookE+k57iEj2yQ72fLMxzEU7zhXMOKDZFAgMUBRsjQ1IesElmC7zPuYadJTrxMc\nJHC/ZjtHCo9tGDkDx1E2qkMjLCBPrTUA0uiovjI0JCIKY/54JlF0o9KbzK6wrxXH\nVQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "CD01AC2B6E720CF0B9E048F1CCBC7509C766AF78",
+      "kid": "CD:01:AC:2B:6E:72:0C:F0:B9:E0:48:F1:CC:BC:75:09:C7:66:AF:78",
       "validFrom": "2025-05-01",
       "validTo": "2027-05-01",
       "file": "einv1publickeyApr2027.zip",
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxc6BDsenREloKuhCeV4U\n7ZN/sEMEeWh6UlycjUAxpxvzbIfRJ7JEPnwTguXOKutUpGfXlgZFRWfeerAAbLL2\ngtroOgIQAl2U4M1TXtODSrXoA8I+bX/ZxYBW4O7ybbNGuLsUdPKH2k5cagiGcZLu\nXvwvUYa15dvevaj9azT6fEiTeWGraoudrg+mYaaqWshRGqFeNtoCJPmoha+GpJoV\nD+3V660+Gz/V4OH+Wmgx9zujRMsP+HBTCGFt7CtMpgatag3KN/NSKqEj0oKz7uJZ\nFG6yqm+wYHWNgzHukYcy0e9ps2j4iUcwk8AGGj5Pi6LW/Bz2I+pygZ+/HddXeQjH\nrQIDAQAB\n-----END PUBLIC KEY-----\n"
     },
     {
-      "kid": "644956C46E4E947AAD72FD15DFDB01EB9A96A66B",
+      "kid": "64:49:56:C4:6E:4E:94:7A:AD:72:FD:15:DF:DB:01:EB:9A:96:A6:6B",
       "validFrom": "2025-05-01",
       "validTo": "2027-05-01",
       "file": "einv2publickeyApr2027.zip",

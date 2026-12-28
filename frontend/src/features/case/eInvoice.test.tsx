@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { BUYER_GST, SELLER_GST } from '../../test/gstNumbers'
 import { jsonResponse, mockApi } from '../../test/mockApi'
 import { EInvoice } from './EInvoice'
 
@@ -10,7 +11,7 @@ const code = {
   signature: 'valid',
   irn: 'abc',
   kind: 'invoice',
-  sellerGstNumber: '29AAICP2912R1ZR',
+  sellerGstNumber: SELLER_GST,
   lineCount: 2,
 }
 const check = (
@@ -34,11 +35,11 @@ it('sets the code beside the case and offers the GST number the buyer lacks', as
         checks: [
           check('invoice-number', 'INV-9', 'INV-9', true),
           check('invoice-total', '100.00', '90.00', false),
-          check('buyer-gst-number', '27AAPFU0939F1ZV', known, known ? true : null),
+          check('buyer-gst-number', BUYER_GST, known, known ? true : null),
         ],
       }),
     'PUT /v1/gst-numbers/buyer/b1': () => {
-      known = '27AAPFU0939F1ZV'
+      known = BUYER_GST
       return jsonResponse({ gst: null })
     },
   })
@@ -63,7 +64,7 @@ it.each([
     [`GET ${PATH}`]: () =>
       jsonResponse({
         code: { ...code, signature },
-        checks: [check('buyer-gst-number', '27AAPFU0939F1ZV', null, null)],
+        checks: [check('buyer-gst-number', BUYER_GST, null, null)],
       }),
   })
   render(<EInvoice documentId="d1" buyerId="b1" />)

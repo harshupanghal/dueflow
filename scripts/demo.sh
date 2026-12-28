@@ -25,7 +25,7 @@ fi
 [ "$provider" != gemini ] || model="${model:-$(env_value GEMINI_MODEL)}"
 [ -z "$provider" ] || export AI_PROVIDER="$provider"
 [ -z "$model" ] || export AI_MODEL="$model"
-for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM GOOGLE_CLIENT_ID; do
+for name in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM GOOGLE_CLIENT_ID VITE_GOOGLE_API_KEY ZOHO_CLIENT_ID ZOHO_CLIENT_SECRET; do
   value="${!name:-$(env_value "$name")}"
   [ -z "$value" ] || export "$name=$value"
 done
