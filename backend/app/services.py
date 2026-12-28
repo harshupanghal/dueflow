@@ -1,6 +1,6 @@
 """Wiring of outside-world services onto ``app.state`` (mail, AI extractor, file store).
 
-Defaults are the local implementations: the file mailbox and the encrypted local file store. The AI
+Defaults are the local implementations: the file mailbox and an encrypted folder for documents. The AI
 extractor is added by the extraction module. Tests pass doubles through ``create_app``.
 """
 
@@ -11,8 +11,8 @@ from fastapi import FastAPI
 from app.delivery.mail import FileMailbox, MailProvider
 from app.delivery.resend_mail import ResendMail
 from app.delivery.smtp_mail import SmtpMail
+from app.documents.open_store import open_store
 from app.documents.service import original_reader
-from app.documents.store import LocalEncryptedStore
 from app.identity.google import GoogleVerifier
 from app.platform.logging import log_error, log_event
 from app.settings import Settings
@@ -56,9 +56,7 @@ def build_services(app: FastAPI, settings: Settings, injected: dict[str, object]
     if provider == "file" and settings.environment != "local":
         log_error("mail_not_configured")  # hosted, but mail only reaches MAILBOX_ROOT on disk
     app.state.mail = mail
-    app.state.store = LocalEncryptedStore(
-        settings.document_root, settings.file_key_current, settings.file_key_bytes
-    )
+    app.state.store = open_store(settings)
     app.state.google = (
         GoogleVerifier(settings.google_client_id) if settings.google_client_id else None
     )

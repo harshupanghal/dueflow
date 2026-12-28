@@ -12,7 +12,7 @@ push to main → ci (all checks) → image built once (ARM) → you approve → 
 
 | Piece | Where |
 |---|---|
-| Server, network, permissions, backups bucket, alarms, cost warning | `infra/terraform/` |
+| Server, network, permissions, buckets for documents and backups, alarms, cost warning | `infra/terraform/` |
 | What runs on the server: app, database, HTTPS; release, backup and restore scripts | `infra/server/` |
 | Build, approval, release | `.github/workflows/release.yml` |
 | Settings and secrets | AWS Parameter Store, `/dueflow/production/…`, never in Git |
@@ -135,10 +135,31 @@ the problem, restore the backup made just before the release.
 If only "Check the site from outside" fails, the release itself worked: look at the domain's A
 record first, then at `logs web` for the certificate.
 
+## Documents
+
+Uploaded documents are in a private S3 bucket, encrypted by the app before they leave it. The app
+gets access to that bucket only, for an hour at a time (`infra/server/files-access.sh`); an email
+comes when it could not be renewed for 20 minutes. Why: `docs/decisions/2026-12-28-documents-in-s3.md`.
+
+**Moving a server that kept them in its folder** (once): `terraform apply` in `infra/terraform`,
+then release. Read the plan first: it adds the bucket, a role, two settings, a region setting and an
+alarm, changes the server's permissions, and must not replace or destroy anything. The release
+backs up, copies the documents, starts the new version, tries the bucket, and only then empties the
+folder. If the bucket cannot be reached it stops before changing anything. Released without the
+`terraform apply`, documents simply stay in the folder.
+
+**Going back to a version from before 2026-12-28** (by `git revert`): that version reads the folder,
+so copy the documents back first, in a shell on the server:
+
+```bash
+cd /opt/dueflow/current && sudo bash -c '. ./lib.sh; f="$(docker volume inspect -f "{{.Mountpoint}}" dueflow_files)/documents"; aws s3 sync "s3://$(setting DOCUMENT_BUCKET)" "$f" && chown -R 10001:10001 "$f"'
+```
+
 ## Backups
 
-Every night at 02:30 (India) and before every release: the database and the stored documents, to a
-private S3 bucket, kept 14 days. An email comes when none was saved for 30 hours. The server can
+Every night at 02:30 (India) and before every release: the database, to a private S3 bucket, kept 14
+days. A deleted document stays in its own bucket for the same 14 days, and a restore brings back
+those deleted since the backup. An email comes when no backup was saved for 30 hours. The server can
 write and read backups but not delete them.
 
 ```bash
@@ -151,14 +172,14 @@ before replacing it. Try it once before you need it.
 ## Cost
 
 Mumbai prices, December 2026, before credit: server about $8, its disk about $2, its public address
-about $4 a month. Backups, alarms and settings are within the always-free amounts or cost cents. You
+about $4 a month. Documents, backups, alarms and settings are within the always-free amounts or cost cents. You
 get an email at 80% of the budget in `terraform.tfvars` (15 dollars unless you change it), counted
 before credit.
 
 ## Taking it all down
 
 Copy any backup you want to keep. Turn off **termination protection** on the server in the EC2
-console, remove `prevent_destroy` in `backups.tf`, empty the bucket, then `terraform destroy`. The
+console, remove `prevent_destroy` in `backups.tf` and `documents.tf`, empty both buckets, then `terraform destroy`. The
 server's disk is kept on purpose: delete it under **EC2 → Volumes**, or it goes on costing.
 
 ## What it does not do

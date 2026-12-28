@@ -21,7 +21,7 @@ from app.audit.recorder import record
 from app.case import directory
 from app.case import service as case_service
 from app.documents import csv_lines, pdf_check
-from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.documents.store import DocumentStore, StoredFile, StoreError, discard
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
 from app.platform.errors import AppError, validation_failed
@@ -117,7 +117,7 @@ def upload(
         try:
             stored = store.put(ctx.workspace_id, document_id, data)
         except StoreError:
-            refused.append({"name": name, "reason": "corrupted"})
+            refused.append({"name": name, "reason": "not_stored"})
             continue
         try:
             with db.begin() as session:
@@ -153,7 +153,7 @@ def upload(
                     now=now,
                 )
         except IntegrityError:  # a concurrent upload won the same type or content: nothing is kept
-            store.delete(stored.storage_key)
+            discard(store, stored.storage_key)
             refused.append({"name": name, "reason": "duplicate"})
             continue
         accepted.append({"documentId": document_id, "name": name})

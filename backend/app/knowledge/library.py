@@ -15,7 +15,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from app.audit.recorder import record
 from app.documents.service import clean_name
-from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.documents.store import DocumentStore, StoredFile, StoreError, discard
 from app.documents.upload import page_file
 from app.extraction.page_text import page_texts, refused_in_words
 from app.knowledge.words import passages, terms
@@ -119,7 +119,7 @@ def add_document(
         raise AppError("server_error", "The file could not be saved.") from exc
     except IntegrityError as exc:
         if stored is not None:
-            store.delete(stored.storage_key)
+            discard(store, stored.storage_key)
         raise conflict("same_file", "This file was already added.") from exc
 
 
@@ -173,7 +173,7 @@ def remove(
         ref = ("company_document", document_id)
         record(session, ctx, "knowledge-document-removed", ref=ref, now=now)
         key = row.storage_key
-    store.delete(key)
+    discard(store, key)
 
 
 def open_document(

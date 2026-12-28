@@ -23,6 +23,12 @@ ast-serialize==0.13.1
     # via mypy
 boolean-py==5.0
     # via license-expression
+boto3==1.45.8
+    # via dueflow-backend (backend/pyproject.toml)
+botocore==1.45.8
+    # via
+    #   boto3
+    #   s3transfer
 cachecontrol==0.15.0
     # via pip-audit
 certifi==2026.11.20
@@ -81,6 +87,10 @@ iniconfig==2.3.1
     # via pytest
 jiter==0.19.0
     # via anthropic
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
 librt==0.17.0
     # via mypy
 license-expression==30.4.4
@@ -161,6 +171,8 @@ pytest==9.2.0
     #   pytest-cov
 pytest-cov==7.1.0
     # via dueflow-backend (backend/pyproject.toml)
+python-dateutil==4.0.0
+    # via botocore
 python-multipart==0.0.34
     # via dueflow-backend (backend/pyproject.toml)
 pyyaml==6.0.4
@@ -176,6 +188,8 @@ rich==15.0.0
     # via pip-audit
 ruff==0.17.6
     # via dueflow-backend (backend/pyproject.toml)
+s3transfer==0.19.5
+    # via boto3
 sniffio==1.3.1
     # via anthropic
 sortedcontainers==2.4.0
@@ -216,9 +230,13 @@ typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+tzdata==2026.6
+    # via python-dateutil
 uharfbuzz==0.57.0
     # via dueflow-backend (backend/pyproject.toml)
 urllib3==2.8.0
-    # via requests
+    # via
+    #   botocore
+    #   requests
 uvicorn==0.56.0
     # via dueflow-backend (backend/pyproject.toml)

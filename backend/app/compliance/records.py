@@ -14,7 +14,7 @@ from app.audit.recorder import record
 from app.compliance.case_checks import DOCUMENT_TYPES
 from app.compliance.expiry import STATUSES, Copy, Standing, standing
 from app.documents.service import clean_name
-from app.documents.store import DocumentStore, StoredFile, StoreError
+from app.documents.store import DocumentStore, StoredFile, StoreError, discard
 from app.documents.upload import page_file
 from app.platform.context import Clock, WorkspaceContext, new_id, utc_now
 from app.platform.db import Database, scoped
@@ -133,7 +133,7 @@ def add_copy(
         raise AppError("server_error", "The file could not be saved.") from exc
     except IntegrityError as exc:
         if stored is not None:
-            store.delete(stored.storage_key)
+            discard(store, stored.storage_key)
         raise conflict("same_file", "This file was already added to this record.") from exc
 
 
@@ -155,7 +155,7 @@ def remove_copy(
         _remove(copy, ctx, now)
         record(session, ctx, "record-copy-removed", ref=("record_copy", copy_id), now=now)
         key = copy.storage_key
-    store.delete(key)
+    discard(store, key)
 
 
 def stop_requiring(
@@ -178,7 +178,7 @@ def stop_requiring(
         record(session, ctx, "record-requirement-removed", ref=ref, now=now)
         keys = [c.storage_key for c in copies]
     for key in keys:
-        store.delete(key)
+        discard(store, key)
 
 
 def open_copy(

@@ -19,8 +19,8 @@ code rather than assumed:
   and serves it from the same FastAPI app as `/v1/*`, so there is one origin and no CORS needed.
 - The API and the worker (`app.worker`) both read and write the same document store
   (`LocalEncryptedStore`, local disk). On one container that is just the filesystem; splitting them
-  into two Render services would need S3-compatible object storage first (not built yet — see
-  "Scaling past one instance" below).
+  into two Render services would need the documents in S3 first (see "Scaling past one instance"
+  below).
 
 ## Prerequisites
 
@@ -180,11 +180,9 @@ as a side effect of a deploy.
 ## Scaling past one instance
 
 The current design (one container, local disk) works for one Render instance. If you ever need to
-run more than one instance, or split the worker into its own service, the document store
-(`LocalEncryptedStore`) needs to move to S3-compatible object storage first (Cloudflare R2 or AWS
-S3 both work) — this was already named as DocumentStore's intended external dependency in the
-original architecture (`aidlc/.../domain-design/components.md`) and was never built because the
-walking skeleton didn't need it yet. Don't build this ahead of actually needing it.
+run more than one instance, or split the worker into its own service, the documents need to be in
+S3 instead of on that disk. That is built (2026-12-28) and used on AWS: set `DOCUMENT_BUCKET`,
+`AWS_DEFAULT_REGION` and AWS access for the bucket. On Render nothing is set, so nothing changed.
 
 ## What is still missing after this first deploy
 

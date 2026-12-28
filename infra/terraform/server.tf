@@ -47,7 +47,7 @@ resource "aws_instance" "server" {
 }
 
 # What the server may do: be managed by Systems Manager, read its settings, keep backups, send its
-# own numbers to CloudWatch. It cannot delete a backup.
+# own numbers to CloudWatch, and look after the documents. It cannot delete a backup.
 resource "aws_iam_role" "server" {
   name = "dueflow-server"
   assume_role_policy = jsonencode({
@@ -91,6 +91,22 @@ resource "aws_iam_role_policy" "server" {
         Action    = "cloudwatch:PutMetricData"
         Resource  = "*"
         Condition = { StringEquals = { "cloudwatch:namespace" = "DueFlow" } }
+      },
+      {
+        # Move documents into the bucket and bring deleted ones back (infra/server/documents.sh).
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:GetObject", "s3:GetObjectVersion"]
+        Resource = "${aws_s3_bucket.documents.arn}/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:ListBucketVersions"]
+        Resource = aws_s3_bucket.documents.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "sts:AssumeRole"
+        Resource = aws_iam_role.documents.arn
       },
     ]
   })

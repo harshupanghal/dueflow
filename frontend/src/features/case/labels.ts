@@ -96,6 +96,7 @@ const REFUSALS: Record<string, string> = {
   too_large: 'the file is larger than 10 MB',
   password_protected: 'the file is protected by a password', // pragma: allowlist secret
   corrupted: 'the file cannot be opened',
+  not_stored: 'it could not be saved, try again',
   too_many_files: 'the case has as many files as it can hold',
 }
 

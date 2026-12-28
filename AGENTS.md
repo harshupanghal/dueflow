@@ -159,7 +159,7 @@ These are binding for every builder, reviewer and developer. They exist so DueFl
 | Pure rules | `<domain>/policy.py`, `transitions.py`, `rules/` | decide: states, permissions, money, dates, validation | import `sqlalchemy`, `fastapi`, `app.platform.db` or `app.platform.models`; do I/O |
 | Persistence | `platform/models.py`, `platform/db.py`, migrations | map and store | contain business decisions |
 | Infrastructure | `platform/` | db, errors, logging, request pipeline, context, rate limits, jobs | import any domain package (`case`, `identity`, `approval`, ...) |
-| Providers | `delivery/`, `extraction/provider.py`, `documents/store.py` | talk to mail, AI, file storage behind an interface | be called from routers |
+| Providers | `delivery/`, `extraction/provider.py`, `documents/store.py`, `documents/s3_store.py` | talk to mail, AI, file storage behind an interface | be called from routers |
 
 Dependencies point downward: router → service → policy/persistence → platform. Domain packages must not form an import cycle (checked, including lazy imports).
 
@@ -192,7 +192,7 @@ Add to the owner; never write a second copy. A copy of a rule in another place i
 | Transactions | opened at the edge (router or worker) and passed down as a `Session`; a service opens its own only when a refusal must be kept (see `authorize`) | |
 | API calls from the browser | `api/client.ts` | no `fetch` elsewhere; no per-component retry loops |
 | Loading, error and empty UI | `api/useResource`, `api/usePolling`, shared `DataRegion` / `ErrorMessage` | |
-| Files and documents | `documents/store.py`, `documents/pdf_check.py` | |
+| Files and documents | `documents/store.py`, `documents/pdf_check.py` | get the store from `documents/open_store.py`: S3 or a folder, as the settings say |
 | Page parts, add forms, headings | `components/PageTabs`, `SidePanel`, `SectionHeader` | no card boxes; an add form opens in the side panel |
 | Lists of records | `components/Records` (search, parts, sort, pages) over `DataTable`; `RowLink` opens the row | few columns; detail goes in the record or a side panel |
 | Icons | `components/Icon` | the only file that imports `@phosphor-icons/react`, one icon at a time |

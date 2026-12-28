@@ -56,6 +56,8 @@ The single source for every transition, its guard and its refusals is the "Case 
 
 Since 2026-12-27: a request may hold 1 MB, and on routes that take files 11 MB (`POST /cases/{caseId}/documents`: 101 MB); more is answered 413, in plain text. Per workspace and hour: 30 approvals that send, 60 extractions, 60 replies; more is answered 429 with `Retry-After`.
 
+Since 2026-12-28: a file that is fine but could not be saved is refused as `not_stored` (it was `corrupted`), so the person knows to try again.
+
 ## C1. Web API (OpenAPI)
 
 ```yaml
@@ -778,7 +780,7 @@ components:
       type: object
       properties:
         accepted: { type: array, items: { type: object, properties: { documentId: { type: string }, name: { type: string } } } }
-        refused: { type: array, items: { type: object, properties: { name: { type: string }, reason: { type: string, enum: [too_large, too_many_files, unsupported, empty, corrupted, password_protected, duplicate] } } } }
+        refused: { type: array, items: { type: object, properties: { name: { type: string }, reason: { type: string, enum: [too_large, too_many_files, unsupported, empty, corrupted, password_protected, duplicate, not_stored] } } } }
     Job: { type: object, required: [jobId, status], properties: { jobId: { type: string }, status: { type: string, enum: [queued, running, succeeded, failed, cancelled] }, progress: { type: object, additionalProperties: { type: string } }, failureReason: { type: string, nullable: true } } }
     Source: { type: object, required: [documentId, page, quotedText], properties: { documentId: { type: string }, page: { type: integer }, location: { type: string }, quotedText: { type: string } } }
     Value:

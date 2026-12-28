@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.documents.store import LocalEncryptedStore
+from app.documents.open_store import open_store
 from app.extraction import reply_job
 from app.extraction.gemini import GeminiExtractor
 from app.extraction.provider import AiExtractor, AnthropicExtractor
@@ -24,11 +24,8 @@ def build_extractor(settings: Settings) -> AiExtractor | None:
 def build_handlers(
     settings: Settings, db: Database, extractor: AiExtractor | None = None
 ) -> dict[str, Handler]:
-    store = LocalEncryptedStore(
-        settings.document_root, settings.file_key_current, settings.file_key_bytes
-    )
     extractor = extractor or build_extractor(settings)
     return {
-        "extraction": make_handler(db, store, extractor),
+        "extraction": make_handler(db, open_store(settings), extractor),
         reply_job.KIND: reply_job.make_handler(db, extractor),
     }

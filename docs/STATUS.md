@@ -345,6 +345,19 @@ fails for an action without one. Still for Owners only.
 - Not solved by code: Render's free plan blocks Gmail's ports, so mail from there needs Resend with
   a verified domain, or a paid plan (`docs/deploy.md` "Email").
 
+## Documents in S3 (2026-12-28, no migration)
+
+Uploaded documents go to a private S3 bucket where one is set (AWS); your computer, the tests and
+Render keep using a folder. Same names, same encryption. The first release after `terraform apply`
+moves what is on the server. How: `docs/deploy-aws.md` "Documents"; why:
+`docs/decisions/2026-12-28-documents-in-s3.md`.
+
+- One new dependency: `boto3`.
+- New refusal reason `not_stored` for a file that is fine but could not be saved.
+- **Fixed on the way:** the sweep for stored files that no record points to (BR2.6) was written and
+  tested but never ran. It now runs once a day where a bucket is used.
+- Tried with a stand-in for S3 and in the production image. **Not yet used with the real S3.**
+
 ## Security review (2026-12-27, no migration)
 
 The whole backend, the web server settings and the release pipeline were read once for: who may do

@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 . ./lib.sh
+. ./documents.sh
 name="${1:-}"
 [ -n "$name" ] || { aws s3 ls "s3://$BACKUP_BUCKET/"; exit 0; }
 umask 077
@@ -25,6 +26,9 @@ compose stop web app
 } | compose exec -T db psql -U dueflow -d dueflow -q --single-transaction -v ON_ERROR_STOP=1 >/dev/null
 docker run --rm -i -v dueflow_files:/data postgres:16 \
   sh -c 'find /data -mindepth 1 -delete && tar -C /data -xzf -' <"$work/files.tgz"
+bash files-access.sh
+bring_back_documents "$name"
+move_documents
 sed -i "s/^SKIP_MIGRATIONS=.*/SKIP_MIGRATIONS=''/" release.env
 if ! compose up -d --wait >/dev/null 2>&1; then
   # A backup made after a failed release is ahead of the version that runs now: see deploy.sh.

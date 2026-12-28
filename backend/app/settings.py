@@ -35,6 +35,7 @@ class Settings(BaseModel):
     file_keys: dict[str, SecretStr]
     ai_api_key: SecretStr | None
     document_root: Path
+    document_bucket: str = ""  # set: documents are kept in this S3 bucket, not in document_root
     mailbox_root: Path
     app_origin: str
     cors_origins: tuple[str, ...]
@@ -152,6 +153,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         ai_api_key=SecretStr(ai_key) if ai_key else None,
         ai_provider=ai_provider,
         document_root=Path(source.get("DOCUMENT_ROOT") or BACKEND_ROOT / ".data" / "documents"),
+        document_bucket=source.get("DOCUMENT_BUCKET", "").strip(),
         mailbox_root=Path(source.get("MAILBOX_ROOT") or BACKEND_ROOT / ".mailbox"),
         app_origin=app_origin,
         cors_origins=cors,

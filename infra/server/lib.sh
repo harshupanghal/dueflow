@@ -5,7 +5,7 @@ export PATH="$PATH:/usr/local/bin"
 DUEFLOW_HOME="${DUEFLOW_HOME:-/opt/dueflow}"
 # shellcheck source=/dev/null
 . "$DUEFLOW_HOME/server.conf" # AWS_REGION, PARAMETER_PATH, BACKUP_BUCKET
-export AWS_REGION
+export AWS_REGION DUEFLOW_HOME
 
 compose() { docker compose --env-file .env --env-file release.env "$@"; }
 

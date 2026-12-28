@@ -117,9 +117,9 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     import signal
     import uuid
 
-    from app.documents.store import LocalEncryptedStore
+    from app.documents.open_store import open_store
     from app.extraction.handler import build_handlers
-    from app.lifecycle.maintenance import run_maintenance
+    from app.lifecycle.maintenance import DailySweep, run_maintenance
     from app.platform.db import create_database
     from app.settings import load_settings
     from app.sources import daily
@@ -130,15 +130,19 @@ def main() -> None:  # pragma: no cover - process entry point, exercised by the 
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    store = LocalEncryptedStore(
-        settings.document_root, settings.file_key_current, settings.file_key_bytes
-    )
+    store = open_store(settings)
 
-    def maintenance() -> None:
+    sweep = DailySweep(db, store)
+
+    def maintenance() -> None:  # a problem in one part must not keep the next one waiting
         try:
             run_maintenance(db, store)
-        finally:  # a problem there must not keep the sheets waiting
-            daily.read_next(db)
+        finally:
+            try:
+                daily.read_next(db)
+            finally:
+                if settings.document_bucket:  # a folder may be shared by several local databases
+                    sweep.run()
 
     Worker(
         db,

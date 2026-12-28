@@ -36,7 +36,11 @@ services:
       DATA_CLASS: synthetic
       APP_ORIGIN: https://${DOMAIN}
       DATABASE_URL: postgresql://dueflow:${POSTGRES_PASSWORD}@db:5432/dueflow?sslmode=require
+      # Documents are in S3 when Parameter Store names a bucket, else in this folder. Access comes
+      # from a file files-access.sh keeps fresh, never from the server's own role.
       DOCUMENT_ROOT: /app/data/documents
+      AWS_CONFIG_FILE: /app/infra/server/aws.conf
+      AWS_EC2_METADATA_DISABLED: "true"
       MAILBOX_ROOT: /app/data/mailbox
       SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-}
       # Believe the visitor address the web server reports, or every visitor would share one
@@ -44,6 +48,7 @@ services:
       FORWARDED_ALLOW_IPS: "*"
     volumes:
       - files:/app/data
+      - ${DUEFLOW_HOME:-/opt/dueflow}/files-access:/run/files-access:ro
     depends_on:
       db: { condition: service_healthy }
     cap_drop: [ALL]

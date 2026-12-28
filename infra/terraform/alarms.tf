@@ -10,7 +10,7 @@ resource "aws_sns_topic_subscription" "email" {
 }
 
 locals {
-  # infra/server/heartbeat.sh and backup.sh send these. Silence counts as failure, so a server that
+  # infra/server/heartbeat.sh, backup.sh and files-access.sh send these. Silence counts as failure, so a server that
   # is down raises the alarm as well.
   alarms = {
     site-down = {
@@ -20,6 +20,10 @@ locals {
     backup-missing = {
       metric = "BackupDone", statistic = "Sum", below = true, limit = 1, period = 21600, times = 5
       says   = "No backup has been saved for 30 hours."
+    }
+    documents-unreachable = {
+      metric = "DocumentsUnreachable", statistic = "Maximum", below = false, limit = 0, period = 300, times = 4
+      says   = "The app's access to the documents in S3 could not be renewed for 20 minutes. It runs out after an hour."
     }
     disk-filling = {
       metric = "DiskUsedPercent", statistic = "Maximum", below = false, limit = 85, period = 300, times = 3

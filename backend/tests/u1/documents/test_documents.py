@@ -234,7 +234,7 @@ def test_store_failure_is_reported_and_nothing_is_kept(env, monkeypatch) -> None
     monkeypatch.setattr(store, "put", broken)
     case = new_case(client)
     r = upload(client, case["caseId"], ("a.pdf", PO)).json()
-    assert r["accepted"] == [] and r["refused"] == [{"name": "a.pdf", "reason": "corrupted"}]
+    assert r["accepted"] == [] and r["refused"] == [{"name": "a.pdf", "reason": "not_stored"}]
     assert client.get(f"/v1/cases/{case['caseId']}").json()["documents"] == []
 
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One backup of the database and the stored documents, to S3. Runs every night (21:00 UTC, 02:30 in
+# One backup of the database and of the app's folder, to S3. Documents are in their own bucket, which
+# keeps deleted ones for 14 days; restore.sh brings them back. Runs every night (21:00 UTC, 02:30 in
 # India) and before every release. S3 deletes backups after 14 days (infra/terraform/backups.tf).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

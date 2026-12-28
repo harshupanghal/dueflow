@@ -48,11 +48,19 @@ run "safe_by_default" {
     error_message = "The server may not delete backups."
   }
   assert {
+    condition     = aws_s3_bucket_versioning.documents.versioning_configuration[0].status == "Enabled" && aws_s3_bucket_public_access_block.documents.restrict_public_buckets && aws_s3_bucket_public_access_block.documents.block_public_policy
+    error_message = "Documents are private, and a deleted one can be had back."
+  }
+  assert {
+    condition     = toset(flatten([for s in jsondecode(aws_iam_role_policy.documents.policy).Statement : s.Action])) == toset(["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:ListBucket"])
+    error_message = "What the app is given opens the documents and nothing else, and cannot delete them for good."
+  }
+  assert {
     condition     = can(regex(jsondecode(aws_ssm_document.release.content).parameters.image.allowedPattern, "ghcr.io/harshupanghal/dueflow@sha256:${sha256("x")}")) && !can(regex(jsondecode(aws_ssm_document.release.content).parameters.image.allowedPattern, "ghcr.io/harshupanghal/dueflow@sha256:${sha256("x")}'; reboot; '"))
     error_message = "The release takes an image of this repository and nothing else."
   }
   assert {
-    condition     = toset(keys(aws_ssm_parameter.setting)) == toset(["DOMAIN", "FILE_KEY_CURRENT", "SMTP_HOST", "SMTP_USER"])
+    condition     = toset(keys(aws_ssm_parameter.setting)) == toset(["AWS_DEFAULT_REGION", "DOMAIN", "FILE_KEY_CURRENT", "SMTP_HOST", "SMTP_USER"])
     error_message = "Parameter Store takes no empty value, so settings left out are not made."
   }
 }

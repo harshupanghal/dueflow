@@ -6,6 +6,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 . ./lib.sh
+. ./documents.sh
 image="${1:?which image?}"
 release="$(pwd -P)"
 previous="$(readlink -e "$DUEFLOW_HOME/current" || true)"
@@ -25,11 +26,17 @@ if [ -n "$previous" ]; then
   bash "$previous/backup.sh"
 fi
 
+# While the old version still runs, so that every document is there when the new one starts.
+if ! { bash files-access.sh && copy_documents; } 2>/dev/null; then
+  echo "The documents bucket cannot be reached. Nothing was changed."
+  exit 1
+fi
+
 start() { compose up -d --remove-orphans --wait --wait-timeout "${START_TIMEOUT:-180}" >/dev/null 2>&1; }
 
 echo "Starting the new version"
-if ! start; then
-  echo "The new version did not become healthy."
+if ! { start && compose exec -T app python -m app.documents.open_store >/dev/null 2>&1; }; then
+  echo "The new version did not become healthy, or cannot keep documents."
   if [ -n "$previous" ] && [ "$previous" != "$release" ]; then
     # The database may already have the new version's tables, which the old one does not know: it
     # must start without trying to migrate.
@@ -48,9 +55,14 @@ ln -sfn "$release" "$DUEFLOW_HOME/current"
 cat >"${CRON_FILE:-/etc/cron.d/dueflow}" <<CRON
 SHELL=/bin/bash
 */5 * * * * root bash $DUEFLOW_HOME/current/heartbeat.sh 2>&1 | logger -t dueflow
+*/5 * * * * root bash $DUEFLOW_HOME/current/files-access.sh 2>&1 | logger -t dueflow
 0 21 * * * root bash $DUEFLOW_HOME/current/backup.sh 2>&1 | logger -t dueflow
 CRON
 chmod 644 "${CRON_FILE:-/etc/cron.d/dueflow}"
+
+# What the old version stored in its last moments goes along, and the folder is emptied: a document
+# deleted in the app must not live on there.
+move_documents 2>/dev/null || echo "Some documents are still in the server's folder; release again to move them."
 
 # Keep the last three release folders, and drop DueFlow's own images (no others) once they are
 # unused and older than two weeks.
