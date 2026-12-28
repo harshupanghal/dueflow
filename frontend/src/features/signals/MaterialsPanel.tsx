@@ -13,6 +13,7 @@ import { ImportSection } from './ImportSection'
 import { ItemDetail } from './ItemDetail'
 import type { NeededItem, SignalsProps } from './types'
 import { itemName } from './words'
+import { TallyStock } from './TallyStock'
 import { ZohoStock } from './ZohoStock'
 
 const waits = (item: NeededItem, status: string) => item.orders.some((o) => o.status === status)
@@ -99,9 +100,14 @@ export function MaterialsPanel({ signals, onChanged }: SignalsProps) {
       imported={signals.stock}
       onChanged={onChanged}
       otherWay={
-        <ConnectedImport kind="zoho" title="Import from Zoho Books" testId="zoho-stock">
-          {() => <ZohoStock onChanged={onChanged} />}
-        </ConnectedImport>
+        <>
+          <ConnectedImport kind="zoho" title="Import from Zoho Books" testId="zoho-stock">
+            {() => <ZohoStock onChanged={onChanged} />}
+          </ConnectedImport>
+          <ConnectedImport kind="tally" title="Use what Tally sent" testId="tally-stock">
+            {() => <TallyStock onChanged={onChanged} />}
+          </ConnectedImport>
+        </>
       }
     >
       {signals.materials.length === 0 ? (

@@ -3,6 +3,7 @@ import Typography from '@mui/material/Typography'
 import { api } from '../../api/client'
 import { ErrorLine, Field } from '../../components/Field'
 import { OrderDrafts } from './OrderDrafts'
+import { TallySentOrders } from './TallySentOrders'
 import type { TallyDraft } from './types'
 import { useOrderDrafts } from './useOrderDrafts'
 
@@ -25,6 +26,7 @@ export function TallyImport({ onAdded, onClose }: Props) {
 
   return (
     <Stack spacing={4}>
+      <TallySentOrders busy={busy} onRead={(drafts) => void read(drafts)} />
       <Field
         label="Sales orders from Tally (XML)"
         type="file"

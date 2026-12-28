@@ -17,8 +17,8 @@ from app.platform.db import Database
 from app.settings import Settings
 
 router = APIRouter()
-Kind = Literal["zoho", "razorpay", "gst-check", "mailbox"]
-ALWAYS = ("razorpay", "gst-check", "mailbox")  # they need nothing of this server
+Kind = Literal["zoho", "razorpay", "gst-check", "mailbox", "tally"]
+ALWAYS = ("razorpay", "gst-check", "mailbox", "tally")  # they need nothing of this server
 
 
 class StrictModel(BaseModel):

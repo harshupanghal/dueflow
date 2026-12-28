@@ -30,6 +30,7 @@ NAMES = {
     "razorpay": "Razorpay",
     "gst-check": "GST number check",
     "mailbox": "The mailbox",
+    "tally": "Tally",
 }
 
 
@@ -85,8 +86,8 @@ def save(
     values: dict[str, str],
     *,
     now: Clock = utc_now,
-) -> None:
-    """Add the connection, or put new keys in place of the ones it had."""
+) -> str:
+    """Add the connection, or put new keys in place of the ones it had. Returns its id."""
     with db.begin() as session:
         row = _row(session, ctx, kind, lock=True)
         if row is None:
@@ -98,6 +99,7 @@ def save(
         row.last_used_at, row.last_problem = None, None
         session.flush()
         record(session, ctx, "connection-added", ref=("connection", row.connection_id), now=now)
+        return row.connection_id
 
 
 def remove(

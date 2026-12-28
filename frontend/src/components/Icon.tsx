@@ -22,6 +22,7 @@ import { Factory } from '@phosphor-icons/react/dist/csr/Factory'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { FolderOpen } from '@phosphor-icons/react/dist/csr/FolderOpen'
 import { GearSix } from '@phosphor-icons/react/dist/csr/GearSix'
+import { GoogleDriveLogo } from '@phosphor-icons/react/dist/csr/GoogleDriveLogo'
 import { House } from '@phosphor-icons/react/dist/csr/House'
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
@@ -72,6 +73,7 @@ const ICONS = {
   search: MagnifyingGlass,
   download: DownloadSimple,
   upload: UploadSimple,
+  drive: GoogleDriveLogo,
   leave: SignOut,
   mail: EnvelopeSimple,
   play: Play,

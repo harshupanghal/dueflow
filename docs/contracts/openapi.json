@@ -1831,7 +1831,8 @@
               "zoho",
               "razorpay",
               "gst-check",
-              "mailbox"
+              "mailbox",
+              "tally"
             ],
             "title": "Kind",
             "type": "string"
@@ -1882,7 +1883,8 @@
                 "zoho",
                 "razorpay",
                 "gst-check",
-                "mailbox"
+                "mailbox",
+                "tally"
               ],
               "type": "string"
             },
@@ -7480,6 +7482,42 @@
         "title": "TallyDraft",
         "type": "object"
       },
+      "TallyKey": {
+        "properties": {
+          "available": {
+            "items": {
+              "enum": [
+                "zoho",
+                "razorpay",
+                "gst-check",
+                "mailbox",
+                "tally"
+              ],
+              "type": "string"
+            },
+            "title": "Available",
+            "type": "array"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connections",
+          "available",
+          "key"
+        ],
+        "title": "TallyKey",
+        "type": "object"
+      },
       "TallyOrderDraft": {
         "properties": {
           "alreadyAdded": {
@@ -7580,6 +7618,77 @@
           "quantity"
         ],
         "title": "TallyOrderLine",
+        "type": "object"
+      },
+      "TallyReceived": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "stock",
+              "orders"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rowCount": {
+            "title": "Rowcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "rowCount"
+        ],
+        "title": "TallyReceived",
+        "type": "object"
+      },
+      "TallySent": {
+        "properties": {
+          "orders": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TallyWaiting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TallyWaiting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "stock",
+          "orders"
+        ],
+        "title": "TallySent",
+        "type": "object"
+      },
+      "TallyWaiting": {
+        "properties": {
+          "receivedAt": {
+            "format": "date-time",
+            "title": "Receivedat",
+            "type": "string"
+          },
+          "rowCount": {
+            "title": "Rowcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "receivedAt",
+          "rowCount"
+        ],
+        "title": "TallyWaiting",
         "type": "object"
       },
       "TrendsView": {
@@ -11100,6 +11209,94 @@
         "summary": "Connect Razorpay"
       }
     },
+    "/v1/connections/tally": {
+      "post": {
+        "operationId": "make_tally_key_v1_connections_tally_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallyKey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Make Tally Key"
+      }
+    },
+    "/v1/connections/tally/orders/drafts": {
+      "post": {
+        "operationId": "read_tally_sent_orders_v1_connections_tally_orders_drafts_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallyDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Tally Sent Orders"
+      }
+    },
+    "/v1/connections/tally/program": {
+      "get": {
+        "operationId": "get_tally_program_v1_connections_tally_program_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Tally Program"
+      }
+    },
+    "/v1/connections/tally/sent": {
+      "get": {
+        "operationId": "list_tally_sent_v1_connections_tally_sent_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallySent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Tally Sent"
+      }
+    },
+    "/v1/connections/tally/stock": {
+      "post": {
+        "operationId": "use_tally_stock_v1_connections_tally_stock_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Use Tally Stock"
+      }
+    },
     "/v1/connections/zoho": {
       "post": {
         "operationId": "connect_zoho_v1_connections_zoho_post",
@@ -11460,7 +11657,8 @@
                 "zoho",
                 "razorpay",
                 "gst-check",
-                "mailbox"
+                "mailbox",
+                "tally"
               ],
               "title": "Kind",
               "type": "string"
@@ -14161,6 +14359,73 @@
           }
         },
         "summary": "Read Source"
+      }
+    },
+    "/v1/tally/{kind}": {
+      "post": {
+        "description": "For the program, not for a browser: it has no session, only the key it was given.",
+        "operationId": "receive_from_tally_v1_tally__kind__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "stock",
+                "orders"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 300,
+              "title": "Authorization",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "title": "Data",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TallyReceived"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive From Tally"
       }
     },
     "/v1/users": {

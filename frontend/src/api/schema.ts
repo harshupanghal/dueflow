@@ -889,6 +889,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/connections/tally": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make Tally Key */
+        post: operations["make_tally_key_v1_connections_tally_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/tally/orders/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Tally Sent Orders */
+        post: operations["read_tally_sent_orders_v1_connections_tally_orders_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/tally/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tally Program */
+        get: operations["get_tally_program_v1_connections_tally_program_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/tally/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tally Sent */
+        get: operations["list_tally_sent_v1_connections_tally_sent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/tally/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Tally Stock */
+        post: operations["use_tally_stock_v1_connections_tally_stock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/connections/zoho": {
         parameters: {
             query?: never;
@@ -2109,6 +2194,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tally/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive From Tally
+         * @description For the program, not for a browser: it has no session, only the key it was given.
+         */
+        post: operations["receive_from_tally_v1_tally__kind__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users": {
         parameters: {
             query?: never;
@@ -2876,7 +2981,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "zoho" | "razorpay" | "gst-check" | "mailbox";
+            kind: "zoho" | "razorpay" | "gst-check" | "mailbox" | "tally";
             /** Label */
             label: string;
             /** Lastproblem */
@@ -2887,7 +2992,7 @@ export interface components {
         /** ConnectionsView */
         ConnectionsView: {
             /** Available */
-            available: ("zoho" | "razorpay" | "gst-check" | "mailbox")[];
+            available: ("zoho" | "razorpay" | "gst-check" | "mailbox" | "tally")[];
             /** Connections */
             connections: components["schemas"]["Connection"][];
         };
@@ -4639,6 +4744,15 @@ export interface components {
             /** Orders */
             orders: components["schemas"]["TallyOrderDraft"][];
         };
+        /** TallyKey */
+        TallyKey: {
+            /** Available */
+            available: ("zoho" | "razorpay" | "gst-check" | "mailbox" | "tally")[];
+            /** Connections */
+            connections: components["schemas"]["Connection"][];
+            /** Key */
+            key: string;
+        };
         /** TallyOrderDraft */
         TallyOrderDraft: {
             /** Alreadyadded */
@@ -4666,6 +4780,31 @@ export interface components {
             quantity: string;
             /** Unit */
             unit: string;
+        };
+        /** TallyReceived */
+        TallyReceived: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stock" | "orders";
+            /** Rowcount */
+            rowCount: number;
+        };
+        /** TallySent */
+        TallySent: {
+            orders: components["schemas"]["TallyWaiting"] | null;
+            stock: components["schemas"]["TallyWaiting"] | null;
+        };
+        /** TallyWaiting */
+        TallyWaiting: {
+            /**
+             * Receivedat
+             * Format: date-time
+             */
+            receivedAt: string;
+            /** Rowcount */
+            rowCount: number;
         };
         /** TrendsView */
         TrendsView: {
@@ -6916,6 +7055,106 @@ export interface operations {
             };
         };
     };
+    make_tally_key_v1_connections_tally_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallyKey"];
+                };
+            };
+        };
+    };
+    read_tally_sent_orders_v1_connections_tally_orders_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallyDraft"];
+                };
+            };
+        };
+    };
+    get_tally_program_v1_connections_tally_program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_tally_sent_v1_connections_tally_sent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallySent"];
+                };
+            };
+        };
+    };
+    use_tally_stock_v1_connections_tally_stock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdded"];
+                };
+            };
+        };
+    };
     connect_zoho_v1_connections_zoho_post: {
         parameters: {
             query?: never;
@@ -7221,7 +7460,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "zoho" | "razorpay" | "gst-check" | "mailbox";
+                kind: "zoho" | "razorpay" | "gst-check" | "mailbox" | "tally";
             };
             cookie?: never;
         };
@@ -9372,6 +9611,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SourcesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_from_tally_v1_tally__kind__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                kind: "stock" | "orders";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TallyReceived"];
                 };
             };
             /** @description Validation Error */

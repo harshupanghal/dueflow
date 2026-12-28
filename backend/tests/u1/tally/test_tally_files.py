@@ -25,6 +25,21 @@ def test_a_stock_summary_gives_items_with_their_own_unit() -> None:
     ]
 
 
+def test_the_list_of_items_tally_answers_with_is_a_stock_count_too() -> None:
+    data = (
+        "<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>"
+        '<STOCKITEM NAME="Rod &amp; Bar" RESERVEDNAME=""><CLOSINGBALANCE TYPE="Quantity"> 1,250.5 Kg'
+        "</CLOSINGBALANCE></STOCKITEM><STOCKITEM><NAME>BOLT</NAME><CLOSINGBALANCE> 10 Nos"
+        '</CLOSINGBALANCE></STOCKITEM><STOCKITEM NAME="NEW"><CLOSINGBALANCE/></STOCKITEM>'
+        "</COLLECTION></DATA></BODY></ENVELOPE>"
+    )
+    lines = read_stock(data.encode())
+    assert [(x.code, x.quantity, x.unit) for x in lines] == [
+        ("Rod & Bar", Decimal("1250.5"), "kg"),
+        ("BOLT", Decimal(10), "nos"),
+    ]
+
+
 @pytest.mark.parametrize(
     ("data", "why"),
     [

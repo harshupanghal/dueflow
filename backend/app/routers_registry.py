@@ -91,12 +91,14 @@ def all_routers() -> list[APIRouter]:
     from app.einvoice.router import router as einvoice_router
     from app.gst.router import router as gst_router
     from app.imports.receipts_router import router as outside_receipts_router
+    from app.imports.tally_router import router as tally_router
     from app.imports.zoho_router import router as zoho_router
     from app.mailbox.router import router as mailbox_router
 
     routers.append(connections_router)
     routers.append(zoho_router)
     routers.append(gst_router)
+    routers.append(tally_router)
     routers.append(mailbox_router)
     routers.append(einvoice_router)
     routers.append(outside_receipts_router)

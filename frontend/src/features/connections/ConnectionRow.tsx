@@ -14,6 +14,7 @@ import { SidePanel } from '../../components/SidePanel'
 import { KeyForm } from './KeyForm'
 import { KINDS } from './kinds'
 import { leaveFor } from './leaveFor'
+import { TallyKey } from './TallyKey'
 import { ZohoCompanyChoice } from './ZohoCompanyChoice'
 
 interface Props {
@@ -31,7 +32,7 @@ export function ConnectionRow({ kind, connection, mayManage, onChanged }: Props)
   const { name, brings, fields } = KINDS[kind]
 
   async function connect() {
-    if (fields) return setTyping(true)
+    if (fields || kind === 'tally') return setTyping(true)
     const page = await run(() => api.post<{ url: string }>('/v1/connections/zoho/sign-in'))
     if (page) leaveFor(page.url)
   }
@@ -60,7 +61,11 @@ export function ConnectionRow({ kind, connection, mayManage, onChanged }: Props)
         </Typography>
         {connection && (
           <Typography variant="body2" role="status" sx={{ mt: 1 }}>
-            Connected to {connection.label} since {day(connection.addedAt)}.
+            {kind === 'tally'
+              ? connection.lastUsedAt
+                ? `Tally last sent something on ${day(connection.lastUsedAt)}.`
+                : 'The key is made. Tally has sent nothing yet.'
+              : `Connected to ${connection.label} since ${day(connection.addedAt)}.`}
           </Typography>
         )}
         {connection?.lastProblem && (
@@ -93,13 +98,17 @@ export function ConnectionRow({ kind, connection, mayManage, onChanged }: Props)
         </Box>
       )}
       <SidePanel open={typing} title={`Connect ${name}`} onClose={() => setTyping(false)}>
-        <KeyForm
-          kind={kind}
-          onConnected={(view) => {
-            setTyping(false)
-            onChanged(view)
-          }}
-        />
+        {kind === 'tally' ? (
+          <TallyKey replaces={Boolean(connection)} onConnected={onChanged} />
+        ) : (
+          <KeyForm
+            kind={kind}
+            onConnected={(view) => {
+              setTyping(false)
+              onChanged(view)
+            }}
+          />
+        )}
       </SidePanel>
       <ConfirmDialog
         open={removing}

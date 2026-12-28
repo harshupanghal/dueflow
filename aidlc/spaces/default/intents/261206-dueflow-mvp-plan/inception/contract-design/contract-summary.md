@@ -731,6 +731,33 @@ paths:
     get:
       summary: "One such message as an email file, for the routes that read a saved email. 404 when somebody else sent it"
       responses: { '200': { description: The message, content: { application/octet-stream: { schema: { type: string, format: binary } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /connections/tally:
+    post:
+      summary: "Owner only. Make the key of the program that runs beside Tally. It is shown this once, only its hash is kept, and the key before stops working. The key can do one thing: hand in what Tally answered"
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/TallyKey' } } } }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /connections/tally/program:
+    get:
+      summary: "The program itself, one Python file. It asks Tally on its own computer and sends the answer; DueFlow never connects to Tally"
+      responses: { '200': { description: The program, content: { text/x-python: { schema: { type: string } } } } }
+  /connections/tally/sent:
+    get:
+      summary: "What Tally sent last and nobody has to use"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TallySent' } } } } }
+  /connections/tally/stock:
+    post:
+      summary: "The stock Tally sent becomes the newest stock count, true on the day it was sent"
+      responses: { '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/StockAdded' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /connections/tally/orders/drafts:
+    post:
+      summary: "The sales orders Tally sent, shown before any is added. Nothing is saved"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TallyDraft' } } } }, '409': { $ref: '#/components/responses/Conflict' }, '422': { $ref: '#/components/responses/ValidationFailed' } }
+  /tally/{kind}:
+    parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [stock, orders] } }]
+    post:
+      summary: "For the program beside Tally: hand in what Tally answered, up to 10 MB. No session; Authorization carries the key as a bearer token. The newest of each kind is kept, encrypted, and changes nothing until a person uses it"
+      security: []
+      requestBody: { content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses: { '201': { description: Kept, content: { application/json: { schema: { $ref: '#/components/schemas/TallyReceived' } } } }, '401': { description: The key is not valid }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -875,6 +902,10 @@ components:
     GstNumberView: { type: object, required: [gst], properties: { gst: { $ref: '#/components/schemas/GstNumber' } } }
     EInvoiceReading: { type: object, required: [code, checks], properties: { code: { type: object, nullable: true, required: [signature, irn, kind, sellerGstNumber, lineCount], properties: { signature: { type: string, enum: [valid, broken, unknown-key] }, irn: { type: string }, kind: { type: string, nullable: true, enum: [invoice, credit-note, debit-note, null] }, sellerGstNumber: { type: string, nullable: true }, lineCount: { type: integer, nullable: true } } }, checks: { type: array, items: { type: object, required: [key, onCode, inCase, same], properties: { key: { type: string, enum: [invoice-number, invoice-date, invoice-total, buyer-gst-number] }, onCode: { type: string, nullable: true }, inCase: { type: string, nullable: true, description: a total only once a person confirmed it }, same: { type: boolean, nullable: true } } } } } }
     MailboxMessages: { type: object, required: [messages, hasContacts], properties: { messages: { type: array, description: newest first, items: { type: object, required: [messageId, senderAddress, subject, sent, tooLarge], properties: { messageId: { type: integer }, senderAddress: { type: string }, subject: { type: string }, sent: { type: string }, tooLarge: { type: boolean } } } }, hasContacts: { type: boolean } } }
+    TallyKey: { allOf: [{ $ref: '#/components/schemas/ConnectionsView' }, { type: object, required: [key], properties: { key: { type: string } } }] }
+    TallyWaiting: { type: object, nullable: true, required: [receivedAt, rowCount], properties: { receivedAt: { type: string, format: date-time }, rowCount: { type: integer } } }
+    TallySent: { type: object, required: [stock, orders], properties: { stock: { $ref: '#/components/schemas/TallyWaiting' }, orders: { $ref: '#/components/schemas/TallyWaiting' } } }
+    TallyReceived: { type: object, required: [kind, rowCount], properties: { kind: { type: string, enum: [stock, orders] }, rowCount: { type: integer } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

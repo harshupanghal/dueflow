@@ -112,16 +112,27 @@ def _quantity(text: str) -> tuple[str, str] | None:
     return ("-" if sign and plain != "0" else "") + plain, (unit or "").strip().casefold()
 
 
+def _closing(root: ElementTree.Element) -> Iterator[tuple[str, str]]:
+    """Item and closing quantity: from the Stock Summary, or from Tally's own list of items."""
+    name = ""
+    for element in root.iter():
+        if element.tag == "DSPACCNAME":
+            name = _value(element, "DSPDISPNAME")
+        elif element.tag == "DSPCLQTY":
+            yield name, " ".join((element.text or "").split())
+        elif element.tag == "STOCKITEM":
+            item = " ".join(element.get("NAME", "").split())
+            yield item or _value(element, "NAME"), _value(element, "CLOSINGBALANCE")
+
+
 def stock_rows(data: bytes) -> list[list[str]]:
     """A title row and one row per item with a closing quantity.
 
     An item without one is left out: the export does not say whether that is none or not counted.
     """
-    rows, name = [["item", "quantity", "unit"]], ""
-    for element in _root(data).iter():
-        if element.tag == "DSPACCNAME":
-            name = _value(element, "DSPDISPNAME")
-        elif element.tag == "DSPCLQTY" and (text := " ".join((element.text or "").split())):
+    rows = [["item", "quantity", "unit"]]
+    for name, text in _closing(_root(data)):
+        if text:
             read = _quantity(text)
             if read is None:
                 raise LineFileError(

@@ -23,6 +23,9 @@ export const components: Components<Theme> = {
       },
       a: { color: primary.main, textUnderlineOffset: 3 },
       'h1, h2, h3': { textWrap: 'balance' },
+      // The window of Google Drive opens over the side panel a file field sits in.
+      '.picker-dialog-bg': { zIndex: '1390 !important' },
+      '.picker-dialog': { zIndex: '1400 !important' },
       // A file is chosen with the button inside; the frame around it stays quiet.
       '.MuiOutlinedInput-root:has(input[type="file"]) fieldset': {
         borderColor: neutrals.hairline,

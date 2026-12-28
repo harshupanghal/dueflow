@@ -156,3 +156,22 @@ export const api = {
   del: <T>(path: string, json?: unknown) => request<T>('DELETE', path, { json }),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form }),
 }
+
+/** The one call that goes elsewhere: a file its owner just chose in Google Drive, with the access
+ *  Google gave for it. `exportAs` turns one of Google's own documents into a file. */
+export async function driveFile(token: string, id: string, exportAs?: string): Promise<Blob> {
+  const file = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`
+  const query = exportAs ? `/export?mimeType=${encodeURIComponent(exportAs)}` : '?alt=media'
+  const failed = new ApiError(0, 'drive', 'Google Drive did not hand over that file.')
+  let response: Response
+  try {
+    response = await fetch(file + query, {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'omit',
+    })
+  } catch {
+    throw failed
+  }
+  if (!response.ok) throw failed
+  return response.blob()
+}

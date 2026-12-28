@@ -27,16 +27,17 @@ from app.settings import Settings, load_settings
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 TEXT_BYTES = 1024 * 1024  # of a request; the routes that take files say so themselves
 _GOOGLE = "https://accounts.google.com/gsi/"
-# What the web pages may load: their own files, and Google's sign-in button. Styles are written into
-# the page while it runs (MUI), so those cannot be limited to files.
+# What the web pages may load: their own files, Google's sign-in button, and Google's window for
+# choosing a file from Drive. Styles are written into the page while it runs (MUI), so those cannot
+# be limited to files.
 PAGE_POLICY = "; ".join(
     [
         "default-src 'self'",
-        f"script-src 'self' {_GOOGLE}client",
+        f"script-src 'self' {_GOOGLE}client https://apis.google.com",
         f"style-src 'self' 'unsafe-inline' {_GOOGLE}style",
         "img-src 'self' data:",
-        f"connect-src 'self' {_GOOGLE}",
-        f"frame-src {_GOOGLE}",
+        f"connect-src 'self' {_GOOGLE} https://www.googleapis.com/drive/v3/files/",
+        f"frame-src {_GOOGLE} https://docs.google.com",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

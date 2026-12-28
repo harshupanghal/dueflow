@@ -79,3 +79,20 @@ it('adds only what is chosen, for the buyer that is chosen', async () => {
   expect(sent.map((c) => c.path)).toEqual(['/v1/orders/tally-drafts', '/v1/orders'])
   expect((sent[1].init.body as FormData).get('buyerId')).toBe('b1')
 })
+
+it('shows the orders Tally itself sent when asked to', async () => {
+  mockApi({
+    'GET /v1/buyers': () => jsonResponse({ items: [] }),
+    'GET /v1/connections/tally/sent': () =>
+      jsonResponse({ stock: null, orders: { receivedAt: '2026-12-28T05:00:00Z', rowCount: 5 } }),
+    'POST /v1/connections/tally/orders/drafts': () =>
+      jsonResponse({ fileName: 'Tally', orders: ORDERS }),
+  })
+  render(<TallyImport onAdded={vi.fn()} onClose={() => undefined} />)
+  expect(await screen.findByTestId('tally-sent')).toHaveTextContent(
+    'Tally sent 5 sales orders on 28 December 2026.',
+  )
+  expect(screen.queryByTestId('tally-order')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Show them' }))
+  expect(await screen.findAllByTestId('tally-order')).toHaveLength(5)
+})

@@ -43,6 +43,11 @@ export const KINDS: Record<ConnectionKind, Kind> = {
     ],
     help: 'In the Cashfree dashboard: Secure ID, Developers, API keys. Allow the address of this server there. Cashfree charges your account for each check, so these keys are first tried with your first check.',
   },
+  tally: {
+    name: 'Tally',
+    brings:
+      'Stock and sales orders, sent by a small program on the computer where Tally runs. DueFlow never connects to that computer.',
+  },
   mailbox: {
     name: 'Mailbox',
     brings:

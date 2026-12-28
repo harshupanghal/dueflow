@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Integer,
     LargeBinary,
     String,
     UniqueConstraint,
@@ -36,4 +37,25 @@ class Connection(Base):
     __table_args__ = (
         UniqueConstraint("workspace_id", "kind", name="uq_connection_workspace_kind"),
         CheckConstraint(_in("kind", CONNECTION_KINDS), name="ck_connection_kind"),
+    )
+
+
+class TallyDelivery(Base):
+    """What the program beside Tally sent last, one for stock and one for orders, until used."""
+
+    __tablename__ = "tally_delivery"
+    delivery_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspace.workspace_id"))
+    connection_id: Mapped[str] = mapped_column(
+        ForeignKey("connection.connection_id", ondelete="CASCADE")
+    )
+    kind: Mapped[str] = mapped_column(String(10))
+    data: Mapped[bytes] = mapped_column(LargeBinary)  # AES-256-GCM ciphertext
+    key_id: Mapped[str] = mapped_column(String(40))
+    nonce: Mapped[bytes] = mapped_column(LargeBinary)
+    row_count: Mapped[int] = mapped_column(Integer)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "kind", name="uq_tally_delivery_workspace_kind"),
+        CheckConstraint("kind in ('stock', 'orders')", name="ck_tally_delivery_kind"),
     )

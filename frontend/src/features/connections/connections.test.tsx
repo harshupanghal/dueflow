@@ -141,3 +141,22 @@ it('tries the typed keys and keeps the form after a refusal', async () => {
     keySecret: 's',
   })
 })
+
+it('shows the key for Tally once, and says whether Tally has sent something', async () => {
+  const tally = { ...zoho, kind: 'tally' as const, label: 'the program beside Tally' }
+  mockApi({
+    'GET /v1/connections': () => jsonResponse(view({ connections: [], available: ['tally'] })),
+    'POST /v1/connections/tally': () =>
+      jsonResponse({ connections: [tally], available: ['tally'], key: 'c1.secret' }, 201),
+  })
+  render(<ConnectionsPanel />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Connect Tally' }))
+  expect(screen.getByRole('link', { name: 'Download the program' })).toHaveAttribute(
+    'href',
+    '/v1/connections/tally/program',
+  )
+  fireEvent.click(screen.getByTestId('tally-key-make'))
+  expect(await screen.findByTestId('tally-key')).toHaveValue('c1.secret')
+  expect(screen.queryByTestId('tally-key-make')).not.toBeInTheDocument()
+  expect(screen.getByText('The key is made. Tally has sent nothing yet.')).toBeInTheDocument()
+})
