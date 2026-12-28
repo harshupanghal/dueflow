@@ -711,6 +711,11 @@ paths:
     post:
       summary: "Ask the GST register about the number, through the connected Cashfree account. Only the number is sent"
       responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/GstNumberView' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /documents/{documentId}/e-invoice:
+    parameters: [{ $ref: '#/components/parameters/DocumentId' }]
+    get:
+      summary: "Read the signed QR code of an e-invoice from its PDF, say whether the government signed it, and set it beside what the case holds. Nothing is saved. code is null when the PDF has none"
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EInvoiceReading' } } } }, '404': { $ref: '#/components/responses/NotFound' }, '422': { $ref: '#/components/responses/ValidationFailed' }, '429': { $ref: '#/components/responses/RateLimited' } }
   /knowledge/documents:
     get:
       summary: "The company's own documents (company knowledge added 2026-12-25): waiting for approval, approved or replaced, and what this person may do. A document for Owners is not shown to anyone else."
@@ -853,6 +858,7 @@ components:
     OutsideReceiptsAdded: { type: object, required: [statementId, rowCount, counts], properties: { statementId: { type: string }, rowCount: { type: integer }, counts: { type: object, additionalProperties: { type: integer } } } }
     GstNumber: { type: object, nullable: true, required: [number, status, legalName, checkedAt], properties: { number: { type: string }, status: { type: string, nullable: true, enum: [active, not-active, not-found, null] }, legalName: { type: string, nullable: true }, checkedAt: { type: string, format: date-time, nullable: true } } }
     GstNumberView: { type: object, required: [gst], properties: { gst: { $ref: '#/components/schemas/GstNumber' } } }
+    EInvoiceReading: { type: object, required: [code, checks], properties: { code: { type: object, nullable: true, required: [signature, irn, kind, sellerGstNumber, lineCount], properties: { signature: { type: string, enum: [valid, broken, unknown-key] }, irn: { type: string }, kind: { type: string, nullable: true, enum: [invoice, credit-note, debit-note, null] }, sellerGstNumber: { type: string, nullable: true }, lineCount: { type: integer, nullable: true } } }, checks: { type: array, items: { type: object, required: [key, onCode, inCase, same], properties: { key: { type: string, enum: [invoice-number, invoice-date, invoice-total, buyer-gst-number] }, onCode: { type: string, nullable: true }, inCase: { type: string, nullable: true, description: a total only once a person confirmed it }, same: { type: boolean, nullable: true } } } } } }
     Invitation: { type: object, required: [inviteId, workspaceName, role], properties: { inviteId: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' } } }
     InvitePreview: { type: object, required: [inviteId, email, workspaceName, role, hasAccount], properties: { inviteId: { type: string }, email: { type: string }, workspaceName: { type: string }, role: { $ref: '#/components/schemas/Role' }, hasAccount: { type: boolean } } }
     CaseState: { type: string, enum: [new, documents-ready, values-review, ready-for-checks, checks-complete, awaiting-approval, sent, accepted, closed] }

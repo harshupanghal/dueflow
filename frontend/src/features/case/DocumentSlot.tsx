@@ -3,10 +3,12 @@ import Typography from '@mui/material/Typography'
 import type { DocumentItem } from '../../api/types'
 import { DocumentLink } from '../../components/DocumentLink'
 import { Icon } from '../../components/Icon'
+import { EInvoice } from './EInvoice'
 import { UploadRow } from './UploadRow'
 
 interface Props {
   caseId: string
+  buyerId: string
   type: string
   label: string
   accepts: string
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** One document a case needs: either the file that is there, or the way to add it. */
-export function DocumentSlot({ type, label, accepts, document, ...upload }: Props) {
+export function DocumentSlot({ type, label, accepts, document, buyerId, ...upload }: Props) {
   return (
     <Box
       component="li"
@@ -57,6 +59,9 @@ export function DocumentSlot({ type, label, accepts, document, ...upload }: Prop
           >
             {document.name} ({document.pageCount} {document.pageCount === 1 ? 'page' : 'pages'})
           </Typography>
+          {type === 'invoice' && document.name.toLowerCase().endsWith('.pdf') && (
+            <EInvoice documentId={document.documentId} buyerId={buyerId} />
+          )}
           <DocumentLink documentId={document.documentId} label={`Download ${document.name}`} />
         </Box>
       ) : (

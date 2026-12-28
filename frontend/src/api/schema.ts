@@ -1061,6 +1061,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/documents/{document_id}/e-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read E Invoice */
+        get: operations["read_e_invoice_v1_documents__document_id__e_invoice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/drafts/{draft_id}": {
         parameters: {
             query?: never;
@@ -3025,6 +3042,42 @@ export interface components {
             unit: string;
             /** Unitprice */
             unitPrice: string;
+        };
+        /** EInvoiceCheck */
+        EInvoiceCheck: {
+            /** Incase */
+            inCase: string | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "invoice-number" | "invoice-date" | "invoice-total" | "buyer-gst-number";
+            /** Oncode */
+            onCode: string | null;
+            /** Same */
+            same: boolean | null;
+        };
+        /** EInvoiceCode */
+        EInvoiceCode: {
+            /** Irn */
+            irn: string;
+            /** Kind */
+            kind: ("invoice" | "credit-note" | "debit-note") | null;
+            /** Linecount */
+            lineCount: number | null;
+            /** Sellergstnumber */
+            sellerGstNumber: string | null;
+            /**
+             * Signature
+             * @enum {string}
+             */
+            signature: "valid" | "broken" | "unknown-key";
+        };
+        /** EInvoiceReading */
+        EInvoiceReading: {
+            /** Checks */
+            checks: components["schemas"]["EInvoiceCheck"][];
+            code: components["schemas"]["EInvoiceCode"] | null;
         };
         /** EditDraftBody */
         EditDraftBody: {
@@ -7101,6 +7154,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_e_invoice_v1_documents__document_id__e_invoice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EInvoiceReading"];
                 };
             };
             /** @description Validation Error */

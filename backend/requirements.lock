@@ -240,3 +240,5 @@ urllib3==2.8.0
     #   requests
 uvicorn==0.56.0
     # via dueflow-backend (backend/pyproject.toml)
+zxing-cpp==3.2.2
+    # via dueflow-backend (backend/pyproject.toml)

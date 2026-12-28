@@ -27,6 +27,7 @@ EXPECTED = {
     "app/rules/money.py",
     "app/rules/dates.py",
     "app/rules/gstin.py",
+    "app/einvoice/signed_code.py",
     "app/procurement/compare.py",
     "app/procurement/order_check.py",
     "app/procurement/delivery.py",

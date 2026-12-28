@@ -2599,6 +2599,152 @@
         "title": "DraftLine",
         "type": "object"
       },
+      "EInvoiceCheck": {
+        "properties": {
+          "inCase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incase"
+          },
+          "key": {
+            "enum": [
+              "invoice-number",
+              "invoice-date",
+              "invoice-total",
+              "buyer-gst-number"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "onCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oncode"
+          },
+          "same": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same"
+          }
+        },
+        "required": [
+          "key",
+          "onCode",
+          "inCase",
+          "same"
+        ],
+        "title": "EInvoiceCheck",
+        "type": "object"
+      },
+      "EInvoiceCode": {
+        "properties": {
+          "irn": {
+            "title": "Irn",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "invoice",
+                  "credit-note",
+                  "debit-note"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "lineCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linecount"
+          },
+          "sellerGstNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellergstnumber"
+          },
+          "signature": {
+            "enum": [
+              "valid",
+              "broken",
+              "unknown-key"
+            ],
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signature",
+          "irn",
+          "kind",
+          "sellerGstNumber",
+          "lineCount"
+        ],
+        "title": "EInvoiceCode",
+        "type": "object"
+      },
+      "EInvoiceReading": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/EInvoiceCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EInvoiceCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "checks"
+        ],
+        "title": "EInvoiceReading",
+        "type": "object"
+      },
       "EditDraftBody": {
         "additionalProperties": false,
         "properties": {
@@ -11271,6 +11417,45 @@
           }
         },
         "summary": "Download Document"
+      }
+    },
+    "/v1/documents/{document_id}/e-invoice": {
+      "get": {
+        "operationId": "read_e_invoice_v1_documents__document_id__e_invoice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EInvoiceReading"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read E Invoice"
       }
     },
     "/v1/drafts/{draft_id}": {

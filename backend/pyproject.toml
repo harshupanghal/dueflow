@@ -22,6 +22,7 @@ dependencies = [
     "structlog>=24.1",
     "httpx>=0.27",  # Resend mail and Google's signing keys; already locked (the anthropic SDK uses it)
     "boto3>=1.40",  # documents in Amazon S3 (docs/decisions/2026-12-28-documents-in-s3.md)
+    "zxing-cpp>=3.2",  # reads the QR code of an e-invoice (docs/decisions/2026-12-28-data-imports.md)
 ]
 
 [project.optional-dependencies]

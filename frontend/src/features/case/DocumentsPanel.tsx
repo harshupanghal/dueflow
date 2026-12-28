@@ -103,6 +103,7 @@ export function DocumentsPanel({ caseData, onChanged, pollMs = 1500 }: Props) {
           <DocumentSlot
             key={type}
             caseId={caseData.caseId}
+            buyerId={caseData.buyerId}
             type={type}
             label={label}
             accepts={`PDF or image${type === 'po' || type === 'invoice' ? ', or CSV of lines' : ''}`}

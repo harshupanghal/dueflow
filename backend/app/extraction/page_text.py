@@ -60,9 +60,9 @@ def _sharpness(pdf: Path, page: int) -> list[str]:
     return ["-scale-to", str(LONGEST_SIDE)] if inches * int(DPI) > LONGEST_SIDE else ["-r", DPI]
 
 
-def render_page(pdf: Path, page: int) -> bytes:
+def render_page(pdf: Path, page: int, form: str = "-png") -> bytes:
     done = run_program(
-        ["pdftoppm", *_sharpness(pdf, page), "-png", "-f", str(page), "-l", str(page), str(pdf)]
+        ["pdftoppm", *_sharpness(pdf, page), form, "-f", str(page), "-l", str(page), str(pdf)]
     )
     if done.returncode != 0 or not done.stdout:
         raise JobFailure("document_unreadable")
